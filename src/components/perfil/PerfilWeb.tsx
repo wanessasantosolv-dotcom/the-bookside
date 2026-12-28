@@ -35,7 +35,7 @@ function Coluna({
 }) {
   return (
     <section>
-      <div className="mb-3.5 flex items-baseline justify-between border-b border-tinta pb-2">
+      <div className="mb-4 flex items-baseline justify-between border-b border-tinta pb-2">
         <h2 className="font-revista text-[19px] leading-none italic">
           {titulo}
         </h2>
@@ -49,7 +49,7 @@ function Coluna({
         ) : null}
       </div>
       {livros.length ? (
-        <ul className="grid max-w-[400px] grid-cols-4 gap-2.5">
+        <ul className="grid max-w-[400px] grid-cols-4 gap-3">
           {livros.slice(0, 4).map((l) => (
             <li key={l.id} className="min-w-0">
               <Link href={`/livro/${l.id}`} className="block">
@@ -158,7 +158,7 @@ export function PerfilWeb({
     >
       {/* topo */}
       <div
-        className={`relative flex h-[280px] items-end bg-cover bg-center px-14 ${p.capaImagem ? "" : `pat-${p.capa ?? "linhas"}`}`}
+        className={`relative flex h-[280px] items-end bg-cover bg-center px-16 ${p.capaImagem ? "" : `pat-${p.capa ?? "linhas"}`}`}
         style={
           p.capaImagem
             ? { backgroundImage: `url("${p.capaImagem}")`, backgroundPosition: `center ${p.capaPosY ?? 50}%` } // a foto com as cores originais, sem camada por cima
@@ -171,7 +171,7 @@ export function PerfilWeb({
             className="absolute top-5 left-14 z-10 flex min-h-10 items-center rounded-pill bg-creme/90 px-4 text-[13px] font-semibold text-bordo hover:bg-creme"
           />
         ) : null}
-        <div className="relative flex w-full translate-y-14 items-end gap-7">
+        <div className="relative flex w-full translate-y-14 items-end gap-8">
           <div className="size-32 flex-none overflow-hidden rounded-full border-[5px] border-jornal bg-rosa-fundo">
             {p.foto ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -186,7 +186,7 @@ export function PerfilWeb({
               </span>
             )}
           </div>
-          <div className="ml-auto flex gap-3.5 pb-[70px]">
+          <div className="ml-auto flex gap-4 pb-[70px]">
             {acoes ?? (
               <>
                 <Link href="/perfil/editar" className={botaoHero}>
@@ -209,29 +209,29 @@ export function PerfilWeb({
       </div>
 
       {/* o nome fica fora da capa: sempre fácil de ler, qualquer que seja a foto */}
-      <div className="px-14">
+      <div className="px-16">
         <div className="ml-[156px] pt-4">
           <div className="min-w-0">
-            <h1 className="mb-1.5 font-revista text-4xl leading-none text-tinta italic">
+            <h1 className="mb-2 font-revista text-4xl leading-none text-tinta italic">
               {p.nome || "sem nome"}
             </h1>
             <p className="text-xs font-semibold text-[var(--acc-web)]">
               @{p.usuario || "seu.nome"}
             </p>
             {detalhe ? (
-              <div className="mt-1.5 text-xs text-grafite">{detalhe}</div>
+              <div className="mt-2 text-xs text-grafite">{detalhe}</div>
             ) : null}
           </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1200px] px-14 pt-10 pb-16">
+      <div className="mx-auto max-w-[1200px] px-16 pt-10 pb-16">
         {p.frase ? (
           <p className="mb-4 text-center font-revista text-xl leading-[1.4] italic text-[var(--acc-web)]">
             “{p.frase}”
           </p>
         ) : null}
-        <div className="mb-7 flex justify-center">
+        <div className="mb-8 flex justify-center">
           <button
             type="button"
             onClick={abrirResultado}
@@ -317,7 +317,7 @@ export function PerfilWeb({
               />
             </div>
 
-            <section className="mt-9 border-t border-fio pt-7">
+            <section className="mt-10 border-t border-fio pt-8">
               <h2 className="mb-4 border-b border-tinta pb-2 font-revista text-[19px] leading-none italic">
                 lendo agora
               </h2>
@@ -363,7 +363,7 @@ export function PerfilWeb({
                                     style={{ width: `${pct}%` }}
                                   />
                                 </span>
-                                <p className="mt-1.5 text-[11px] font-semibold tracking-[.08em] text-grafite uppercase">
+                                <p className="mt-2 text-[11px] font-semibold tracking-[.08em] text-grafite uppercase">
                                   pág. {l.paginaAtual} de {total} · {pct}%
                                 </p>
                               </>
@@ -387,7 +387,7 @@ export function PerfilWeb({
                 </p>
               )}
             </section>
-            {extra ? <div className="mt-9 max-w-[720px]">{extra}</div> : null}
+            {extra ? <div className="mt-10 max-w-[720px]">{extra}</div> : null}
           </>
         )}
       </div>

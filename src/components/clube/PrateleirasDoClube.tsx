@@ -50,7 +50,7 @@ export function PrateleirasDoClube({ livros, legenda, semLink = false }: {
   const porAndar = largura < 640 ? (largura >= 400 ? 5 : 4) : Math.max(4, Math.floor((util + gap) / (100 + gap)));
   const altura = Math.max(1, Math.min(150, Math.floor((util - (porAndar - 1) * gap) / porAndar * 1.5)));
   const estilo = { gridTemplateColumns: `repeat(${porAndar}, ${altura * 2 / 3}px)`, gap };
-  return <div ref={ref} className="min-w-0 space-y-7 sm:space-y-10">
+  return <div ref={ref} className="min-w-0 space-y-8 sm:space-y-10">
     {Array.from({ length: Math.ceil(livros.length / porAndar) }, (_, i) => {
       const fila = livros.slice(i * porAndar, (i + 1) * porAndar);
       return <div key={i}>

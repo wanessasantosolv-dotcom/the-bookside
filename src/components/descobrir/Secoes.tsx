@@ -50,14 +50,14 @@ export function Fileira({ itens, prefetch }: { itens: Item[]; prefetch?: false }
       <button type="button" aria-label="Livros anteriores" disabled={!limites.anterior} onClick={() => mover(-1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza disabled:opacity-30">‹</button>
       <button type="button" aria-label="Próximos livros" disabled={!limites.proxima} onClick={() => mover(1)} className="grid size-8 place-items-center rounded-full border border-linha text-cinza disabled:opacity-30">›</button>
     </div> : null}
-    <ul ref={trilho} className="flex snap-x gap-3.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <ul ref={trilho} className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {itens.map((l) => (
         <li key={l.id} className="w-[92px] flex-none snap-start sm:w-[108px] lg:w-[104px]">
           <Link href={`/livro/${l.id}`} prefetch={prefetch} className="group block">
-            <span className="block aspect-[2/3] overflow-hidden rounded-[3px] shadow-[0_6px_14px_-8px_rgba(43,20,32,.45)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
+            <span className="block aspect-[2/3] overflow-hidden rounded-[4px] shadow-[0_6px_14px_-8px_rgba(43,20,32,.45)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
               <CapaLivro titulo={tituloLimpo(l.titulo)} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!h-full !w-full" />
             </span>
-            <span className="mt-1.5 block line-clamp-2 text-[12px] leading-tight font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
+            <span className="mt-2 block line-clamp-2 text-[12px] leading-tight font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
             <span className="block truncate text-[11px] text-cinza">{l.extra ?? l.autor}</span>
           </Link>
         </li>
@@ -69,9 +69,9 @@ export function Fileira({ itens, prefetch }: { itens: Item[]; prefetch?: false }
 
 function Carregando() {
   return (
-    <div className="flex gap-3.5 overflow-hidden">
+    <div className="flex gap-4 overflow-hidden">
       {[0, 1, 2, 3, 4].map((i) => (
-        <span key={i} className="block aspect-[2/3] w-[104px] flex-none animate-pulse rounded-[3px] bg-linha sm:w-[118px] lg:w-[104px]" />
+        <span key={i} className="block aspect-[2/3] w-[104px] flex-none animate-pulse rounded-[4px] bg-linha sm:w-[118px] lg:w-[104px]" />
       ))}
     </div>
   );
@@ -132,7 +132,7 @@ export function PorAfinidade() {
           por afinidade
         </Titulo>
       </div>
-      <div role="tablist" aria-label="autores que você avaliou bem" className="-mx-6 mb-3 flex gap-1.5 overflow-x-auto px-6 [scrollbar-width:none] lg:mx-0 lg:px-0">
+      <div role="tablist" aria-label="autores que você avaliou bem" className="-mx-6 mb-3 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none] lg:mx-0 lg:px-0">
         {autores.map((a, j) => (
           <button
             key={a}
@@ -140,7 +140,7 @@ export function PorAfinidade() {
             role="tab"
             aria-selected={i === j}
             onClick={() => setI(j)}
-            className={`min-h-9 flex-none rounded-[6px] border px-3 text-[12px] ${i === j ? "border-azul bg-azul/15 font-semibold text-ameixa" : "border-linha text-tinta-suave"}`}
+            className={`min-h-9 flex-none rounded-[8px] border px-3 text-[12px] ${i === j ? "border-azul bg-azul/15 font-semibold text-ameixa" : "border-linha text-tinta-suave"}`}
           >
             {a}
           </button>
@@ -175,7 +175,7 @@ export function Curadorias() {
           ver tudo
         </Link>
       </div>
-      <div role="tablist" aria-label="curadorias" className="-mx-6 mb-3 flex gap-1.5 overflow-x-auto px-6 [scrollbar-width:none] lg:mx-0 lg:px-0">
+      <div role="tablist" aria-label="curadorias" className="-mx-6 mb-3 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none] lg:mx-0 lg:px-0">
         {CURADORIAS.map((c) => (
           <button
             key={c.id}
@@ -183,7 +183,7 @@ export function Curadorias() {
             role="tab"
             aria-selected={atual.id === c.id}
             onClick={() => setAtual(c)}
-            className={`min-h-9 flex-none rounded-[6px] border px-3 text-[12px] ${atual.id === c.id ? "border-azul bg-azul/15 font-semibold text-ameixa" : "border-linha text-tinta-suave"}`}
+            className={`min-h-9 flex-none rounded-[8px] border px-3 text-[12px] ${atual.id === c.id ? "border-azul bg-azul/15 font-semibold text-ameixa" : "border-linha text-tinta-suave"}`}
           >
             {c.nome}
           </button>

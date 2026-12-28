@@ -28,12 +28,12 @@ function Opcoes<T extends string>({ rotulo, opcoes, valor, aoMudar }: { rotulo: 
           onClick={() => aoMudar(o.id)}
           className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left ${valor === o.id ? "border-bordo bg-rosa-fundo/50" : "border-linha bg-creme-quente"}`}
         >
-          <span aria-hidden className={`mt-0.5 grid size-5 flex-none place-items-center rounded-full border-2 ${valor === o.id ? "border-bordo" : "border-cinza/50"}`}>
+          <span aria-hidden className={`mt-1 grid size-5 flex-none place-items-center rounded-full border-2 ${valor === o.id ? "border-bordo" : "border-cinza/50"}`}>
             {valor === o.id ? <span className="size-2.5 rounded-full bg-bordo" /> : null}
           </span>
           <span>
             <span className="block text-[15px] font-semibold text-tinta">{o.nome}</span>
-            <span className="mt-0.5 block text-[13px] leading-relaxed text-cinza">{o.texto}</span>
+            <span className="mt-1 block text-[13px] leading-relaxed text-cinza">{o.texto}</span>
           </span>
         </button>
       ))}

@@ -92,7 +92,7 @@ function Busca() {
   }
 
   return (
-    <div data-sem-mais className="largura-app flex flex-1 flex-col px-6 pb-8 lg:max-w-[760px] lg:px-14 lg:pt-8">
+    <div data-sem-mais className="largura-app flex flex-1 flex-col px-6 pb-8 lg:max-w-[760px] lg:px-16 lg:pt-8">
       <header className="flex items-center pt-2">
         <Voltar
           padrao={naEstante ? `/estantes/${estante.id}` : "/inicio"}
@@ -104,7 +104,7 @@ function Busca() {
         {naEstante ? "buscar livro" : "o que você procura?"}
       </Titulo>
       {naEstante ? (
-        <p className="mt-1.5 text-[13px] text-cinza">
+        <p className="mt-2 text-[13px] text-cinza">
           adicionando em <b className="text-bordo">{estante.nome}</b>
         </p>
       ) : null}
@@ -175,7 +175,7 @@ function Busca() {
         termo={busca}
         volta="/buscar"
       />
-      <ul className="mt-2 space-y-2.5">
+      <ul className="mt-2 space-y-3">
         {(estado === "carregando" || estado === "sugestoes" ? [] : ver === "tudo" ? resultados.slice(0, 5) : resultados).map((l, i) => {
           const ok = hidratado && estaNaEstante(l);
           const destaque = i === 0 && !naEstante;
@@ -196,15 +196,15 @@ function Busca() {
           if (destaque)
             return (
               <li key={l.id}>
-                <Link href={href} className="relative flex items-center gap-4 rounded-[26px] bg-[linear-gradient(150deg,#F6E3B2,#FBF0D3)] p-4 text-[#711427] shadow-[0_16px_30px_-22px_#3b071688] transition-transform active:scale-[.99]">
+                <Link href={href} className="relative flex items-center gap-4 rounded-[24px] bg-[linear-gradient(150deg,#F6E3B2,#FBF0D3)] p-4 text-[#711427] shadow-[0_16px_30px_-22px_#3b071688] transition-transform active:scale-[.99]">
                   <CapaAuto livro={l} cor={l.cor} className="w-[88px] flex-none -rotate-2 [&>span:last-child]:hidden" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-extrabold tracking-[.14em] uppercase opacity-70">✦ melhor resultado</span>
-                    <span className="font-revista mt-1.5 block text-[21px] leading-[1.08]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{tituloLimpo(l.titulo)}</span>
+                    <span className="font-revista mt-2 block text-[21px] leading-[1.08]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{tituloLimpo(l.titulo)}</span>
                     {l.autor ? <span className="mt-1 block truncate text-[12.5px] text-[#6b4a50]">{l.autor}</span> : null}
                     {etiquetas.length ? (
-                      <span className="mt-2 flex flex-wrap gap-1.5">
-                        {etiquetas.map((t) => <span key={t} className="rounded-full bg-white/60 px-2 py-0.5 text-[11px] font-bold">{t}</span>)}
+                      <span className="mt-2 flex flex-wrap gap-2">
+                        {etiquetas.map((t) => <span key={t} className="rounded-full bg-white/60 px-2 py-1 text-[11px] font-bold">{t}</span>)}
                       </span>
                     ) : null}
                   </span>
@@ -214,16 +214,16 @@ function Busca() {
               </li>
             );
           return (
-            <li key={l.id} className="flex flex-wrap items-center gap-3 rounded-[22px] border border-linha/70 bg-creme-quente p-3 shadow-[0_10px_22px_-18px_#3b071666]">
-              <Link href={href} className="flex min-w-0 flex-1 items-center gap-3.5">
+            <li key={l.id} className="flex flex-wrap items-center gap-3 rounded-[24px] border border-linha/70 bg-creme-quente p-3 shadow-[0_10px_22px_-18px_#3b071666]">
+              <Link href={href} className="flex min-w-0 flex-1 items-center gap-4">
                 <CapaAuto livro={l} cor={l.cor} className="w-[54px] flex-none [&>span:last-child]:hidden" />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 block text-[15px] leading-[1.2] font-extrabold text-ameixa">{tituloLimpo(l.titulo)}</span>
-                  {l.autor ? <span className="mt-0.5 block truncate text-[12.5px] text-cinza">{l.autor}</span> : null}
+                  {l.autor ? <span className="mt-1 block truncate text-[12.5px] text-cinza">{l.autor}</span> : null}
                   {etiquetas.length ? (
-                    <span className="mt-2 flex flex-wrap gap-1.5">
+                    <span className="mt-2 flex flex-wrap gap-2">
                       {etiquetas.map((t) => (
-                        <span key={t} className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold tracking-[.04em] uppercase ${t.startsWith("✓") ? "bg-rosa-fundo text-bordo" : "border border-linha text-cinza"}`}>{t}</span>
+                        <span key={t} className={`rounded-full px-2 py-1 text-[11px] font-extrabold tracking-[.04em] uppercase ${t.startsWith("✓") ? "bg-rosa-fundo text-bordo" : "border border-linha text-cinza"}`}>{t}</span>
                       ))}
                     </span>
                   ) : null}

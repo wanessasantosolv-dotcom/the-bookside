@@ -74,7 +74,7 @@ export function BuscarLivro({
               onClick={() => escolher(l)}
               className={`flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-creme disabled:opacity-60 ${emPainel ? "border border-linha bg-papel" : ""}`}
             >
-              <CapaAuto livro={l} className="h-14 w-10 flex-none rounded-[3px]" />
+              <CapaAuto livro={l} className="h-14 w-10 flex-none rounded-[4px]" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold text-tinta">{tituloLimpo(l.titulo)}</span>
                 <span className="block truncate text-[12px] text-cinza">{l.autor}</span>

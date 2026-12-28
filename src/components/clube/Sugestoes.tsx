@@ -58,9 +58,9 @@ export function SugerirNaLeitura() {
         <p className="mt-3 text-[12px] font-semibold text-bordo">próximos na fila</p>
         <ol aria-label="próximos na fila" className="mt-1">
           {proximos.map(({ m, livro }, i) => (
-            <li key={livro.id} className="flex items-center gap-2.5 py-1.5">
+            <li key={livro.id} className="flex items-center gap-3 py-2">
               <span aria-hidden className="w-4 text-center text-[12px] font-semibold text-cinza">{i + 1}</span>
-              <CapaAuto livro={livro.livro} className="h-11 w-[30px] flex-none rounded-[3px]" />
+              <CapaAuto livro={livro.livro} className="h-11 w-[30px] flex-none rounded-[4px]" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-semibold text-tinta">{tituloLimpo(livro.livro.titulo)}</span>
                 <span className="block truncate text-[11px] text-cinza">de {m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}</span>
@@ -117,23 +117,23 @@ export function ProximaLeituraDoRodizio() {
       ? vez.usuario_id === eu ? "você escolhe depois" : `${quem} escolhe depois`
       : vez.usuario_id === eu ? "é a sua vez" : `é a vez de ${quem}`;
   return (
-    <div className="rounded-[22px] bg-[var(--club-claro,var(--color-rosa-claro))] p-4 text-ameixa">
+    <div className="rounded-[24px] bg-[var(--club-claro,var(--color-rosa-claro))] p-4 text-ameixa">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <span className="inline-block max-w-full truncate rounded-full border border-current/30 px-2.5 py-0.5 align-top text-[11px] font-semibold">{etiqueta}</span>
+          <span className="inline-block max-w-full truncate rounded-full border border-current/30 px-3 py-1 align-top text-[11px] font-semibold">{etiqueta}</span>
           <p className="font-revista mt-2 text-[22px] leading-tight">próxima leitura</p>
-          <p className="mt-1.5 leading-none font-medium tracking-tight text-bordo">
+          <p className="mt-2 leading-none font-medium tracking-tight text-bordo">
             <span className="text-[44px]">{sugeridos.length}</span>
-            <span className="ml-1.5 text-[18px] opacity-70">{sugeridos.length === 1 ? "sugestão" : "sugestões"}</span>
+            <span className="ml-2 text-[18px] opacity-70">{sugeridos.length === 1 ? "sugestão" : "sugestões"}</span>
           </p>
-          <p className="mt-0.5 text-[12px] opacity-80">na fila do clube</p>
+          <p className="mt-1 text-[12px] opacity-80">na fila do clube</p>
         </div>
         <SeloASeguir />
       </div>
       {fila.length ? (
         <>
           {/* uma barrinha por pessoa da fila; a primeira é quem está na vez */}
-          <div aria-hidden className="mt-3.5 flex gap-1">
+          <div aria-hidden className="mt-4 flex gap-1">
             {fila.map((m, i) => (
               <span key={m.usuario_id} className={`h-1.5 flex-1 rounded-full ${i === 0 ? "bg-bordo" : "bg-current opacity-15"}`} />
             ))}
@@ -142,7 +142,7 @@ export function ProximaLeituraDoRodizio() {
       ) : null}
       <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="mt-2 flex min-h-11 w-full items-center justify-between gap-2 text-left text-[12px]">
         <span className="flex min-w-0 items-center gap-2">
-          <span aria-hidden className="flex flex-none -space-x-1.5">
+          <span aria-hidden className="flex flex-none -space-x-2">
             {fila.slice(0, 4).map((m, i) => (
               <span key={m.usuario_id} style={{ zIndex: 4 - i }} className="relative rounded-full bg-creme ring-2 ring-creme-quente">
                 <Avatar pessoa={m.pessoa} tamanho={26} />
@@ -157,7 +157,7 @@ export function ProximaLeituraDoRodizio() {
         <span className="flex-none font-bold text-bordo">{aberto ? "fechar" : "ver ordem ›"}</span>
       </button>
       {aberto ? (
-        <div className="mt-1 space-y-3 rounded-[18px] bg-creme-quente p-3">
+        <div className="mt-1 space-y-3 rounded-[16px] bg-creme-quente p-3">
           <div role="group" aria-label="O que ver" className="grid grid-cols-2 gap-1 rounded-pill bg-creme p-1">
             {([["ordem", "ordem do clube"], ["sugestoes", `sugestões · ${sugeridos.length}`]] as const).map(([id, nome]) => (
               <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className={`min-h-10 rounded-pill text-[13px] font-semibold ${aba === id ? "bg-bordo text-creme" : "text-cinza"}`}>{nome}</button>
@@ -236,14 +236,14 @@ export function SugestoesPorPessoa() {
           <section key={m.usuario_id} aria-label={`sugestões de ${nome}`} className="border-t border-linha py-2 first-of-type:border-t-0 first-of-type:pt-0">
             <p className="text-[13px] font-semibold text-tinta">
               {nome}
-              <span className="ml-1.5 text-[11px] font-semibold text-bordo">{minhas ? "sua ordem de preferência" : "ordem de preferência"}</span>
+              <span className="ml-2 text-[11px] font-semibold text-bordo">{minhas ? "sua ordem de preferência" : "ordem de preferência"}</span>
             </p>
             <ol>
               {livros.map((l, i) => (
-                <li key={l.id} className="py-1.5">
-                  <div className="flex items-center gap-2.5">
+                <li key={l.id} className="py-2">
+                  <div className="flex items-center gap-3">
                   <span aria-hidden className="w-6 flex-none text-center text-[12px] font-semibold text-cinza">{i + 1}º</span>
-                  <CapaAuto livro={l.livro} className="h-12 w-8 flex-none rounded-[3px]" />
+                  <CapaAuto livro={l.livro} className="h-12 w-8 flex-none rounded-[4px]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</span>
                     {l.livro.autor ? <span className="block truncate text-[11px] text-cinza">{l.livro.autor}</span> : null}
@@ -280,7 +280,7 @@ export function SugestoesPorPessoa() {
                         />
                       </div>
                     ) : (
-                      <div className="mt-1.5 flex flex-wrap items-center justify-end gap-2 text-[12px] font-semibold">
+                      <div className="mt-2 flex flex-wrap items-center justify-end gap-2 text-[12px] font-semibold">
                         {opcoes.modo === "menu" ? (
                           <>
                             <button type="button" onClick={() => setOpcoes({ id: l.id, modo: "trocar" })} className="min-h-9 rounded-pill border border-linha px-3 text-bordo">trocar livro</button>

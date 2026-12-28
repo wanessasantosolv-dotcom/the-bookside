@@ -34,7 +34,7 @@ export function PessoasDaBusca({ termo, resumo, aoVerTodas }: { termo: string; r
   const lista = resumo ? pessoas.slice(0, 3) : pessoas;
 
   return (
-    <section className="mt-7" aria-live="polite">
+    <section className="mt-8" aria-live="polite">
       <Titulo>{buscando ? "as pessoas" : "gente pra seguir"}</Titulo>
       {lista.length ? (
         <ul className={`mt-2 ${consulta.carregando ? "opacity-60" : ""}`}>

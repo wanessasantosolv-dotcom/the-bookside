@@ -71,7 +71,7 @@ export function LendoAgora({
           className={
             escura
               ? "text-[11px] font-bold tracking-[.1em] text-rosa-claro uppercase"
-              : "inline-flex items-center gap-1 rounded-pill bg-rosa-fundo px-2.5 py-1.5 text-[11px] font-bold tracking-[.1em] text-bordo uppercase lg:bg-transparent lg:px-0 lg:py-0"
+              : "inline-flex items-center gap-1 rounded-pill bg-rosa-fundo px-3 py-2 text-[11px] font-bold tracking-[.1em] text-bordo uppercase lg:bg-transparent lg:px-0 lg:py-0"
           }
         >
           estante <span aria-hidden>→</span>
@@ -138,7 +138,7 @@ function Linha({
   }
 
   return (
-    <li className="flex items-start gap-3.5 py-3 first:pt-1 last:pb-0">
+    <li className="flex items-start gap-4 py-3 first:pt-1 last:pb-0">
       <Link
         href={`/livro/${l.id}`}
         className={`flex-none shadow-md shadow-ameixa/20 lg:rotate-0 lg:shadow-none ${indice % 2 === 0 ? "rotate-[-3deg]" : "rotate-[3deg]"}`}
@@ -147,7 +147,7 @@ function Linha({
           titulo={tituloLimpo(l.titulo)}
           capa={l.capa}
           cor={corDoLivro(l.id)}
-          className="w-12 rounded-[3px] [&>span:last-child]:hidden"
+          className="w-12 rounded-[4px] [&>span:last-child]:hidden"
         />
       </Link>
       <div className="min-w-0 flex-1">
@@ -177,9 +177,9 @@ function Linha({
               e.preventDefault();
               salvar();
             }}
-            className={`mt-2 flex flex-wrap items-center gap-1.5 text-xs ${escura ? "text-rosa-claro/80" : "text-cinza"}`}
+            className={`mt-2 flex flex-wrap items-center gap-2 text-xs ${escura ? "text-rosa-claro/80" : "text-cinza"}`}
           >
-            <label className="flex items-center gap-1.5">
+            <label className="flex items-center gap-2">
               página
               <input
                 type="number"
@@ -195,7 +195,7 @@ function Linha({
                 }
               />
             </label>
-            <label className="flex items-center gap-1.5">
+            <label className="flex items-center gap-2">
               de
               <input
                 type="number"
@@ -232,7 +232,7 @@ function Linha({
         ) : (
           <>
             {pct !== null ? (
-              <span className="mt-2.5 flex items-center gap-2">
+              <span className="mt-3 flex items-center gap-2">
                 <span
                   className={`block h-2.5 flex-1 overflow-hidden rounded-full ${escura ? "bg-creme/20" : "bg-bege/60"}`}
                 >
@@ -244,8 +244,8 @@ function Linha({
                 <span
                   className={
                     escura
-                      ? "rounded-pill bg-creme/90 px-2 py-0.5 text-[11px] font-bold text-bordo"
-                      : "rounded-pill bg-rosa-fundo px-2 py-0.5 text-[11px] font-bold text-bordo"
+                      ? "rounded-pill bg-creme/90 px-2 py-1 text-[11px] font-bold text-bordo"
+                      : "rounded-pill bg-rosa-fundo px-2 py-1 text-[11px] font-bold text-bordo"
                   }
                 >
                   {pct}%
@@ -253,7 +253,7 @@ function Linha({
               </span>
             ) : null}
             <p
-              className={`mt-1.5 flex flex-wrap items-center gap-x-3 text-[11px] ${escura ? "text-rosa-claro/80" : "text-cinza"}`}
+              className={`mt-2 flex flex-wrap items-center gap-x-3 text-[11px] ${escura ? "text-rosa-claro/80" : "text-cinza"}`}
             >
               <span>
                 {pct !== null
@@ -278,8 +278,8 @@ function Linha({
                 onClick={() => setPerguntarTermino(true)}
                 className={
                   escura
-                    ? "ml-auto flex min-h-8 items-center gap-1 rounded-pill bg-creme px-2.5 py-1 text-[11px] font-bold text-bordo"
-                    : "ml-auto flex min-h-8 items-center gap-1 rounded-pill bg-bordo px-2.5 py-1 text-[11px] font-bold text-creme"
+                    ? "ml-auto flex min-h-8 items-center gap-1 rounded-pill bg-creme px-3 py-1 text-[11px] font-bold text-bordo"
+                    : "ml-auto flex min-h-8 items-center gap-1 rounded-pill bg-bordo px-3 py-1 text-[11px] font-bold text-creme"
                 }
               >
                 terminei ✓

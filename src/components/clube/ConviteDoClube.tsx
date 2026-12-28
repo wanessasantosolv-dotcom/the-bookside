@@ -84,7 +84,7 @@ export function ConviteDoClube({ nome, codigo, livros = [], fechar }: Props) {
                     <div style={{ marginTop: story ? 24 : 12, display: "flex", gap: 8, justifyContent: "center", alignItems: "flex-end" }}>
                       {capas.map((l, i) => (
                         <div key={l.id} style={{ width: capa, transform: capas.length === 3 ? `rotate(${[-8, 0, 8][i]}deg)` : undefined }}>
-                          <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[3px]" />
+                          <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px]" />
                         </div>
                       ))}
                     </div>

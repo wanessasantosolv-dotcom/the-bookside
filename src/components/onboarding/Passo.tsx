@@ -40,14 +40,14 @@ export function Passo({ voltar, passo, totalPassos = 6, titulo, descricao, child
       <main style={estilo} className={`relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-[var(--fundo)] transition-colors duration-300 lg:max-w-[650px] lg:px-8 lg:py-5 ${texto}`}>
         {faixa ? <div aria-hidden className="absolute inset-x-0 top-0 z-10 h-[5px]" style={{ background: faixa }} /> : null}
         <header className="sticky top-0 z-20 flex items-center gap-3 bg-[var(--fundo)] px-5 pt-[max(12px,env(safe-area-inset-top))] pb-2 lg:pt-2">
-          <Voltar padrao={voltar.href} rotulo={voltar.rotulo} className="-ml-2.5 flex size-11 flex-none items-center justify-center">
+          <Voltar padrao={voltar.href} rotulo={voltar.rotulo} className="-ml-3 flex size-11 flex-none items-center justify-center">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
             </svg>
             <span className="sr-only">voltar para {voltar.rotulo}</span>
           </Voltar>
           {passo ? (
-            <div className="flex flex-1 gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={totalPassos} aria-valuenow={passo} aria-label={`passo ${passo} de ${totalPassos}`}>
+            <div className="flex flex-1 gap-2" role="progressbar" aria-valuemin={1} aria-valuemax={totalPassos} aria-valuenow={passo} aria-label={`passo ${passo} de ${totalPassos}`}>
               {Array.from({ length: totalPassos }, (_, i) => (
                 <i key={i} className={`h-1 flex-1 rounded-full ${i < passo ? "bg-bordo" : "bg-linha"}`} />
               ))}

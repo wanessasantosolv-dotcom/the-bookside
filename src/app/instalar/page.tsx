@@ -52,7 +52,7 @@ export default function InstalarPage() {
         <p className="mt-2 text-[14.5px] text-cinza">sem loja de aplicativos: ele vira um app, abre em tela cheia e fica junto dos seus outros apps.</p>
       </div>
 
-      <div role="tablist" aria-label="seu celular" className="mt-7 grid grid-cols-2 rounded-full border border-linha bg-creme-quente p-1">
+      <div role="tablist" aria-label="seu celular" className="mt-8 grid grid-cols-2 rounded-full border border-linha bg-creme-quente p-1">
         {([["iphone", "iPhone"], ["android", "Android"]] as const).map(([id, nome]) => (
           <button key={id} type="button" role="tab" aria-selected={sistema === id} onClick={() => setSistema(id)} className={`h-10 rounded-full text-[14px] font-bold transition-colors ${sistema === id ? "bg-bordo text-creme" : "text-bordo"}`}>{nome}</button>
         ))}
@@ -60,7 +60,7 @@ export default function InstalarPage() {
 
       <ol className="mt-6 space-y-3">
         {passos.map((p, i) => (
-          <li key={p.titulo} className="flex gap-3.5 rounded-[18px] border border-linha bg-creme-quente p-4">
+          <li key={p.titulo} className="flex gap-4 rounded-[16px] border border-linha bg-creme-quente p-4">
             <span className="font-revista grid size-9 flex-none place-items-center rounded-full bg-bordo text-[17px] text-creme">{i + 1}</span>
             <div className="min-w-0">
               <p className="flex items-center gap-2 text-[16px] font-bold">{p.titulo}<span className="text-bordo">{p.icone}</span></p>
@@ -72,7 +72,7 @@ export default function InstalarPage() {
 
       <p className="mt-5 text-center text-[13px] text-cinza">pronto: é só abrir pelo ícone, como qualquer app ✦</p>
 
-      <button type="button" onClick={compartilhar} className="mx-auto mt-7 flex min-h-12 items-center gap-2 rounded-full bg-bordo px-7 text-[15px] font-bold text-creme">
+      <button type="button" onClick={compartilhar} className="mx-auto mt-8 flex min-h-12 items-center gap-2 rounded-full bg-bordo px-8 text-[15px] font-bold text-creme">
         {Compartilhar}{copiado ? "link copiado" : "compartilhar este passo a passo"}
       </button>
     </main>

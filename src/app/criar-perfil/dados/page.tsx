@@ -42,14 +42,14 @@ export default function DadosPage() {
           <span className="text-[13px] font-bold">data de nascimento</span>
           <input type="date" autoComplete="bday" min="1900-01-01" value={pessoa.nascimento}
             onChange={(e) => setMudados((x) => ({ ...x, nascimento: e.target.value }))}
-            aria-invalid={!!erroData} className="mt-2 block h-12 w-full min-w-0 appearance-none rounded-[14px] border border-linha bg-creme-quente px-4 text-[16px] text-ameixa focus:border-bordo focus:outline-none" />
+            aria-invalid={!!erroData} className="mt-2 block h-12 w-full min-w-0 appearance-none rounded-[16px] border border-linha bg-creme-quente px-4 text-[16px] text-ameixa focus:border-bordo focus:outline-none" />
           {erroData ? <span role="alert" className="mt-2 block text-[13px] text-erro">{erroData}</span> : null}
         </label>
         <div>
           <CampoGenero valor={pessoa.genero} onChange={(genero) => setMudados((x) => ({ ...x, genero }))} classeRotulo="text-[13px] font-bold" />
           <p className="mt-2 text-[12px] text-cinza">opcional</p>
         </div>
-        <div className="rounded-[16px] bg-manteiga/25 p-3.5 text-[13px] leading-relaxed text-cinza">esses dados ficam privados. usamos a data para conferir a idade e o gênero para adaptar os textos do app.</div>
+        <div className="rounded-[16px] bg-manteiga/25 p-4 text-[13px] leading-relaxed text-cinza">esses dados ficam privados. usamos a data para conferir a idade e o gênero para adaptar os textos do app.</div>
         {erro ? <p role="alert" className="text-[13px] text-erro">{erro}</p> : null}
       </div>
     </Passo>

@@ -19,11 +19,11 @@ export default function PrimeirosPassosPage() {
       <div data-topo-proprio className="px-5 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-10 lg:px-0">
         <Voltar padrao="/" className="text-[14px] font-semibold text-bordo" />
         <h1 className="font-revista mt-3 text-[32px] leading-tight text-bordo">primeiros <i>passos</i></h1>
-        <p className="mt-1.5 text-[14px] text-cinza">{feitos} de {passos.length} feitos. Leva poucos minutos.</p>
+        <p className="mt-2 text-[14px] text-cinza">{feitos} de {passos.length} feitos. Leva poucos minutos.</p>
         <ul className="mt-5 border-t border-linha">
           {passos.map((p) => (
             <li key={p.id} className="border-b border-linha">
-              <Link href={p.href} className="flex items-center gap-3.5 py-3.5">
+              <Link href={p.href} className="flex items-center gap-4 py-4">
                 <span aria-hidden className={`grid size-[42px] flex-none place-items-center rounded-full ${p.feito ? "bg-bordo text-creme" : "bg-[#F1E2E4] text-bordo"}`}>
                   {p.feito
                     ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>

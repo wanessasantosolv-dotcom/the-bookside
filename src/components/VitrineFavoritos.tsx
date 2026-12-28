@@ -45,7 +45,7 @@ export function VitrineFavoritos({
     (_, i) => itens[i],
   );
   return (
-    <section className="relative overflow-hidden rounded-xl bg-gradient-to-b from-rosa-fundo to-creme-quente px-5 pt-5 pb-4 lg:rounded-[6px] lg:px-7 lg:pt-6">
+    <section className="relative overflow-hidden rounded-xl bg-gradient-to-b from-rosa-fundo to-creme-quente px-5 pt-5 pb-4 lg:rounded-[8px] lg:px-8 lg:pt-6">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-display text-[22px] leading-none font-semibold italic text-bordo lg:font-revista lg:text-[24px] lg:font-normal">
           {titulo} <span className="text-ouro">✦</span>
@@ -83,7 +83,7 @@ export function VitrineFavoritos({
                     />
                   </Link>
                 ) : (
-                  <span className="block aspect-[2/3] w-full rounded-[3px] border-[1.5px] border-dashed border-rosa-antigo/50" />
+                  <span className="block aspect-[2/3] w-full rounded-[4px] border-[1.5px] border-dashed border-rosa-antigo/50" />
                 )}
               </li>
             ))}
@@ -91,7 +91,7 @@ export function VitrineFavoritos({
           {/* a prateleira */}
           <span
             aria-hidden
-            className={`relative -mx-2 mt-0 block h-3 rounded-[3px] bg-gradient-to-b from-ouro to-[#A9814E] shadow-[0_4px_0_#8C6B3E,0_8px_12px_-6px_rgba(43,20,32,.35)] ${compacta ? "max-w-[456px]" : ""}`}
+            className={`relative -mx-2 mt-0 block h-3 rounded-[4px] bg-gradient-to-b from-ouro to-[#A9814E] shadow-[0_4px_0_#8C6B3E,0_8px_12px_-6px_rgba(43,20,32,.35)] ${compacta ? "max-w-[456px]" : ""}`}
           />
           {itens.some((l) => l.legenda) ? (
             <ul className={`mt-3 grid grid-cols-4 gap-3 px-1 lg:gap-4 ${largura}`}>

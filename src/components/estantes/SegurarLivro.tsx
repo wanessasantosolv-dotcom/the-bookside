@@ -47,7 +47,7 @@ export function FolhaDoLivro({ livro, acoes, onFechar }: { livro: LivroSalvo; ac
   const rotulo = (n: string) => n.replace("mover para ", "").replace(/^lidos$/, "lido").replace(/^quero ler$/, "quero ler");
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={`ações de ${tituloLimpo(livro.titulo)}`} onContextMenu={(e) => e.preventDefault()} style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/40" onClick={(e) => { if (e.target === e.currentTarget) onFechar(); }}>
-      <div className="max-h-[82dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[20px] bg-creme pb-[calc(14px+env(safe-area-inset-bottom,0px))] shadow-[0_-10px_30px_#0004]">
+      <div className="max-h-[82dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[16px] bg-creme pb-[calc(14px+env(safe-area-inset-bottom,0px))] shadow-[0_-10px_30px_#0004]">
         <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-linha" />
         <div className="flex items-center gap-3 px-4 pt-3 pb-2">
           <div className="w-11 flex-none"><CapaDoLivro livro={livro} altura={64} className="!w-full" /></div>

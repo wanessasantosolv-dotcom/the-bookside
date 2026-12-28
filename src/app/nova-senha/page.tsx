@@ -33,7 +33,7 @@ export default function NovaSenhaPage() {
           <span className={rotuloConta}>nova senha</span>
           <input type="password" autoComplete="new-password" placeholder="mínimo 8 caracteres" className={campoConta} value={senha} onChange={(e) => setSenha(e.target.value)} />
         </label>
-        <label className="mt-3.5 block">
+        <label className="mt-4 block">
           <span className={rotuloConta}>confirmar senha</span>
           <input type="password" autoComplete="new-password" placeholder="repita a senha" className={campoConta} value={confirmar} onChange={(e) => setConfirmar(e.target.value)} />
         </label>

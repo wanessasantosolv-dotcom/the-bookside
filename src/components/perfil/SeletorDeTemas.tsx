@@ -11,7 +11,7 @@ import { TEMAS_APP, temaApp } from "@/lib/temas";
 export function SeletorDeTemas({ valor, onChange, escuro, rotulo }: { valor: string | null | undefined; onChange: (id: string) => void; escuro: boolean; rotulo: string }) {
   const atual = temaApp(valor);
   return (
-    <div role="radiogroup" aria-label={rotulo} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+    <div role="radiogroup" aria-label={rotulo} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {TEMAS_APP.map((t) => {
         const v = escuro ? t.escuro : t.claro;
         const on = atual?.id === t.id;
@@ -23,12 +23,12 @@ export function SeletorDeTemas({ valor, onChange, escuro, rotulo }: { valor: str
             aria-checked={on}
             aria-label={`${t.nome} — ${t.descricao}`}
             onClick={() => onChange(t.id)}
-            className={`relative flex h-[112px] flex-col overflow-hidden rounded-[6px] border text-left transition-colors ${on ? "border-bordo ring-1 ring-bordo" : "border-linha hover:border-bege"}`}
+            className={`relative flex h-[112px] flex-col overflow-hidden rounded-[8px] border text-left transition-colors ${on ? "border-bordo ring-1 ring-bordo" : "border-linha hover:border-bege"}`}
             style={{ background: v.fundo, color: v.texto }}
           >
             <MiniaturaTema id={t.id} escuro={escuro} />
-            <span className="flex flex-1 flex-col justify-between px-2.5 pt-2 pb-2">
-              <span className="flex items-center gap-1.5">
+            <span className="flex flex-1 flex-col justify-between px-3 pt-2 pb-2">
+              <span className="flex items-center gap-2">
                 <span style={{ color: v.primaria }}>
                   <TemaSimbolo simbolo={t.simbolo} tamanho={14} />
                 </span>

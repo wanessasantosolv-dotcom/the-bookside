@@ -46,7 +46,7 @@ export function JornadaDoClube() {
       {novo || proximo ? (
         <div className="mt-3 grid grid-cols-2 gap-2">
           {novo ? (
-            <section aria-label="a conquista mais nova" className="flex min-w-0 items-center gap-2.5 rounded-[16px] bg-rosa-fundo p-2.5">
+            <section aria-label="a conquista mais nova" className="flex min-w-0 items-center gap-3 rounded-[16px] bg-rosa-fundo p-3">
               <span className="flex-none"><Carimbo selo={novo} tamanho={48} /></span>
               <div className="min-w-0">
                 <p className="text-[11px] text-cinza">o mais novo</p>
@@ -55,7 +55,7 @@ export function JornadaDoClube() {
             </section>
           ) : null}
           {proximo ? (
-            <section aria-label="o próximo selo" className="flex min-w-0 items-center gap-2.5 rounded-[16px] bg-creme-quente p-2.5">
+            <section aria-label="o próximo selo" className="flex min-w-0 items-center gap-3 rounded-[16px] bg-creme-quente p-3">
               <span className="flex-none"><Carimbo selo={proximo} tamanho={48} /></span>
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] text-cinza">o próximo</p>
@@ -69,15 +69,15 @@ export function JornadaDoClube() {
 
       {/* os selos: um tema por vez */}
       {lista.length ? (
-        <section aria-label="os selos do clube" className="mt-2 rounded-[18px] bg-creme-quente px-2.5 pt-2.5 pb-3">
-          <div role="group" aria-label="Tema dos selos" className="flex gap-1.5">
+        <section aria-label="os selos do clube" className="mt-2 rounded-[16px] bg-creme-quente px-3 pt-3 pb-3">
+          <div role="group" aria-label="Tema dos selos" className="flex gap-2">
             {GRUPOS.map((g) => (
               <button key={g} type="button" aria-pressed={grupo === g} onClick={() => setGrupo(g)} className={`min-h-9 min-w-0 flex-1 truncate rounded-pill px-2 text-[12px] ${grupo === g ? "bg-bordo font-semibold text-creme" : "text-cinza"}`}>
                 {g}
               </button>
             ))}
           </div>
-          <ul className="mt-3 grid grid-cols-4 gap-x-1.5 gap-y-3 sm:grid-cols-6">
+          <ul className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6">
             {lista.filter((s) => s.grupo === grupo).map((s) => (
               <li key={s.id} title={s.como} className="flex flex-col items-center text-center">
                 <Carimbo selo={s} tamanho={60} />

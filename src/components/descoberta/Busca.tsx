@@ -238,7 +238,7 @@ export function Busca({
 
       {/* critérios em uso: reconhecidos (interpretados) e escolhidos; cada um sai sozinho */}
       {ativa && (reconhecidos.length || escolhidos.length || resposta?.interpretacao.parecidoCom || resposta?.interpretacao.sem.length) ? (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[12px]">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
           <span className="text-cinza">Entendemos:</span>
           {reconhecidos.map((c) => (
             <Criterio key={c.id} texto={c.nome} onTirar={() => setIgnorados((v) => [...v, c.id])} interpretado />
@@ -267,9 +267,9 @@ export function Busca({
           ) : (
           <div className="mt-5">
             <p className="text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">Por onde começar?</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-2">
               {sugestoes.map((s) => (
-                <button key={s} type="button" onClick={() => pesquisar(s)} className="min-h-9 rounded-[6px] border border-linha bg-creme-quente px-3 text-[13px] text-tinta-suave hover:border-bordo hover:text-bordo">
+                <button key={s} type="button" onClick={() => pesquisar(s)} className="min-h-9 rounded-[8px] border border-linha bg-creme-quente px-3 text-[13px] text-tinta-suave hover:border-bordo hover:text-bordo">
                   {s}
                 </button>
               ))}
@@ -311,7 +311,7 @@ export function Busca({
 
 function Criterio({ texto, onTirar, interpretado }: { texto: string; onTirar?: () => void; interpretado?: boolean }) {
   return (
-    <span className={`inline-flex min-h-8 items-center gap-1 rounded-[6px] border px-2.5 ${interpretado ? "border-dashed border-bege text-tinta-suave" : "border-bordo/50 text-ameixa"}`}>
+    <span className={`inline-flex min-h-8 items-center gap-1 rounded-[8px] border px-3 ${interpretado ? "border-dashed border-bege text-tinta-suave" : "border-bordo/50 text-ameixa"}`}>
       {texto}
       {onTirar ? (
         <button type="button" onClick={onTirar} aria-label={`Remover ${texto}`} className="-mr-1 grid size-6 place-items-center text-cinza hover:text-bordo">
@@ -361,8 +361,8 @@ function Resultados({
     return (
       <ul aria-busy className="mt-5 space-y-4">
         {[0, 1, 2].map((i) => (
-          <li key={i} className="flex animate-pulse gap-3.5">
-            <span className="block h-[84px] w-[56px] rounded-[3px] bg-linha" />
+          <li key={i} className="flex animate-pulse gap-4">
+            <span className="block h-[84px] w-[56px] rounded-[4px] bg-linha" />
             <span className="flex-1 space-y-2 pt-1">
               <span className="block h-4 w-2/3 rounded bg-linha" />
               <span className="block h-3 w-1/3 rounded bg-linha" />
@@ -407,10 +407,10 @@ function Resultados({
         </p>
       ))}
       {refinamentos.length ? (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-semibold tracking-[.12em] text-cinza uppercase">Refinar descoberta</span>
           {refinamentos.map((c) => (
-            <button key={c.id} type="button" onClick={() => refinar(c.id)} className="min-h-8 rounded-[6px] border border-linha px-2.5 text-[12px] text-tinta-suave hover:border-bordo hover:text-bordo">
+            <button key={c.id} type="button" onClick={() => refinar(c.id)} className="min-h-8 rounded-[8px] border border-linha px-3 text-[12px] text-tinta-suave hover:border-bordo hover:text-bordo">
               + {c.nome}
             </button>
           ))}
@@ -431,7 +431,7 @@ function Resultados({
           const generos = generosDoCatalogo(l).slice(0, LIMITE_DE_GENEROS_EXIBIDOS);
           const dados = [l.ano, l.paginas ? `${l.paginas.toLocaleString("pt-BR")} páginas` : null].filter(Boolean).join(" · ");
           return (
-            <li key={l.id} className={`flex gap-3.5 py-3.5 ${selecionado ? "bg-rosa-fundo/50" : ""}`}>
+            <li key={l.id} className={`flex gap-4 py-4 ${selecionado ? "bg-rosa-fundo/50" : ""}`}>
               <Link href={`/livro/${meu?.id ?? l.id}`} className="w-[56px] flex-none">
                 <CapaLivro titulo={tituloLimpo(l.titulo)} cor={l.cor ?? corDoLivro(l.id)} capa={l.capa} className="!w-[56px]" />
               </Link>
@@ -443,8 +443,8 @@ function Resultados({
                   {l.autor}
                   {dados ? ` · ${dados}` : ""}
                 </p>
-                {generos.length ? <ul aria-label="Gêneros" className="mt-1.5 flex flex-wrap gap-1.5">
-                  {generos.map((genero) => <li key={genero} className="rounded-sm border border-linha bg-creme-quente px-2 py-0.5 text-[11px] font-semibold first-letter:uppercase text-ameixa">{genero}</li>)}
+                {generos.length ? <ul aria-label="Gêneros" className="mt-2 flex flex-wrap gap-2">
+                  {generos.map((genero) => <li key={genero} className="rounded-sm border border-linha bg-creme-quente px-2 py-1 text-[11px] font-semibold first-letter:uppercase text-ameixa">{genero}</li>)}
                 </ul> : null}
                 {r.caracteristicas.length ? <p className="mt-1 text-[11px] text-tinta-suave">{r.caracteristicas.slice(0, 3).map((c) => c.nome).join(" · ")}</p> : null}
                 {r.porque ? <p className="mt-1 text-[13px] leading-snug text-tinta-suave italic">{r.porque}</p> : null}
@@ -479,7 +479,7 @@ function Resultados({
                     naLista ? (
                       <span className="text-[12px] text-cinza">Já está na lista</span>
                     ) : (
-                      <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-[6px] border border-linha px-2.5 text-[13px] font-semibold text-ameixa has-[:checked]:border-bordo has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bordo">
+                      <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-[8px] border border-linha px-3 text-[13px] font-semibold text-ameixa has-[:checked]:border-bordo has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bordo">
                         <input type="checkbox" checked={selecionado} onChange={() => modo.alternar(l)} className="size-4 accent-[var(--color-bordo)]" />
                         {selecionado ? "Selecionado" : "Selecionar"}
                       </label>
@@ -491,10 +491,10 @@ function Resultados({
                     </>
                   ) : (
                     <>
-                      <button type="button" onClick={() => marcar(l, "quero")} className="h-9 rounded-[6px] border border-bege px-3 text-[13px] font-semibold text-ameixa hover:border-bordo">
+                      <button type="button" onClick={() => marcar(l, "quero")} className="h-9 rounded-[8px] border border-bege px-3 text-[13px] font-semibold text-ameixa hover:border-bordo">
                         Quero ler
                       </button>
-                      <button type="button" onClick={() => setTerminando(l)} className="h-9 rounded-[6px] px-2.5 text-[13px] font-semibold text-tinta-suave hover:text-bordo">
+                      <button type="button" onClick={() => setTerminando(l)} className="h-9 rounded-[8px] px-3 text-[13px] font-semibold text-tinta-suave hover:text-bordo">
                         Já li
                       </button>
                       <AdicionarALista livro={l} onFeito={setAviso} />
@@ -568,7 +568,7 @@ function Refinar({ iniciais, fechar, aplicar }: { iniciais: string[]; fechar: ()
                   </span>
                 </button>
                 {aberto ? (
-                  <div className="flex flex-wrap gap-1.5 pb-3">
+                  <div className="flex flex-wrap gap-2 pb-3">
                     {opcoes.map((o) => {
                       const on = sel.includes(o.id);
                       return (
@@ -577,7 +577,7 @@ function Refinar({ iniciais, fechar, aplicar }: { iniciais: string[]; fechar: ()
                           type="button"
                           aria-pressed={on}
                           onClick={() => setSel((v) => (on ? v.filter((x) => x !== o.id) : [...v, o.id]))}
-                          className={`min-h-9 rounded-[6px] border px-3 text-[13px] ${on ? "border-bordo bg-rosa-fundo text-ameixa" : "border-linha text-tinta-suave"}`}
+                          className={`min-h-9 rounded-[8px] border px-3 text-[13px] ${on ? "border-bordo bg-rosa-fundo text-ameixa" : "border-linha text-tinta-suave"}`}
                         >
                           {o.nome}
                         </button>
@@ -591,10 +591,10 @@ function Refinar({ iniciais, fechar, aplicar }: { iniciais: string[]; fechar: ()
           <p className="pt-3 text-[11px] text-cinza">Opções da mesma categoria valem como alternativas; categorias diferentes se somam. Extensão, idioma e período usam os dados da edição.</p>
         </div>
         <div className="flex gap-2 border-t border-linha px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={() => setSel([])} className="h-12 rounded-[6px] border border-bege px-4 text-[14px] font-semibold text-ameixa">
+          <button type="button" onClick={() => setSel([])} className="h-12 rounded-[8px] border border-bege px-4 text-[14px] font-semibold text-ameixa">
             Limpar filtros
           </button>
-          <button type="button" onClick={() => aplicar(sel)} className="h-12 flex-1 rounded-[6px] bg-bordo text-[14px] font-semibold text-creme hover:bg-bordo-suave">
+          <button type="button" onClick={() => aplicar(sel)} className="h-12 flex-1 rounded-[8px] bg-bordo text-[14px] font-semibold text-creme hover:bg-bordo-suave">
             Encontrar livros
           </button>
         </div>

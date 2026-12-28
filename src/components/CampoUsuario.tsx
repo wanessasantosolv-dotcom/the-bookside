@@ -73,7 +73,7 @@ export function CampoUsuario({
       <span
         className={
           classeCaixa ??
-          "flex h-12 items-center rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo"
+          "flex h-12 items-center rounded-[16px] border border-linha bg-creme-quente px-4 text-[15px] focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo"
         }
       >
         <span className="text-bordo">@</span>
@@ -94,12 +94,12 @@ export function CampoUsuario({
       <p
         id="situacao-usuario"
         aria-live="polite"
-        className={`mt-1.5 text-xs ${cor}`}
+        className={`mt-2 text-xs ${cor}`}
       >
         {valor ? textoDaSituacao[situacao] : "é com ele que você entra e que os amigos te acham."}
       </p>
       {situacao === "em_uso" || situacao === "reservado" ? (
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="mt-2 flex flex-wrap gap-2">
           {ideiasDeUsuario(valor, nome).map((x) => (
             <button
               key={x}

@@ -55,8 +55,8 @@ export function AtalhosDaBusca({ buscar }: { buscar: (t: string) => void }) {
 
   return (
     <section aria-label="atalhos" className="mt-6">
-      <div className="grid grid-cols-2 gap-2.5">
-        <Link href="/match" className="col-span-2 flex min-h-[112px] items-center gap-3.5 rounded-[22px] bg-[linear-gradient(150deg,#711427,#8f2a3d)] p-4 text-[#FBF2E6]">
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/match" className="col-span-2 flex min-h-[112px] items-center gap-4 rounded-[24px] bg-[linear-gradient(150deg,#711427,#8f2a3d)] p-4 text-[#FBF2E6]">
           <span className="flex flex-none">
             {gente.length
               ? gente.slice(0, 3).map((p, i) => (
@@ -72,21 +72,21 @@ export function AtalhosDaBusca({ buscar }: { buscar: (t: string) => void }) {
           </span>
           <span aria-hidden className="text-[20px] text-[#FBDB91]">→</span>
         </Link>
-        <Link href="/descobrir#em-alta" className="flex min-h-[132px] flex-col justify-between rounded-[20px] bg-[#F6E3B2] p-3.5 text-[#3b2a2f]">
+        <Link href="/descobrir#em-alta" className="flex min-h-[132px] flex-col justify-between rounded-[16px] bg-[#F6E3B2] p-4 text-[#3b2a2f]">
           <b className="text-[15px] leading-tight font-extrabold">em alta<br /><i className="font-normal text-[#711427]" style={fraunces}>no bookside</i></b>
           {capas.length ? (
             <span className="flex">
               {capas.map((l, i) => (
-                <span key={l.id} className={`w-[36px] ${i ? "-ml-2.5 rotate-6" : ""}`}><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></span>
+                <span key={l.id} className={`w-[36px] ${i ? "-ml-3 rotate-6" : ""}`}><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></span>
               ))}
             </span>
           ) : <span className="text-[11.5px] opacity-75">o que a comunidade anda lendo</span>}
         </Link>
-        <Link href="/descobrir#d-clima" className="flex min-h-[132px] flex-col justify-between rounded-[20px] bg-[#CDDCF1] p-3.5 text-[#3b2a2f]">
+        <Link href="/descobrir#d-clima" className="flex min-h-[132px] flex-col justify-between rounded-[16px] bg-[#CDDCF1] p-4 text-[#3b2a2f]">
           <b className="text-[15px] leading-tight font-extrabold">por <i className="font-normal text-[#711427]" style={fraunces}>clima</i></b>
           <span className="text-[11.5px] opacity-75">aconchegante, pra chorar, não dá pra largar…</span>
         </Link>
-        <Link href="/listas" className="col-span-2 flex min-h-[64px] items-center justify-between rounded-[20px] bg-[#F6CBD8] px-4 text-[#3b2a2f]">
+        <Link href="/listas" className="col-span-2 flex min-h-[64px] items-center justify-between rounded-[16px] bg-[#F6CBD8] px-4 text-[#3b2a2f]">
           <b className="text-[15px] font-extrabold">listas <i className="font-normal text-[#711427]" style={fraunces}>da comunidade</i></b>
           <span aria-hidden className="text-[#711427]">→</span>
         </Link>
@@ -97,11 +97,11 @@ export function AtalhosDaBusca({ buscar }: { buscar: (t: string) => void }) {
             <h2 className="text-[16px] font-extrabold">buscas <i className="font-normal text-bordo" style={fraunces}>recentes</i></h2>
             <button type="button" onClick={() => gravar([])} className="min-h-9 text-[12px] font-semibold text-bordo">limpar</button>
           </div>
-          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+          <ul className="mt-2 flex flex-wrap gap-2">
             {recentes.map((t) => (
               <li key={t} className="flex items-center rounded-full border border-linha bg-creme-quente text-[13px]">
                 <button type="button" onClick={() => buscar(t)} className="min-h-9 py-1 pl-3">{t}</button>
-                <button type="button" aria-label={`tirar ${t} das recentes`} onClick={() => gravar(recentes.filter((x) => x !== t))} className="min-h-9 px-2.5 text-cinza">✕</button>
+                <button type="button" aria-label={`tirar ${t} das recentes`} onClick={() => gravar(recentes.filter((x) => x !== t))} className="min-h-9 px-3 text-cinza">✕</button>
               </li>
             ))}
           </ul>

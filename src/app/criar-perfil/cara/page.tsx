@@ -17,7 +17,7 @@ function FolhaInferior({ titulo, sub, fechar, children }: { titulo: string; sub:
   return createPortal(
     <div className="fixed inset-0 z-[80]">
       <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
-      <section role="dialog" aria-modal aria-label={titulo} className="absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[28px] bg-creme-quente px-5 pt-6 pb-[max(28px,env(safe-area-inset-bottom))] text-ameixa">
+      <section role="dialog" aria-modal aria-label={titulo} className="absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[24px] bg-creme-quente px-5 pt-6 pb-[max(28px,env(safe-area-inset-bottom))] text-ameixa">
         <p className="font-revista text-[24px] leading-tight">{titulo}</p>
         <p className="mt-1 text-[14px] text-cinza">{sub}</p>
         {children}
@@ -67,7 +67,7 @@ export default function CaraPage() {
       titulo="este é o seu *perfil*."
       descricao="toque no que quiser mudar. tudo é opcional e dá pra mudar depois."
       rodape={
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1">
           <BotaoLink href="/criar-perfil/avisos">continuar</BotaoLink>
           <Link href="/criar-perfil/avisos" className="flex min-h-11 items-center justify-center text-[15px] font-semibold text-cinza">escolher depois</Link>
         </div>
@@ -82,7 +82,7 @@ export default function CaraPage() {
           className="relative block h-[72px] w-full bg-cover"
           style={capaImagem ? { backgroundImage: `url("${capaImagem}")`, backgroundPosition: `center ${capaPosY ?? 50}%` } : { background: c.capa }}
         >
-          <span className="absolute top-2.5 right-2.5 flex h-7 items-center gap-1.5 rounded-full bg-[#ffffffd9] px-3 text-[13px] font-semibold text-ameixa">
+          <span className="absolute top-2.5 right-2.5 flex h-7 items-center gap-2 rounded-full bg-[#ffffffd9] px-3 text-[13px] font-semibold text-ameixa">
             <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8" /><circle cx="8.5" cy="11" r="1" fill="currentColor" /><circle cx="12" cy="8" r="1" fill="currentColor" /><circle cx="15.5" cy="11" r="1" fill="currentColor" /></svg>
             mudar a capa
           </span>
@@ -106,7 +106,7 @@ export default function CaraPage() {
             <p className="text-[13px] opacity-80">@{usuario || "seu.usuario"}</p>
           </div>
         </div>
-        <button type="button" onClick={() => setFolha("bio")} aria-label="escrever a bio" className="m-5 mt-3 flex w-[calc(100%-40px)] items-start gap-2.5 rounded-2xl border-[1.5px] border-dashed px-3.5 py-2.5 text-left" style={{ borderColor: `${cor.texto}66` }}>
+        <button type="button" onClick={() => setFolha("bio")} aria-label="escrever a bio" className="m-5 mt-3 flex w-[calc(100%-40px)] items-start gap-3 rounded-2xl border-[1.5px] border-dashed px-4 py-3 text-left" style={{ borderColor: `${cor.texto}66` }}>
           <span className="min-w-0 flex-1 font-sans text-[15px] leading-[1.3] break-words" style={{ color: frase ? cor.acento : `${cor.texto}aa` }}>{frase || "escreva sua bio"}</span>
           <svg aria-hidden className="mt-[3px] flex-none opacity-70" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>
         </button>
@@ -119,7 +119,7 @@ export default function CaraPage() {
       <section className="mt-4">
         <h2 className="font-revista text-[18px] text-bordo">o <em>tema</em></h2>
         <p className="text-[12px] text-cinza">muda só o cartão do seu perfil</p>
-        <div role="radiogroup" aria-label="Tema do perfil" className="mt-2 grid grid-cols-4 gap-x-2.5 gap-y-2 p-[3px]">
+        <div role="radiogroup" aria-label="Tema do perfil" className="mt-2 grid grid-cols-4 gap-x-3 gap-y-2 p-[3px]">
           {TEMAS_APP.map((t) => {
             const v = t.claro;
             const on = atual.id === t.id;

@@ -21,14 +21,14 @@ const media = (ns: number[]) => ns.reduce((a, b) => a + b, 0) / ns.length;
 
 function Bloco({ rotulo, largo, className = "bg-creme-quente", children }: { rotulo: string; largo?: boolean; className?: string; children: ReactNode }) {
   return (
-    <div className={`min-w-0 rounded-[18px] p-3.5 ${largo ? "col-span-2" : ""} ${className}`}>
-      <p className="mb-1.5 text-[11px] text-cinza">{rotulo}</p>
+    <div className={`min-w-0 rounded-[16px] p-4 ${largo ? "col-span-2" : ""} ${className}`}>
+      <p className="mb-2 text-[11px] text-cinza">{rotulo}</p>
       {children}
     </div>
   );
 }
 const grande = "font-revista text-[19px] leading-tight break-words text-ameixa line-clamp-2";
-const detalhe = "mt-0.5 text-[12px] text-bordo";
+const detalhe = "mt-1 text-[12px] text-bordo";
 
 /** o resumo do ano em blocos; bloco sem dado não aparece */
 export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros }: {
@@ -122,7 +122,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
   }
 
   return (
-    <div className="mt-3 grid grid-cols-2 gap-2.5">
+    <div className="mt-3 grid grid-cols-2 gap-3">
       {amado ? (
         <Bloco rotulo="o mais amado" largo>
           <Link href={href(amado.l)} className="flex gap-3">
@@ -168,21 +168,21 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
       {parecidos ? (
         <Bloco rotulo="gosto parecido">
           {rostos([parecidos.a, parecidos.b], 36)}
-          <p className={`mt-1.5 ${grande}`}>{nome(parecidos.a)} e {nome(parecidos.b)}</p>
+          <p className={`mt-2 ${grande}`}>{nome(parecidos.a)} e {nome(parecidos.b)}</p>
           <p className={detalhe}>em {parecidos.juntos} livros, {num(parecidos.distancia)} ★ de diferença</p>
         </Bloco>
       ) : null}
       {medias.length > 1 ? (
         <Bloco rotulo="a mais exigente">
           <Avatar pessoa={pessoa(medias[0].id)} tamanho={36} />
-          <p className={`mt-1.5 ${grande}`}>{nome(medias[0].id)}</p>
+          <p className={`mt-2 ${grande}`}>{nome(medias[0].id)}</p>
           <p className={detalhe}>média {num(medias[0].media)} ★</p>
         </Bloco>
       ) : null}
       {recordes.map((r) => (
         <Bloco key={r.rotulo} rotulo={r.rotulo}>
-          <Link href={href(r.l)} className="flex gap-2.5">
-            <CapaAuto livro={r.l.livro} className="h-[51px] w-[34px] flex-none rounded-[3px]" />
+          <Link href={href(r.l)} className="flex gap-3">
+            <CapaAuto livro={r.l.livro} className="h-[51px] w-[34px] flex-none rounded-[4px]" />
             <span className="min-w-0">
               <span className="line-clamp-2 font-revista text-[15px] leading-tight text-ameixa">{r.l.livro.titulo}</span>
               <span className={`block ${detalhe}`}>{r.valor}</span>
@@ -206,7 +206,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
         <Bloco rotulo="mês mais cheio">
           <p className={grande}>{MESES[porMes.indexOf(maisCheio)]}</p>
           <div aria-hidden className="mt-2 flex h-9 items-end gap-[3px]">
-            {porMes.map((q, m) => <span key={m} style={{ height: q ? `${(q / maisCheio) * 100}%` : 2 }} className={`flex-1 rounded-[2px] ${q === maisCheio ? "bg-bordo" : q ? "bg-bordo/40" : "bg-linha"}`} />)}
+            {porMes.map((q, m) => <span key={m} style={{ height: q ? `${(q / maisCheio) * 100}%` : 2 }} className={`flex-1 rounded-[4px] ${q === maisCheio ? "bg-bordo" : q ? "bg-bordo/40" : "bg-linha"}`} />)}
           </div>
         </Bloco>
       ) : null}
@@ -218,7 +218,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
       ) : null}
       {lugares.size ? (
         <Bloco rotulo="por onde andamos" largo>
-          <p className="flex flex-wrap gap-1.5">
+          <p className="flex flex-wrap gap-2">
             {[...lugares].sort((a, b) => b[1] - a[1]).map(([p, q]) => <span key={p} className="rounded-pill border border-linha px-3 py-1 text-[12px] text-bordo">{p} {q}</span>)}
           </p>
         </Bloco>

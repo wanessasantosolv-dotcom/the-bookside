@@ -100,7 +100,7 @@ export function EstrelasEscolha({
               aria-label={`${String(v).replace(".", ",")} ${v <= 1 ? "estrela" : "estrelas"}`}
               tabIndex={valor === v || (!valor && v === 0.5) ? 0 : -1}
               onClick={() => onMudar(limpavel && v === valor ? 0 : v)}
-              className={`absolute inset-y-0 ${i ? "right-0" : "left-0"} w-1/2 rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
+              className={`absolute inset-y-0 ${i ? "right-0" : "left-0"} w-1/2 rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-[-2px]`}
             />
           ))}
         </span>

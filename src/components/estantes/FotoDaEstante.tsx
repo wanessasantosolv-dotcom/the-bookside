@@ -113,7 +113,7 @@ function Prateleira() {
   return (
     <span aria-hidden className="flex items-end justify-center gap-1 border-b-4 border-creme/70 px-2">
       {lombadas.map(([l, a, cor], i) => (
-        <span key={i} className={`rounded-t-[3px] ${cor}`} style={{ width: l, height: a }} />
+        <span key={i} className={`rounded-t-[4px] ${cor}`} style={{ width: l, height: a }} />
       ))}
     </span>
   );
@@ -130,7 +130,7 @@ function Lendo({ foto, cancelar }: { foto: string; cancelar: () => void }) {
   return (
     <div>
       <style>{`@keyframes varredura{0%{top:4%}50%{top:94%}100%{top:4%}}@media (prefers-reduced-motion:reduce){.varredura{animation:none!important;top:50%}}`}</style>
-      <div className="relative overflow-hidden rounded-[22px] bg-bordo-escuro">
+      <div className="relative overflow-hidden rounded-[24px] bg-bordo-escuro">
         {/* eslint-disable-next-line @next/next/no-img-element -- foto local, não sai do aparelho como arquivo */}
         <img src={foto} alt="Sua foto da estante" className="max-h-[55vh] min-h-[260px] w-full object-cover opacity-80" />
         <span aria-hidden className="varredura absolute right-5 left-5 h-[3px] rounded-full bg-rosa-claro shadow-[0_0_18px_6px_rgba(245,165,198,.7)]" style={{ animation: "varredura 2.6s ease-in-out infinite" }} />
@@ -183,7 +183,7 @@ function Cartao({ a, repetido }: { a: Achado; repetido: boolean }) {
     setOpcoes(null);
     void procurarCapas();
   }
-  const campo = "w-full rounded-[10px] border border-bege bg-creme px-3 py-2 text-[14px] text-ameixa outline-none focus:border-bordo";
+  const campo = "w-full rounded-[12px] border border-bege bg-creme px-3 py-2 text-[14px] text-ameixa outline-none focus:border-bordo";
   const acao = "inline-flex min-h-10 flex-1 items-center justify-center rounded-full border border-bege px-3 text-[13px] font-semibold text-bordo hover:border-bordo";
   return (
     <li className={`p-3 ${cartao} ${a.marcado ? "" : "opacity-55"}`}>
@@ -197,8 +197,8 @@ function Cartao({ a, repetido }: { a: Achado; repetido: boolean }) {
         </button>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] leading-tight font-semibold text-ameixa">{a.titulo}</span>
-          <span className="mt-0.5 block text-[13px] text-cinza">{a.autor || "autor não lido"}</span>
-          {repetido ? <span className="mt-1 inline-block rounded-full bg-citacao-suave px-2 py-0.5 text-[11px] font-semibold text-citacao-tinta">já está na sua estante</span> : null}
+          <span className="mt-1 block text-[13px] text-cinza">{a.autor || "autor não lido"}</span>
+          {repetido ? <span className="mt-1 inline-block rounded-full bg-citacao-suave px-2 py-1 text-[11px] font-semibold text-citacao-tinta">já está na sua estante</span> : null}
         </span>
         <input type="checkbox" aria-label={`incluir ${a.titulo}`} checked={a.marcado} onChange={(e) => mudar(a.chave, { marcado: e.target.checked })} className="mt-1 size-6 flex-none accent-[var(--color-bordo)]" />
       </div>
@@ -237,7 +237,7 @@ function Cartao({ a, repetido }: { a: Achado; repetido: boolean }) {
           ) : null}
           <div role="radiogroup" aria-label="estante" className="mt-2 grid grid-cols-4 gap-1 rounded-[12px] bg-papel p-1">
             {ESTANTE.map(([id, nome]) => (
-              <button key={id} type="button" role="radio" aria-checked={a.estante === id} onClick={() => mudar(a.chave, { estante: id })} className={`min-h-10 rounded-[9px] text-[13px] ${a.estante === id ? "bg-bordo font-semibold text-creme" : "text-cinza"}`}>
+              <button key={id} type="button" role="radio" aria-checked={a.estante === id} onClick={() => mudar(a.chave, { estante: id })} className={`min-h-10 rounded-[8px] text-[13px] ${a.estante === id ? "bg-bordo font-semibold text-creme" : "text-cinza"}`}>
                 {nome}
               </button>
             ))}
@@ -318,13 +318,13 @@ export function FotoDaEstante({ aoLer, voltar }: { aoLer: (itens: ItemImport[], 
         <>
           <Titulo nivel="tela">escanear estante</Titulo>
           <p className="mt-1 text-[14px] text-cinza">Uma foto, vários livros. Você confere tudo antes de salvar.</p>
-          <button type="button" onClick={() => camera.current?.click()} aria-label="abrir a câmera" className="relative mt-4 flex h-[230px] w-full items-end justify-center rounded-[22px] bg-bordo pb-10">
+          <button type="button" onClick={() => camera.current?.click()} aria-label="abrir a câmera" className="relative mt-4 flex h-[230px] w-full items-end justify-center rounded-[24px] bg-bordo pb-10">
             <Prateleira />
             <Cantos />
           </button>
           <ul className="mt-4 grid grid-cols-3 gap-2 text-center text-[12px] leading-tight text-tinta-suave">
             {[["M4 6h16M4 18h16M8 6v12M13 6v12", "uma prateleira por vez"], ["M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1.5 1.5M16.500 16.500 18 18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", "boa luz, sem reflexo"], ["M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5", "de perto e de frente"]].map(([d, texto]) => (
-              <li key={texto} className={`flex flex-col items-center gap-1.5 px-2 py-3 text-bordo ${cartao}`}>
+              <li key={texto} className={`flex flex-col items-center gap-2 px-2 py-3 text-bordo ${cartao}`}>
                 <Ic d={d} />
                 <span className="text-tinta-suave">{texto}</span>
               </li>
@@ -343,11 +343,11 @@ export function FotoDaEstante({ aoLer, voltar }: { aoLer: (itens: ItemImport[], 
           <div className="mt-2 flex items-center gap-2">
             {fotos.map((f, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={f} src={f} alt={`foto ${i + 1}`} className="size-12 rounded-[10px] object-cover" />
+              <img key={f} src={f} alt={`foto ${i + 1}`} className="size-12 rounded-[12px] object-cover" />
             ))}
           </div>
           <h1 className="mt-3 font-revista text-[32px] leading-none text-ameixa tabular-nums">{achados.length} {achados.length === 1 ? "livro" : "livros"}</h1>
-          <p className="mt-1.5 text-[14px] text-cinza">Confira o que foi lido: desmarque o que veio errado, corrija o nome e escolha a estante.</p>
+          <p className="mt-2 text-[14px] text-cinza">Confira o que foi lido: desmarque o que veio errado, corrija o nome e escolha a estante.</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
             <button type="button" onClick={() => marcados.forEach((a) => mudar(a.chave, { estante: seguinte }))} className="min-h-11 text-[13px] font-semibold text-bordo">{rotuloSeguinte}</button>
             <button type="button" onClick={limparFoto} className="min-h-11 text-[13px] text-cinza">começar de novo</button>

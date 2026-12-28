@@ -209,7 +209,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
       aria-modal="true"
       aria-labelledby="titulo-ajustar"
     >
-      <div className={`max-h-[94dvh] w-full overflow-y-auto animate-subir rounded-t-[20px] bg-creme px-5 pt-5 pb-[max(32px,calc(env(safe-area-inset-bottom)+16px))] sm:rounded-[20px] ${QW0 > 400 ? "max-w-[560px]" : "max-w-[430px]"}`}>
+      <div className={`max-h-[94dvh] w-full overflow-y-auto animate-subir rounded-t-[16px] bg-creme px-5 pt-5 pb-[max(32px,calc(env(safe-area-inset-bottom)+16px))] sm:rounded-[16px] ${QW0 > 400 ? "max-w-[560px]" : "max-w-[430px]"}`}>
         <h2
           id="titulo-ajustar"
           ref={titulo}
@@ -265,7 +265,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
               className="pointer-events-none absolute inset-x-0 border-y-2 border-dashed border-creme/90 shadow-[0_0_0_999px_rgba(43,20,32,.28)]"
               style={{ top: `${(faixa - guia / 2) * 100}%`, height: `${guia * 100}%` }}
             >
-              <span className="absolute top-1 right-1.5 rounded-pill bg-ameixa/70 px-2 py-0.5 text-[11px] font-semibold tracking-[.08em] text-creme">
+              <span className="absolute top-1 right-1.5 rounded-pill bg-ameixa/70 px-2 py-1 text-[11px] font-semibold tracking-[.08em] text-creme">
                 no computador
               </span>
             </span>
@@ -293,7 +293,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
         </label>
 
         {guia ? <div className="mt-2 rounded-xl border border-linha bg-creme-quente p-3"><div className="flex items-center justify-between gap-3"><label htmlFor="ajuste-desktop" className="text-[13px] font-semibold text-ameixa">Enquadramento no computador</label><span className="text-xs text-ameixa/70">{Math.round(((faixa-guia/2)/(1-guia))*100)}%</span></div><input id="ajuste-desktop" type="range" min={0} max={100} step={1} value={Math.round(((faixa-guia/2)/(1-guia))*100)} onChange={e=>setFaixa(guia/2+Number(e.target.value)/100*(1-guia))} className="h-10 w-full accent-bordo"/><div className="flex justify-between text-[11px] text-ameixa/70"><span>Topo</span><span>Base</span></div></div>:null}
-        <div className="mt-4 flex gap-2.5">
+        <div className="mt-4 flex gap-3">
           <Botao variante="contorno" className="flex-1" onClick={onCancelar}>
             Cancelar
           </Botao>

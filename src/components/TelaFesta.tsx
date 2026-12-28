@@ -24,7 +24,7 @@ export function TelaFesta({ caixa, rotulo, cena, antes, destaque, children, acoe
       <div className="relative m-auto w-full max-w-[420px] px-6 pt-10 pb-6">
         {cena}
         <div className={css.texto}>
-          <h2 className="mt-7">
+          <h2 className="mt-8">
             <span className={`font-revista block leading-[1.06] text-ameixa [overflow-wrap:anywhere] ${destaque.length > 34 ? "text-[30px]" : "text-[40px]"}`}>{antes}<em className="line-clamp-3 block text-bordo">{destaque}</em></span>
           </h2>
           {children}

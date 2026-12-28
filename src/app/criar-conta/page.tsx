@@ -65,7 +65,7 @@ export default function CriarContaPage() {
         <label className="mt-4 block">
           <span className={rotuloConta}>senha</span>
           <div className="relative">
-            <input type={verSenha ? "text" : "password"} autoComplete="new-password" placeholder="mínimo de 8 caracteres" className={`${campoConta} pr-14`} value={senha} onChange={(e) => setSenha(e.target.value)} />
+            <input type={verSenha ? "text" : "password"} autoComplete="new-password" placeholder="mínimo de 8 caracteres" className={`${campoConta} pr-16`} value={senha} onChange={(e) => setSenha(e.target.value)} />
             <button type="button" onClick={() => setVerSenha((v) => !v)} aria-label={verSenha ? "esconder a senha" : "mostrar a senha"} aria-pressed={verSenha} className="absolute top-0 right-0 flex size-[54px] items-center justify-center text-cinza">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z" />
@@ -78,7 +78,7 @@ export default function CriarContaPage() {
 
         <label className="mt-4 flex cursor-pointer items-center gap-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bordo">
           <input type="checkbox" className="peer sr-only" checked={novidades} onChange={(e) => setNovidades(e.target.checked)} />
-          <span aria-hidden className={`flex size-[22px] flex-none items-center justify-center rounded-[6px] border-[1.5px] text-[12px] font-bold ${novidades ? "border-bordo bg-bordo text-creme" : "border-bege text-transparent"}`}>✓</span>
+          <span aria-hidden className={`flex size-[22px] flex-none items-center justify-center rounded-[8px] border-[1.5px] text-[12px] font-bold ${novidades ? "border-bordo bg-bordo text-creme" : "border-bege text-transparent"}`}>✓</span>
           <span className="text-[13px] leading-[1.4]">quero receber novidades por e-mail <span className="text-cinza">(opcional)</span></span>
         </label>
 

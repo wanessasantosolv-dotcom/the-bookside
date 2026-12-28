@@ -67,7 +67,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
     router.push("/entrar");
   }
 
-  const item = "flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-[14px] text-ameixa hover:bg-papel";
+  const item = "flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3 text-left text-[14px] text-ameixa hover:bg-papel";
   return (
     <div ref={caixa} className="relative">
       <button
@@ -78,14 +78,14 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
         aria-controls={id}
         aria-label="Menu da conta"
         data-tour="aba-perfil"
-        className={rotulo ? "flex min-h-11 w-full items-center gap-2.5 rounded-full px-2 text-[14px] text-ameixa hover:bg-papel" : "grid size-11 place-items-center rounded-full"}
+        className={rotulo ? "flex min-h-11 w-full items-center gap-3 rounded-full px-2 text-[14px] text-ameixa hover:bg-papel" : "grid size-11 place-items-center rounded-full"}
       >
         <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={tamanho} className={`border ${aberto ? "border-bordo" : "border-linha"}`} />
         {rotulo}
       </button>
       {aberto ? (
-        <div id={id} className={`absolute z-50 w-[270px] ${abre === "cima" ? "bottom-full left-0 mb-1" : "top-full right-0 mt-1"} rounded-[16px] bg-creme-quente p-1.5 shadow-[0_0_0_1px_var(--color-linha),0_14px_32px_-18px_rgba(56,37,44,.45)]`}>
-          <Link href="/perfil" onClick={() => setAberto(false)} className="flex items-center gap-3 rounded-[10px] p-2.5 hover:bg-papel">
+        <div id={id} className={`absolute z-50 w-[270px] ${abre === "cima" ? "bottom-full left-0 mb-1" : "top-full right-0 mt-1"} rounded-[16px] bg-creme-quente p-2 shadow-[0_0_0_1px_var(--color-linha),0_14px_32px_-18px_rgba(56,37,44,.45)]`}>
+          <Link href="/perfil" onClick={() => setAberto(false)} className="flex items-center gap-3 rounded-[12px] p-3 hover:bg-papel">
             <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={40} />
             <span className="min-w-0">
               <span className="block truncate text-[14px] font-semibold text-ameixa">{nome || "Seu perfil"}</span>
@@ -106,7 +106,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
               <Ic d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
               Aparência
             </p>
-            <div role="radiogroup" aria-labelledby={`${id}-aparencia`} className="mt-2 grid grid-cols-3 gap-0.5 rounded-[10px] bg-papel p-0.5">
+            <div role="radiogroup" aria-labelledby={`${id}-aparencia`} className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-papel p-1">
               {APARENCIAS.map((a) => (
                 <button
                   key={a.id}

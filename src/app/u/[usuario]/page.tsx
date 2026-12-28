@@ -80,9 +80,9 @@ function SecaoMatch({
   return (
     <section
       id={id}
-      className="mt-7 scroll-mt-6 rounded-[16px] border border-[var(--linha)] p-4"
+      className="mt-8 scroll-mt-6 rounded-[16px] border border-[var(--linha)] p-4"
     >
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-4">
         <AnelMatch pontos={m.pontos} tamanho={70} />
         <div className="min-w-0">
           <p className="text-[11px] font-semibold tracking-[.14em] text-[var(--suave)] uppercase">
@@ -91,7 +91,7 @@ function SecaoMatch({
           <h2 className="font-display text-[21px] leading-tight font-semibold italic text-[var(--acc)]">
             {rotuloDoMatch(m.pontos)}
           </h2>
-          <p className="mt-0.5 text-[12px] text-[var(--suave)]">{m.resumo}</p>
+          <p className="mt-1 text-[12px] text-[var(--suave)]">{m.resumo}</p>
         </div>
       </div>
       <dl className="mt-4 grid grid-cols-[repeat(3,minmax(0,1fr))] border-y border-[var(--linha)] text-center">
@@ -102,7 +102,7 @@ function SecaoMatch({
         ].map((x, i) => (
           <div
             key={x.r}
-            className={`py-2.5 ${i ? "border-l border-[var(--linha)]" : ""}`}
+            className={`py-3 ${i ? "border-l border-[var(--linha)]" : ""}`}
           >
             <dt className="sr-only">{x.r}</dt>
             <dd>
@@ -120,12 +120,12 @@ function SecaoMatch({
       {lista(`${nome} pode te indicar`, m.paraVoce)}
       {lista("você pode indicar pra ela", m.paraEla)}
       {m.autorias.length || m.generos.length ? (
-        <div className="mt-4 flex flex-wrap gap-1.5 text-[11px]">
+        <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
           {m.autorias.slice(0, 4).map((a) => (
             <Link
               key={a}
               href={linkDaAutoria(a)}
-              className="rounded-pill bg-rosa-fundo px-2.5 py-1 font-semibold text-bordo"
+              className="rounded-pill bg-rosa-fundo px-3 py-1 font-semibold text-bordo"
             >
               {a}
             </Link>
@@ -133,7 +133,7 @@ function SecaoMatch({
           {m.generos.slice(0, 4).map((g) => (
             <span
               key={g}
-              className="rounded-pill border border-[var(--linha)] px-2.5 py-1 font-semibold"
+              className="rounded-pill border border-[var(--linha)] px-3 py-1 font-semibold"
             >
               {g}
             </span>

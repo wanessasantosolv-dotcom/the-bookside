@@ -18,7 +18,7 @@ export function Publicar({ onPublicado, discreto = false }: { onPublicado: () =>
   return (
     <>
       {discreto ? <button type="button" onClick={() => setAberto(true)} className="min-h-11 text-[14px] font-semibold text-bordo">publicar</button> : <button type="button" onClick={() => setAberto(true)}
-        className="flex w-full items-center gap-2.5 rounded-xl border border-linha bg-creme-quente p-3 text-left transition-colors hover:border-bordo sm:gap-3">
+        className="flex w-full items-center gap-3 rounded-xl border border-linha bg-creme-quente p-3 text-left transition-colors hover:border-bordo sm:gap-3">
         {foto ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={foto} alt="" className="size-8 flex-none rounded-full object-cover"/>
@@ -28,7 +28,7 @@ export function Publicar({ onPublicado, discreto = false }: { onPublicado: () =>
           </span>
         )}
         <span className="min-w-0 flex-1 font-texto text-[12px] font-normal leading-snug text-cinza sm:text-[13px]">Compartilhe sua leitura...</span>
-        <span className="flex min-h-8 flex-none items-center gap-1.5 rounded-md bg-bordo px-3 text-[11px] font-semibold text-creme sm:text-xs">
+        <span className="flex min-h-8 flex-none items-center gap-2 rounded-md bg-bordo px-3 text-[11px] font-semibold text-creme sm:text-xs">
           Publicar <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
         </span>
       </button>}
@@ -124,7 +124,7 @@ export function Janela({
         role="dialog"
         aria-modal="true"
         aria-labelledby="publicar-titulo"
-        className="max-h-[92dvh] w-full max-w-[520px] animate-subir overflow-y-auto rounded-t-[20px] bg-creme px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-[20px]"
+        className="max-h-[92dvh] w-full max-w-[520px] animate-subir overflow-y-auto rounded-t-[16px] bg-creme px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-[16px]"
       >
         <div className="flex items-start justify-between gap-3">
           <h2

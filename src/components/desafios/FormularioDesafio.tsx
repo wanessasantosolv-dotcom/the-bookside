@@ -113,7 +113,7 @@ const TIPOS: {
   },
 ];
 const campos =
-  "mt-1.5 min-h-11 w-full rounded-xl border border-linha bg-creme-quente px-3 py-2 text-[15px] text-ameixa outline-none focus:border-bordo disabled:opacity-65";
+  "mt-2 min-h-11 w-full rounded-xl border border-linha bg-creme-quente px-3 py-2 text-[15px] text-ameixa outline-none focus:border-bordo disabled:opacity-65";
 function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
     <label className="block text-[13px] font-semibold text-ameixa">
@@ -344,7 +344,7 @@ export function FormularioDesafio({
     }
   }
   return (
-    <main data-sem-mais className="mx-auto w-full max-w-[1050px] px-5 pb-20 pt-5 lg:px-9 lg:pt-8">
+    <main data-sem-mais className="mx-auto w-full max-w-[1050px] px-5 pb-20 pt-5 lg:px-10 lg:pt-8">
       <header className="mb-5 flex items-center justify-between">
         <Link
           href={
@@ -368,7 +368,7 @@ export function FormularioDesafio({
         aria-valuenow={passo + 1}
         aria-valuemin={1}
         aria-valuemax={etapas.length}
-        className="mb-5 flex gap-1.5"
+        className="mb-5 flex gap-2"
       >
         {etapas.map((e, i) => (
           <span

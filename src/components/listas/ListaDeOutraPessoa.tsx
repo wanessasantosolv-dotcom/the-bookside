@@ -107,7 +107,7 @@ export function ListaDeOutraPessoa() {
             <TitulosDaLista nome={lista.estante.nome} criador={lista.criador} total={lista.livros.length} />
             {lista.estante.descricao ? <p className="mx-auto mt-2 max-w-[420px] text-[13px]">{lista.estante.descricao}</p> : null}
             {eu && lista.dono !== eu ? (
-              <button type="button" aria-pressed={curti} disabled={!curtidas || ocupado} onClick={() => void curtir()} className={`${botao} mt-4 min-h-11 px-7 border-bordo ${curti ? "bg-creme-quente text-bordo" : "bg-bordo text-creme"}`}>
+              <button type="button" aria-pressed={curti} disabled={!curtidas || ocupado} onClick={() => void curtir()} className={`${botao} mt-4 min-h-11 px-8 border-bordo ${curti ? "bg-creme-quente text-bordo" : "bg-bordo text-creme"}`}>
                 {curti ? "✓ salva" : "salvar lista"}
               </button>
             ) : null}

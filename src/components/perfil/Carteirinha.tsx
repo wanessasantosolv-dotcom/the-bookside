@@ -42,7 +42,7 @@ function IconeVirar({ tamanho = 18, className = "flex-none self-start" }: { tama
   );
 }
 
-const face = "flex min-w-0 flex-col rounded-[20px] p-5";
+const face = "flex min-w-0 flex-col rounded-[16px] p-5";
 
 type Pessoa = { nome: string; foto: string | null; frase: string; tema: string; capaImagem?: string | null; capaPosY?: number; favoritos: LivroSalvo[] };
 
@@ -85,7 +85,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   const temFavoritos = favoritos.length > 0;
   const temAcao = !proprio && !estatica && !!acao;
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-[20px]" style={{ background: p.capaImagem ? cor.fundo : `linear-gradient(${c.capa} 40px, ${cor.fundo} 40px)`, color: cor.texto }}>
+    <div className="relative flex h-full flex-col overflow-hidden rounded-[16px]" style={{ background: p.capaImagem ? cor.fundo : `linear-gradient(${c.capa} 40px, ${cor.fundo} 40px)`, color: cor.texto }}>
       <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : p.capaImagem ? styles.capaPerfil : styles.capaLisa} />
       {c.estrela ? (
         <svg aria-hidden viewBox="0 0 40 40" className="pointer-events-none absolute -right-[46px] -bottom-[62px] size-[240px]" style={{ fill: c.estrela }}>
@@ -94,7 +94,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
       ) : null}
       {toque}
       {toque ? (
-        <span aria-hidden className={`pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full ${c.estrela && !p.capaImagem ? "bg-white/15" : "bg-black/45"} px-3 text-[13px] font-semibold text-white`}><IconeVirar tamanho={14} className="flex-none" />virar</span>
+        <span aria-hidden className={`pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-2 rounded-full ${c.estrela && !p.capaImagem ? "bg-white/15" : "bg-black/45"} px-3 text-[13px] font-semibold text-white`}><IconeVirar tamanho={14} className="flex-none" />virar</span>
       ) : null}
       <div className={estatica ? "pointer-events-none relative flex flex-none flex-col items-center px-5 pb-4 text-center [&_a]:pointer-events-auto" : `pointer-events-none relative flex-none ${styles.conteudoPerfil} ${temFavoritos ? styles.comFavoritos : ""} [&_a]:pointer-events-auto`}>
         <div className={estatica ? "flex w-full flex-col items-center" : styles.identidadeHistorico}>
@@ -103,10 +103,10 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
               <Foto foto={p.foto} nome={p.nome} tamanho={estatica ? 64 : 84} cor={c.primaria} fundo={c.avatar} />
             </span>
             <div className={estatica ? "text-center" : `${styles.textosPerfil} ${temAcao ? styles.textosComAcao : ""}`}>
-              <Nome className="mt-1.5 text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
+              <Nome className="mt-2 text-[22px] leading-[1.15] font-medium tracking-[-.025em] break-words">{p.nome || "seu nome"}</Nome>
               {temAcao ? <span data-acao-seguir-na-frente className="pointer-events-auto flex flex-none self-start" style={{ ["--acc" as string]: cor.acento, ["--papel" as string]: cor.fundo }}>{acao}</span> : null}
               <div className="text-[13px] opacity-80">{sub}</div>
-              <div className="mt-1.5" style={{ color: cor.acento }}>
+              <div className="mt-2" style={{ color: cor.acento }}>
                 {p.frase ? <p className="font-revista text-[15px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica && temFavoritos ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
               </div>
             </div>
@@ -163,7 +163,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
 }) {
   const [virada, setVirada] = useState(false);
   const verso = coresDaCarteirinha(p.tema, escuro).verso;
-  const toque = (rotulo: string) => <button type="button" aria-label={rotulo} onClick={() => setVirada((v) => !v)} className="absolute inset-0 z-0 rounded-[20px]" />;
+  const toque = (rotulo: string) => <button type="button" aria-label={rotulo} onClick={() => setVirada((v) => !v)} className="absolute inset-0 z-0 rounded-[16px]" />;
   return (
     <section aria-label={`carteirinha de ${p.nome}`} className={styles.perfilContainer}>
       <div className={styles.cartao} data-virada={virada}>
@@ -172,7 +172,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
         </div>
         <div inert={!virada} className={`relative overflow-hidden ${face} ${styles.lado} ${styles.verso}`} style={{ background: verso.fundo, color: verso.texto }}>
           {toque("ver a frente da carteirinha")}
-          <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold backdrop-blur-sm" style={{ background: `${verso.texto}1f` }}><IconeVirar tamanho={14} className="flex-none" />virar</span>
+          <span aria-hidden className="pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-2 rounded-full px-3 text-[13px] font-semibold backdrop-blur-sm" style={{ background: `${verso.texto}1f` }}><IconeVirar tamanho={14} className="flex-none" />virar</span>
           <div className={`pointer-events-none relative flex flex-1 items-center justify-center [&_a]:pointer-events-auto [&_button]:pointer-events-auto ${styles.versoInterior}`}>
             <div className={`${styles.versoConteudo} ${carta ? styles.versoComCarta : ""}`}>
               <div className={styles.textosVerso}>
@@ -183,7 +183,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
                     <blockquote>
                       <span aria-hidden className="block font-revista text-[44px] leading-[.6]" style={{ color: verso.acento }}>“</span>
                       <p className={`font-revista leading-[1.28] break-words ${citacao.texto.length > 110 ? "text-[17px]" : citacao.texto.length > 60 ? "text-[20px]" : "text-[25px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
-                      <footer className="mt-2.5 text-[12px] leading-snug" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(" · ")}</footer>
+                      <footer className="mt-3 text-[12px] leading-snug" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(" · ")}</footer>
                     </blockquote>
                   ) : (
                     <p className="font-revista text-[18px] leading-[1.3]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
@@ -257,10 +257,10 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar, convite
           <button type="button" onClick={fechar} className="min-h-11 text-[15px] font-semibold text-bordo">fechar</button>
         </header>
         {convite ? (
-          <div className="mt-2 rounded-2xl border border-linha bg-creme-quente p-3.5">
+          <div className="mt-2 rounded-2xl border border-linha bg-creme-quente p-4">
             <p className="text-[13px] leading-snug text-cinza">a sua carteirinha vai como imagem, junto com este recado:</p>
-            <p className="mt-1.5 text-[14px] leading-snug">vem ler comigo no bookside! me segue lá: <b className="text-bordo">@{usuario}</b> <span className="break-all text-bordo underline">{link}</span></p>
-            <button type="button" onClick={copiarConvite} className="mt-2.5 min-h-10 w-full rounded-full border border-linha text-[14px] font-semibold text-bordo">{copiado ? "recado copiado ✓" : "copiar só o recado com o link"}</button>
+            <p className="mt-2 text-[14px] leading-snug">vem ler comigo no bookside! me segue lá: <b className="text-bordo">@{usuario}</b> <span className="break-all text-bordo underline">{link}</span></p>
+            <button type="button" onClick={copiarConvite} className="mt-3 min-h-10 w-full rounded-full border border-linha text-[14px] font-semibold text-bordo">{copiado ? "recado copiado ✓" : "copiar só o recado com o link"}</button>
           </div>
         ) : null}
         <Painel

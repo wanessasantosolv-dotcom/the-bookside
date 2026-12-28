@@ -72,7 +72,7 @@ export function AvisoDoInicio({ className = "" }: { className?: string }) {
   if ((dezembro || janeiro) && escolhida === undefined && !(janeiro && meta != null) && !vistos.includes(chaveMeta)) {
     if (metaAberta) return <div className={className}><MetaDoAno aoFechar={() => marcar(chaveMeta)} /></div>;
     return (
-      <div className={`flex items-center rounded-[18px] bg-manteiga text-[#3b2a2f] ${className}`}>
+      <div className={`flex items-center rounded-[16px] bg-manteiga text-[#3b2a2f] ${className}`}>
         <button type="button" aria-expanded={false} onClick={() => setMetaAberta(true)} className="flex min-h-[58px] min-w-0 flex-1 items-center gap-3 px-4 text-left text-[15px] font-bold">
           <span className="min-w-0 flex-1">{dezembro ? `definir a meta de ${alvo}` : `${alvo} está sem meta`}</span>
           <span aria-hidden className="text-[20px]">›</span>
@@ -84,7 +84,7 @@ export function AvisoDoInicio({ className = "" }: { className?: string }) {
 
   if (!pronto) return null;
   return (
-    <div className={`flex items-center rounded-[18px] bg-[#FBE7B0] text-[#711427] ${className}`}>
+    <div className={`flex items-center rounded-[16px] bg-[#FBE7B0] text-[#711427] ${className}`}>
       <Link href="/primeiros-passos" className="flex min-h-[58px] min-w-0 flex-1 items-center gap-3 px-4 text-[15px] font-bold">
         <span className="min-w-0 flex-1 truncate">complete seu perfil <span className="font-medium">· {feitos} de {passos.length}</span></span>
         <span aria-hidden className="text-[20px]">›</span>

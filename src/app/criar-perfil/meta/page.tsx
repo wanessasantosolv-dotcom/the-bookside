@@ -11,14 +11,14 @@ function Pilha({ n, legenda }: { n: number; legenda: string }) {
   const altura = Math.min(18, Math.floor(236 / n)) - 2;
   return (
     <div className="relative flex h-[290px] flex-col items-center justify-end" aria-hidden>
-      <span className="absolute top-0 right-3 rotate-[4deg] rounded-2xl bg-manteiga px-3 py-1.5 text-[12px] font-bold text-ameixa">{legenda}</span>
-      <span className="mb-0.5 text-[24px] leading-none text-[#F47861]">✦</span>
+      <span className="absolute top-0 right-3 rotate-[4deg] rounded-2xl bg-manteiga px-3 py-2 text-[12px] font-bold text-ameixa">{legenda}</span>
+      <span className="mb-1 text-[24px] leading-none text-[#F47861]">✦</span>
       <div className="flex flex-col-reverse items-center gap-[2px]">
         {Array.from({ length: n }, (_, i) => (
           <i key={i} className="block rounded-[4px] transition-[width] duration-300 animate-[pop_.35s_both]" style={{ height: Math.max(4, altura), width: 150 - ((i * 9) % 40), background: CORES[i % CORES.length], transform: `translateX(${((i * 13) % 14) - 7}px)` }} />
         ))}
       </div>
-      <span className="mt-0.5 h-2 w-[230px] rounded bg-[#C17F41]" />
+      <span className="mt-1 h-2 w-[230px] rounded bg-[#C17F41]" />
     </div>
   );
 }

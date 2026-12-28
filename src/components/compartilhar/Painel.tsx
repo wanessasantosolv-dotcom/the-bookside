@@ -210,7 +210,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
 
   const cheio = "h-12 flex-1 rounded-full text-[16px] font-semibold";
   const acoes = <>
-      <div className={`flex gap-2.5 ${permitirCopiar ? "flex-wrap" : ""}`}>
+      <div className={`flex gap-3 ${permitirCopiar ? "flex-wrap" : ""}`}>
         {impedido ? (
           <button type="button" disabled={!compacto || !Children.toArray(children).length} onClick={() => setFerramenta("editar")} className={`${cheio} bg-bordo text-creme-quente ${compacto ? "" : "opacity-60"}`}>{impedido}</button>
         ) : erro === chave ? (
@@ -245,7 +245,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
       <div className="shrink-0 space-y-2 border-t border-linha pt-2" aria-label="Ferramentas do estúdio">
         {varios ? <div>
           <p className={rotulo}>modelo</p>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]">{lista.map((s,i)=><button key={s.id} type="button" aria-pressed={i===idx} onClick={()=>ir(i)} className={`w-[46px] flex-none text-center text-[11px] leading-tight font-bold ${i===idx?"text-bordo":"text-cinza"}`}>
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">{lista.map((s,i)=><button key={s.id} type="button" aria-pressed={i===idx} onClick={()=>ir(i)} className={`w-[46px] flex-none text-center text-[11px] leading-tight font-bold ${i===idx?"text-bordo":"text-cinza"}`}>
             <span className={`relative mb-1 block h-[82px] w-[46px] overflow-hidden rounded-lg border-[1.5px] ${i===idx?"border-bordo":"border-transparent"}`} style={s.adesivo?{background:XADREZ}:{background:"#efe9df"}}>{s.adesivo ? <span inert style={{position:"absolute",left:"50%",top:"50%",width:316,transform:"translate(-50%,-50%) scale(.13)"}}>{s.arte({ref:sobra,pal:s.semFundo?paletaDe("transparente",modo,corDaCapa):pal,formato:"story",modo})}</span> : <span inert style={{position:"absolute",left:0,top:0,width:360,transform:`scale(${46/360})`,transformOrigin:"top left"}}>{s.arte({ref:sobra,pal,formato:"story",modo})}</span>}</span>
             {s.nome}</button>)}</div>
         </div> : null}
@@ -257,7 +257,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
           <div role="group" aria-label={ativo.semFundo?"Cor da letra":"Versão"} className={seg}>{(["claro","escuro"] as const).map(m=><button key={m} type="button" aria-pressed={modo===m} onClick={()=>setModo(m)} className={segItem(modo===m)}>{ativo.semFundo ? (m==="claro"?"letra escura":"letra clara") : m==="claro"?"☀ claro":"☾ escuro"}</button>)}</div>
           {!ehAdesivo ? <div role="group" aria-label="Formato" className={seg}>{FORMATOS.map(([f,n])=><button key={f} type="button" aria-pressed={formato===f} onClick={()=>setFormato(f)} className={segItem(formato===f)}>{n.toLowerCase()}</button>)}</div> : null}
         </div>
-        {Children.toArray(children).length ? <button type="button" onClick={()=>setFerramenta(ferramenta==="editar"?null:"editar")} className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full border border-linha text-[13px] font-semibold text-bordo"><svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>ajustes deste modelo</button> : null}
+        {Children.toArray(children).length ? <button type="button" onClick={()=>setFerramenta(ferramenta==="editar"?null:"editar")} className="flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-linha text-[13px] font-semibold text-bordo"><svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>ajustes deste modelo</button> : null}
       </div>
       <div className="shrink-0 pt-1">{acoes}</div>
     </div>;
@@ -291,12 +291,12 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
             </div>
           </div>
           {varios ? (
-            <div role="group" aria-label="Modelos" className="mt-3 flex justify-center gap-3.5">
+            <div role="group" aria-label="Modelos" className="mt-3 flex justify-center gap-4">
               {lista.map((s, i) => {
                 const tw = 48;
                 const th = Math.round((tw * ALTURA[formato]) / 360);
                 return (
-                  <button key={s.id} type="button" aria-label={s.nome} aria-pressed={i === idx} onClick={() => ir(i)} className="flex min-h-11 flex-col items-center gap-1.5">
+                  <button key={s.id} type="button" aria-label={s.nome} aria-pressed={i === idx} onClick={() => ir(i)} className="flex min-h-11 flex-col items-center gap-2">
                     <span className={`relative block overflow-hidden rounded-md ${i === idx ? "outline outline-2 outline-offset-2 outline-bordo" : "opacity-80"}`} style={{ width: tw, height: th, ...(s.adesivo ? { background: XADREZ } : {}) }}>
                       {s.adesivo ? (
                         <span inert style={{ position: "absolute", left: "50%", top: "50%", width: 316, transform: `translate(-50%, -50%) scale(${(tw - 6) / 316})` }}>{s.arte({ ref: sobra, pal, formato, modo })}</span>

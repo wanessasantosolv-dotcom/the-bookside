@@ -65,7 +65,7 @@ export function TitulosDaLista({ nome, criador, total }: { nome: string; criador
   return (
     <>
       <h1 className="mt-2 font-revista text-[29px] leading-[1.08]">{nome}</h1>
-      <p className="mt-2.5 flex items-center justify-center gap-2 text-[12.5px] text-cinza">
+      <p className="mt-3 flex items-center justify-center gap-2 text-[12.5px] text-cinza">
         <span aria-hidden className="grid size-[22px] place-items-center rounded-full bg-bordo text-[11px] font-bold text-creme">{criador.slice(0, 1).toLowerCase()}</span>
         <span>de <b className="text-ameixa">{criador}</b> · {total} {total === 1 ? "livro" : "livros"}</span>
       </p>
@@ -87,7 +87,7 @@ export function LivrosDaLista({ livros, lidos, guardados, aoGuardar, modo, aoMud
     <div className="largura-app mx-auto w-full px-5 pt-4 pb-8" style={{ maxWidth: 680 }}>
           <div className="flex items-center justify-between gap-3">
             <p className="text-[13px] font-bold">você já leu {quantos} de {livros.length}</p>
-            <span role="group" aria-label="jeito de ver" className="flex rounded-full bg-creme-quente p-0.5">
+            <span role="group" aria-label="jeito de ver" className="flex rounded-full bg-creme-quente p-1">
               {([["grade", "ver em grade"], ["lista", "ver em lista"]] as const).map(([v, nome]) => (
                 <button key={v} type="button" aria-label={nome} aria-pressed={modo === v} onClick={() => aoMudarModo(v)} className={`grid h-8 w-10 place-items-center rounded-full ${modo === v ? "bg-bordo text-creme" : "text-bordo"}`}>
                   <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
@@ -98,7 +98,7 @@ export function LivrosDaLista({ livros, lidos, guardados, aoGuardar, modo, aoMud
             </span>
           </div>
           <span aria-hidden className="mt-2 block h-1.5 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(100 * quantos) / Math.max(1, livros.length)}%` }} /></span>
-          <ul className={modo === "grade" ? "mt-5 grid grid-cols-3 gap-x-2.5 gap-y-5 sm:grid-cols-4 lg:grid-cols-5" : "mt-2"}>
+          <ul className={modo === "grade" ? "mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-5" : "mt-2"}>
             {livros.map((b, i) => {
               const k = chaveTitulo(b.titulo);
               const lido = lidos.has(k);
@@ -116,16 +116,16 @@ export function LivrosDaLista({ livros, lidos, guardados, aoGuardar, modo, aoMud
                   <Link href={`/livro/${b.id}`} aria-label={b.titulo} className="block"><CapaAuto livro={b} className="w-full" /></Link>
                   {selo}
                   <p className="mt-2 line-clamp-2 font-revista text-[14px] leading-tight">{b.titulo}</p>
-                  <p className="mt-0.5 truncate text-[11px] text-cinza">{b.autor}</p>
-                  <div className="mt-1.5">{acao}</div>
+                  <p className="mt-1 truncate text-[11px] text-cinza">{b.autor}</p>
+                  <div className="mt-2">{acao}</div>
                 </li>
               ) : (
-                <li key={b.id} className="flex items-center gap-3.5 border-b border-linha py-3">
+                <li key={b.id} className="flex items-center gap-4 border-b border-linha py-3">
                   <span aria-hidden className="w-5 flex-none text-center font-revista text-[17px] text-cinza/70">{i + 1}</span>
                   <Link href={`/livro/${b.id}`} aria-label={b.titulo} className="relative block w-11 flex-none"><CapaAuto livro={b} className="w-full" />{selo ? <span aria-hidden className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-bordo text-[11px] font-bold text-creme">✓</span> : null}</Link>
                   <Link href={`/livro/${b.id}`} className="min-w-0 flex-1">
                     <span className="line-clamp-2 block font-revista text-[17px] leading-tight">{b.titulo}</span>
-                    <span className="mt-0.5 block truncate text-[12px] text-cinza">{b.autor}</span>
+                    <span className="mt-1 block truncate text-[12px] text-cinza">{b.autor}</span>
                   </Link>
                   <div className="w-[104px] flex-none">{acao}</div>
                 </li>

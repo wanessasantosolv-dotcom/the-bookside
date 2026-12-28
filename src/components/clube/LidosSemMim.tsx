@@ -125,7 +125,7 @@ export function LidosSemMim() {
               <p className="text-[12px] font-semibold text-cinza">
                 O clube já leu{fila.length > 1 ? ` · mais ${fila.length - 1} para responder` : ""}
               </p>
-              <p className="mt-0.5 text-[17px] leading-snug text-ameixa">
+              <p className="mt-1 text-[17px] leading-snug text-ameixa">
                 {atual.pergunta === "leu" ? "Você também leu " : "Que nota você dá para "}
                 <b className="font-semibold">{atual.l.livro.titulo}</b>?
               </p>

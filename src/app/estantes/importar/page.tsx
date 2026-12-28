@@ -172,7 +172,7 @@ function Escolher({ aoLer, naFoto }: { aoLer: (itens: ItemImport[], arquivo: str
                       <label htmlFor="lista" className="text-[13px] font-semibold text-ameixa">
                         Ou cole a lista
                       </label>
-                      <textarea id="lista" value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} placeholder={"Torto arado | 01/04/2026 | 14/04/2026 | 4\nKindred | 10/05/2026 | 20/05/2026 | 4,5"} className="mt-1.5 w-full resize-y rounded-[12px] border border-bege bg-creme-quente p-3 font-mono text-[13px] text-ameixa outline-none focus:border-bordo" />
+                      <textarea id="lista" value={texto} onChange={(e) => setTexto(e.target.value)} rows={6} placeholder={"Torto arado | 01/04/2026 | 14/04/2026 | 4\nKindred | 10/05/2026 | 20/05/2026 | 4,5"} className="mt-2 w-full resize-y rounded-[12px] border border-bege bg-creme-quente p-3 font-mono text-[13px] text-ameixa outline-none focus:border-bordo" />
                       <button
                         type="button"
                         disabled={!texto.trim()}
@@ -239,7 +239,7 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
       <h1 className="mt-1 font-revista text-[32px] leading-none text-ameixa tabular-nums">
         {unicos.length} {unicos.length === 1 ? "livro" : "livros"}
       </h1>
-      <p className="mt-1.5 text-[14px] text-cinza">
+      <p className="mt-2 text-[14px] text-cinza">
         Escolha o que entra na sua estante{comNota ? `. ${comNota} têm nota` : ""}.
       </p>
 
@@ -272,17 +272,17 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
                 ["atualizar", "Atualizar com o arquivo"],
               ] as const
             ).map(([id, nome]) => (
-              <button key={id} type="button" role="radio" aria-checked={duplicados === id} onClick={() => setDuplicados(id)} className={`min-h-11 rounded-[9px] px-2 text-[13px] ${duplicados === id ? "bg-creme-quente font-semibold text-bordo shadow-[0_0_0_1px_var(--color-linha)]" : "text-cinza"}`}>
+              <button key={id} type="button" role="radio" aria-checked={duplicados === id} onClick={() => setDuplicados(id)} className={`min-h-11 rounded-[8px] px-2 text-[13px] ${duplicados === id ? "bg-creme-quente font-semibold text-bordo shadow-[0_0_0_1px_var(--color-linha)]" : "text-cinza"}`}>
                 {nome}
               </button>
             ))}
           </div>
-          <p className="mt-1.5 text-[12px] text-cinza">{duplicados === "manter" ? "Nada muda nos livros que você já tem." : "Datas, notas e resenhas do arquivo completam esses livros."}</p>
+          <p className="mt-2 text-[12px] text-cinza">{duplicados === "manter" ? "Nada muda nos livros que você já tem." : "Datas, notas e resenhas do arquivo completam esses livros."}</p>
         </fieldset>
       ) : null}
 
       {origem === "Planilha ou lista" ? <details className="mt-5 rounded-xl border border-linha p-3" open><summary className="cursor-pointer text-[14px] font-semibold text-bordo">conferir dados da planilha ({escolhidos.length})</summary><p className="mt-2 text-[12px] text-cinza">Confira título, datas e estrelas. Se houver algo errado, volte para corrigir o arquivo ou a lista.</p><div className="mt-2 max-h-64 overflow-y-auto divide-y divide-linha">{escolhidos.map((i,k)=><div key={k} className="py-2"><p className="text-[13px] font-semibold">{i.titulo}</p><p className="text-[11px] text-cinza">início: {i.iniciadoEm?.split("-").reverse().join("/")??"—"} · fim: {i.lidoEm?.split("-").reverse().join("/")??"—"} · estrelas: {i.nota??"—"}</p></div>)}</div></details> : null}
-      <button type="button" disabled={!escolhidos.length} onClick={() => { iniciar({ itens: escolhidos, arquivo, origem, duplicados }); if (origem === "Foto da estante") limparFoto(); }} className={`mt-7 ${botao}`}>
+      <button type="button" disabled={!escolhidos.length} onClick={() => { iniciar({ itens: escolhidos, arquivo, origem, duplicados }); if (origem === "Foto da estante") limparFoto(); }} className={`mt-8 ${botao}`}>
         Importar {escolhidos.length} {escolhidos.length === 1 ? "livro" : "livros"}
       </button>
       <p className="mt-2 text-[12px] text-cinza">A importação continua enquanto você usa o app. Se fechar, ela continua de onde parou quando você voltar.</p>
@@ -377,7 +377,7 @@ function Revisar({ x }: { x: ItemFila }) {
           void buscar();
         }}
       >
-        <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="título, autor ou ISBN" aria-label={`Buscar ${x.item.titulo}`} className="h-11 min-w-0 flex-1 rounded-[10px] border border-bege bg-creme px-3 text-[14px] text-ameixa outline-none focus:border-bordo" />
+        <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="título, autor ou ISBN" aria-label={`Buscar ${x.item.titulo}`} className="h-11 min-w-0 flex-1 rounded-[12px] border border-bege bg-creme px-3 text-[14px] text-ameixa outline-none focus:border-bordo" />
         <button type="submit" disabled={buscando} className={botaoLinha}>
           {buscando ? "Buscando…" : "Buscar"}
         </button>
@@ -415,7 +415,7 @@ function Andamento() {
     return (
       <div>
         <Titulo nivel="tela">importação desfeita</Titulo>
-        <p className="mt-1.5 text-[14px] text-cinza">Sua estante voltou a ser como era antes de importar {imp.arquivo ? `“${imp.arquivo}”` : "o arquivo"}.</p>
+        <p className="mt-2 text-[14px] text-cinza">Sua estante voltou a ser como era antes de importar {imp.arquivo ? `“${imp.arquivo}”` : "o arquivo"}.</p>
         <button type="button" onClick={descartar} className={`mt-6 ${botao}`}>
           Importar outro arquivo
         </button>
@@ -465,7 +465,7 @@ function Andamento() {
           <h2 id="t-revisar" className="text-[17px] font-semibold text-ameixa">
             {pendentes.length} {pendentes.length === 1 ? "precisa" : "precisam"} de você
           </h2>
-          <p className="mt-0.5 text-[13px] text-cinza">Faltou confirmar a edição, achar o livro ou a capa.</p>
+          <p className="mt-1 text-[13px] text-cinza">Faltou confirmar a edição, achar o livro ou a capa.</p>
           <ul className="mt-3 space-y-3">
             {pendentes.map((x) => (
               <Revisar key={x.chave} x={x} />
@@ -522,29 +522,29 @@ function Concluida({ imp, r, porEstante, revisar, naoAchados, faltam, retomar, p
         </div>
         <ul className="min-w-0 flex-1 text-[13px] text-ameixa">
           {fatias.length ? fatias.map((f) => (
-            <li key={f.id} className={`flex items-center gap-2 border-b border-dotted border-linha py-1.5 last:border-0 ${f.id === "mantido" ? "text-cinza" : ""}`}>
+            <li key={f.id} className={`flex items-center gap-2 border-b border-dotted border-linha py-2 last:border-0 ${f.id === "mantido" ? "text-cinza" : ""}`}>
               <i className="size-[9px] flex-none rounded-full" style={{ background: f.cor }} />
               <span className="truncate">{f.nome}</span>
               <b className="ml-auto text-[15px] font-extrabold tabular-nums">{f.n}</b>
             </li>
-          )) : <li className="py-1.5 text-cinza">nenhum livro novo entrou desta vez.</li>}
+          )) : <li className="py-2 text-cinza">nenhum livro novo entrou desta vez.</li>}
         </ul>
       </div>
       {faltam ? (
-        <div className="mt-2.5 flex items-center gap-3 rounded-[18px] border border-linha bg-creme-quente px-4 py-3 text-[13px] leading-snug text-ameixa">
+        <div className="mt-3 flex items-center gap-3 rounded-[16px] border border-linha bg-creme-quente px-4 py-3 text-[13px] leading-snug text-ameixa">
           <i className="text-[22px] leading-none font-extrabold text-cinza not-italic tabular-nums">{faltam}</i>
           <span className="flex-1"><b>{faltam === 1 ? "livro ficou de fora." : "livros ficaram de fora."}</b></span>
           <button type="button" onClick={retomar} className="min-h-9 flex-none rounded-full border border-bordo px-3 text-[12px] font-bold whitespace-nowrap text-bordo">continuar importando</button>
         </div>
       ) : null}
       {revisar ? (
-        <a href="#t-revisar" className="mt-2.5 flex items-center gap-3 rounded-[18px] bg-manteiga px-4 py-3 text-[13px] leading-snug text-[#711427]">
+        <a href="#t-revisar" className="mt-3 flex items-center gap-3 rounded-[16px] bg-manteiga px-4 py-3 text-[13px] leading-snug text-[#711427]">
           <i className="text-[22px] leading-none font-extrabold not-italic tabular-nums">{revisar}</i>
           <span><b>{revisar === 1 ? "livro para revisar." : "livros para revisar."}</b> falta confirmar a edição ou a capa.</span>
         </a>
       ) : null}
       {naoAchados ? (
-        <div className="mt-2 flex items-center gap-3 rounded-[18px] border border-linha bg-creme-quente px-4 py-3 text-[13px] leading-snug text-ameixa">
+        <div className="mt-2 flex items-center gap-3 rounded-[16px] border border-linha bg-creme-quente px-4 py-3 text-[13px] leading-snug text-ameixa">
           <i className="text-[22px] leading-none font-extrabold text-cinza not-italic tabular-nums">{naoAchados}</i>
           <span className="flex-1"><b>{naoAchados === 1 ? "não achado." : "não achados."}</b> o catálogo pode ter falhado.</span>
           <button type="button" onClick={procurarDeNovo} className="min-h-9 flex-none rounded-full border border-bordo px-3 text-[12px] font-bold whitespace-nowrap text-bordo">procurar de novo</button>

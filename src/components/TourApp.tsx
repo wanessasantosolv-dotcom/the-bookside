@@ -194,7 +194,7 @@ export function TourApp() {
           {/* o "buraco" aceso: o resto da tela escurece pela sombra */}
           <div
             aria-hidden
-            className="pointer-events-none absolute rounded-[14px] transition-all duration-300"
+            className="pointer-events-none absolute rounded-[16px] transition-all duration-300"
             style={{
               top: rect.top - 6,
               left: rect.left - 6,
@@ -205,7 +205,7 @@ export function TourApp() {
           />
           <div
             aria-hidden
-            className="tour-pulso pointer-events-none absolute rounded-[14px] border-2 border-ouro"
+            className="tour-pulso pointer-events-none absolute rounded-[16px] border-2 border-ouro"
             style={{
               top: rect.top - 6,
               left: rect.left - 6,
@@ -235,10 +235,10 @@ export function TourApp() {
             pular
           </button>
         </div>
-        <p className="mt-1.5 font-display text-[21px] leading-tight font-semibold italic text-bordo">
+        <p className="mt-2 font-display text-[21px] leading-tight font-semibold italic text-bordo">
           {passo.titulo}
         </p>
-        <p className="mt-1.5 text-[13px] leading-snug text-cinza">
+        <p className="mt-2 text-[13px] leading-snug text-cinza">
           {passo.texto}
         </p>
         <div className="mt-4 flex gap-2">

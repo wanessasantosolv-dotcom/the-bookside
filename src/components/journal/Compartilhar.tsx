@@ -148,7 +148,7 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
   const titulo = (t: string, n: string) => (
     <>
       <Marca ed={ed} paleta={paleta} />
-      <p className="mt-14 font-maquina text-[26px] tracking-[.14em] uppercase" style={{ color: paleta.destaque }}>{n}</p>
+      <p className="mt-16 font-maquina text-[26px] tracking-[.14em] uppercase" style={{ color: paleta.destaque }}>{n}</p>
       <h2 className="mt-3 font-revista text-[84px] leading-[1]">{t}</h2>
     </>
   );
@@ -159,7 +159,7 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
       el: (
         <Fundo paleta={paleta} w={1080} h={1350}>
           {titulo("O mês em números", "01")}
-          <div className="mt-14 grid grid-cols-2 gap-y-12">
+          <div className="mt-16 grid grid-cols-2 gap-y-12">
             {[
               { v: num(ed.numeros.livros), r: "livros concluídos" },
               { v: ed.numeros.paginasConhecidas ? num(ed.numeros.paginas) : "—", r: "páginas" },
@@ -180,7 +180,7 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
       el: (
         <Fundo paleta={paleta} w={1080} h={1350}>
           {titulo("As histórias deste mês", "02")}
-          <div className="mt-14 grid grid-cols-3 gap-8">
+          <div className="mt-16 grid grid-cols-3 gap-8">
             {ed.concluidos.slice(0, 9).map((l, i) => (
               <Capa key={`${l.id}-${i}`} l={l} seguro className="w-full shadow-[0_24px_36px_-20px_rgba(0,0,0,.6)] [&>span:last-child]:text-[22px]" />
             ))}
@@ -339,7 +339,7 @@ export function Compartilhar({ onFechar, ...p }: Props & { onFechar: () => void 
         role="dialog"
         aria-modal="true"
         aria-label="compartilhar a edição"
-        className="max-h-[94dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[20px] bg-creme px-6 pt-5 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-[20px]"
+        className="max-h-[94dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[16px] bg-creme px-6 pt-5 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-[16px]"
       >
         <div className="flex items-center justify-between">
           <p className="font-display text-[22px] font-semibold text-ameixa lg:font-revista lg:font-normal">compartilhar a edição</p>
@@ -347,7 +347,7 @@ export function Compartilhar({ onFechar, ...p }: Props & { onFechar: () => void 
             fechar
           </button>
         </div>
-        <div role="radiogroup" aria-label="formato" className="mt-4 flex flex-wrap gap-1.5">
+        <div role="radiogroup" aria-label="formato" className="mt-4 flex flex-wrap gap-2">
           {PECAS.map((x) => (
             <button
               key={x.id}
@@ -359,7 +359,7 @@ export function Compartilhar({ onFechar, ...p }: Props & { onFechar: () => void 
                 setPeca(x.id);
                 setSlide(0);
               }}
-              className={`h-9 rounded-pill px-3.5 text-[12px] font-semibold ${peca === x.id ? "bg-ameixa text-creme" : "border border-bege text-ameixa"}`}
+              className={`h-9 rounded-pill px-4 text-[12px] font-semibold ${peca === x.id ? "bg-ameixa text-creme" : "border border-bege text-ameixa"}`}
             >
               {x.nome}
               <span className="ml-1 font-normal opacity-70">
@@ -371,7 +371,7 @@ export function Compartilhar({ onFechar, ...p }: Props & { onFechar: () => void 
 
         {/* a prévia (as peças de verdade ficam em tamanho real, só reduzidas na tela) */}
         <div className="mt-5 flex justify-center">
-          <div className="overflow-hidden rounded-[6px] shadow-[0_20px_40px_-24px_rgba(43,20,32,.6)]" style={{ width: largura, height: atual.h * escala }}>
+          <div className="overflow-hidden rounded-[8px] shadow-[0_20px_40px_-24px_rgba(43,20,32,.6)]" style={{ width: largura, height: atual.h * escala }}>
             <div className="relative" style={{ width: atual.w, height: atual.h, transform: `scale(${escala})`, transformOrigin: "top left" }}>
               {lista.map((s, i) => (
                 // a opacidade fica no invólucro (não passa para a imagem exportada)

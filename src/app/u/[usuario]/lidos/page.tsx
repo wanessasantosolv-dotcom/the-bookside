@@ -86,7 +86,7 @@ function Estante({ usuario }: { usuario: string }) {
   const nome = pessoa.nome || pessoa.usuario;
   const titulo = estantes.find((e) => e.id === estante)!.rotulo;
   const pilula = (on: boolean) =>
-    `flex min-h-9 items-center rounded-pill px-3.5 text-[11px] font-semibold ${on ? "bg-bordo text-creme" : "border border-bege text-ameixa"}`;
+    `flex min-h-9 items-center rounded-pill px-4 text-[11px] font-semibold ${on ? "bg-bordo text-creme" : "border border-bege text-ameixa"}`;
 
   return (
     <>
@@ -104,7 +104,7 @@ function Estante({ usuario }: { usuario: string }) {
         </div>
       </div>
 
-      <nav aria-label="estantes" className="mt-4 flex gap-1.5 px-6 lg:px-0">
+      <nav aria-label="estantes" className="mt-4 flex gap-2 px-6 lg:px-0">
         {estantes.map((e) => (
           <Link
             key={e.id}
@@ -117,7 +117,7 @@ function Estante({ usuario }: { usuario: string }) {
         ))}
       </nav>
       <div className="mt-3 flex items-center justify-between px-6 lg:px-0">
-        <div className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none]">
+        <div className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none]">
           <button type="button" aria-pressed={soResenha} onClick={() => setSoResenha((v) => !v)} className={pilula(soResenha)}>
             com resenha
           </button>
@@ -145,7 +145,7 @@ function Estante({ usuario }: { usuario: string }) {
               type="button"
               aria-pressed={grade === m.v}
               onClick={() => setGrade(m.v)}
-              className={`min-h-9 px-3.5 text-[11px] font-semibold tracking-[.1em] uppercase ${grade === m.v ? "rounded-pill bg-bordo text-creme" : "text-cinza"}`}
+              className={`min-h-9 px-4 text-[11px] font-semibold tracking-[.1em] uppercase ${grade === m.v ? "rounded-pill bg-bordo text-creme" : "text-cinza"}`}
             >
               {m.r}
             </button>
@@ -164,7 +164,7 @@ function Estante({ usuario }: { usuario: string }) {
                   <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" />
                   <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic lg:font-revista lg:font-normal">{tituloLimpo(l.titulo)}</p>
                   {l.nota ? <p className="mt-1 text-[11px] text-bordo">{estrelas(l.nota)}</p> : null}
-                  <p className="mt-0.5 text-[11px] font-semibold tracking-[.06em] text-cinza uppercase">
+                  <p className="mt-1 text-[11px] font-semibold tracking-[.06em] text-cinza uppercase">
                     {quandoNaEstante(l, estante)}
                   </p>
                 </Link>
@@ -175,7 +175,7 @@ function Estante({ usuario }: { usuario: string }) {
           <ul>
             {livros.map((l) => (
               <li key={l.id} className="border-t border-linha lg:border-fio">
-                <Link href={`/livro/${l.id}`} className="flex gap-3.5 py-3">
+                <Link href={`/livro/${l.id}`} className="flex gap-4 py-3">
                   <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-[54px] [&>span:last-child]:hidden" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-semibold tracking-[.12em] text-cinza uppercase">
@@ -190,7 +190,7 @@ function Estante({ usuario }: { usuario: string }) {
                       ) : null}
                     </span>
                     {l.resenha || l.anotacao ? (
-                      <span className="mt-1.5 line-clamp-3 block text-[13px] leading-[1.5] text-tinta-suave">{l.resenha ?? l.anotacao}</span>
+                      <span className="mt-2 line-clamp-3 block text-[13px] leading-[1.5] text-tinta-suave">{l.resenha ?? l.anotacao}</span>
                     ) : null}
                   </span>
                 </Link>

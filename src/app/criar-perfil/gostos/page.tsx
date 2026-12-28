@@ -64,14 +64,14 @@ export default function GostosPage() {
         </div>
       </fieldset>
 
-      <fieldset className="mt-7 border-t border-linha pt-5">
+      <fieldset className="mt-8 border-t border-linha pt-5">
         <legend className="text-[13px] font-bold">como você lê?</legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {["físico", "e-book", "áudio"].map((f) => {
             const icone = ICONES_FORMATO[f];
             const on = formatos.includes(f);
             return (
-              <label key={f} className={`flex h-10 cursor-pointer items-center rounded-pill border-[1.5px] pl-3.5 pr-4 text-[13px] font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bordo ${on ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-ameixa"}`}>
+              <label key={f} className={`flex h-10 cursor-pointer items-center rounded-pill border-[1.5px] pl-4 pr-4 text-[13px] font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bordo ${on ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-ameixa"}`}>
                 <input type="checkbox" className="sr-only" checked={on} onChange={() => atualizar({ formatos: on ? formatos.filter((x) => x !== f) : [...formatos, f] })} />
                 <span className="mr-2 inline-flex" aria-hidden>{icone}</span>
                 {f}

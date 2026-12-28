@@ -22,7 +22,7 @@ export function EstanteDoAno({ lidos, total, meta, ano, alheia, rotulo, botao, a
   const pct = meta ? Math.min(100, Math.round((total / meta) * 100)) : 0;
   let k = 0;
   return (
-    <section data-jornada-ano className="inverso relative overflow-hidden rounded-[22px] bg-[#75132c] text-[#f4f3ef]">
+    <section data-jornada-ano className="inverso relative overflow-hidden rounded-[24px] bg-[#75132c] text-[#f4f3ef]">
       <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-6 -top-8 size-[150px] opacity-[.12]" />
       <Estrela cor="#f1dfa0" className={`pointer-events-none absolute right-6 top-[74px] size-3.5 ${css.cintila}`} />
       <Estrela cor="#ecaabb" className={`pointer-events-none absolute left-[46%] top-5 size-2.5 ${css.cintila}`} />
@@ -44,10 +44,10 @@ export function EstanteDoAno({ lidos, total, meta, ano, alheia, rotulo, botao, a
                 <div className="flex h-[96px] min-w-0 items-end justify-center border-b-[7px] border-[#c98a5e]" style={{ gap: g.livros.length > 3 ? 0 : 1 }}>
                   {g.livros.map((l) => {
                     const i = k++;
-                    return <span key={`${l.id}-${i}`} className={`block min-w-0 flex-1 rounded-t-[2px] ${css.lombada}`} style={{ maxWidth: 15, height: 40 + medida(l.id + "h", 45), background: corDoLivro(l.id), animationDelay: `${Math.min(i, 30) * 70}ms` }} />;
+                    return <span key={`${l.id}-${i}`} className={`block min-w-0 flex-1 rounded-t-[4px] ${css.lombada}`} style={{ maxWidth: 15, height: 40 + medida(l.id + "h", 45), background: corDoLivro(l.id), animationDelay: `${Math.min(i, 30) * 70}ms` }} />;
                   })}
                 </div>
-                <span className="mt-1.5 block text-center text-[11px] font-semibold leading-none text-[#f6dfe3]/85 sm:text-[11px]">{g.mes < 0 ? "?" : MESES[g.mes]}</span>
+                <span className="mt-2 block text-center text-[11px] font-semibold leading-none text-[#f6dfe3]/85 sm:text-[11px]">{g.mes < 0 ? "?" : MESES[g.mes]}</span>
               </div>
             ))}
           </div>

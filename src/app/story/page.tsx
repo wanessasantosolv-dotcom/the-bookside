@@ -18,7 +18,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const TIPOS: [Tipo, string][] = [["lendo", "lendo"], ["terminei", "lido"], ["mes", "meu mês"]];
-const campo = "h-10 min-w-0 w-full rounded-xl border border-linha bg-creme-quente px-2.5 text-[13px] font-medium text-ameixa";
+const campo = "h-10 min-w-0 w-full rounded-xl border border-linha bg-creme-quente px-3 text-[13px] font-medium text-ameixa";
 const chaveMes = (a: number, m: number) => `${a}-${String(m + 1).padStart(2, "0")}`;
 
 /** abre a foto já no tamanho da arte, sem sair do aparelho */

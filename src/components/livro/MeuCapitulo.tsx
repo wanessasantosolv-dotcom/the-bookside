@@ -31,7 +31,7 @@ function Dado({ r, v }: { r: string; v: string | null | undefined }) {
   return (
     <div className="min-w-0">
       <dt className="text-[11px] text-manteiga">{r}</dt>
-      <dd className="mt-0.5 truncate text-[14px] font-semibold">{v}</dd>
+      <dd className="mt-1 truncate text-[14px] font-semibold">{v}</dd>
     </div>
   );
 }
@@ -45,7 +45,7 @@ function TrocaFormato({
   onChange: (f: FormatoLivro | undefined) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label="formato da leitura" className="flex flex-wrap gap-1.5">
+    <div role="radiogroup" aria-label="formato da leitura" className="flex flex-wrap gap-2">
       {formatos.map((f) => {
         const on = valor === f.id;
         return (
@@ -55,7 +55,7 @@ function TrocaFormato({
             role="radio"
             aria-checked={on}
             onClick={() => onChange(on ? undefined : f.id)}
-            className={`flex h-9 items-center gap-1.5 rounded-pill px-3.5 text-[12px] font-semibold ${
+            className={`flex h-9 items-center gap-2 rounded-pill px-4 text-[12px] font-semibold ${
               on ? "bg-creme text-bordo" : "border border-creme/35 text-creme hover:border-creme/70"
             }`}
           >
@@ -132,7 +132,7 @@ export function MeuCapitulo({
   return (
     <section
       aria-label="meu capítulo"
-      className="inverso rounded-[18px] bg-bordo px-4 py-5 text-creme sm:px-6 lg:rounded-[14px] lg:px-7 lg:py-7"
+      className="inverso rounded-[16px] bg-bordo px-4 py-5 text-creme sm:px-6 lg:rounded-[16px] lg:px-8 lg:py-8"
     >
       <p className="font-display text-[17px] font-semibold lg:font-revista lg:text-[19px] lg:font-normal">
         meu capítulo
@@ -252,15 +252,15 @@ export function MeuCapitulo({
               atualizar progresso
             </Link>
             <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-              <button type="button" onClick={onPausar} className={`${linkPequeno} inline-flex items-center gap-1.5`}>
+              <button type="button" onClick={onPausar} className={`${linkPequeno} inline-flex items-center gap-2`}>
                 <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5v14M15 5v14" /></svg>
                 pausar
               </button>
-              <button type="button" onClick={onAbandonar} className={`${linkPequeno} inline-flex items-center gap-1.5`}>
+              <button type="button" onClick={onAbandonar} className={`${linkPequeno} inline-flex items-center gap-2`}>
                 <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
                 abandonei
               </button>
-              <button type="button" onClick={() => onMarcar("lido")} className={`${linkPequeno} inline-flex items-center gap-1.5`}>
+              <button type="button" onClick={() => onMarcar("lido")} className={`${linkPequeno} inline-flex items-center gap-2`}>
                 <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
                 terminei
               </button>
@@ -277,7 +277,7 @@ export function MeuCapitulo({
               </Link>
             ) : null}
             <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-              <button type="button" onClick={onReler} className={`${linkPequeno} inline-flex items-center gap-1.5`}>
+              <button type="button" onClick={onReler} className={`${linkPequeno} inline-flex items-center gap-2`}>
                 <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></svg>
                 começar uma releitura
               </button>

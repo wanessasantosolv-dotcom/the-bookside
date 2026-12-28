@@ -68,7 +68,7 @@ export function PrateleirasArrumadas({ livros, altura, acabamento, composicao, m
   const n = largura >= 400 ? 5 : 4;
   const alt = largura && largura < 640 && composicao==="capas" ? Math.floor((limite - (n - 1) * gap - 2) / n / (2 / 3)) : altura;
   const filas = largura ? gruposMistos(livros, alt, limite, composicao, gap) : [];
-  return <div ref={ref} className={movel?"min-w-0 space-y-3":"min-w-0 space-y-7 sm:space-y-10"}>
+  return <div ref={ref} className={movel?"min-w-0 space-y-3":"min-w-0 space-y-8 sm:space-y-10"}>
     {filas.map((fila, k) => <div key={k} className="min-w-0">
       <ul aria-label={`Prateleira ${k+1}`} className="relative z-[1] flex items-end px-3 pt-3" style={{ minHeight: alt + 12, gap }}>
         {fila.map((g, i) => {

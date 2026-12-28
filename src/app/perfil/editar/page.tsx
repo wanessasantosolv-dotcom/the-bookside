@@ -30,9 +30,9 @@ import { usePerfil, type Perfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const LIMITE_FRASE = 120;
-const rotulo = "mb-1.5 block text-[11px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
+const rotulo = "mb-2 block text-[11px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
 const caixa =
-  "h-11 w-full rounded-[6px] border border-bege bg-creme-quente px-3.5 text-[15px] text-ameixa outline-none focus:border-bordo focus:ring-1 focus:ring-bordo";
+  "h-11 w-full rounded-[8px] border border-bege bg-creme-quente px-4 text-[15px] text-ameixa outline-none focus:border-bordo focus:ring-1 focus:ring-bordo";
 
 type Aparencia = Perfil["aparencia"];
 type Rascunho = Pick<
@@ -224,7 +224,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
         <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start lg:gap-10">
         {/* a carteirinha como vai ficar: cada parte se toca para mudar */}
         <div className="lg:sticky lg:top-24">
-        <div className="relative overflow-hidden rounded-[20px]" style={{ background: cores.fundo, color: cores.texto }}>
+        <div className="relative overflow-hidden rounded-[16px]" style={{ background: cores.fundo, color: cores.texto }}>
           {/* capa: tocar abre as opções dela */}
           <button type="button" onClick={() => setMenuImagem((v) => !v)} aria-expanded={menuImagem} aria-label="capa e foto do perfil"
             className={`block w-full ${r.capaImagem ? "h-24 bg-cover" : "h-10"}`} style={r.capaImagem ? { backgroundImage: `url("${r.capaImagem}")`, backgroundPosition: `center ${r.capaPosY ?? 50}%` } : undefined}>
@@ -233,7 +233,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
             </span>
           </button>
           <div className="flex flex-col items-center px-5 pb-3">
-            <button type="button" onClick={abrirFoto} disabled={imagemOcupada} aria-label={r.foto ? "Trocar foto de perfil" : "Adicionar foto de perfil"} className={`relative size-[92px] rounded-full disabled:opacity-60 ${r.capaImagem ? "-mt-11" : "-mt-3"}`}>
+            <button type="button" onClick={abrirFoto} disabled={imagemOcupada} aria-label={r.foto ? "Trocar foto de perfil" : "Adicionar foto de perfil"} className={`relative size-[92px] rounded-full disabled:opacity-60 ${r.capaImagem ? "-mt-12" : "-mt-3"}`}>
               <span className="grid size-full place-items-center overflow-hidden rounded-full border-4 border-creme bg-papel text-ameixa">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {r.foto ? <img src={r.foto} alt="" className="size-full object-cover object-[50%_30%]" /> : <IconeImagem tipo="pessoa" />}
@@ -241,7 +241,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
               <span className="absolute right-0 bottom-0 grid size-8 place-items-center rounded-full bg-[#FFFCF6] text-[#3C1420] shadow"><IconeImagem tipo="foto" /></span>
             </button>
             {menuImagem ? (
-              <div role="menu" className="mt-2 flex flex-wrap justify-center gap-1.5">
+              <div role="menu" className="mt-2 flex flex-wrap justify-center gap-2">
                 {[
                   [r.foto ? "trocar foto" : "pôr foto", abrirFoto, true],
                   ["ajustar foto", () => setFotoParaAjustar(r.foto), !!r.foto],
@@ -250,7 +250,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                   ["ajustar capa", () => setCapaParaAjustar(r.capaImagem), !!r.capaImagem],
                   ["tirar capa", () => mudar({ capaImagem: null, capaPosY: 50 }), !!r.capaImagem],
                 ].filter((x) => x[2]).map(([nome, fn]) => (
-                  <button key={String(nome)} type="button" role="menuitem" disabled={imagemOcupada} onClick={() => { setMenuImagem(false); (fn as () => void)(); }} className="min-h-9 rounded-pill bg-white/60 px-3.5 text-[12.5px] font-semibold text-[#3b2a2f] disabled:opacity-50">{String(nome)}</button>
+                  <button key={String(nome)} type="button" role="menuitem" disabled={imagemOcupada} onClick={() => { setMenuImagem(false); (fn as () => void)(); }} className="min-h-9 rounded-pill bg-white/60 px-4 text-[12.5px] font-semibold text-[#3b2a2f] disabled:opacity-50">{String(nome)}</button>
                 ))}
               </div>
             ) : null}
@@ -262,10 +262,10 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                 const l = favoritosEscolhidos[k];
                 return l
                   ? <span key={l.id} className="w-[46px]"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>
-                  : <span key={`vazio-${k}`} className="grid h-[69px] w-[46px] place-items-center rounded-[3px] border-[1.5px] border-dashed text-[18px]" style={{ borderColor: `${cores.texto}55`, color: `${cores.texto}88` }}>+</span>;
+                  : <span key={`vazio-${k}`} className="grid h-[69px] w-[46px] place-items-center rounded-[4px] border-[1.5px] border-dashed text-[18px]" style={{ borderColor: `${cores.texto}55`, color: `${cores.texto}88` }}>+</span>;
               })}
             </button>
-            <button type="button" onClick={() => setFolha("citacao")} className="mt-2.5 flex min-h-9 items-center gap-1.5 self-end rounded-pill px-3 text-[12px] font-semibold" style={{ background: `${cores.texto}14` }}>
+            <button type="button" onClick={() => setFolha("citacao")} className="mt-3 flex min-h-9 items-center gap-2 self-end rounded-pill px-3 text-[12px] font-semibold" style={{ background: `${cores.texto}14` }}>
               <span aria-hidden>↻</span> {r.citacaoPerfil ? "citação do verso" : "pôr uma citação"}
             </button>
           </div>
@@ -282,18 +282,18 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
 
         <Bloco titulo="seu @">
           <CampoUsuario valor={r.usuario} nome={r.nome} onChange={(u) => mudar({ usuario: u })} onSituacao={setSituacaoUsuario} />
-          <p className="mt-1.5 text-[12.5px] text-cinza">
+          <p className="mt-2 text-[12.5px] text-cinza">
             {r.usuario !== usuarioAntigo ? <>seu link vai mudar para <b className="text-ameixa">/u/{r.usuario || "…"}</b>, e você passa a entrar com o @ novo.</> : <>seu perfil: <b className="text-ameixa">/u/{r.usuario}</b></>}
           </p>
         </Bloco>
 
         <Bloco id="sec-leitura" titulo="sua leitura">
           <div className="divide-y divide-linha rounded-2xl border border-linha bg-creme-quente px-4">
-            <fieldset className="py-3.5">
+            <fieldset className="py-4">
               <legend className="float-left w-full text-[14px] font-semibold text-ameixa">meta de {new Date().getFullYear()}</legend>
               <div className="clear-both flex flex-wrap gap-2 pt-2">
                 {metas.map((m) => (
-                  <button key={String(m.valor)} type="button" aria-pressed={r.meta === m.valor} onClick={() => { setTextoMeta(""); mudar({ meta: m.valor }); }} className={`h-10 min-w-12 rounded-pill px-3.5 text-[13px] font-semibold ${r.meta === m.valor && !outra ? "bg-bordo text-creme" : "bg-linha/60 text-cinza"}`}>
+                  <button key={String(m.valor)} type="button" aria-pressed={r.meta === m.valor} onClick={() => { setTextoMeta(""); mudar({ meta: m.valor }); }} className={`h-10 min-w-12 rounded-pill px-4 text-[13px] font-semibold ${r.meta === m.valor && !outra ? "bg-bordo text-creme" : "bg-linha/60 text-cinza"}`}>
                     {m.valor ?? "sem meta"}
                   </button>
                 ))}
@@ -304,7 +304,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
                   className="mt-1 h-11 w-full rounded-xl border border-linha bg-creme px-3 text-base text-ameixa" />
               </label>
             </fieldset>
-            <fieldset className="py-3.5">
+            <fieldset className="py-4">
               <legend className="float-left w-full text-[14px] font-semibold text-ameixa">meta de {new Date().getFullYear() + 1}</legend>
               <div className="clear-both flex flex-wrap gap-2 pt-2">
                 <label className="flex-1 text-xs text-cinza">Quantidade de livros<input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} placeholder="ex.: 27" value={textoProximo} onChange={e => { const v = e.target.value.replace(/[^0-9]/g, ""); setTextoProximo(v); mudar({ metaProximoAno: Number(v) > 0 ? Number(v) : null }); }} className="mt-1 block h-11 w-full rounded-xl border border-linha bg-creme px-3 text-base text-ameixa" /></label>
@@ -435,10 +435,10 @@ function CartaVisivel({ r, mudar }: { r: Rascunho; mudar: (d: Partial<Rascunho>)
   if (!ehCarta(carta)) return null;
   const visivel = !!r.cartaLiteraria;
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-[6px] border border-linha px-3.5 py-3">
+    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-[8px] border border-linha px-4 py-3">
       <span className="min-w-0">
         <span className="block text-[14px] font-semibold text-ameixa">Mostrar meu arquétipo literário</span>
-        <span className="mt-0.5 block text-[12px] text-cinza">✧ {nomeDaCarta(carta, tratamento)}, abaixo do seu @. Respostas e pontos nunca aparecem.</span>
+        <span className="mt-1 block text-[12px] text-cinza">✧ {nomeDaCarta(carta, tratamento)}, abaixo do seu @. Respostas e pontos nunca aparecem.</span>
       </span>
       <input
         type="checkbox"
@@ -492,7 +492,7 @@ function Folha({ titulo, destaque, fechar, children }: { titulo: string; destaqu
   }, [fechar]);
   return (
     <div role="dialog" aria-modal="true" aria-label={`${titulo} ${destaque}`} className="fixed inset-0 z-50 flex items-end justify-center bg-[#38252c]/45 sm:items-center" onClick={(e) => { if (e.target === e.currentTarget) fechar(); }}>
-      <div className="flex max-h-[85dvh] w-full max-w-[560px] flex-col rounded-t-[24px] bg-creme-quente px-5 pt-2.5 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[20px]">
+      <div className="flex max-h-[85dvh] w-full max-w-[560px] flex-col rounded-t-[24px] bg-creme-quente px-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[16px]">
         <span aria-hidden className="mx-auto mb-3 block h-1 w-10 rounded-full bg-linha sm:hidden" />
         <p className="text-[18px] font-extrabold text-bordo">{titulo} <i className="font-normal" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{destaque}</i></p>
         <div className="mt-1 min-h-0 flex-1 overflow-y-auto">{children}</div>
@@ -519,7 +519,7 @@ function FolhaFavoritos({ escolhidos, mudar, fechar }: { escolhidos: string[]; m
       {!daEstante.length && !ids.length ? (
         <div className="py-2 text-[13.5px] leading-snug text-ameixa">
           <p className="font-semibold">você ainda não tem livros na estante de favoritos.</p>
-          <p className="mt-1.5 text-cinza">para favoritar, abra a página de um livro e toque no coração ♡ (ou marque o coração quando der a nota na ficha). os favoritos aparecem aqui para você escolher até 4.</p>
+          <p className="mt-2 text-cinza">para favoritar, abra a página de um livro e toque no coração ♡ (ou marque o coração quando der a nota na ficha). os favoritos aparecem aqui para você escolher até 4.</p>
           <Link href="/estantes" className="mt-3 inline-flex min-h-10 items-center rounded-full border border-bordo/40 px-4 text-[13px] font-semibold text-bordo">ir para as estantes</Link>
         </div>
       ) : (
@@ -565,8 +565,8 @@ function FolhaCitacao({ atual, mudar, fechar }: { atual: Rascunho["citacaoPerfil
             return (
               <li key={i}>
                 <button type="button" aria-pressed={on} onClick={() => mudar(on ? null : o)} className="flex w-full items-start gap-3 py-3 text-left">
-                  <span className="min-w-0 flex-1"><span className="line-clamp-3 block text-[14px] text-ameixa">“{o.texto}”</span><span className="mt-0.5 block truncate text-[12px] text-cinza">{o.autor} · {tituloLimpo(o.livro)}</span></span>
-                  <span aria-hidden className={`mt-0.5 grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-transparent"}`}>✓</span>
+                  <span className="min-w-0 flex-1"><span className="line-clamp-3 block text-[14px] text-ameixa">“{o.texto}”</span><span className="mt-1 block truncate text-[12px] text-cinza">{o.autor} · {tituloLimpo(o.livro)}</span></span>
+                  <span aria-hidden className={`mt-1 grid size-6 flex-none place-items-center rounded-full border text-[13px] ${on ? "border-bordo bg-bordo text-creme" : "border-linha text-transparent"}`}>✓</span>
                 </button>
               </li>
             );
@@ -583,10 +583,10 @@ function FolhaCitacao({ atual, mudar, fechar }: { atual: Rascunho["citacaoPerfil
 function FolhaGeneros({ gostos, mudar, fechar }: { gostos: string[]; mudar: (g: string[]) => void; fechar: () => void }) {
   return (
     <Folha titulo="gêneros" destaque="favoritos" fechar={fechar}>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="mt-2 flex flex-wrap gap-2">
         {pilhasDeGostos.flat().map((g) => {
           const on = gostos.includes(g.nome);
-          return <button key={g.nome} type="button" aria-pressed={on} onClick={() => mudar(on ? gostos.filter((x) => x !== g.nome) : [...gostos, g.nome])} className={`min-h-9 rounded-pill px-3.5 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme text-ameixa"}`}>{g.nome}</button>;
+          return <button key={g.nome} type="button" aria-pressed={on} onClick={() => mudar(on ? gostos.filter((x) => x !== g.nome) : [...gostos, g.nome])} className={`min-h-9 rounded-pill px-4 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme text-ameixa"}`}>{g.nome}</button>;
         })}
       </div>
     </Folha>

@@ -36,7 +36,7 @@ const ENCONTROS: [ModoEncontro, string, string][] = [
 function Escolha<T extends string | number | null>({ rotulo, opcoes, valor, aoMudar }: { rotulo: string; opcoes: [T, string, string?][]; valor: T; aoMudar: (v: T) => void }) {
   const dica = opcoes.find(([v]) => v === valor)?.[2];
   return (
-    <div className="py-3.5">
+    <div className="py-4">
       <p className="text-[14px] font-semibold text-ameixa">{rotulo}</p>
       <div role="radiogroup" aria-label={rotulo} className="mt-2 flex gap-1 rounded-pill bg-linha/60 p-1">
         {opcoes.map(([v, nome]) => (
@@ -52,7 +52,7 @@ function Escolha<T extends string | number | null>({ rotulo, opcoes, valor, aoMu
           </button>
         ))}
       </div>
-      {dica ? <p className="mt-1.5 text-[12.5px] text-cinza">{dica}</p> : null}
+      {dica ? <p className="mt-2 text-[12.5px] text-cinza">{dica}</p> : null}
     </div>
   );
 }

@@ -26,7 +26,7 @@ export function SemPaginas({ lidos }: { lidos: LivroSalvo[] }) {
       {aberto ? (
         <ul className="mt-1 divide-y divide-[var(--j-linha)] border-y border-[var(--j-linha)]">
           {faltam.map((l) => (
-            <li key={l.id} className="flex min-h-12 items-center justify-between gap-3 py-1.5">
+            <li key={l.id} className="flex min-h-12 items-center justify-between gap-3 py-2">
               <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold text-[var(--j-texto)]">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[12px] text-[var(--j-sec)]">{l.autor}</span></span>
               <input inputMode="numeric" aria-label={`Páginas de ${tituloLimpo(l.titulo)}`} placeholder="páginas" value={valores[l.id] ?? ""}
                 onChange={(e) => setValores((x) => ({ ...x, [l.id]: e.target.value }))} onBlur={() => guardar(l)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}

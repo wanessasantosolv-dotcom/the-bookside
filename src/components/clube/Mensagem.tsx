@@ -49,7 +49,7 @@ export function trancadosDe(mensagens: Atividade[], eu: string | null | undefine
 }
 
 const chip = (on: boolean) =>
-  `inline-flex min-h-8 items-center gap-1 rounded-pill border px-2.5 text-[12px] ${on ? "border-bordo bg-[color-mix(in_srgb,var(--color-bordo)_10%,var(--color-creme-quente))] text-bordo" : "border-linha text-cinza"}`;
+  `inline-flex min-h-8 items-center gap-1 rounded-pill border px-3 text-[12px] ${on ? "border-bordo bg-[color-mix(in_srgb,var(--color-bordo)_10%,var(--color-creme-quente))] text-bordo" : "border-linha text-cinza"}`;
 
 function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a: Atividade; reacoes: Reacoes; aoMudar: () => void; rompida: boolean; corrido?: boolean; cheguei: number | null; alvo?: AlvoSpoiler | null }) {
   const { membros, eu } = useClube();
@@ -144,19 +144,19 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a:
     ? "my-2 rounded-2xl border-[1.5px] border-bordo px-3 py-3 animate-subir"
     : corrido
       ? "border-t border-linha py-3"
-      : "rounded-[20px] bg-creme-quente p-3.5";
+      : "rounded-[16px] bg-creme-quente p-4";
   return (
-    <li id={`atividade-${a.id}`} className={`flex scroll-mt-24 gap-2.5 ${caixa}`}>
+    <li id={`atividade-${a.id}`} className={`flex scroll-mt-24 gap-3 ${caixa}`}>
       <Avatar pessoa={pessoaDe(a.autor)} tamanho={34} />
       <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-baseline gap-x-1.5 text-[13px]">
+        <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
           <b className="font-semibold text-tinta">{quem(a.autor)}</b>
           <span className="text-[12px] text-cinza">{quando(a.criado_em)}</span>
           {pagina ? <span className="inline-flex items-center gap-1 rounded-lg bg-rosa-fundo/60 px-2 py-1 text-[11px] font-semibold text-bordo"><Cadeado className="size-3"/> spoiler · pág. {pagina}</span> : null}
           {rompida ? <span className="text-[12px] font-semibold text-bordo">acabou de abrir</span> : null}
         </p>
-        <p className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] text-tinta"><TextoComMencoes texto={texto} /></p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <p className="mt-1 text-[14px] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] text-tinta"><TextoComMencoes texto={texto} /></p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           {grupos.map((g) => (
             <button key={g.e} type="button" aria-pressed={minha === g.e} aria-label={`Reagir com ${desenhoDaReacao(g.e)}`} title={g.de.map((r) => quem(r.autor)).join(", ")} onClick={() => reagirCom(g.e)} className={chip(minha === g.e)}>
               <span>{desenhoDaReacao(g.e)}</span>
@@ -171,12 +171,12 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a:
               </svg>
             </button>
           ) : null}
-          <button type="button" onClick={() => respondendo && !respostaA ? setRespondendo(false) : abrirResposta(null)} aria-expanded={respondendo} className="min-h-8 px-1.5 text-[12px] font-semibold text-cinza">
+          <button type="button" onClick={() => respondendo && !respostaA ? setRespondendo(false) : abrirResposta(null)} aria-expanded={respondendo} className="min-h-8 px-2 text-[12px] font-semibold text-cinza">
             responder
           </button>
         </div>
         {abrindo ? (
-          <div className="mt-1.5 grid w-full max-w-full grid-flow-col grid-rows-2 auto-cols-[44px] gap-1 overflow-x-auto rounded-[18px] border border-linha bg-creme p-1">
+          <div className="mt-2 grid w-full max-w-full grid-flow-col grid-rows-2 auto-cols-[44px] gap-1 overflow-x-auto rounded-[16px] border border-linha bg-creme p-1">
             {EMOJIS.map((e) => (
               <button key={e} type="button" onClick={() => reagirCom(e)} aria-label={`Reagir com ${desenhoDaReacao(e)}`} aria-pressed={minha === e} className={`grid size-11 place-items-center rounded-full text-[19px] ${minha === e ? "bg-rosa-fundo" : "hover:bg-creme-quente"}`}>{desenhoDaReacao(e)}</button>
             ))}
@@ -184,7 +184,7 @@ function Mensagem({ a, reacoes, aoMudar, rompida, corrido, cheguei, alvo }: { a:
         ) : null}
         {reacoes.respostas.length ? <button type="button" aria-expanded={mostrarRespostas} onClick={() => setMostrarRespostas(v => !v)} className="mt-1 min-h-9 text-xs font-semibold text-bordo">{mostrarRespostas ? "Ocultar" : "Ver"} {reacoes.respostas.length} {reacoes.respostas.length === 1 ? "resposta" : "respostas"}</button> : null}
         {mostrarRespostas && reacoes.respostas.length ? (
-          <ul className="mt-2 space-y-2 border-l-2 border-linha pl-2.5">
+          <ul className="mt-2 space-y-2 border-l-2 border-linha pl-3">
             {ordenarRespostas(reacoes.respostas).slice(0, limiteRespostas).map(({ c: r, nivel }) => {
               const pai = reacoes.respostas.find(c => c.id === r.resposta_a);
               const curtidas = reacoes.curtidas.filter(c => c.comentario_id === r.id);
@@ -306,7 +306,7 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
   return (
     <div className={className}>
       {abriram ? (
-        <p role="status" className="mt-3 flex items-center gap-2 rounded-2xl bg-bordo px-3.5 py-2.5 text-[13px] font-semibold text-creme">
+        <p role="status" className="mt-3 flex items-center gap-2 rounded-2xl bg-bordo px-4 py-3 text-[13px] font-semibold text-creme">
           <Estrela className="size-3.5 flex-none" /> {abriram === 1 ? "abriu 1 recado pra você" : `abriram ${abriram} recados pra você`}
         </p>
       ) : null}
@@ -317,7 +317,7 @@ export function ListaDeMensagens({ mensagens, meu, className = "", corrido = fal
       {alvo ? <div className="my-2 flex items-center justify-between gap-2 rounded-xl border border-linha px-3 py-2 text-xs"><b className="text-bordo">pág. {alvo.pagina} · {alvo.bloqueado ? "recados guardados" : "mensagens liberadas"}</b><button type="button" onClick={limparAlvo} className="min-h-8 text-bordo underline">ver toda conversa</button></div> : null}
       {alvo && !alvo.bloqueado && !ordenadas.length ? <p className="py-3 text-xs text-cinza">Não há recados visíveis nessa página.</p> : null}
       {comOrdem ? <OrdemConversa porPagina={porPagina} mudar={v => { setPorPagina(v); setLimite(20); }} /> : null}
-      <ul className={corrido ? "mt-2" : "mt-2 space-y-2.5"}>
+      <ul className={corrido ? "mt-2" : "mt-2 space-y-3"}>
         {ordenadas.slice(0, limite).map((a) => (
           <Mensagem
             key={a.id}

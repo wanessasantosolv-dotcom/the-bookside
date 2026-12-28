@@ -201,7 +201,7 @@ export function CamposDoLivro({
             : "✦ completar com a internet"}
         </button>
         {achado ? (
-          <div className="mt-2 flex gap-3 rounded-[6px] border border-linha bg-creme-quente p-3">
+          <div className="mt-2 flex gap-3 rounded-[8px] border border-linha bg-creme-quente p-3">
             <CapaLivro titulo={achado.titulo || dados.titulo} capa={achado.capa ?? undefined} cor={corDoLivro(achado.titulo || dados.titulo)} className="w-[54px] flex-none" />
             <div className="min-w-0 flex-1">
               <p className="text-[12px] text-cinza">É este livro?</p>
@@ -211,10 +211,10 @@ export function CamposDoLivro({
               </p>
               {achado.sinopse ? <p className="mt-1 line-clamp-2 text-[12px] text-cinza">{achado.sinopse}</p> : null}
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={usarAchado} className="h-9 rounded-[6px] bg-bordo px-3 text-[12px] font-semibold text-creme">
+                <button type="button" onClick={usarAchado} className="h-9 rounded-[8px] bg-bordo px-3 text-[12px] font-semibold text-creme">
                   Usar esses dados
                 </button>
-                <button type="button" onClick={() => (setAchado(null), setBusca(null))} className="h-9 rounded-[6px] border border-bege px-3 text-[12px] font-semibold text-ameixa">
+                <button type="button" onClick={() => (setAchado(null), setBusca(null))} className="h-9 rounded-[8px] border border-bege px-3 text-[12px] font-semibold text-ameixa">
                   Não é esse
                 </button>
               </div>
@@ -246,11 +246,11 @@ export function CamposDoLivro({
                 : "procura a edição brasileira e preenche sinopse, páginas e capa."}
         </p>
         {busca?.passos?.length ? (
-          <details className="mt-1.5 text-[11px] text-cinza">
+          <details className="mt-2 text-[11px] text-cinza">
             <summary className="cursor-pointer select-none">
               ver onde procurei
             </summary>
-            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            <ul className="mt-1 list-disc space-y-1 pl-4">
               {busca.passos.map((p) => (
                 <li
                   key={p}
@@ -269,7 +269,7 @@ export function CamposDoLivro({
       {capasAchadas.length ? (
         <div>
           <p className={rotuloCampo}>capas achadas · toque para escolher</p>
-          <ul className="-mx-1 mt-2 flex gap-2.5 overflow-x-auto px-1 pb-1">
+          <ul className="-mx-1 mt-2 flex gap-3 overflow-x-auto px-1 pb-1">
             {capasAchadas.map((u) => (
               <li key={u} className="flex-none">
                 <button
@@ -277,7 +277,7 @@ export function CamposDoLivro({
                   aria-pressed={dados.capa === u}
                   aria-label="usar esta capa"
                   onClick={() => mudar({ capa: u })}
-                  className={`block w-[62px] overflow-hidden rounded-[5px] border-2 ${
+                  className={`block w-[62px] overflow-hidden rounded-[4px] border-2 ${
                     dados.capa === u ? "border-bordo" : "border-transparent"
                   }`}
                 >

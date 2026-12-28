@@ -28,13 +28,13 @@ export function MeuExemplar({
   const tenho = !!livro.possuido || !!livro.emprestado;
   const emp = livro.emprestado;
 
-  const botao = "min-h-9 rounded-full px-3.5 text-[12px] font-semibold";
+  const botao = "min-h-9 rounded-full px-4 text-[12px] font-semibold";
   return (
-    <section aria-label="meu exemplar" className="mt-4 rounded-[20px] border border-linha bg-papel p-4 text-ameixa">
+    <section aria-label="meu exemplar" className="mt-4 rounded-[16px] border border-linha bg-papel p-4 text-ameixa">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-[18px] leading-tight">meu exemplar</h2>
-          <p className="mt-0.5 text-[12px] text-tinta-suave">
+          <p className="mt-1 text-[12px] text-tinta-suave">
             {emp ? `emprestado para ${emp.para} desde ${bonita(emp.em)}` : tenho ? (fora ? "está em meus livros, sem lista de leitura" : "está na sua casa") : fora ? "tem este livro? dá para guardar sem pôr em quero ler" : "você tem este livro?"}
           </p>
         </div>

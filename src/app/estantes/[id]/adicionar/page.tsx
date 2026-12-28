@@ -120,7 +120,7 @@ export default function AdicionarNaListaPage() {
               }
               router.push(`/estantes/${lista.id}?adicionados=${total}`);
             }}
-            className="h-12 rounded-[6px] bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-40"
+            className="h-12 rounded-[8px] bg-bordo px-5 text-[14px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-40"
           >
             {total ? `Adicionar ${total} ${plural} à lista` : "Adicionar à lista"}
           </button>

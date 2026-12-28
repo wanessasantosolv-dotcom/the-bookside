@@ -90,7 +90,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
           </p>
 
           {/* os 4 lugares */}
-          <ol className="mt-5 grid grid-cols-4 gap-2.5 sm:gap-4">
+          <ol className="mt-5 grid grid-cols-4 gap-3 sm:gap-4">
             {Array.from({ length: MAXIMO }, (_, i) => {
               const l = porId.get(escolhidos[i]);
               return (
@@ -130,7 +130,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
           </p>
 
           <label className="mt-6 block">
-            <span className="mb-1.5 block text-[11px] font-semibold tracking-[.12em] text-bordo uppercase">
+            <span className="mb-2 block text-[11px] font-semibold tracking-[.12em] text-bordo uppercase">
               procurar nos favoritos
             </span>
             <span className="flex h-12 items-center gap-2 rounded-[12px] border border-bege bg-creme-quente px-4 focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo lg:rounded-[4px]">
@@ -199,7 +199,7 @@ function Escolha({ inicial }: { inicial: string[] }) {
                       >
                         ✓
                       </span>
-                      <span className="mt-1.5 block truncate text-[12px] font-medium">
+                      <span className="mt-2 block truncate text-[12px] font-medium">
                         {tituloLimpo(l.titulo)}
                       </span>
                       <span className="block truncate text-[11px] text-cinza">

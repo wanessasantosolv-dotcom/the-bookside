@@ -29,9 +29,9 @@ const EMPRESTAR: Passo[] = [
 
 function Passos({ itens, inicio = 1 }: { itens: Passo[]; inicio?: number }) {
   return (
-    <ol className="mt-3 space-y-2.5">
+    <ol className="mt-3 space-y-3">
       {itens.map((p, i) => (
-        <li key={p.titulo} className="flex gap-3.5 rounded-[18px] border border-linha bg-creme-quente p-4">
+        <li key={p.titulo} className="flex gap-4 rounded-[16px] border border-linha bg-creme-quente p-4">
           <span className="font-revista grid size-9 flex-none place-items-center rounded-full bg-bordo text-[17px] text-creme">{i + inicio}</span>
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[15.5px] font-bold text-ameixa">{p.titulo}<span className="text-bordo">{p.icone}</span></p>
@@ -57,7 +57,7 @@ export default function ExemplaresPage() {
   return (
     <AppShell aba="estantes">
       <div className="flex-1 bg-creme">
-        <div className="mx-auto max-w-[560px] px-5 pt-2 pb-14 text-ameixa">
+        <div className="mx-auto max-w-[560px] px-5 pt-2 pb-16 text-ameixa">
           <Voltar padrao="/estantes" rotulo="Estantes" className="inline-flex items-center" />
 
           <div className="mt-3 overflow-hidden rounded-[24px] bg-[linear-gradient(160deg,#D6DCF2,#B7C2EA)] p-5">
@@ -66,12 +66,12 @@ export default function ExemplaresPage() {
             <p className="mt-2 text-[14.5px] leading-snug text-[#3b0716]/80">marque os livros que você tem em casa (físicos ou e-books) e saiba sempre com quem está cada um que você emprestou.</p>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <Link href="/estantes/meus-livros" className="rounded-[18px] border border-linha bg-creme-quente p-4">
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <Link href="/estantes/meus-livros" className="rounded-[16px] border border-linha bg-creme-quente p-4">
               <span className="font-revista block text-[30px] leading-none text-bordo">{tenho}</span>
               <span className="mt-1 block text-[13px] font-semibold">{tenho === 1 ? "livro na sua casa" : "livros na sua casa"} ›</span>
             </Link>
-            <Link href="/estantes/emprestados" className="rounded-[18px] border border-linha bg-creme-quente p-4">
+            <Link href="/estantes/emprestados" className="rounded-[16px] border border-linha bg-creme-quente p-4">
               <span className="font-revista block text-[30px] leading-none text-bordo">{emprestados.length}</span>
               <span className="mt-1 block text-[13px] font-semibold">{emprestados.length === 1 ? "emprestado" : "emprestados"} ›</span>
             </Link>
@@ -79,14 +79,14 @@ export default function ExemplaresPage() {
 
           <h2 className="font-revista mt-8 text-[21px]">como marcar seu exemplar</h2>
           <Passos itens={MARCAR} />
-          <p className="mt-2.5 px-1 text-[13px] text-cinza">os livros marcados aparecem juntos na estante <b className="text-ameixa">meus livros</b>.</p>
+          <p className="mt-3 px-1 text-[13px] text-cinza">os livros marcados aparecem juntos na estante <b className="text-ameixa">meus livros</b>.</p>
 
           <h2 className="font-revista mt-8 text-[21px]">controle dos emprestados</h2>
           <Passos itens={EMPRESTAR} inicio={3} />
-          <p className="mt-2.5 px-1 text-[13px] text-cinza">a estante <b className="text-ameixa">emprestados</b> mostra tudo que está fora de casa, com o nome de quem levou.</p>
+          <p className="mt-3 px-1 text-[13px] text-cinza">a estante <b className="text-ameixa">emprestados</b> mostra tudo que está fora de casa, com o nome de quem levou.</p>
 
           {emprestados.length ? (
-            <section aria-label="seus empréstimos" className="mt-6 rounded-[18px] border border-linha bg-creme-quente p-4">
+            <section aria-label="seus empréstimos" className="mt-6 rounded-[16px] border border-linha bg-creme-quente p-4">
               <p className="text-[13px] font-bold text-bordo">fora de casa agora</p>
               <ul className="mt-2 divide-y divide-linha">
                 {emprestados.slice(0, 6).map((l) => (
@@ -101,7 +101,7 @@ export default function ExemplaresPage() {
             </section>
           ) : null}
 
-          <div className="mt-8 flex flex-col gap-2.5">
+          <div className="mt-8 flex flex-col gap-3">
             <Link href="/estantes" className="flex min-h-12 items-center justify-center rounded-full bg-bordo px-6 text-[15px] font-bold text-creme">marcar meus livros</Link>
             <Link href="/estantes/emprestados" className="flex min-h-12 items-center justify-center rounded-full border border-bordo/40 px-6 text-[15px] font-bold text-bordo">ver emprestados</Link>
           </div>

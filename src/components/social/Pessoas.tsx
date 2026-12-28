@@ -149,7 +149,7 @@ export function BotaoSeguir({
       onClick={alternar}
       disabled={ocupado}
       aria-pressed={sim}
-      className={`flex flex-none items-center rounded-pill ${mini ? "" : "px-4"} font-semibold transition-colors ${largo ? "min-h-[46px] w-full justify-center text-[15px]" : mini ? "h-6 px-2.5 text-[11px]" : "min-h-9 text-xs"} ${
+      className={`flex flex-none items-center rounded-pill ${mini ? "" : "px-4"} font-semibold transition-colors ${largo ? "min-h-[46px] w-full justify-center text-[15px]" : mini ? "h-6 px-3 text-[11px]" : "min-h-9 text-xs"} ${
         sim
           ? `border ${escuro ? "border-white/60 text-white" : "border-linha text-cinza"}`
           : `${escuro ? "bg-white text-bordo" : "bg-bordo text-creme"}`
@@ -231,9 +231,9 @@ export function CartaoAtividade({
     : 0;
 
   return (
-    <article className={editorial ? "rounded-[22px] border border-linha bg-creme-quente p-4 sm:p-5" : "rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:p-5"}>
+    <article className={editorial ? "rounded-[24px] border border-linha bg-creme-quente p-4 sm:p-5" : "rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[4px] lg:border-fio lg:bg-transparent lg:p-5"}>
       {/* quem fez: a fotinha da pessoa, no celular e no computador */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-3">
         <Link href={perfil}>
           <Avatar pessoa={pessoa} tamanho={30} />
         </Link>
@@ -259,7 +259,7 @@ export function CartaoAtividade({
           {quandoFoi(a.criado_em)}
         </span>
       </div>
-      <div className="mt-3 flex gap-3.5 lg:gap-4">
+      <div className="mt-3 flex gap-4 lg:gap-4">
         {ehSolto(a.livro) ? null : <Link
           href={livroHref}
           onClick={() => lembrarLivros([a.livro])}
@@ -268,7 +268,7 @@ export function CartaoAtividade({
           {a.livro.id.startsWith("encontro-") ? (
             <span
               aria-hidden
-              className="flex aspect-[2/3] w-[52px] flex-col items-center justify-center rounded-[5px] border border-linha bg-rosa-fundo text-bordo lg:w-[58px]"
+              className="flex aspect-[2/3] w-[52px] flex-col items-center justify-center rounded-[4px] border border-linha bg-rosa-fundo text-bordo lg:w-[58px]"
             >
               <svg
                 width="22"
@@ -303,26 +303,26 @@ export function CartaoAtividade({
               {autoriaConhecida(a.livro.autor) ? (
                 <Link
                   href={linkDaAutoria(a.livro.autor)}
-                  className="mt-0.5 block text-xs text-cinza hover:text-bordo hover:underline"
+                  className="mt-1 block text-xs text-cinza hover:text-bordo hover:underline"
                 >
                   {a.livro.autor}
                 </Link>
               ) : (
-                <p className="mt-0.5 text-xs text-cinza">{a.livro.autor}</p>
+                <p className="mt-1 text-xs text-cinza">{a.livro.autor}</p>
               )}
             </>
           )}
           {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}
           {a.nota ? (
             <p
-              className="mt-1.5 text-[12px] font-semibold tracking-[1px] text-bordo"
+              className="mt-2 text-[12px] font-semibold tracking-[1px] text-bordo"
               aria-label={`nota ${a.nota} de 5`}
             >
               {estrelas(Number(a.nota))}
             </p>
           ) : null}
           {a.tipo === "progresso" && totalPaginas ? (
-            <div className="mt-2.5 max-w-[320px]">
+            <div className="mt-3 max-w-[320px]">
               <div className="h-1.5 rounded-full bg-rosa-fundo">
                 <i
                   className="block h-full rounded-full bg-progresso"
@@ -433,10 +433,10 @@ function PreviaComentarios({
           ver os {total} comentários
         </button>
       ) : null}
-      <ul className="space-y-2.5">
+      <ul className="space-y-3">
         {lista.map(({ c, pessoa }) => (
           <li key={c.id} className="flex gap-2">
-            <Avatar pessoa={pessoa} tamanho={22} className="mt-0.5" />
+            <Avatar pessoa={pessoa} tamanho={22} className="mt-1" />
             <p className="min-w-0 flex-1 text-[13px] leading-[1.45] break-words text-ameixa">
               <Link
                 href={pessoa?.usuario ? `/u/${pessoa.usuario}` : "#"}
@@ -445,7 +445,7 @@ function PreviaComentarios({
                 {nomeDe(pessoa)}
               </Link>{" "}
               <span className="text-tinta-suave">{c.texto}</span>
-              <span className="ml-1.5 text-[11px] font-semibold tracking-[.08em] whitespace-nowrap text-cinza uppercase">
+              <span className="ml-2 text-[11px] font-semibold tracking-[.08em] whitespace-nowrap text-cinza uppercase">
                 {quandoFoi(c.criado_em)}
               </span>
             </p>

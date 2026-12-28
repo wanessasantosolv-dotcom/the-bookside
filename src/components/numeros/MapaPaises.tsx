@@ -55,7 +55,7 @@ export function MapaPaises({
   if (onSelecionar) return <MapaInterativo paises={lista.map(x=>({...x.pais,qtd:x.qtd}))} selecionado={selecionado ?? undefined} selecionar={p=>onSelecionar(p)} fundo="var(--faixa, var(--color-creme))" destaque="var(--acento, #711427)" />;
   return (
     <div>
-      <div className={semMoldura ? "" : "overflow-hidden rounded-[10px] border border-linha bg-papel"}>
+      <div className={semMoldura ? "" : "overflow-hidden rounded-[12px] border border-linha bg-papel"}>
         {/* Mercator sem a Antártida: proporção de mapa-múndi de verdade, sem achatar */}
         <ComposableMap
           projection="geoMercator"
@@ -104,15 +104,15 @@ export function MapaPaises({
       </div>
       {/* legenda */}
       <div className={`mt-3 flex items-center gap-3 text-[11px] text-cinza ${semMoldura || corDoPais ? "hidden" : ""}`}>
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-2">
           <span
-            className="size-3 rounded-[3px] border border-linha"
+            className="size-3 rounded-[4px] border border-linha"
             style={{ background: "var(--color-bege)", opacity: 0.4 }}
           />
           ainda não leu
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-3 w-16 rounded-[3px]" style={MAPA_GRADIENTE} />
+        <span className="flex items-center gap-2">
+          <span className="h-3 w-16 rounded-[4px]" style={MAPA_GRADIENTE} />
           menos → mais livros
         </span>
       </div>

@@ -41,7 +41,7 @@ export function LoginSocial({ texto = "continuar", permitido = true }: { texto?:
   }
 
   const botao =
-    "flex min-h-12 w-full items-center justify-center gap-2.5 rounded-pill border text-[15px] font-semibold transition-colors disabled:opacity-60";
+    "flex min-h-12 w-full items-center justify-center gap-3 rounded-pill border text-[15px] font-semibold transition-colors disabled:opacity-60";
   return (
     <div className="mt-5">
       <div className="flex items-center gap-3 text-[11px] text-cinza">
@@ -49,7 +49,7 @@ export function LoginSocial({ texto = "continuar", permitido = true }: { texto?:
         ou
         <span className="h-px flex-1 bg-linha" />
       </div>
-      <div className="mt-4 space-y-2.5">
+      <div className="mt-4 space-y-3">
         {ativos.includes("apple") ? (
           <button
             type="button"

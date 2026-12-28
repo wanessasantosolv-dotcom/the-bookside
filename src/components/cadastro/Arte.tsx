@@ -82,7 +82,7 @@ export function ArteLombadas({ quantidade }: { quantidade: number }) {
       {Array.from({ length: quantidade }, (_, i) => (
         <span
           key={i}
-          className="block max-w-[22px] flex-1 rounded-t-[3px]"
+          className="block max-w-[22px] flex-1 rounded-t-[4px]"
           style={{ height: ALTURAS[(i * 3) % ALTURAS.length], background: CORES_LOMBADA[(i * 5 + 2) % CORES_LOMBADA.length] }}
         />
       ))}

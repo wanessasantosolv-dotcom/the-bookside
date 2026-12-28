@@ -28,7 +28,7 @@ import { useCapaDoLivro } from "@/lib/catalogo";
 /** Cores da capa traduzidas para a paleta Bookside, sem mudar a cor do texto. */
 
 function AvataresDoResumo({ pessoas }: { pessoas: (PessoaResumo | null)[] }) {
-  return <span aria-hidden className="flex shrink-0 items-center -space-x-1.5">
+  return <span aria-hidden className="flex shrink-0 items-center -space-x-2">
     {pessoas.slice(0, 3).map((p, i) => <span key={i} className="rounded-full border-2 border-creme-quente bg-creme-quente"><Avatar pessoa={p} tamanho={20} /></span>)}
     {pessoas.length > 3 ? <span className="grid h-6 min-w-6 place-items-center rounded-full border-2 border-creme-quente bg-creme-quente px-1 text-[11px] font-bold text-bordo">+{pessoas.length - 3}</span> : null}
   </span>;
@@ -59,10 +59,10 @@ function Convite({ cor, chamada, destaque, texto, href, botao, segundo }: { cor:
   } as Record<string, { fundo: string; estrela: string; botao: string }>;
   const tom = tons[escuro ? "escuro" : cor];
   return (
-    <div className={`relative flex flex-col gap-2 overflow-hidden rounded-[22px] p-4 font-sans ${tom.fundo}`}>
+    <div className={`relative flex flex-col gap-2 overflow-hidden rounded-[24px] p-4 font-sans ${tom.fundo}`}>
       <p className="relative font-sans text-[20px] font-semibold leading-[1.25]">{chamada} {destaque}</p>
       <p className="relative text-[13px] leading-[1.45] opacity-80">{texto}</p>
-      <div className="relative flex flex-wrap items-center gap-2 pt-1.5">
+      <div className="relative flex flex-wrap items-center gap-2 pt-2">
         <Link href={href} className={`inline-flex min-h-11 items-center rounded-full px-5 text-[13px] font-bold ${tom.botao}`}>{botao}</Link>
         {segundo ? <Link href={segundo.href} className="inline-flex min-h-11 items-center rounded-full border border-current/40 px-5 text-[13px] font-bold">{segundo.nome}</Link> : null}
       </div>
@@ -96,18 +96,18 @@ function FaixaDeLeitura({ corredores, escuro }: { corredores: CorredorResumo[]; 
   const vidro = escuro ? "bg-white/12 backdrop-blur-md" : "bg-white/70";
   if (corredores.length === 2) {
     return (
-      <div className={`grid grid-cols-2 gap-3 rounded-2xl px-3 py-2.5 ${vidro}`}>
+      <div className={`grid grid-cols-2 gap-3 rounded-2xl px-3 py-3 ${vidro}`}>
         {corredores.map((p) => (
           <div key={p.id} className="min-w-0">
             <div className="flex justify-between gap-2 text-[12px]"><span className={`truncate ${escuro ? "opacity-85" : "text-cinza"}`}>{p.nome}</span><b className={escuro ? "" : "text-bordo"}>{p.rotulo}</b></div>
-            <div className={`mt-1.5 h-1.5 rounded-full ${escuro ? "bg-white/20" : "bg-linha"}`}><div className={`h-full rounded-full ${escuro ? "bg-white" : "bg-bordo"}`} style={{ width: `${p.pct ?? 0}%` }} /></div>
+            <div className={`mt-2 h-1.5 rounded-full ${escuro ? "bg-white/20" : "bg-linha"}`}><div className={`h-full rounded-full ${escuro ? "bg-white" : "bg-bordo"}`} style={{ width: `${p.pct ?? 0}%` }} /></div>
           </div>
         ))}
       </div>
     );
   }
   return (
-    <div className={`flex items-center gap-2.5 rounded-2xl px-3 py-2.5 ${vidro}`}>
+    <div className={`flex items-center gap-3 rounded-2xl px-3 py-3 ${vidro}`}>
       <span className="flex flex-none">{corredores.slice(0, 4).map((p, i) => <span key={p.id} className={`rounded-full border-2 ${escuro ? "border-white/80" : "border-creme-quente"}`} style={{ marginLeft: i ? -8 : 0 }}><Avatar pessoa={p.pessoa} tamanho={22} /></span>)}</span>
       <span className={`relative h-1.5 min-w-0 flex-1 rounded-full ${escuro ? "bg-white/20" : "bg-linha"}`} title={corredores.map((p) => `${p.nome}: ${p.rotulo}`).join(" · ")}>
         {corredores.map((p) => p.pct === null ? null : <i key={p.id} className={`absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_0_2px_#fff] ${p.souEu ? "bg-bordo" : escuro ? "bg-white/70" : "bg-cinza/60"}`} style={{ left: `${p.pct}%` }} />)}
@@ -142,16 +142,16 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
     <li className="min-w-0">
       <Link href={`/co-read/${l.id}`} className={`relative flex h-full min-h-[236px] flex-col overflow-hidden rounded-[24px] border transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo ${escuro ? "border-white/10 text-[#fbf3ea]" : "border-linha text-ameixa"}`}>
         <FundoDaCapa livro={l.livro} escuro={escuro} />
-        <div className="relative flex flex-1 gap-3.5 p-4">
+        <div className="relative flex flex-1 gap-4 p-4">
           <CapaAuto livro={l.livro} className={capaGrande} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex min-w-0 items-center gap-1.5">
+            <div className="flex min-w-0 items-center gap-2">
               {outras.length ? <AvataresDoResumo pessoas={outras.map(p => p.pessoa)} /> : null}
               <span className={`min-w-0 truncate text-[12px] font-extrabold ${escuro ? "" : "text-bordo"}`}>{nomes ? `você e ${nomes}` : "aguardando companhia"}</span>
             </div>
-            <p style={SERIFA} className="mt-2.5 line-clamp-3 text-[21px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{titulo}</p>
+            <p style={SERIFA} className="mt-3 line-clamp-3 text-[21px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{titulo}</p>
             <p className={`mt-1 truncate text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{[l.livro.autor, l.prazo ? `até ${dataCurta(l.prazo)}` : ""].filter(Boolean).join(" · ")}</p>
-            <span className={`mt-auto self-start rounded-full px-2.5 py-1 text-[11.5px] font-bold ${recados > 0 ? "bg-bordo [color:var(--color-creme-quente)]" : escuro ? "bg-white/15" : "bg-white/75 text-bordo"}`}>{recados > 0 ? `${recados} ${recados === 1 ? "recado novo" : "recados novos"}` : "abrir leitura ›"}</span>
+            <span className={`mt-auto self-start rounded-full px-3 py-1 text-[11.5px] font-bold ${recados > 0 ? "bg-bordo [color:var(--color-creme-quente)]" : escuro ? "bg-white/15" : "bg-white/75 text-bordo"}`}>{recados > 0 ? `${recados} ${recados === 1 ? "recado novo" : "recados novos"}` : "abrir leitura ›"}</span>
           </div>
         </div>
         <div className="relative px-3 pb-3"><FaixaDeLeitura corredores={leitores} escuro={escuro} /></div>
@@ -176,7 +176,7 @@ function MinhasLeituras() {
     <section aria-label="suas leituras" className="min-w-0">
       <ConvitesDoInicio className="mb-2" horizontal />
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !consulta.dados || !eu ? (
-        <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
+        <div aria-busy className="h-[76px] animate-pulse rounded-[16px] bg-creme-quente" />
       ) : consulta.dados.abertas.length ? (
         <FileiraLeituras quantidade={consulta.dados.abertas.length} label="Suas leituras em andamento">{consulta.dados.abertas.map((l) => <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} />)}</FileiraLeituras>
       ) : (
@@ -215,12 +215,12 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
         </div>
         {atual ? (
           <>
-            <div className="relative flex flex-1 gap-3.5 px-4 pt-3 pb-4">
+            <div className="relative flex flex-1 gap-4 px-4 pt-3 pb-4">
               <CapaAuto livro={atual.livro} className={capaGrande} />
               <div className="flex min-w-0 flex-1 flex-col">
                 <p style={SERIFA} className="line-clamp-3 text-[21px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{tituloLivro}</p>
                 <p className={`mt-1 truncate text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{atual.livro.autor}</p>
-                <span className={`mt-auto self-start rounded-full px-2.5 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/75"}`} style={escuro ? undefined : { color: cor }}>{atual.prazo ? (atual.prazo.slice(0, 10) < diaLocal() ? "o prazo passou" : `até ${dataCurta(atual.prazo)}`) : "lendo agora"}</span>
+                <span className={`mt-auto self-start rounded-full px-3 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/75"}`} style={escuro ? undefined : { color: cor }}>{atual.prazo ? (atual.prazo.slice(0, 10) < diaLocal() ? "o prazo passou" : `até ${dataCurta(atual.prazo)}`) : "lendo agora"}</span>
               </div>
             </div>
             <div className="relative px-3 pb-3">
@@ -229,7 +229,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
           </>
         ) : (
           <div className="relative flex flex-1 flex-col px-4 pt-3 pb-4">
-            <div className="flex flex-1 items-center gap-3.5">
+            <div className="flex flex-1 items-center gap-4">
               {c.sugeridos.length ? (
                 <span aria-hidden className="relative h-[104px] w-[124px] flex-none">
                   {c.sugeridos.slice(0, 3).map((s, i) => (
@@ -244,7 +244,7 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <span className={`inline-block rounded-full px-2.5 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/80"}`} style={escuro ? undefined : { color: cor }}>{sugestoes ? (c.escolha === "votacao" ? "votação aberta" : "sugestões abertas") : "sem livro ainda"}</span>
+                <span className={`inline-block rounded-full px-3 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/80"}`} style={escuro ? undefined : { color: cor }}>{sugestoes ? (c.escolha === "votacao" ? "votação aberta" : "sugestões abertas") : "sem livro ainda"}</span>
                 <p style={SERIFA} className="mt-2 text-[21px] leading-[1.08] font-semibold">{sugestoes ? <>qual vai ser <em className="font-normal" style={escuro ? undefined : { color: cor }}>o próximo?</em></> : <>escolham <em className="font-normal" style={escuro ? undefined : { color: cor }}>o primeiro livro</em></>}</p>
                 {sugestoes ? <p className={`mt-1 text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{sugestoes} {sugestoes === 1 ? "sugestão" : "sugestões"}{c.escolha === "votacao" ? ` · ${c.votaram} de ${n} votaram` : ""}</p> : null}
               </div>
@@ -274,7 +274,7 @@ function Clubes() {
   return (
     <Secao id="clubes" titulo="clubes" link={clubes.length ? { href: "/clubes/novo", nome: "novo clube" } : undefined}>
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : consulta.carregando && !consulta.dados ? (
-        <div aria-busy className="h-[76px] animate-pulse rounded-[18px] bg-creme-quente" />
+        <div aria-busy className="h-[76px] animate-pulse rounded-[16px] bg-creme-quente" />
       ) : clubes.length ? (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">{clubes.map((c) => <Clube key={c.id} c={c} eu={eu} marcas={consulta.dados?.marcas ?? null} pessoas={consulta.dados?.pessoas ?? new Map<string, PessoaResumo>()} />)}</ul>
       ) : (
@@ -293,7 +293,7 @@ function Desafios() {
   const clubes = disponiveis.filter(d => !dados?.participo.has(d.id) && d.clube_id);
   const card = (d: typeof disponiveis[number]) => <li key={d.id}><CartaoDesafio d={d} pessoas={dados?.participantes.filter(p => p.desafio_id === d.id) ?? []} livros={livros} eu={eu} participo={!!dados?.participo.has(d.id)} /></li>;
   return <Secao id="desafios" titulo="desafios" link={{ href: "/desafios/novo", nome: "criar" }}>
-    {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !dados ? <div aria-busy className="h-24 animate-pulse rounded-[20px] bg-creme-quente" /> : <>
+    {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !dados ? <div aria-busy className="h-24 animate-pulse rounded-[16px] bg-creme-quente" /> : <>
       <p className="mb-2 text-[13px] font-semibold leading-tight text-cinza">seus desafios</p>{meus.length ? <ul className="grid gap-2">{meus.map(card)}</ul> : <Convite cor="bordo" chamada="participe de" destaque="desafios" texto="escolha um modelo e chame seus amigos" href="/desafios/novo" botao="criar desafio" segundo={{ href: "/desafios", nome: "ver desafios" }} />}
       {clubes.length ? <><p className="mt-4 mb-2 text-[13px] font-semibold text-cinza">dos seus clubes</p><ul className="grid gap-2">{clubes.map(card)}</ul></> : null}
       <Link href="/desafios" className="flex min-h-11 items-center text-[13px] font-semibold text-bordo">ver todos os desafios e entrar com código ›</Link>

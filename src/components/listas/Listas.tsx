@@ -118,7 +118,7 @@ export function Listas() {
             ) : null}
           </div>
         ) : (
-          <p className="rounded-[18px] border border-linha p-4 text-[14px] text-cinza">{erro ? "não conseguimos carregar as listas agora." : "ainda não há listas públicas por aqui."}</p>
+          <p className="rounded-[16px] border border-linha p-4 text-[14px] text-cinza">{erro ? "não conseguimos carregar as listas agora." : "ainda não há listas públicas por aqui."}</p>
         )}
       </div>
     </AppShell>

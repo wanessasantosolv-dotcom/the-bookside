@@ -125,14 +125,14 @@ function Criador() {
   const Cabeca = ({ titulo, children }: { titulo: string; children?: React.ReactNode }) => (
     <header className="mb-5">
       <h1 className="font-revista text-[30px] leading-[1.05] text-ameixa">{titulo}</h1>
-      {children ? <p className="mt-1.5 text-[14px] leading-relaxed text-tinta-suave">{children}</p> : null}
+      {children ? <p className="mt-2 text-[14px] leading-relaxed text-tinta-suave">{children}</p> : null}
     </header>
   );
 
   return (
     <div data-sem-mais className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start lg:gap-12">
       <div className="min-w-0">
-        <div role="img" aria-label={`Passo ${passo} de ${TOTAL}`} className="mb-6 flex gap-1.5">
+        <div role="img" aria-label={`Passo ${passo} de ${TOTAL}`} className="mb-6 flex gap-2">
           {Array.from({ length: TOTAL }, (_, i) => (
             <span key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < passo ? "var(--color-bordo)" : "var(--color-linha)" }} />
           ))}
@@ -159,7 +159,7 @@ function Criador() {
                   <li key={l.id}>
                     <button type="button" aria-pressed={on} onClick={() => escolher({ id: l.id, titulo: l.titulo, autor: l.autor, capa, paginas: l.paginas })} className="block w-full text-left">
                       <CapaLivro titulo={tituloLimpo(l.titulo)} capa={capa} cor={corDoLivro(l.id)} className={`w-full [&>span:last-child]:text-[11px] ${on ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} />
-                      <span className={`mt-1.5 line-clamp-2 block text-[12px] leading-tight ${on ? "font-bold text-bordo" : "font-semibold text-ameixa"}`}>{tituloLimpo(l.titulo)}</span>
+                      <span className={`mt-2 line-clamp-2 block text-[12px] leading-tight ${on ? "font-bold text-bordo" : "font-semibold text-ameixa"}`}>{tituloLimpo(l.titulo)}</span>
                     </button>
                   </li>
                 );
@@ -175,7 +175,7 @@ function Criador() {
                 <span className="mt-1 block text-[12px] text-cinza">é a referência do progresso de todo mundo. dá para preencher depois.</span>
               </label>
             ) : null}
-            <button type="button" disabled={!livro} onClick={() => setPasso(2)} className={`${botaoPasso} mt-7`}>
+            <button type="button" disabled={!livro} onClick={() => setPasso(2)} className={`${botaoPasso} mt-8`}>
               {livro ? "Continuar" : "Escolha um livro"}
             </button>
           </section>
@@ -203,7 +203,7 @@ function Criador() {
               <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="procurar entre quem você segue" className={`mb-4 ${campo}`} />
             ) : null}
             {sigo.dados?.length ? (
-              <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                 {sigo.dados
                   .filter((p) => !filtro || nomeDe(p).toLowerCase().includes(filtro.toLowerCase()))
                   .map((p) => {
@@ -214,7 +214,7 @@ function Criador() {
                           type="button"
                           aria-pressed={on}
                           onClick={() => setAmigas((a) => (on ? a.filter((x) => x !== p.id) : [...a, p.id]))}
-                          className={`flex w-full flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa ring-1 ring-linha"}`}
+                          className={`flex w-full flex-col items-center gap-2 rounded-2xl px-2 py-4 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa ring-1 ring-linha"}`}
                         >
                           <span className={`block rounded-full ring-2 ${on ? "ring-creme" : "ring-transparent"}`}><Avatar pessoa={p} tamanho={48} /></span>
                           <span className="max-w-full truncate">{nomeDe(p)}</span>
@@ -226,7 +226,7 @@ function Criador() {
             ) : (
               sigo.carregando ? <Carregamento texto="buscando pessoas…"/> : <p className="rounded-2xl bg-creme-quente p-4 text-sm text-tinta-suave">Você ainda não segue ninguém. Sem problema: depois de criar, mande o link do convite.</p>
             )}
-            <button type="button" disabled={publica && amigas.length + 1 > limitePessoas} onClick={() => setPasso(3)} className={`${botaoPasso} mt-7`}>
+            <button type="button" disabled={publica && amigas.length + 1 > limitePessoas} onClick={() => setPasso(3)} className={`${botaoPasso} mt-8`}>
               {publica ? "Continuar" : escolhidas.length ? `Continuar com ${escolhidas.length} ${escolhidas.length === 1 ? "pessoa" : "pessoas"}` : "Continuar sem convidar agora"}
             </button>
           </section>
@@ -241,9 +241,9 @@ function Criador() {
             </label>
             <fieldset>
               <legend className={rotulo}>ritmo</legend>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 {([[false, "ritmo livre", "cada um no seu tempo"], [true, "com prazo", "uma data para terminar"]] as const).map(([v, t, d]) => (
-                  <button key={t} type="button" aria-pressed={comPrazo === v} onClick={() => setComPrazo(v)} className={`rounded-2xl p-3.5 text-left ${comPrazo === v ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa ring-1 ring-linha"}`}>
+                  <button key={t} type="button" aria-pressed={comPrazo === v} onClick={() => setComPrazo(v)} className={`rounded-2xl p-4 text-left ${comPrazo === v ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa ring-1 ring-linha"}`}>
                     <span className="block text-[15px] font-semibold">{t}</span>
                     <span className={`block text-[12px] ${comPrazo === v ? "text-creme/80" : "text-cinza"}`}>{d}</span>
                   </button>

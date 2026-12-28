@@ -22,7 +22,7 @@ function Cabeca({ titulo, children }: { titulo: string; children: React.ReactNod
   return (
     <>
       <h1 className="mt-6 font-revista text-ameixa">{titulo}</h1>
-      <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">{children}</p>
+      <p className="mt-2 text-[14px] leading-relaxed text-cinza">{children}</p>
     </>
   );
 }
@@ -37,7 +37,7 @@ function CapaPronta({ id, nome, foto, aoTocarFoto }: { id: Identidade; nome: str
         <IconeDoClube foto={foto} nome={nome} tamanho={76} />
         {aoTocarFoto ? <Mais pequeno /> : null}
       </Foto>
-      <p className="nome-do-clube mt-2.5 line-clamp-2 min-w-0 text-[20px] leading-tight break-words">{nome}</p>
+      <p className="nome-do-clube mt-3 line-clamp-2 min-w-0 text-[20px] leading-tight break-words">{nome}</p>
     </div>
   );
 }
@@ -115,7 +115,7 @@ function Criar() {
             maxLength={60}
             onChange={(e) => setNome(e.target.value)}
             placeholder="clube das quintas"
-            className="mt-6 block w-full rounded-xl border border-linha bg-creme-quente px-4 py-3.5 text-[18px] outline-none placeholder:text-cinza/70 focus:border-bordo"
+            className="mt-6 block w-full rounded-xl border border-linha bg-creme-quente px-4 py-4 text-[18px] outline-none placeholder:text-cinza/70 focus:border-bordo"
           />
           <button type="submit" disabled={!nome.trim()} className={`${botao} mt-6`}>
             Continuar
@@ -139,7 +139,7 @@ function Criar() {
           </div>
           <h2 className="mt-4 mb-3 text-[14px] font-semibold text-ameixa">o tema</h2>
           <SeletorDeTema valor={ident.tema} escuro={escuro} aoMudar={(tema) => setIdent((atual) => escolherTemaDoClube(atual, tema))} rotulo="Tema do clube" />
-          <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-7`}>
+          <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-8`}>
             Continuar
           </button>
           <input
@@ -177,7 +177,7 @@ function Criar() {
           <div className="mt-5">
             <EscolherJeito valor={jeito} aoMudar={setJeito} />
           </div>
-          <button type="button" onClick={() => setPasso(4)} className={`${botao} mt-7`}>
+          <button type="button" onClick={() => setPasso(4)} className={`${botao} mt-8`}>
             Continuar
           </button>
         </section>
@@ -187,7 +187,7 @@ function Criar() {
           <div className="mt-5">
             <EscolherEncontros valor={encontros} aoMudar={setEncontros} />
           </div>
-          <button type="button" disabled={ocupado} onClick={criar} className={`${botao} mt-7`}>
+          <button type="button" disabled={ocupado} onClick={criar} className={`${botao} mt-8`}>
             {ocupado ? "Criando…" : "Criar clube"}
           </button>
           {erro ? (

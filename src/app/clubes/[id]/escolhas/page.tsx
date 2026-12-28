@@ -19,7 +19,7 @@ export default function EscolhasPage() {
       {fase === "escolher" ? (
         <div id={jeito !== "rodizio" ? "sugerir" : undefined} className="scroll-mt-24"><FaseEscolher /></div>
       ) : (
-        <section className="space-y-3 rounded-[22px] border border-linha bg-creme-quente p-4">
+        <section className="space-y-3 rounded-[24px] border border-linha bg-creme-quente p-4">
           <p className="text-[14px] text-tinta">A leitura atual ainda está em andamento. Guardem ideias para a próxima.</p>
           {jeito === "rodizio" ? <OrdemDoRodizio titulo="a ordem do clube" /> : null}
           <Link href={`/clubes/${clube.id}`} className="inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo">acompanhar leitura atual ›</Link>
@@ -27,7 +27,7 @@ export default function EscolhasPage() {
         </section>
       )}
       {jeito === "rodizio" ? (
-        <section id="minhas-sugestoes" className="scroll-mt-24 space-y-3 rounded-[22px] border border-linha bg-creme-quente p-4">
+        <section id="minhas-sugestoes" className="scroll-mt-24 space-y-3 rounded-[24px] border border-linha bg-creme-quente p-4">
           <h3 className="text-[18px] font-semibold text-ameixa">sugestões por pessoa</h3>
           <p className="text-[13px] text-cinza">A primeira sugestão de cada pessoa tem prioridade na sua vez. As outras continuam na estante.</p>
           <SugestoesPorPessoa />

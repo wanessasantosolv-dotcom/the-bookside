@@ -342,7 +342,7 @@ function Detalhe() {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-5">
           <section
-            className="rounded-3xl p-5 lg:p-7"
+            className="rounded-3xl p-5 lg:p-8"
             style={{ background: pal.fundo, color: pal.texto }}
           >
             <CapaDesafio config={d.config} className="mb-5 grid min-h-[128px] place-items-center p-4 lg:min-h-[180px]">

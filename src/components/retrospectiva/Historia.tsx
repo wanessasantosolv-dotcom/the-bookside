@@ -229,8 +229,8 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
             <button type="button" onClick={() => comecar(false)} className="min-h-12 rounded-full border px-3 text-[14px] font-semibold" style={{ borderColor: pal.texto + "88" }}>sem som</button>
           </footer>
         ) : t ? (
-          <footer className="relative z-10 flex min-w-0 flex-none flex-wrap items-center justify-between gap-x-1.5 gap-y-1">
-            <span className="flex shrink-0 items-center gap-0.5">
+          <footer className="relative z-10 flex min-w-0 flex-none flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <span className="flex shrink-0 items-center gap-1">
               {/* as setas são o caminho de quem usa teclado ou leitor de tela */}
               {telas.length > 1 ? ([-1, 1] as const).map((d) => (
                 <button key={d} type="button" aria-label={d < 0 ? "Tela anterior" : "Próxima tela"} disabled={d < 0 ? indice === 0 : ultima} onClick={() => passar(d)} className={`grid size-11 place-items-center disabled:opacity-30 ${d < 0 ? "-ml-3" : ""}`}>

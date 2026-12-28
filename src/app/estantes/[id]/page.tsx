@@ -269,7 +269,7 @@ export default function EstanteAbertaPage() {
     <AppShell aba={estante.propria ? "listas" : "estantes"} className="casca-estantes">
       <SuaEstante>
       <AvisoRemovido />
-      <div className={`flex flex-1 flex-col ${estante.propria ? "" : "largura-app lg:bg-jornal lg:px-14 lg:pt-10"}`}>
+      <div className={`flex flex-1 flex-col ${estante.propria ? "" : "largura-app lg:bg-jornal lg:px-16 lg:pt-10"}`}>
         {estante.propria ? (
           <CabecaDaLista
             livros={todos.length ? todos : null}
@@ -279,9 +279,9 @@ export default function EstanteAbertaPage() {
             {todos.length ? <TitulosDaLista nome={estante.nome} criador={meuNome || "você"} total={todos.length} /> : <div className="px-6 text-center"><h1 className="font-revista text-[29px] leading-[1.08]">{estante.nome}</h1></div>}
             {adicionados ? <p role="status" className="mt-3 text-[13px] text-oliva">{adicionados === 1 ? "Livro adicionado à sua lista." : "Livros adicionados à sua lista."}</p> : null}
             {editando ? (
-              <button type="button" aria-pressed onClick={() => { setEditando(false); setSaiu(null); }} className="mt-4 min-h-11 rounded-full border border-bordo bg-bordo px-7 text-[14px] font-bold text-creme">pronto</button>
+              <button type="button" aria-pressed onClick={() => { setEditando(false); setSaiu(null); }} className="mt-4 min-h-11 rounded-full border border-bordo bg-bordo px-8 text-[14px] font-bold text-creme">pronto</button>
             ) : (
-              <Link href={`/estantes/${estante.id}/adicionar`} className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-full border border-bordo bg-bordo px-7 text-[14px] font-bold text-creme"><span aria-hidden className="text-[16px] leading-none">+</span> adicionar livro</Link>
+              <Link href={`/estantes/${estante.id}/adicionar`} className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-full border border-bordo bg-bordo px-8 text-[14px] font-bold text-creme"><span aria-hidden className="text-[16px] leading-none">+</span> adicionar livro</Link>
             )}
             {estante.propria.publica && eu ? <div className="[&_p]:justify-center"><QuemSalvou dono={eu} estante={estante.id} /></div> : null}
           </CabecaDaLista>

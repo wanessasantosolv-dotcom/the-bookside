@@ -117,7 +117,7 @@ function ConviteEntrelinhas() {
 function OQueAcharam({ livro }: { livro: Indicacao }) {
   if (!livro.notaApp && !livro.resenhaApp) return null;
   return (
-    <div className="mt-3 rounded-[10px] border border-linha bg-creme px-3.5 py-2.5 text-left lg:border-fio">
+    <div className="mt-3 rounded-[12px] border border-linha bg-creme px-4 py-3 text-left lg:border-fio">
       {livro.notaApp ? (
         <p className="flex flex-wrap items-baseline gap-x-2 text-[12px]">
           <b className="font-display text-[18px] leading-none font-semibold text-bordo">
@@ -137,7 +137,7 @@ function OQueAcharam({ livro }: { livro: Indicacao }) {
         </p>
       ) : null}
       {livro.resenhaApp ? (
-        <p className="mt-1.5 line-clamp-3 text-[13px] leading-[1.5] text-tinta-suave">
+        <p className="mt-2 line-clamp-3 text-[13px] leading-[1.5] text-tinta-suave">
           <b className="font-semibold text-ameixa">{livro.resenhaApp.de}:</b>{" "}
           {livro.resenhaApp.texto}
         </p>
@@ -296,13 +296,13 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
             <div className="min-w-0 lg:col-start-2 lg:row-start-2">
               <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[26px] leading-[1.1] text-bordo sm:text-[34px] lg:text-[24px] lg:leading-[1.2]">{tituloLimpo(livro.titulo)}</Link>
               <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-1 block text-[13px] text-tinta-suave">{livro.autor}</Link>
-              <p className="mt-0.5 text-xs text-cinza">{[tipos[0], livro.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(" · ")}</p>
+              <p className="mt-1 text-xs text-cinza">{[tipos[0], livro.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(" · ")}</p>
             </div>
           </div>
           <div className="mt-4 lg:col-start-2 lg:row-start-3 lg:mt-2"><TextoDoLivro key={livro.id} livro={livro} grande /></div>
           {leram.length ? (
-            <p className="mt-3 flex items-center gap-1.5 text-[12px] text-tinta-suave lg:col-start-2 lg:row-start-4">
-              <span className="flex -space-x-1.5">
+            <p className="mt-3 flex items-center gap-2 text-[12px] text-tinta-suave lg:col-start-2 lg:row-start-4">
+              <span className="flex -space-x-2">
                 {leram.slice(0, 3).map((p) =>
                   p.foto ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -316,7 +316,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
             </p>
           ) : null}
           <div className="contents lg:col-start-2 lg:row-start-5 lg:block"><OQueAcharam livro={livro} /></div>
-          <div className="mt-4 flex items-center gap-2.5 lg:col-start-2 lg:row-start-6 lg:mt-3 lg:gap-2">
+          <div className="mt-4 flex items-center gap-3 lg:col-start-2 lg:row-start-6 lg:mt-3 lg:gap-2">
             <button type="button" onClick={() => responder("quero")} className="min-h-12 flex-1 rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme sm:max-w-[240px] lg:min-h-10 lg:max-w-[168px] lg:text-[14px]">Quero ler</button>
             <button type="button" aria-label="Já li" title="Já li" className={botao} onClick={() => responder("lido")}>{icone("M5 12.5l4.5 4.5L19 7.5")}</button>
             <button type="button" aria-label="Passar para a próxima indicação" title="Próxima" className={botao} onClick={() => responder(null)}>{icone("M5 12h14M13 6l6 6-6 6")}</button>
@@ -341,7 +341,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
               ? "você viu todas desta leva ✦"
               : "não achei indicações novas agora"}
           </p>
-          <p className="mt-1.5 font-accent text-sm italic text-cinza">
+          <p className="mt-2 font-accent text-sm italic text-cinza">
             {fila.length
               ? "os que você passou não voltam. quer mais?"
               : "pode ser a internet ou o limite de buscas do dia. tente outra leva daqui a pouco."}

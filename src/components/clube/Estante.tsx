@@ -68,7 +68,7 @@ export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className
           value={mes}
           max={`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`}
           onChange={(e) => setMes(e.target.value)}
-          className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-2.5 text-[15px]"
+          className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-3 text-[15px]"
         />
       </label>
       <p className="mt-2 text-[12px] text-cinza">Depois, cada pessoa pode abrir o livro e deixar a nota dela.</p>
@@ -140,14 +140,14 @@ export function Lidos() {
                 <button
                   type="button"
                   onClick={() => setAbertoId(l.id)}
-                  className="mt-1.5 flex items-center"
+                  className="mt-2 flex items-center"
                   aria-label={`Ver quem já leu ${tituloLimpo(l.livro.titulo)}`}
                 >
                   {leram.slice(0, 4).map((mb, i) => (
-                    <Avatar key={mb.usuario_id} pessoa={mb.pessoa} tamanho={16} className={`border-2 border-creme ${i ? "-ml-1.5" : ""}`} />
+                    <Avatar key={mb.usuario_id} pessoa={mb.pessoa} tamanho={16} className={`border-2 border-creme ${i ? "-ml-2" : ""}`} />
                   ))}
                   {membros.length - leram.length > 0 ? (
-                    <span className="-ml-1.5 flex size-4 flex-none items-center justify-center rounded-full border-2 border-creme bg-bege text-[7px] font-bold text-cinza">
+                    <span className="-ml-2 flex size-4 flex-none items-center justify-center rounded-full border-2 border-creme bg-bege text-[7px] font-bold text-cinza">
                       +{membros.length - leram.length}
                     </span>
                   ) : null}
@@ -199,7 +199,7 @@ function QuemLeuFolha({ l, membros, eu, fichas, progresso, aoFechar }: {
         role="dialog"
         aria-modal
         aria-label={`Quem já leu ${tituloLimpo(l.livro.titulo)}`}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[80dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[28px] bg-creme-quente text-tinta shadow-[0_-10px_40px_-12px_rgba(43,20,32,.4)]"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[80dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[24px] bg-creme-quente text-tinta shadow-[0_-10px_40px_-12px_rgba(43,20,32,.4)]"
       >
         <button type="button" aria-label="Fechar" onClick={aoFechar} className="mx-auto grid h-7 w-24 flex-none place-items-center pt-2">
           <span className="block h-1 w-10 rounded-full bg-linha" />
@@ -209,7 +209,7 @@ function QuemLeuFolha({ l, membros, eu, fichas, progresso, aoFechar }: {
             <CapaAuto livro={l.livro} className="h-[72px] w-12 flex-none rounded-[4px]" />
             <div className="min-w-0">
               <p className="font-display text-[16px] font-medium text-bordo">{tituloLimpo(l.livro.titulo)}</p>
-              <p className="mt-0.5 text-[12px] text-cinza">{l.livro.autor}</p>
+              <p className="mt-1 text-[12px] text-cinza">{l.livro.autor}</p>
             </div>
           </div>
         </div>
@@ -223,7 +223,7 @@ function QuemLeuFolha({ l, membros, eu, fichas, progresso, aoFechar }: {
           {ordenados.map((mb) => {
             const s = statusDe(mb.usuario_id);
             return (
-              <li key={mb.usuario_id} className="flex items-center gap-3 border-b border-linha py-2.5 last:border-0">
+              <li key={mb.usuario_id} className="flex items-center gap-3 border-b border-linha py-3 last:border-0">
                 <Avatar pessoa={mb.pessoa} tamanho={34} className={s.estado === "nao" ? "opacity-50" : ""} />
                 <div className="min-w-0 flex-1">
                   <p className={`text-[13px] font-semibold ${s.estado === "nao" ? "text-cinza" : "text-tinta"}`}>

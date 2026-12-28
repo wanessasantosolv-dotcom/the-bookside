@@ -54,11 +54,11 @@ export default function DescobrirPage() {
           const [fundoCard, tinta] = TONS[livro.genero ?? ""] ?? TOM_PADRAO;
           const i = lista.indexOf(l);
           const local = (livroDaObra({ titulo: l.titulo, autor: l.autor } as never).capa ?? "").startsWith("/") ? livroDaObra({ titulo: l.titulo, autor: l.autor } as never).capa : undefined;
-          return <article key={tituloLimpo(l.titulo)} style={{ background: fundoCard, animationDelay: `${i * 70}ms` }} className="animate-subir flex flex-col items-center rounded-[22px] p-3.5 text-center shadow-[0_8px_18px_-12px_rgba(56,30,37,.45)]">
-            <div className="rounded-[6px] shadow-[0_10px_18px_-8px_rgba(0,0,0,.45)]"><CapaAuto livro={{ id, titulo: l.titulo, autor: l.autor, capa: local ?? edicao?.capa }} className="w-[72px]" /></div>
+          return <article key={tituloLimpo(l.titulo)} style={{ background: fundoCard, animationDelay: `${i * 70}ms` }} className="animate-subir flex flex-col items-center rounded-[24px] p-4 text-center shadow-[0_8px_18px_-12px_rgba(56,30,37,.45)]">
+            <div className="rounded-[8px] shadow-[0_10px_18px_-8px_rgba(0,0,0,.45)]"><CapaAuto livro={{ id, titulo: l.titulo, autor: l.autor, capa: local ?? edicao?.capa }} className="w-[72px]" /></div>
             <h2 className="!font-revista mt-3 text-[15px] leading-tight" style={{ color: tinta }}>{tituloLimpo(l.titulo)}</h2>
             <p className="mt-1 text-[11px] text-ameixa/80">{l.autor}</p>
-            <p className="mt-1.5 mb-3 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: tinta, color: fundoCard }}>{livro.genero}</p>
+            <p className="mt-2 mb-3 rounded-full px-2 py-1 text-[11px] font-bold" style={{ background: tinta, color: fundoCard }}>{livro.genero}</p>
             <button type="button" disabled={salvo} className="mt-auto min-h-10 w-full rounded-pill px-2 text-[12px] font-bold text-creme disabled:opacity-60" style={{ background: tinta }} onClick={() => guardar({ ...livro, status: "quero" })}>{salvo ? "✓ na estante" : "+ quero ler"}</button>
           </article>;
         })}

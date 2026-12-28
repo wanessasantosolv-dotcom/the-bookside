@@ -113,7 +113,7 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
 /* ───────── pequenos pedaços ───────── */
 function SeletorReacao({ onEscolher, fechar }: { onEscolher: (t: TipoReacao) => void; fechar: () => void }) {
   return (
-    <div role="menu" className="absolute z-30 mt-2 w-[min(220px,65vw)] rounded-[6px] border border-linha bg-papel p-1.5 shadow-[0_12px_30px_-14px_rgba(43,20,32,.4)]">
+    <div role="menu" className="absolute z-30 mt-2 w-[min(220px,65vw)] rounded-[8px] border border-linha bg-papel p-2 shadow-[0_12px_30px_-14px_rgba(43,20,32,.4)]">
       {REACOES.map((r) => (
         <button
           key={r.id}
@@ -123,7 +123,7 @@ function SeletorReacao({ onEscolher, fechar }: { onEscolher: (t: TipoReacao) => 
             onEscolher(r.id);
             fechar();
           }}
-          className="flex w-full items-center gap-2.5 rounded-[4px] px-2.5 py-2 text-left text-[13px] text-ameixa hover:bg-linha/50"
+          className="flex w-full items-center gap-3 rounded-[4px] px-3 py-2 text-left text-[13px] text-ameixa hover:bg-linha/50"
         >
           <IconeReacao tipo={r.id} tamanho={20} />
           {r.nome}
@@ -244,7 +244,7 @@ function ConvitePendente({ l, deQuem, onAceitou, onRecusou }: { l: Coread; deQue
           recusar
         </button>
       </CartaoConvite>
-      <p className="mt-6 flex items-center gap-1.5 text-[13px] text-tinta-suave">
+      <p className="mt-6 flex items-center gap-2 text-[13px] text-tinta-suave">
         {gente.slice(0, 5).map((p) => (
           <Avatar key={p.usuario_id} pessoa={p.pessoa} tamanho={22} />
         ))}
@@ -271,10 +271,10 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
   const convite = useCompartilharConvite(l);
   const prazo = l.prazo ? diasAte(l.prazo) : null;
 
-  const item = "block w-full px-3.5 py-2.5 text-left text-[13px] hover:bg-black/5";
+  const item = "block w-full px-4 py-3 text-left text-[13px] hover:bg-black/5";
   return (<>
-    <header className="inverso relative rounded-[26px] bg-bordo p-4 text-creme">
-      <div className="relative grid grid-cols-[84px_minmax(0,1fr)] gap-3.5">
+    <header className="inverso relative rounded-[24px] bg-bordo p-4 text-creme">
+      <div className="relative grid grid-cols-[84px_minmax(0,1fr)] gap-4">
         <Link href={`/livro/${pessoalId}`} className="relative block">
           <CapaLivro titulo={tituloLimpo(l.livro.titulo)} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className="w-full -rotate-3 shadow-lg [&>span:last-child]:hidden" />
         </Link>
@@ -290,7 +290,7 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
                 </svg>
               </button>
               {menu ? (
-                <div role="menu" className="absolute right-0 z-30 mt-1 w-[230px] overflow-hidden rounded-[6px] border border-linha bg-papel py-1 text-ameixa shadow-[0_12px_30px_-14px_rgba(43,20,32,.4)]">
+                <div role="menu" className="absolute right-0 z-30 mt-1 w-[230px] overflow-hidden rounded-[8px] border border-linha bg-papel py-1 text-ameixa shadow-[0_12px_30px_-14px_rgba(43,20,32,.4)]">
                   {!fechada && l.codigo ? (
                     <>
                       <button role="menuitem" type="button" className={item} onClick={() => (convite.compartilhar(), setMenu(false))}>
@@ -603,7 +603,7 @@ function Conversa({
                     {pai ? <a href={`#recado-${pai.id}`} className="mb-1 block border-l-2 border-bordo pl-2 text-[11px] text-cinza">respondendo a {nome(pai.autor)}</a> : null}
                     <p className="text-[15px] leading-snug break-words whitespace-pre-wrap"><TextoComMencoes texto={r.texto} /></p>
                   </div>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 px-1 text-[11px] text-cinza">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 px-1 text-[11px] text-cinza">
                     
                     <button type="button" disabled={ocupadoReacao} aria-pressed={amei} aria-label={amei ? "descurtir mensagem" : "curtir mensagem"} onClick={() => void alternarReacao(r,"amei")} className={`inline-flex min-h-8 items-center gap-1 px-1 ${amei ? "text-bordo" : ""}`}>{amei ? "♥" : "♡"} {rs.filter(x => x.tipo === "amei").length || ""}</button>
                     {!fechada ? <button type="button" className="min-h-8 hover:text-bordo" onClick={() => { setRespostaA(r); setSpoiler(!!r.pagina || protegida); setPaginaRef(r.pagina ? String(Math.max(r.pagina, minhaPag)) : null); requestAnimationFrame(() => document.getElementById("msg")?.focus()); }}>responder</button> : null}

@@ -18,7 +18,7 @@ export function Madeira({ indice }: { indice: number }) {
   const [, topo, frente, sombra] = MADEIRAS[indice] ?? MADEIRAS[0];
   return <div aria-hidden className="relative">
     <div className="h-[6px]" style={{ background: topo, clipPath: "polygon(4% 0,96% 0,100% 100%,0 100%)" }} />
-    <div className="h-[11px] rounded-b-[2px]" style={{ background: `repeating-linear-gradient(2deg, transparent 0 3px, ${sombra}55 4px, transparent 5px), linear-gradient(${frente},${sombra})`, borderTop: `1px solid ${topo}`, boxShadow: "0 5px 7px -4px #38251b66" }} />
+    <div className="h-[11px] rounded-b-[4px]" style={{ background: `repeating-linear-gradient(2deg, transparent 0 3px, ${sombra}55 4px, transparent 5px), linear-gradient(${frente},${sombra})`, borderTop: `1px solid ${topo}`, boxShadow: "0 5px 7px -4px #38251b66" }} />
   </div>;
 }
 
@@ -26,7 +26,7 @@ export function Madeira({ indice }: { indice: number }) {
 export function BlocoDaEstante<T extends { id: string }>({ b, href, menu, madeira, renderCapa, tituloEmDuasLinhas = false }: { b: { id: string; nome: string; livros: T[]; info?: string }; href: string; menu?: ReactNode; madeira: number; renderCapa: (livro: T, altura: number) => ReactNode; tituloEmDuasLinhas?: boolean }) {
   const capas = b.livros.slice(0, 4);
   return (
-    <li id={b.id} className="group min-w-0 rounded-lg p-2.5 sm:p-4">
+    <li id={b.id} className="group min-w-0 rounded-lg p-3 sm:p-4">
       <div className={`mb-2 flex items-start justify-between gap-1 overflow-hidden ${tituloEmDuasLinhas ? "h-[90px] sm:h-[60px]" : "h-[60px] sm:h-[52px]"}`}>
         <Link href={href} className="min-w-0 flex-1">
           <span className={`block text-[17px] leading-tight font-medium min-[400px]:text-[19px] tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px] ${tituloEmDuasLinhas ? "line-clamp-2" : "truncate"}`}>

@@ -66,7 +66,7 @@ export function LeiturasPublicas() {
       {consulta.carregando && !consulta.dados ? <Carregamento texto="buscando leituras…" /> : consulta.erro ? <button type="button" onClick={consulta.recarregar} className="text-sm text-bordo">Não foi possível carregar. Tentar novamente.</button> : lista.length ? (
         <FileiraLeituras label="Leituras públicas disponíveis" quantidade={expandida ? lista.length : Math.min(4, lista.length)}>
           {(expandida ? lista : lista.slice(0, 4)).map((l) => (
-            <li key={l.id} className="flex min-w-0 items-start gap-3 rounded-[20px] border border-linha bg-creme-quente p-3">
+            <li key={l.id} className="flex min-w-0 items-start gap-3 rounded-[16px] border border-linha bg-creme-quente p-3">
               <CapaAuto livro={l.livro} className="w-[48px] flex-none rounded-[4px] [&>span:last-child]:hidden" />
               <div className="min-w-0 flex-1">
                 {combina(l) ? <p className="text-[11px] font-bold text-bordo">da sua lista quero ler</p> : null}
@@ -81,11 +81,11 @@ export function LeiturasPublicas() {
             </li>
           ))}
         </FileiraLeituras>
-      ) : busca.trim() ? <p className="rounded-[18px] border border-dashed border-linha p-4 text-[13px] text-tinta-suave">nenhuma leitura com esse título ou autor.</p> : (
-        <div className={`flex flex-col gap-2 rounded-[22px] p-4 font-sans ${escuro ? "bg-creme-quente text-tinta" : "bg-[#DFE6F5] text-[#283A67]"}`}>
+      ) : busca.trim() ? <p className="rounded-[16px] border border-dashed border-linha p-4 text-[13px] text-tinta-suave">nenhuma leitura com esse título ou autor.</p> : (
+        <div className={`flex flex-col gap-2 rounded-[24px] p-4 font-sans ${escuro ? "bg-creme-quente text-tinta" : "bg-[#DFE6F5] text-[#283A67]"}`}>
           <p className="text-[20px] font-semibold leading-[1.25]">abra uma leitura pública</p>
           <p className="text-[13px] leading-[1.45] opacity-80">escolha um livro e convide outros leitores da comunidade para ler com você.</p>
-          <div className="pt-1.5"><Link href="/co-read/novo?publica=1" className="inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[13px] font-bold text-creme">abrir leitura</Link></div>
+          <div className="pt-2"><Link href="/co-read/novo?publica=1" className="inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[13px] font-bold text-creme">abrir leitura</Link></div>
         </div>
       )}
       {lista.length > 4 ? <button type="button" onClick={() => setExpandida(!expandida)} className="mt-2 min-h-11 text-[13px] font-bold text-bordo">{expandida ? "ver menos" : "ver todas as leituras"}</button> : null}

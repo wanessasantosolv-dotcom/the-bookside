@@ -157,14 +157,14 @@ export default function KindlePage() {
           <Titulo nivel="tela" className="mt-1">
             trazer do kindle
           </Titulo>
-          <p className="mt-1.5 font-accent text-sm italic text-cinza">
+          <p className="mt-2 font-accent text-sm italic text-cinza">
             os livros e os trechos que você marcou no kindle, direto na sua
             estante ✦
           </p>
 
           {!linhas ? (
             <>
-              <ol className="mt-6 space-y-3 rounded-[12px] border border-linha bg-creme-quente p-5 text-[14px] text-ameixa lg:rounded-[6px]">
+              <ol className="mt-6 space-y-3 rounded-[12px] border border-linha bg-creme-quente p-5 text-[14px] text-ameixa lg:rounded-[8px]">
                 <li>
                   <b className="text-bordo">1.</b> ligue o kindle no computador
                   com o cabo (ele aparece como um pen drive).
@@ -215,13 +215,13 @@ export default function KindlePage() {
               </p>
               <ul className="mt-3 divide-y divide-linha border-y border-linha">
                 {linhas.map((l, i) => (
-                  <li key={`${tituloLimpo(l.k.titulo)}-${i}`} className="py-3.5">
+                  <li key={`${tituloLimpo(l.k.titulo)}-${i}`} className="py-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <p className="font-display text-[17px] leading-tight font-semibold italic text-ameixa lg:font-revista lg:font-normal">
                           {tituloLimpo(l.k.titulo)}
                         </p>
-                        <p className="mt-0.5 text-xs text-cinza">
+                        <p className="mt-1 text-xs text-cinza">
                           {l.k.autor || "autoria desconhecida"} ·{" "}
                           {l.k.trechos.length}{" "}
                           {l.k.trechos.length === 1 ? "trecho" : "trechos"}
@@ -268,7 +268,7 @@ export default function KindlePage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 flex flex-wrap gap-2.5">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   type="button"
                   disabled={!!salvando || !total}

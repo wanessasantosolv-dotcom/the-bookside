@@ -53,16 +53,16 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
         e.preventDefault();
         void publicar();
       }}
-      className="rounded-[26px] border border-linha bg-creme-quente p-2 focus-within:border-bordo"
+      className="rounded-[24px] border border-linha bg-creme-quente p-2 focus-within:border-bordo"
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-3">
         {eus ? <span className="flex-none pl-1"><Avatar pessoa={eus} tamanho={30} /></span> : null}
         <CampoComMencoes participantes={participantes} value={texto} onChange={setTexto} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] sm:text-[14px] leading-relaxed outline-none placeholder:text-cinza focus-visible:outline-none!" />
         <button type="submit" disabled={ocupado || !texto.trim() || faltaPagina} aria-label="Publicar recado" className="grid size-11 flex-none place-items-center self-end rounded-full bg-bordo text-creme disabled:opacity-60">
           <Estrela className="size-4" />
         </button>
       </div>
-      {lendo ? <div className="px-1 pb-0.5"><EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} /></div> : null}
+      {lendo ? <div className="px-1 pb-1"><EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} /></div> : null}
       {erro ? <p role="alert" className="mt-1 text-[13px] text-erro">Não deu para enviar. Tente de novo.</p> : null}
     </form>
   );
@@ -97,7 +97,7 @@ export function Mural({ children }: { children?: ReactNode }) {
           <BlocoDaFase junto marcos={mensagens?.length && marcos && marcos.livro === livroAtual ? marcos.itens : []} aoMarco={escolherMarco} />
           {fase !== "escolher" ? <AtalhoEscolhas /> : null}
         </div>
-        <section id="conversa-leitura" aria-label="recados" className="scroll-mt-24 min-w-0 px-3.5 pt-4 pb-3.5 lg:flex lg:flex-col lg:px-5">
+        <section id="conversa-leitura" aria-label="recados" className="scroll-mt-24 min-w-0 px-4 pt-4 pb-4 lg:flex lg:flex-col lg:px-5">
           <h2 className="font-revista text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
           {mensagens?.length ? (
             <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} livroAtual={livroAtual} aoMarcos={atualizarMarcos} alvo={alvo} limparAlvo={() => setAlvo(null)} />

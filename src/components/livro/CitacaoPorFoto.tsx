@@ -63,7 +63,7 @@ export function CitacaoPorFoto({ aoEscolher }: { aoEscolher: (texto: string) => 
           <ul className="mt-2 max-h-[260px] overflow-y-auto">
             {linhas.map((l, i) => (
               <li key={i}>
-                <button type="button" aria-pressed={marcadas.includes(i)} onClick={() => setMarcadas((m) => (m.includes(i) ? m.filter((x) => x !== i) : [...m, i]))} className={`w-full rounded-lg px-2 py-1.5 text-left text-[13.5px] leading-snug ${marcadas.includes(i) ? "bg-[#F6E3B2] text-[#3b2a2f]" : ""}`}>
+                <button type="button" aria-pressed={marcadas.includes(i)} onClick={() => setMarcadas((m) => (m.includes(i) ? m.filter((x) => x !== i) : [...m, i]))} className={`w-full rounded-lg px-2 py-2 text-left text-[13.5px] leading-snug ${marcadas.includes(i) ? "bg-[#F6E3B2] text-[#3b2a2f]" : ""}`}>
                   {l}
                 </button>
               </li>

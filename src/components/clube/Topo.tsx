@@ -83,12 +83,12 @@ export function TopoDoClube() {
   // o topo grande é só da leitura; nas outras abas ele encolhe para o conteúdo aparecer logo
   const compacto = !abas[0].ativa;
   const canto = "grid size-9 flex-none place-items-center rounded-full text-[20px] leading-none text-bordo";
-  const atalho = "inline-flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-ameixa";
+  const atalho = "inline-flex min-h-9 items-center gap-2 text-[13px] font-semibold text-ameixa";
   return (
     <header>
       {compacto ? (
         <div className="px-4 pt-2 lg:hidden">
-          <div className="flex min-h-[60px] items-center gap-2.5 rounded-[20px] bg-[var(--club-claro,var(--color-rosa-claro))] px-2 py-2 text-ameixa">
+          <div className="flex min-h-[60px] items-center gap-3 rounded-[16px] bg-[var(--club-claro,var(--color-rosa-claro))] px-2 py-2 text-ameixa">
             <Link href="/juntos" aria-label="Voltar para seus clubes" className={canto}><svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg></Link>
             <FotoDoClube tamanho={40} />
             <div className="min-w-0 flex-1">
@@ -109,11 +109,11 @@ export function TopoDoClube() {
           </div>
           <div className="-mt-4 flex flex-col items-center text-center lg:mt-0 lg:min-w-0 lg:flex-1 lg:flex-row lg:gap-4 lg:text-left">
             <FotoDoClube tamanho={72} />
-            <div className="mt-2.5 min-w-0 lg:mt-0">
+            <div className="mt-3 min-w-0 lg:mt-0">
               <h1 className={`nome-do-clube line-clamp-2 leading-[1.2] [overflow-wrap:anywhere] ${clube.nome.length > 28 ? "text-[17px]" : "text-[20px]"}`}>{clube.nome}</h1>
               {clube.descricao?.trim() ? <p className="mt-1 font-revista text-[15px] leading-snug italic opacity-80 [overflow-wrap:anywhere]">{clube.descricao.trim()}</p> : null}
               <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={atalho}>
-                <span aria-hidden className="flex -space-x-1.5">
+                <span aria-hidden className="flex -space-x-2">
                   {emOrdem(membros, eu).slice(0, 3).map((m) => <span key={m.usuario_id} className="rounded-full border border-creme-quente bg-creme"><Avatar pessoa={m.pessoa} tamanho={18} /></span>)}
                 </span>
                 {membros.length} {membros.length === 1 ? "membro" : "membros"}
@@ -134,7 +134,7 @@ export function TopoDoClube() {
       <nav aria-label="Seções do clube" className="mt-1 border-b border-linha px-4 lg:sticky lg:top-0 lg:z-20 lg:bg-creme lg:px-0">
         <div className="flex">
           {abas.map((a) => (
-            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className={`flex min-h-11 min-w-0 flex-1 flex-col items-center justify-end gap-1.5 text-center text-[12px] sm:text-[14px] ${a.ativa ? "font-bold text-ameixa" : "text-cinza"}`}>
+            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className={`flex min-h-11 min-w-0 flex-1 flex-col items-center justify-end gap-2 text-center text-[12px] sm:text-[14px] ${a.ativa ? "font-bold text-ameixa" : "text-cinza"}`}>
               {a.nome}
               <span aria-hidden className={`h-[3px] w-6 rounded-full lg:w-full ${a.ativa ? "bg-bordo" : ""}`} />
             </Link>

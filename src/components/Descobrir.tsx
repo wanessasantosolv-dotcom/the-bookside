@@ -155,7 +155,7 @@ export function Descobrir({
               <p className="mt-2 font-display text-[23px] leading-[1.15] font-semibold italic text-ameixa lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
                 {tituloLimpo(livro.titulo)}
               </p>
-              <p className="eyebrow mt-1.5 !text-[11px] text-cinza">
+              <p className="eyebrow mt-2 !text-[11px] text-cinza">
                 {livro.autor}
                 {livro.ano ? ` · ${livro.ano}` : ""}
                 {livro.paginas ? ` · ${livro.paginas} páginas` : ""}

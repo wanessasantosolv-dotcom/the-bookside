@@ -14,7 +14,7 @@ export const campoDaFicha = "block w-full min-w-0 rounded-xl border border-linha
 
 function Escolha({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={`${on ? "inverso border-rosa-claro bg-rosa-claro font-semibold" : "border-linha bg-creme-quente"} inline-flex min-h-10 items-center justify-center gap-1.5 rounded-pill border px-3.5 text-[13px] text-ameixa`}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={`${on ? "inverso border-rosa-claro bg-rosa-claro font-semibold" : "border-linha bg-creme-quente"} inline-flex min-h-10 items-center justify-center gap-2 rounded-pill border px-4 text-[13px] text-ameixa`}>
       {children}
     </button>
   );
@@ -122,7 +122,7 @@ export function CamposDaFicha({
                 ) : null}
               </div>
               {v.quando === "mes" || v.quando === "ano" ? (
-                <p className="mt-1.5 text-[12px] text-cinza">
+                <p className="mt-2 text-[12px] text-cinza">
                   agora: {v.quando === "mes" ? new Date(`${v.fim.slice(0, 7)}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) : v.fim.slice(0, 4)}
                 </p>
               ) : null}

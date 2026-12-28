@@ -28,7 +28,7 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
   const meus = new Set(livros.map((l) => chaveTitulo(l.titulo)));
 
   return (
-    <section aria-labelledby="d-momento" className="min-w-0 overflow-hidden rounded-xl bg-[#dfe4d2] p-3.5 text-[#354331] sm:p-4">
+    <section aria-labelledby="d-momento" className="min-w-0 overflow-hidden rounded-xl bg-[#dfe4d2] p-4 text-[#354331] sm:p-4">
       <p className="text-[11px] font-semibold text-[#46543d]">Seleção da semana</p>
       <h2 id="d-momento" className="mt-1 font-revista text-[21px] leading-tight text-[#354331] lg:text-[23px]">
         {c.nome}
@@ -38,9 +38,9 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
         {itens.map((l, indice) => {
           const ja = meus.has(chaveTitulo(l.titulo));
           return (
-            <li key={l.id} className="flex w-[88px] shrink-0 snap-start flex-col gap-1.5 sm:w-[100px]">
+            <li key={l.id} className="flex w-[88px] shrink-0 snap-start flex-col gap-2 sm:w-[100px]">
               <Link href={`/livro/${l.id}`} prefetch={false} aria-label={tituloLimpo(l.titulo)} className="group block">
-                <span className="block aspect-[2/3] overflow-hidden rounded-[3px] shadow-[0_8px_16px_-10px_rgba(56,37,44,.5)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
+                <span className="block aspect-[2/3] overflow-hidden rounded-[4px] shadow-[0_8px_16px_-10px_rgba(56,37,44,.5)] transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none">
                   <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} carregarLogo={indice < 3} className="!h-full !w-full" />
                 </span>
               </Link>

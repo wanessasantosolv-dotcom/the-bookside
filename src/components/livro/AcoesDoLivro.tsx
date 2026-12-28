@@ -61,7 +61,7 @@ function Menu({
         <dialog ref={dialogo} aria-label={rotulo}
           onCancel={e => { e.preventDefault(); fechar(); }}
           onClick={e => { if (e.target === e.currentTarget) fechar(); }}
-          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[20px] border border-linha bg-creme-quente p-0 text-ameixa backdrop:bg-black/40">
+          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[16px] border border-linha bg-creme-quente p-0 text-ameixa backdrop:bg-black/40">
           <div className="pb-[max(16px,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between border-b border-linha px-4 py-2">
               <span className="text-sm font-semibold">{rotulo}</span>
@@ -71,7 +71,7 @@ function Menu({
           </div>
         </dialog>
       ) : aberto ? (
-        <div role="menu" className={`absolute top-full z-30 mt-2 min-w-[220px] overflow-hidden rounded-[12px] border border-linha bg-creme-quente py-1.5 shadow-[0_18px_40px_-20px_rgba(43,20,32,.45)] ${alinhar === "direita" ? "right-0" : "left-0"}`}>
+        <div role="menu" className={`absolute top-full z-30 mt-2 min-w-[220px] overflow-hidden rounded-[12px] border border-linha bg-creme-quente py-2 shadow-[0_18px_40px_-20px_rgba(43,20,32,.45)] ${alinhar === "direita" ? "right-0" : "left-0"}`}>
           {children(fechar)}
         </div>
       ) : null}
@@ -191,12 +191,12 @@ export function AcoesDoLivro({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-linha bg-papel p-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-linha bg-papel p-2">
     <div className="flex flex-wrap items-center gap-2">
       {/* o status: o botão principal */}
       <Menu
         rotulo={status ? `status: ${rotuloStatus[status]}. trocar` : "adicionar à estante"}
-        classeBotao="flex min-h-10 items-center gap-1.5 rounded-pill bg-bordo px-3 text-[14px] font-semibold text-creme hover:bg-bordo-suave"
+        classeBotao="flex min-h-10 items-center gap-2 rounded-pill bg-bordo px-3 text-[14px] font-semibold text-creme hover:bg-bordo-suave"
         botao={
           <>
             <Icone d={ICONE.livro} />
@@ -255,7 +255,7 @@ export function AcoesDoLivro({
       >
         {(fechar) => (
           <>
-            <p className="px-4 pt-1.5 pb-1 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">
+            <p className="px-4 pt-2 pb-1 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">
               suas listas
             </p>
             {estantes.length ? (

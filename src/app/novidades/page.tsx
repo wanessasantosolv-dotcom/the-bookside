@@ -43,7 +43,7 @@ function Esqueleto() {
 
 function Convite({ n }: { n: Novidade }) {
   return <li>
-    <Link href={n.href || "/juntos"} className="flex items-center gap-3 rounded-2xl bg-manteiga p-3.5 text-[#3b0716] transition-colors hover:bg-manteiga/80">
+    <Link href={n.href || "/juntos"} className="flex items-center gap-3 rounded-2xl bg-manteiga p-4 text-[#3b0716] transition-colors hover:bg-manteiga/80">
       <span className="relative flex-none"><Avatar pessoa={n.pessoa} tamanho={46}/><span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-bordo text-creme"><Icone tipo="convite" className="size-3.5"/></span></span>
       <span className="min-w-0 flex-1"><span className="block text-[14px] leading-snug"><b>{nomeDe(n.pessoa)}</b> {n.texto}</span><span className="mt-1 block text-[12px] font-semibold">ver convite</span></span>
       <Icone tipo="seta" className="size-4 flex-none"/>
@@ -55,15 +55,15 @@ function Item({ n, nova }: { n: Novidade; nova: boolean }) {
   const tipo = tipoDaNovidade(n);
   const iconeCor = tipo === "curtida" ? "bg-rosa-fundo text-bordo" : tipo === "encontro" ? "bg-manteiga text-[#3b0716]" : "bg-linha text-bordo";
   const conteudo = <>
-    <span className="relative mt-0.5 flex-none"><Avatar pessoa={n.pessoa} tamanho={46}/><span className={`absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full ring-2 ring-creme-quente ${iconeCor}`}><Icone tipo={tipo} className="size-3.5"/></span></span>
+    <span className="relative mt-1 flex-none"><Avatar pessoa={n.pessoa} tamanho={46}/><span className={`absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full ring-2 ring-creme-quente ${iconeCor}`}><Icone tipo={tipo} className="size-3.5"/></span></span>
     <span className="min-w-0 flex-1">
       <span className="block break-words text-[14px] leading-snug text-tinta sm:text-[15px]"><b className="font-semibold">{nomeDe(n.pessoa)}</b> {n.texto}</span>
-      {n.citacao ? <span className="mt-1.5 block line-clamp-2 border-l-2 border-linha pl-2 text-[13px] leading-relaxed text-cinza">{n.citacao}</span> : null}
-      <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-cinza"><span>{quandoFoi(n.quando)}</span><span aria-hidden>·</span><span>{rotulos[tipo]}{categoriaDaNovidade(n) === "juntos" && tipo !== "convite" && tipo !== "encontro" ? " em juntos" : ""}</span></span>
+      {n.citacao ? <span className="mt-2 block line-clamp-2 border-l-2 border-linha pl-2 text-[13px] leading-relaxed text-cinza">{n.citacao}</span> : null}
+      <span className="mt-2 flex flex-wrap items-center gap-x-2 text-[12px] text-cinza"><span>{quandoFoi(n.quando)}</span><span aria-hidden>·</span><span>{rotulos[tipo]}{categoriaDaNovidade(n) === "juntos" && tipo !== "convite" && tipo !== "encontro" ? " em juntos" : ""}</span></span>
     </span>
     <span className="flex flex-none flex-col items-end gap-2 pt-1">{nova ? <span className="size-2 rounded-full bg-bordo" aria-label="nova"/> : null}{n.href ? <Icone tipo="seta" className="size-4 text-cinza"/> : null}</span>
   </>;
-  const classe = `flex min-w-0 items-start gap-3 px-3.5 py-4 sm:px-5 ${nova ? "bg-rosa-fundo/40" : ""}`;
+  const classe = `flex min-w-0 items-start gap-3 px-4 py-4 sm:px-5 ${nova ? "bg-rosa-fundo/40" : ""}`;
   return <li className="border-b border-linha last:border-b-0">
     {n.href ? <Link href={n.href} className={classe + " transition-colors hover:bg-rosa-fundo/60"}>{conteudo}</Link> : <div className={classe}>{conteudo}</div>}
   </li>;
@@ -111,8 +111,8 @@ function Lista() {
       <p className="text-[14px] text-cinza" aria-live="polite">{novas ? <><b className="font-semibold text-bordo">{novas} {novas === 1 ? "nova" : "novas"}</b> desde a última visita</> : "você está em dia"}</p>
       <button type="button" aria-label="Atualizar novidades" title="Atualizar novidades" onClick={lista.recarregar} disabled={lista.carregando} className="grid size-10 flex-none place-items-center rounded-full border border-linha bg-creme-quente text-bordo disabled:opacity-50"><Icone tipo="atualizar" className={`size-[18px] ${lista.carregando ? "motion-safe:animate-spin" : ""}`}/></button>
     </div>
-    <div role="group" aria-label="Filtrar novidades" className="mt-4 flex flex-wrap gap-1.5">
-      {filtros.map(f => <button key={f.id} type="button" aria-pressed={filtro === f.id} onClick={() => {setFiltro(f.id); setLimite(30);}} className={`min-h-10 rounded-full border px-3.5 text-[13px] font-semibold transition-colors sm:px-5 ${filtro === f.id ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-cinza hover:text-bordo"}`}>{f.nome}</button>)}
+    <div role="group" aria-label="Filtrar novidades" className="mt-4 flex flex-wrap gap-2">
+      {filtros.map(f => <button key={f.id} type="button" aria-pressed={filtro === f.id} onClick={() => {setFiltro(f.id); setLimite(30);}} className={`min-h-10 rounded-full border px-4 text-[13px] font-semibold transition-colors sm:px-5 ${filtro === f.id ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-cinza hover:text-bordo"}`}>{f.nome}</button>)}
     </div>
     {lista.erro ? <p role="alert" className="mt-3 text-sm text-bordo">Não deu para atualizar. Os últimos avisos continuam aqui.</p> : null}
     {convites.length ? <section className="mt-6"><Titulo>convites pendentes</Titulo><ul className="mt-2 space-y-2">{convites.map(n => <Convite key={n.id} n={n}/>)}</ul></section> : null}

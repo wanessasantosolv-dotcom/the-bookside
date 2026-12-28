@@ -26,7 +26,7 @@ export function TrechosMarcados({
               “{t.texto}”
             </p>
             {t.em ? (
-              <p className="mt-1.5 text-[11px] font-semibold tracking-[.1em] text-cinza uppercase">
+              <p className="mt-2 text-[11px] font-semibold tracking-[.1em] text-cinza uppercase">
                 marcado em{" "}
                 {new Date(t.em).toLocaleDateString("pt-BR", {
                   day: "numeric",

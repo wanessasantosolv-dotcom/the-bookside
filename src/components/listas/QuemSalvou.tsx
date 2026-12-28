@@ -24,11 +24,11 @@ export function QuemSalvou({ dono, estante, versao = 0 }: { dono: string; estant
   const resto = d.amigos - Math.min(2, nomes.length);
   const quem = nomes.slice(0, 2).join(resto > 0 ? ", " : " e ") + (resto > 0 ? ` e mais ${resto}` : "");
   return (
-    <div className="mt-1.5 text-[12px] text-cinza">
+    <div className="mt-2 text-[12px] text-cinza">
       {d.total ? <p>{`${d.total} ${d.total === 1 ? "pessoa salvou" : "pessoas salvaram"}`}</p> : null}
       {d.pessoas.length ? (
-        <p className="mt-1 flex items-center justify-center gap-1.5">
-          <span className="flex -space-x-1.5">
+        <p className="mt-1 flex items-center justify-center gap-2">
+          <span className="flex -space-x-2">
             {d.pessoas.map((p) => <Link key={p.id} href={p.usuario ? `/u/${p.usuario}` : "/pessoas"} aria-label={nomeDe(p)} className="rounded-full border border-creme"><Avatar pessoa={p} tamanho={20} /></Link>)}
           </span>
           <span>{quem}, que você segue, {d.amigos === 1 ? "salvou" : "salvaram"}</span>

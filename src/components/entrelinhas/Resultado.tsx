@@ -105,10 +105,10 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
         <span aria-hidden className="w-10" />
       </header>
       <div className="mx-auto w-full max-w-[860px] px-5 pb-[max(28px,env(safe-area-inset-bottom))] sm:px-8">
-        <section className={`relative mx-auto grid items-center gap-4 rounded-[22px] ${!aberta || revelar ? "max-w-[560px] justify-items-center" : "sm:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] sm:gap-8 sm:bg-[var(--fundo-carta)] sm:p-7"}`}
+        <section className={`relative mx-auto grid items-center gap-4 rounded-[24px] ${!aberta || revelar ? "max-w-[560px] justify-items-center" : "sm:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] sm:gap-8 sm:bg-[var(--fundo-carta)] sm:p-8"}`}
           style={{ "--fundo-carta": `color-mix(in srgb, ${DESENHOS[carta].g} ${Math.round(tomDoFundo(carta) * 40)}%, var(--color-creme))` } as CSSProperties}>
           {!aberta ? <h1 aria-live="polite" className="grid min-h-[62px] place-items-center text-center text-[26px] leading-tight font-medium">{fase === "embaralhando" ? "embaralhando…" : "a sua carta está no topo"}</h1> : null}
-          <div className={`flex w-full min-w-0 flex-col items-center rounded-[18px] py-3 ${aberta && !revelar ? "bg-[var(--fundo-carta)] sm:bg-transparent" : ""}`}>
+          <div className={`flex w-full min-w-0 flex-col items-center rounded-[16px] py-3 ${aberta && !revelar ? "bg-[var(--fundo-carta)] sm:bg-transparent" : ""}`}>
             <Baralho carta={carta} forma={forma} revelar={revelar} aoMudar={(f) => {
               setFase(f);
               if (f === "aberta") espera.current = setTimeout(() => aoAbrir?.(), movimentoReduzido() ? 0 : 1500);
@@ -137,19 +137,19 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
             </div>
           ) : (
             <>
-              {confirmar ? <div className="mt-5 rounded-[18px] border border-linha p-4">
+              {confirmar ? <div className="mt-5 rounded-[16px] border border-linha p-4">
                 <p className="text-[14px]">Seu perfil mostra <b>{ehCarta(noPerfil?.carta) ? nomeDaCarta(noPerfil.carta, forma) : "outra carta"}</b>. Trocar por {nome}?</p>
-                <div className="mt-3 grid grid-cols-2 gap-2.5"><Botao onClick={guardar}>trocar</Botao><Botao variante="contorno" onClick={() => setConfirmar(false)}>manter</Botao></div>
-              </div> : <div className="mx-auto mt-4 grid max-w-[440px] grid-cols-2 gap-2.5">
-                {jaGuardada ? <BotaoLink href="/perfil" variante="contorno">✓ no perfil</BotaoLink> : <Botao disabled={revelar} onClick={guardar} className="!px-3"><Icone d="M6 3h12v18l-6-4-6 4z" /><span className="ml-1.5">guardar</span></Botao>}
-                <Botao variante="contorno" disabled={revelar} onClick={() => setCompartilhando(true)} className="!px-3"><Icone d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" /><span className="ml-1.5">compartilhar</span></Botao>
+                <div className="mt-3 grid grid-cols-2 gap-3"><Botao onClick={guardar}>trocar</Botao><Botao variante="contorno" onClick={() => setConfirmar(false)}>manter</Botao></div>
+              </div> : <div className="mx-auto mt-4 grid max-w-[440px] grid-cols-2 gap-3">
+                {jaGuardada ? <BotaoLink href="/perfil" variante="contorno">✓ no perfil</BotaoLink> : <Botao disabled={revelar} onClick={guardar} className="!px-3"><Icone d="M6 3h12v18l-6-4-6 4z" /><span className="ml-2">guardar</span></Botao>}
+                <Botao variante="contorno" disabled={revelar} onClick={() => setCompartilhando(true)} className="!px-3"><Icone d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" /><span className="ml-2">compartilhar</span></Botao>
               </div>}
 
-              <div className="mt-9"><Recomendacoes key={carta} carta={carta} extra={
-                <div className="flex h-full flex-col rounded-[14px] p-4" style={{ background: `color-mix(in srgb, ${DESENHOS[carta].g} 30%, var(--color-creme))` }}>
+              <div className="mt-10"><Recomendacoes key={carta} carta={carta} extra={
+                <div className="flex h-full flex-col rounded-[16px] p-4" style={{ background: `color-mix(in srgb, ${DESENHOS[carta].g} 30%, var(--color-creme))` }}>
                   <p className="text-[12px] font-semibold text-bordo">desafio da carta</p>
                   <p className="mt-1 font-revista text-[19px] leading-tight font-semibold">{d.titulo}</p>
-                  <p className="mt-1.5 text-[13px] leading-snug text-ameixa/80">{d.texto}</p>
+                  <p className="mt-2 text-[13px] leading-snug text-ameixa/80">{d.texto}</p>
                   <div className="mt-auto pt-3">
                     {meusDaCarta?.[`carta-${carta}`] ? <Link href={`/desafios/${meusDaCarta[`carta-${carta}`]}`} className="text-[13px] font-semibold text-bordo">ver desafio ›</Link> : eu ? (
                       erroDesafio ? <button type="button" className="min-h-9 text-[13px] font-semibold text-bordo" onClick={() => { setErroDesafio(false); setTentativa((x) => x + 1); }}>tentar de novo</button> :
@@ -160,16 +160,16 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
               } /></div>
               {aviso ? <p role="status" className="mt-2 text-[13px] text-cinza">{aviso}</p> : null}
 
-              <section aria-labelledby="t-baralho" className="mt-9">
+              <section aria-labelledby="t-baralho" className="mt-10">
                 <Titulo id="t-baralho">no seu baralho</Titulo>
                 {afinidade && afinidade !== carta ? <p className="mt-1 text-[14px] text-cinza">Em você, também vive um pouco de <b className="font-semibold text-ameixa">{nomeDaCarta(afinidade, forma)}</b>.</p> : null}
                 <ul className="mt-4 grid grid-cols-2 gap-3">
                   {([["sua dupla", dupla], ["seu oposto", OPOSTA[carta]]] as const).map(([rotulo, k]) => (
                     <li key={rotulo}>
-                      <Link href={`/nas-entrelinhas?carta=${k}${forma ? `&forma=${forma}` : ""}`} className="relative z-10 flex touch-manipulation flex-col items-center gap-2 rounded-[14px] border border-linha p-3 text-center">
+                      <Link href={`/nas-entrelinhas?carta=${k}${forma ? `&forma=${forma}` : ""}`} className="relative z-10 flex touch-manipulation flex-col items-center gap-2 rounded-[16px] border border-linha p-3 text-center">
                         <ArteCarta carta={k} forma={forma} largura={96} decorativa />
                         <span className="text-[12px] text-cinza">{rotulo}</span>
-                        <span className="-mt-1.5 text-[14px] leading-tight font-semibold">{nomeDaCarta(k, forma)}</span>
+                        <span className="-mt-2 text-[14px] leading-tight font-semibold">{nomeDaCarta(k, forma)}</span>
                       </Link>
                     </li>
                   ))}

@@ -47,7 +47,7 @@ export const COR_STATUS: Record<StatusLivro, string> = {
   tenho: "#8A5A3C",
 };
 export function PontoStatus({ l }: { l: LivroSalvo }) {
-  return <span aria-hidden className="mr-1.5 inline-block size-[7px] rounded-full align-middle" style={{ background: l.soNaLista ? "var(--color-bege)" : COR_STATUS[statusDe(l)] }} />;
+  return <span aria-hidden className="mr-2 inline-block size-[7px] rounded-full align-middle" style={{ background: l.soNaLista ? "var(--color-bege)" : COR_STATUS[statusDe(l)] }} />;
 }
 
 export const OPCOES_ORDEM: { id: Ordem; nome: string }[] = [
@@ -147,7 +147,7 @@ export function CapaDoLivro({
   return (
     <span
       style={{ height: altura, width: altura * 2 / 3, background: pronta ? "transparent" : corDoLivro(livro.id) }}
-      className={`relative inline-flex aspect-[2/3] w-auto min-w-0 max-w-full flex-none flex-col justify-between overflow-hidden rounded-[2px] text-left text-[#fffefa] shadow-[2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
+      className={`relative inline-flex aspect-[2/3] w-auto min-w-0 max-w-full flex-none flex-col justify-between overflow-hidden rounded-[4px] text-left text-[#fffefa] shadow-[2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
     >
       <span className={`absolute inset-0 flex flex-col justify-between ${altura < 100 ? "p-1" : "p-2"} ${pronta ? "invisible" : ""}`}>
         {/* capinha pequena: só o título, inteiro, sem o autor disputando o espaço */}
@@ -185,13 +185,13 @@ function Detalhes({ l }: { l: LivroSalvo }) {
   return (
     <>
       <span className="block line-clamp-2 text-[13px] leading-tight font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
-      <span className="mt-0.5 block truncate text-[11px] text-cinza">{l.autor}</span>
-      <span className="mt-1.5 flex items-center gap-2 text-[11px] text-tinta-suave">
+      <span className="mt-1 block truncate text-[11px] text-cinza">{l.autor}</span>
+      <span className="mt-2 flex items-center gap-2 text-[11px] text-tinta-suave">
         <span>{l.soNaLista ? "só na lista" : NOME_STATUS[statusDe(l)]}</span>
         {l.nota ? <span className="text-bordo" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</span> : null}
       </span>
       {statusDe(l) === "lendo" && p !== null ? (
-        <span className="mt-1.5 flex items-center gap-2 text-[11px] text-cinza">
+        <span className="mt-2 flex items-center gap-2 text-[11px] text-cinza">
           <span className="h-[3px] flex-1 rounded-full bg-linha">
             <span className="block h-full rounded-full bg-progresso" style={{ width: `${Math.round(p * 100)}%` }} />
           </span>
@@ -227,7 +227,7 @@ export function Lombada({ livro, altura }: { livro: LivroSalvo; altura: number }
   return (
     <span
       style={{ height: h, width: w, background: fundo, color: tinta }}
-      className="relative flex flex-none flex-col items-center overflow-hidden rounded-[2px] shadow-[inset_-3px_0_5px_rgba(0,0,0,.2),inset_2px_0_0_rgba(255,255,255,.14),1px_2px_4px_-1px_rgba(59,37,27,.35)] transition-colors duration-500"
+      className="relative flex flex-none flex-col items-center overflow-hidden rounded-[4px] shadow-[inset_-3px_0_5px_rgba(0,0,0,.2),inset_2px_0_0_rgba(255,255,255,.14),1px_2px_4px_-1px_rgba(59,37,27,.35)] transition-colors duration-500"
     >
       {livro.capa ? (
         <>
@@ -289,7 +289,7 @@ export function LivroNaPrateleira({
         {...segurar(livro)}
         href={href ?? `/livro/${livro.id}`}
         aria-label={`${tituloLimpo(livro.titulo)}, de ${livro.autor} · ${NOME_STATUS[statusDe(livro)]}${livro.nota ? ` · nota ${livro.nota}` : ""}`}
-        className={`block origin-bottom rounded-[2px] transition-[transform,filter] duration-300 ease-out group-hover:-translate-y-2 group-hover:drop-shadow-[0_10px_10px_rgba(59,37,27,.25)] focus-visible:-translate-y-2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 ${
+        className={`block origin-bottom rounded-[4px] transition-[transform,filter] duration-300 ease-out group-hover:-translate-y-2 group-hover:drop-shadow-[0_10px_10px_rgba(59,37,27,.25)] focus-visible:-translate-y-2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 ${
           face === "lombadas" ? "" : "group-hover:rotate-[-1.5deg]"
         }`}
       >
@@ -301,7 +301,7 @@ export function LivroNaPrateleira({
               aria-hidden
               className="pointer-events-none absolute bottom-0 left-0 origin-left opacity-0 transition-[transform,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] [transform:rotateY(88deg)] group-hover:opacity-100 group-hover:[transform:rotateY(0deg)] group-focus-within:opacity-100 group-focus-within:[transform:rotateY(0deg)] motion-reduce:transition-none"
             >
-              <span className="block overflow-hidden rounded-[2px] shadow-[6px_10px_22px_-8px_rgba(43,20,32,.55)]" style={{ width: larguraCapa, height: altura }}>
+              <span className="block overflow-hidden rounded-[4px] shadow-[6px_10px_22px_-8px_rgba(43,20,32,.55)]" style={{ width: larguraCapa, height: altura }}>
                 <CapaDoLivro livro={livro} altura={altura} className="!max-w-none !min-w-full !object-cover !shadow-none" />
               </span>
             </span>
@@ -312,7 +312,7 @@ export function LivroNaPrateleira({
       </Link>
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 hidden w-[190px] rounded-[8px] border border-linha bg-papel px-3 py-2.5 shadow-[0_8px_24px_-12px_rgba(43,20,32,.35)] group-focus-within:block lg:group-hover:block"
+        className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 hidden w-[190px] rounded-[8px] border border-linha bg-papel px-3 py-3 shadow-[0_8px_24px_-12px_rgba(43,20,32,.35)] group-focus-within:block lg:group-hover:block"
       >
         <Detalhes l={livro} />
       </span>
@@ -394,7 +394,7 @@ export function FilaDaPrateleira({
             <Link
               href={link}
               style={{ height: altura * 0.7 }}
-              className="flex w-[72px] flex-col items-center justify-center rounded-[2px] border border-dashed border-bege text-center text-bordo hover:bg-bordo/5"
+              className="flex w-[72px] flex-col items-center justify-center rounded-[4px] border border-dashed border-bege text-center text-bordo hover:bg-bordo/5"
             >
               <span className="font-display text-xl">+{resto}</span>
               <span className="text-[11px]">ver todos</span>
@@ -425,14 +425,14 @@ export function LinhaDaEstante({ linha, destaque, face = "capas" }: { linha: Lin
           {linha.nome}
         </Link>
       </h2>
-      <p className="mt-1.5 text-[13px] text-tinta-suave">{plural(linha.livros.length, "livro", "livros")}</p>
+      <p className="mt-2 text-[13px] text-tinta-suave">{plural(linha.livros.length, "livro", "livros")}</p>
       {linha.descricao ? <p className="mt-2 max-w-[24ch] text-[13px] text-cinza">{linha.descricao}</p> : null}
     </div>
   );
   return (
     <section
       aria-label={linha.nome}
-      className="grid gap-x-6 gap-y-3 border-b border-linha py-7 lg:grid-cols-[minmax(150px,200px)_minmax(0,1fr)_minmax(150px,190px)] lg:items-end lg:border-fio"
+      className="grid gap-x-6 gap-y-3 border-b border-linha py-8 lg:grid-cols-[minmax(150px,200px)_minmax(0,1fr)_minmax(150px,190px)] lg:items-end lg:border-fio"
     >
       <div className="flex items-start justify-between gap-3 lg:block lg:self-center">
         {titulo}
@@ -514,7 +514,7 @@ export function MenuDeAcoes({
         aria-expanded={aberto}
         aria-label={rotulo}
         onClick={() => setAberto((v) => !v)}
-        className="flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold text-cinza hover:bg-bordo/5 hover:text-bordo"
+        className="flex h-9 items-center gap-2 rounded-full px-3 text-[12px] font-semibold text-cinza hover:bg-bordo/5 hover:text-bordo"
       >
         <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="currentColor" className="flex-none">
           <circle cx="5" cy="12" r="1.9" />
@@ -524,11 +524,11 @@ export function MenuDeAcoes({
         {semTexto ? null : <span className="hidden lg:inline">gerenciar</span>}
       </button>
       {aberto ? (
-        <ul ref={lista} role="menu" style={ajuste.x ? { transform: `translateX(${ajuste.x}px)` } : undefined} className={`absolute ${ajuste.acima ? "bottom-full mb-1" : "top-full mt-1"} right-0 z-30 min-w-[200px] max-w-[calc(100vw-16px)] rounded-[8px] border border-linha bg-papel py-1.5 shadow-[0_10px_28px_-14px_rgba(43,20,32,.4)] ${semTexto ? "" : "lg:right-auto lg:left-0"}`}>
+        <ul ref={lista} role="menu" style={ajuste.x ? { transform: `translateX(${ajuste.x}px)` } : undefined} className={`absolute ${ajuste.acima ? "bottom-full mb-1" : "top-full mt-1"} right-0 z-30 min-w-[200px] max-w-[calc(100vw-16px)] rounded-[8px] border border-linha bg-papel py-2 shadow-[0_10px_28px_-14px_rgba(43,20,32,.4)] ${semTexto ? "" : "lg:right-auto lg:left-0"}`}>
           {acoes.map((a) => (
             <li key={a.nome} role="none">
               {a.tipo === "link" ? (
-                <Link role="menuitem" href={a.href} className="block px-3.5 py-2 text-[13px] text-ameixa hover:bg-linha/50">
+                <Link role="menuitem" href={a.href} className="block px-4 py-2 text-[13px] text-ameixa hover:bg-linha/50">
                   {a.nome}
                 </Link>
               ) : (
@@ -539,7 +539,7 @@ export function MenuDeAcoes({
                     setAberto(false);
                     a.onClick();
                   }}
-                  className={`block w-full px-3.5 py-2 text-left text-[13px] hover:bg-linha/50 ${a.perigo ? "text-bordo" : "text-ameixa"}`}
+                  className={`block w-full px-4 py-2 text-left text-[13px] hover:bg-linha/50 ${a.perigo ? "text-bordo" : "text-ameixa"}`}
                 >
                   {a.nome}
                 </button>
@@ -562,7 +562,7 @@ export function GradeDeLivros({ livros, hrefDe, tamanho = "normal", mostrarTitul
       : { grade: "grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(128px,1fr))]", caixa: "h-[150px] sm:h-[200px]", capa: "!h-[150px] sm:!h-[200px]", altura: 200 };
   const segurar = useSegurarLivro(aoSegurar);
   return (
-    <ul className={`grid gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-7 ${estilos.grade}`}>
+    <ul className={`grid gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 ${estilos.grade}`}>
       {livros.map((l) => (
         <li key={l.id}>
           <Link {...segurar(l)} href={hrefDe?.(l) ?? `/livro/${l.id}`} title={`${tituloLimpo(l.titulo)} · ${l.autor}`} className="group block">
@@ -619,13 +619,13 @@ export function ListaDeLivros({
                 {tituloLimpo(l.titulo)}
               </Link>
               <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
-              <span className="mt-0.5 block truncate text-[11px] text-cinza sm:hidden">
+              <span className="mt-1 block truncate text-[11px] text-cinza sm:hidden">
                 <PontoStatus l={l} />
                 {l.soNaLista ? "só na lista" : NOME_STATUS[statusDe(l)]}
                 {l.nota ? ` · ${estrelas(l.nota)}` : ""}
                 {statusDe(l) === "lendo" && p !== null ? ` · ${Math.round(p * 100)}%` : ""}
               </span>
-              {extras.length ? <span className="mt-0.5 hidden truncate text-[11px] text-cinza sm:block">em {extras.join(", ")}</span> : null}
+              {extras.length ? <span className="mt-1 hidden truncate text-[11px] text-cinza sm:block">em {extras.join(", ")}</span> : null}
             </div>
             <span className="hidden text-[12px] text-tinta-suave sm:block"><PontoStatus l={l} />{l.soNaLista ? "só na lista" : NOME_STATUS[statusDe(l)]}</span>
             <span className="hidden text-[12px] text-bordo sm:block" aria-label={l.nota ? `nota ${l.nota}` : "sem nota"}>
@@ -658,7 +658,7 @@ export function ListaDeLivros({
 
 export function SeletorDeVista({ vista, onChange }: { vista: Vista; onChange: (v: Vista) => void }) {
   return (
-    <span role="radiogroup" aria-label="visualização" className="flex rounded-[6px] border border-linha p-0.5">
+    <span role="radiogroup" aria-label="visualização" className="flex rounded-[8px] border border-linha p-1">
       {MODOS_ESTANTE.map((m) => (
         <button
           key={m.id}

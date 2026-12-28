@@ -77,7 +77,7 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
 
   const Titulo = compacto ? "h3" : "h1";
   return (
-    <section aria-label="Calendário de leitura" className={compacto ? "rounded-[22px] border border-linha bg-creme-quente p-3 sm:p-5" : undefined}>
+    <section aria-label="Calendário de leitura" className={compacto ? "rounded-[24px] border border-linha bg-creme-quente p-3 sm:p-5" : undefined}>
     <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
       <div>
         <p className="text-[11px] font-semibold tracking-[.2em] text-bordo uppercase lg:text-grafite">
@@ -160,7 +160,7 @@ export function CalendarioDeLeitura({ livros, anoSelecionado, compacto = false }
     </div>
 
     <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-cinza">
-      <span className="flex items-center gap-1.5">
+      <span className="flex items-center gap-2">
         <span className="flex size-4 items-center justify-center rounded-full bg-bordo text-[11px] font-bold text-creme">
           ✓
         </span>

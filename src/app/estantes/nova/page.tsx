@@ -10,7 +10,7 @@ import { usePerfil } from "@/lib/perfil-store";
 
 const COR_PADRAO = "#692536";
 const rotulo =
-  "mb-1.5 block text-[11px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
+  "mb-2 block text-[11px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
 
 export default function NovaEstantePage() {
   const router = useRouter();
@@ -40,7 +40,7 @@ export default function NovaEstantePage() {
         </p>
       </div>
 
-      <div className="flex-1 px-6 pt-7">
+      <div className="flex-1 px-6 pt-8">
         <div className="animate-subir rounded-md border border-linha bg-creme-quente px-[18px] py-5 [animation-delay:.12s]">
           <label className="block">
             <span className={rotulo}>nome da lista</span>
@@ -61,7 +61,7 @@ export default function NovaEstantePage() {
               rows={2}
               placeholder="ex: livros tranquilos, contemplativos e acolhedores"
               onChange={(e) => setDescricao(e.target.value)}
-              className="w-full resize-none rounded-xl border border-linha bg-creme-quente px-4 py-2.5 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo"
+              className="w-full resize-none rounded-xl border border-linha bg-creme-quente px-4 py-3 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo"
             />
             <span className="mt-1 block text-[11px] text-cinza">ajuda a sugerir livros que combinam com a lista.</span>
           </label>

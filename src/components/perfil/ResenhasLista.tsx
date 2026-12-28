@@ -86,7 +86,7 @@ function Capa({ l, largura }: { l: LivroSalvo; largura: string }) {
         titulo={tituloLimpo(l.titulo)}
         capa={l.capa}
         cor={corDoLivro(l.id)}
-        className="w-full !rounded-[2px] !shadow-[1px_2px_5px_-2px_rgba(43,20,32,.3)] [&>span:last-child]:hidden"
+        className="w-full !rounded-[4px] !shadow-[1px_2px_5px_-2px_rgba(43,20,32,.3)] [&>span:last-child]:hidden"
       />
     </Link>
   );
@@ -131,7 +131,7 @@ function Texto({ texto, linhas }: { texto: string; linhas: 3 | 5 }) {
 function Rodape({ l }: { l: LivroSalvo }) {
   const g = generoDe(l);
   return (
-    <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-cinza [&>span[aria-hidden]]:select-none">
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-cinza [&>span[aria-hidden]]:select-none">
       {l.lidoEm ? <span>{l.lidoSoAno ? `lido em ${new Date(l.lidoEm).getFullYear()}` : `lido em ${dataLonga(l.lidoEm)}`}</span> : <span>sem data de leitura</span>}
       {g ? (
         <>
@@ -167,7 +167,7 @@ function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoM
             <Nota nota={l.nota} />
             {l.lidoEm ? <span>{l.lidoSoAno ? `lido em ${new Date(l.lidoEm).getFullYear()}` : `lido em ${dataLonga(l.lidoEm)}`}</span> : null}
           </div>
-          <ComSpoiler spoiler={l.resenhaSpoiler}><p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-tinta-suave">{l.resenha}</p></ComSpoiler>
+          <ComSpoiler spoiler={l.resenhaSpoiler}><p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-tinta-suave">{l.resenha}</p></ComSpoiler>
         </div>
         <MenuDeAcoes semTexto rotulo={`ações da resenha de ${tituloLimpo(l.titulo)}`} acoes={acoes} />
       </li>
@@ -182,7 +182,7 @@ function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoM
           <Link href={`/livro/${l.id}`} className="block font-revista text-[21px] leading-[1.15] text-bordo hover:underline lg:text-[24px]">
             {tituloLimpo(l.titulo)}
           </Link>
-          <p className="mt-1.5 text-[13px] text-tinta-suave">{l.autor}</p>
+          <p className="mt-2 text-[13px] text-tinta-suave">{l.autor}</p>
           {l.paginas ? <p className="mt-1 hidden text-[12px] text-cinza lg:block">{l.paginas} páginas</p> : null}
           <div className="mt-2 lg:hidden">
             <Nota nota={l.nota} />
@@ -214,12 +214,12 @@ function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoM
 
 function Destaque({ l, acoes }: { l: LivroSalvo; acoes: AcaoDoMenu[] }) {
   return (
-    <section aria-label="resenha em destaque" className="mt-8 rounded-[10px] bg-creme-quente px-5 py-6 lg:px-8 lg:py-7">
+    <section aria-label="resenha em destaque" className="mt-8 rounded-[12px] bg-creme-quente px-5 py-6 lg:px-8 lg:py-8">
       <div className="grid grid-cols-[84px_minmax(0,1fr)_auto] gap-x-5 lg:grid-cols-[120px_minmax(0,1fr)_auto] lg:gap-x-8">
         <Capa l={l} largura="w-[84px] lg:w-[120px]" />
         <div className="min-w-0">
           <p className="text-[11px] font-bold tracking-[.14em] text-bordo uppercase">Em destaque</p>
-          <Link href={`/livro/${l.id}`} className="mt-1.5 block font-revista text-[24px] leading-[1.1] text-bordo hover:underline lg:text-[30px]">
+          <Link href={`/livro/${l.id}`} className="mt-2 block font-revista text-[24px] leading-[1.1] text-bordo hover:underline lg:text-[30px]">
             {tituloLimpo(l.titulo)}
           </Link>
           <p className="mt-1 text-[13px] text-tinta-suave">{l.autor}</p>
@@ -242,7 +242,7 @@ function Destaque({ l, acoes }: { l: LivroSalvo; acoes: AcaoDoMenu[] }) {
 // ───────── a aba ─────────
 
 const campo =
-  "h-9 rounded-[8px] border border-linha bg-transparent px-2.5 text-[13px] text-ameixa focus:border-bordo focus:outline-none";
+  "h-9 rounded-[8px] border border-linha bg-transparent px-3 text-[13px] text-ameixa focus:border-bordo focus:outline-none";
 
 /** a aba "resenhas" do perfil: um arquivo pessoal de crítica, com as palavras da pessoa em primeiro plano */
 export function ResenhasLista() {
@@ -300,7 +300,7 @@ export function ResenhasLista() {
     return (
       <div aria-busy className="space-y-6 pt-4">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-28 animate-pulse rounded-[6px] bg-linha/40" />
+          <div key={i} className="h-28 animate-pulse rounded-[8px] bg-linha/40" />
         ))}
       </div>
     );
@@ -427,7 +427,7 @@ export function ResenhasLista() {
         ].map((x, i) => (
           <div key={x.r} className={`px-2 text-center ${i ? "border-l border-linha lg:border-fio" : ""}`}>
             <dd className="font-revista text-[26px] leading-none text-bordo tabular-nums lg:text-[32px]">{x.n}</dd>
-            <dt className="mt-1.5 text-[11px] text-tinta-suave lg:text-[12px]">{x.r}</dt>
+            <dt className="mt-2 text-[11px] text-tinta-suave lg:text-[12px]">{x.r}</dt>
           </div>
         ))}
       </dl>
@@ -503,7 +503,7 @@ export function ResenhasLista() {
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar por livro, autoria ou texto"
-                className={`${campo} h-10 w-full pl-9`}
+                className={`${campo} h-10 w-full pl-10`}
               />
             </label>
             <div className="hidden items-center gap-4 text-[13px] lg:flex">{filtrosSecundarios}</div>
@@ -525,14 +525,14 @@ export function ResenhasLista() {
                 ))}
               </select>
             </label>
-            <div role="group" aria-label="modo de visualização" className="flex rounded-[8px] border border-linha p-0.5 text-[12px]">
+            <div role="group" aria-label="modo de visualização" className="flex rounded-[8px] border border-linha p-1 text-[12px]">
               {(["editorial", "compacto"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
                   aria-pressed={modo === m}
                   onClick={() => mudarModo(m)}
-                  className={`h-8 rounded-[6px] px-3 ${modo === m ? "bg-bordo text-creme" : "text-ameixa hover:text-bordo"}`}
+                  className={`h-8 rounded-[8px] px-3 ${modo === m ? "bg-bordo text-creme" : "text-ameixa hover:text-bordo"}`}
                 >
                   {maiuscula(m)}
                 </button>
@@ -594,7 +594,7 @@ export function ResenhasLista() {
             if (e.key === "Escape") setPainel(false);
           }}
         >
-          <div className="w-full rounded-t-[18px] bg-papel px-6 pt-5 pb-8">
+          <div className="w-full rounded-t-[16px] bg-papel px-6 pt-5 pb-8">
             <p className="font-revista text-[22px] text-bordo italic">Filtros</p>
             <div className="mt-4 grid gap-3 text-[14px]">{filtrosSecundarios}</div>
             <div className="mt-6 flex justify-between">

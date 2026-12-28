@@ -86,7 +86,7 @@ export function LombadasDaMeta({ lidos, meta, editorial, vitrine }: Pick<Props, 
         const livro = n <= vagas ? lidos[i] : lidos[Math.floor((i / vagas) * n)];
         const cor = LOMBADAS_VITRINE[(Math.floor(i / 3) + i % 2) % LOMBADAS_VITRINE.length];
         const preenchida = i < cheias;
-        return <span key={i} className="relative flex-1 rounded-[2px] overflow-hidden" style={{minWidth:0,maxWidth:16,height:altura(livro)+5,background:preenchida?cor:"transparent",border:preenchida?"1px solid #38252c26":"1px dashed var(--color-bege)",boxShadow:preenchida?"inset 1px 0 0 #ffffff40":undefined}}>
+        return <span key={i} className="relative flex-1 rounded-[4px] overflow-hidden" style={{minWidth:0,maxWidth:16,height:altura(livro)+5,background:preenchida?cor:"transparent",border:preenchida?"1px solid #38252c26":"1px dashed var(--color-bege)",boxShadow:preenchida?"inset 1px 0 0 #ffffff40":undefined}}>
           {preenchida ? <span className="absolute inset-x-0 top-[5px] h-[1px] bg-white/40" /> : null}
         </span>;
       })}
@@ -97,8 +97,8 @@ export function LombadasDaMeta({ lidos, meta, editorial, vitrine }: Pick<Props, 
       {Array.from({ length: vagas }, (_, i) => {
         const livro = n <= vagas ? lidos[i] : lidos[Math.floor((i / vagas) * n)];
         if (i < cheias)
-          return <span key={i} className="flex-1 rounded-[2px]" style={{ maxWidth: 10, minWidth: 0, height: altura(livro), background: editorial ? "var(--color-bordo)" : LOMBADAS[(livro ? livro.id.length + i : i) % LOMBADAS.length] }} />;
-        return <span key={i} className="flex-1 rounded-[2px] border border-dashed border-bege" style={{ maxWidth: 10, minWidth: 0, height: 34 }} />;
+          return <span key={i} className="flex-1 rounded-[4px]" style={{ maxWidth: 10, minWidth: 0, height: altura(livro), background: editorial ? "var(--color-bordo)" : LOMBADAS[(livro ? livro.id.length + i : i) % LOMBADAS.length] }} />;
+        return <span key={i} className="flex-1 rounded-[4px] border border-dashed border-bege" style={{ maxWidth: 10, minWidth: 0, height: 34 }} />;
       })}
     </span>
   );

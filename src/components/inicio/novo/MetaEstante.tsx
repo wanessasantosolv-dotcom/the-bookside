@@ -28,7 +28,7 @@ export function MetaEstante() {
         <span>meu ano em livros</span>
         <span>minha jornada ↗</span>
       </div>
-      <div className="mt-2 flex items-baseline gap-1.5">
+      <div className="mt-2 flex items-baseline gap-2">
         <b className="text-[40px] leading-none font-semibold tracking-[-.04em] tabular-nums"><Conta valor={n} /></b>
         <span className="text-[14px]">{alvo ? `de ${alvo} livros` : n === 1 ? "livro lido neste ano" : "livros lidos neste ano"}</span>
         {alvo ? <span className="ml-auto text-[12px] text-cinza">{faltam ? `faltam ${faltam}` : "meta alcançada ✦"}</span> : null}
@@ -38,14 +38,14 @@ export function MetaEstante() {
           <div role="progressbar" aria-label="Meta anual" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pos} aria-valuetext={pct + "%"}
             className="mt-3 flex h-[54px] items-end gap-[2px] border-b-[5px] border-[#8a6a2f] px-1">
             {Array.from({ length: vagas }, (_, i) => (
-              <i key={i} className="min-w-0 flex-1 rounded-t-[2px]"
+              <i key={i} className="min-w-0 flex-1 rounded-t-[4px]"
                 style={{ height: `${[86, 96, 78, 100, 90, 82, 94][i % 7]}%`, ...(i < cheias ? { background: LOMBADAS[(i * 3) % LOMBADAS.length] } : { border: "1.5px dashed var(--color-linha)", borderBottom: 0 }) }} />
             ))}
           </div>
-          <p className="mt-2.5 text-[12.5px] text-cinza">{faltam ? "cada livro lido entra na prateleira" : "prateleira cheia! cada livro a mais agora é bônus"} · <b className="text-bordo">{pct}%</b></p>
+          <p className="mt-3 text-[12.5px] text-cinza">{faltam ? "cada livro lido entra na prateleira" : "prateleira cheia! cada livro a mais agora é bônus"} · <b className="text-bordo">{pct}%</b></p>
         </>
       ) : (
-        <span className="mt-3 inline-flex rounded-full bg-bordo px-3 py-1.5 text-[12.5px] font-bold [color:var(--color-creme-quente)]">definir uma meta</span>
+        <span className="mt-3 inline-flex rounded-full bg-bordo px-3 py-2 text-[12.5px] font-bold [color:var(--color-creme-quente)]">definir uma meta</span>
       )}
     </Link>
   );

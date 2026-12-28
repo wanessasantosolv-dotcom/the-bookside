@@ -75,20 +75,20 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
   const ficha = (ativa: boolean) => `flex min-h-9 items-center rounded-full border px-3 text-[12px] font-bold ${ativa ? "border-bordo bg-bordo text-creme" : "border-linha text-cinza"}`;
 
   return (
-    <div ref={caixa} className="rounded-[18px] bg-creme-quente p-3">
-      <div className="flex gap-2.5">
+    <div ref={caixa} className="rounded-[16px] bg-creme-quente p-3">
+      <div className="flex gap-3">
         <span className="flex-none"><Avatar pessoa={{ id: "", usuario: "", nome, foto: foto ?? null }} tamanho={30} /></span>
         <CampoComMencoes value={texto} onChange={setTexto} maxLength={600} rows={texto.length > 40 ? 3 : 1} placeholder={CONVITE[formato]} className="min-w-0 flex-1 resize-none bg-transparent pt-1 text-[16px] leading-[22px] outline-none placeholder:text-cinza" />
       </div>
       {formato === "enquete" ? (
-        <div className="mt-2 space-y-1.5 pl-10">
+        <div className="mt-2 space-y-2 pl-10">
           {opcoes.map((o, i) => (
             <input key={i} value={o} maxLength={60} onChange={(e) => setOpcoes(opcoes.map((x, j) => (j === i ? e.target.value : x)))} aria-label={`opção ${i + 1}`} placeholder={`opção ${i + 1}`} className="h-10 w-full rounded-[12px] border border-linha bg-transparent px-3 text-[16px] outline-none focus:border-bordo" />
           ))}
           {opcoes.length < 4 ? <button type="button" onClick={() => setOpcoes([...opcoes, ""])} className="min-h-9 text-[12px] font-bold text-bordo">+ opção</button> : null}
         </div>
       ) : null}
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         {/* ícones no lugar dos nomes: o nome aparece ao passar o dedo/mouse e fica para leitores de tela */}
         <button type="button" title="enquete" aria-label="enquete" aria-pressed={formato === "enquete"} onClick={() => void escolher("enquete")} className={icone(formato === "enquete")}>
           <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 20V12M12 20V5M19 20v-6" /></svg>
@@ -101,7 +101,7 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
         </button>
         <button type="button" disabled={!pode} onClick={() => void publicar()} className="ml-auto flex min-h-9 items-center rounded-full bg-bordo px-4 text-[12px] font-bold text-creme disabled:opacity-40">{enviando ? "publicando…" : "publicar"}</button>
       </div>
-      {aviso ? <p role="status" className="mt-1.5 text-[12px] text-erro">{aviso}</p> : null}
+      {aviso ? <p role="status" className="mt-2 text-[12px] text-erro">{aviso}</p> : null}
       {livro ? <Janela onFechar={() => setLivro(false)} onPublicado={() => { setLivro(false); onPublicado(); }} /> : null}
     </div>
   );

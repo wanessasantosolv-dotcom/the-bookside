@@ -139,7 +139,7 @@ export function Celebracao() {
       {atual.conquistas?.length ? (
         <ul className="mx-auto mt-5 grid max-w-[300px] gap-2">
           {atual.conquistas.map((c) => (
-            <li key={c.titulo} className="flex items-center gap-2.5 rounded-2xl bg-papel px-3.5 py-2.5 text-left text-[13px] leading-snug">
+            <li key={c.titulo} className="flex items-center gap-3 rounded-2xl bg-papel px-4 py-3 text-left text-[13px] leading-snug">
               <EstrelaFesta className="size-5 shrink-0 text-bordo" /><span><b className="block text-ameixa">{c.titulo}</b>{c.detalhe ? <span className="text-cinza">{c.detalhe}</span> : null}</span>
             </li>
           ))}

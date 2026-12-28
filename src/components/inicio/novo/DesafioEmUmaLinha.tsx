@@ -18,7 +18,7 @@ export function DesafioEmUmaLinha({ className = "" }: { className?: string }) {
   const dias = diasRestantes(d.fim);
   const pct = Math.min(100, Math.round((100 * total) / Math.max(1, d.meta)));
   return (
-    <Link href={`/desafios/${d.id}`} data-tour="desafios" className={`flex min-h-14 items-center gap-3 rounded-[18px] border border-linha bg-creme-quente px-3.5 py-2 ${className}`}>
+    <Link href={`/desafios/${d.id}`} data-tour="desafios" className={`flex min-h-14 items-center gap-3 rounded-[16px] border border-linha bg-creme-quente px-4 py-2 ${className}`}>
       <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full" style={{ background: `conic-gradient(var(--color-bordo) ${pct}%, var(--color-linha) 0)` }}><span className="size-6 rounded-full bg-creme-quente" /></span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-bold">{d.titulo}</span>

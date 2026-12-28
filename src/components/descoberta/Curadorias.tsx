@@ -27,9 +27,9 @@ export function PequenasCuradorias({ explorar }: { explorar: (consulta: string) 
                   <span className="flex-1" style={{ background: c.cor2 }} />
                 </span>
               </span>
-              <span className="block px-3 pt-2.5 pb-3" style={{ background: `color-mix(in srgb, ${c.cor} 12%, transparent)` }}>
+              <span className="block px-3 pt-3 pb-3" style={{ background: `color-mix(in srgb, ${c.cor} 12%, transparent)` }}>
                 <span className="block font-revista text-[16px] leading-tight text-ameixa">{c.nome}</span>
-                <span className="mt-0.5 block text-[12px] leading-snug text-tinta-suave">{c.descricao}</span>
+                <span className="mt-1 block text-[12px] leading-snug text-tinta-suave">{c.descricao}</span>
                 <span className="mt-2 block text-[12px] font-semibold text-descoberta-tinta">Explorar seleção</span>
               </span>
             </button>

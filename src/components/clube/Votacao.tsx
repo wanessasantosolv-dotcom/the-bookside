@@ -37,7 +37,7 @@ function Passos({ atual }: { atual: Etapa }) {
   return (
     <ol aria-label="etapas da escolha" className="flex items-center gap-2 text-[11px] font-bold tracking-[.12em] uppercase">
       {PASSOS.map((p, n) => (
-        <li key={p.id} aria-current={n === i ? "step" : undefined} className={`flex items-center gap-1.5 ${n === i ? "opacity-100" : n < i ? "opacity-70" : "opacity-40"}`}>
+        <li key={p.id} aria-current={n === i ? "step" : undefined} className={`flex items-center gap-2 ${n === i ? "opacity-100" : n < i ? "opacity-70" : "opacity-40"}`}>
           <span aria-hidden>{n <= i ? "✦" : "✧"}</span>{p.nome}
           {n < PASSOS.length - 1 ? <span aria-hidden className="ml-1 h-px w-5 bg-current opacity-50" /> : null}
         </li>
@@ -68,11 +68,11 @@ export function MolduraCor({ fundo, tinta, children }: { fundo: string; tinta: s
 }
 export function PassosDe({ passos, atual }: { passos: string[]; atual: number }) {
   return (
-    <ol aria-label="etapas da escolha" className="flex items-center gap-1.5 text-[11px] font-bold tracking-[.08em] uppercase">
+    <ol aria-label="etapas da escolha" className="flex items-center gap-2 text-[11px] font-bold tracking-[.08em] uppercase">
       {passos.map((nome, n) => (
-        <li key={nome} aria-current={n === atual ? "step" : undefined} className={`flex items-center gap-1.5 ${n === atual ? "opacity-100" : n < atual ? "opacity-70" : "opacity-40"}`}>
+        <li key={nome} aria-current={n === atual ? "step" : undefined} className={`flex items-center gap-2 ${n === atual ? "opacity-100" : n < atual ? "opacity-70" : "opacity-40"}`}>
           <span aria-hidden>{n <= atual ? "✦" : "✧"}</span>{nome}
-          {n < passos.length - 1 ? <span aria-hidden className="ml-0.5 h-px w-3 bg-current opacity-50" /> : null}
+          {n < passos.length - 1 ? <span aria-hidden className="ml-1 h-px w-3 bg-current opacity-50" /> : null}
         </li>
       ))}
     </ol>
@@ -150,13 +150,13 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
           {sugeridos.map((l) => (
             <li key={l.id} className="min-w-0">
               <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-[0_6px_14px_#0003]" />
-              <p className="mt-1.5 line-clamp-2 text-[12px] leading-tight font-semibold">{tituloLimpo(l.livro.titulo)}</p>
+              <p className="mt-2 line-clamp-2 text-[12px] leading-tight font-semibold">{tituloLimpo(l.livro.titulo)}</p>
               <p className="truncate text-[11px] opacity-70">por {quemSugeriu(l.sugerido_por)}</p>
             </li>
           ))}
           <li className="min-w-0">
             <button type="button" disabled={restam === 0 || verificandoLimite} onClick={() => setBuscando(true)} aria-label="Sugerir livro" className="grid aspect-[2/3] w-full place-items-center rounded-[4px] border-2 border-dashed border-current/40 text-[34px] leading-none disabled:opacity-40">+</button>
-            <p className="mt-1.5 text-[12px] font-semibold">sugerir livro</p>
+            <p className="mt-2 text-[12px] font-semibold">sugerir livro</p>
           </li>
         </ul>
         {!sugeridos.length ? <p className="mt-3 text-[13px] opacity-75">Ninguém sugeriu ainda. Que tal ser a primeira pessoa?</p> : null}
@@ -169,7 +169,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
               <>
                 <label className="block">
                   <span className="text-[12px] font-semibold">Votação até (opcional)</span>
-                  <input type="date" value={ate} min={hoje} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-current/25 bg-white/60 px-4 py-2.5 text-[15px] text-[#26324f]" />
+                  <input type="date" value={ate} min={hoje} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-current/25 bg-white/60 px-4 py-3 text-[15px] text-[#26324f]" />
                 </label>
                 <button type="button" disabled={ocupado} onClick={abrir} className={`${botao} mt-3`}>{ocupado ? "Abrindo…" : `Abrir votação · ${sugeridos.length} livros`}</button>
                 <p className="mt-2 text-[12px] opacity-75">Ao abrir, as sugestões fecham e todo mundo pode votar.</p>
@@ -217,7 +217,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
         <h2 className="mt-3 font-revista text-[28px] leading-tight italic">votação aberta</h2>
         <p className="mt-1 text-[14px] leading-snug opacity-80">{votacao.ate ? `Vale até ${dia(votacao.ate)}. ` : ""}Vote em quantos quiser. O resultado só aparece quando a votação fechar.</p>
 
-        <div className="mt-4 rounded-2xl bg-white/55 p-3.5">
+        <div className="mt-4 rounded-2xl bg-white/55 p-4">
           <div className="flex items-baseline justify-between">
             <p className="text-[13px] font-bold">{votaram.size} de {membros.length} já votaram</p>
             <p className="text-[12px] opacity-70">{jaVotei ? "você já votou ✓" : "falta o seu voto"}</p>
@@ -229,7 +229,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
             {membros.map((m) => {
               const votou = votaram.has(m.usuario_id);
               return (
-                <li key={m.usuario_id} className={`flex items-center gap-1.5 text-[12px] ${votou ? "font-semibold" : "opacity-60"}`}>
+                <li key={m.usuario_id} className={`flex items-center gap-2 text-[12px] ${votou ? "font-semibold" : "opacity-60"}`}>
                   <span className="relative">
                     <Avatar pessoa={m.pessoa} tamanho={26} className={votou ? "" : "grayscale"} />
                     {votou ? <span aria-hidden className="absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full bg-[#75132C] text-[11px] text-[#FBF2E6]">✓</span> : null}
@@ -241,17 +241,17 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
           </ul>
         </div>
 
-        <ul className="mt-4 space-y-2.5">
+        <ul className="mt-4 space-y-3">
           {sugeridos.map((l) => {
             const votei = l.votos.some((v) => v.usuario_id === eu);
             return (
               <li key={l.id}>
                 <button type="button" aria-pressed={votei} aria-label={`${votei ? "Tirar voto de" : "Votar em"} ${tituloLimpo(l.livro.titulo)}`} onClick={() => alternarVoto(l)}
                   className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${votei ? "bg-[#75132C] text-[#FBF2E6] shadow-lg" : "bg-white/60"}`}>
-                  <CapaAuto livro={l.livro} className="h-[84px] w-[56px] flex-none rounded-[3px] shadow-md" />
+                  <CapaAuto livro={l.livro} className="h-[84px] w-[56px] flex-none rounded-[4px] shadow-md" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-revista text-[19px] leading-tight">{tituloLimpo(l.livro.titulo)}</span>
-                    <span className="mt-0.5 block text-[12px] leading-snug opacity-75">{l.livro.autor}{l.sugerido_por ? ` · sugestão de ${quemSugeriu(l.sugerido_por)}` : ""}</span>
+                    <span className="mt-1 block text-[12px] leading-snug opacity-75">{l.livro.autor}{l.sugerido_por ? ` · sugestão de ${quemSugeriu(l.sugerido_por)}` : ""}</span>
                   </span>
                   <span aria-hidden className={`grid size-10 flex-none place-items-center rounded-full border-2 text-[18px] ${votei ? "border-[#FBF2E6] bg-[#FBF2E6] text-[#75132C]" : "border-current/40"}`}>{votei ? "✓" : "✦"}</span>
                 </button>
@@ -308,10 +308,10 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
             return (
               <li key={l.id} className={`rounded-2xl p-3 ${venceu ? "bg-white/80 ring-2 ring-[#75132C]" : "bg-white/50"}`}>
                 <div className="flex items-center gap-3">
-                  <CapaAuto livro={l.livro} className="h-[54px] w-[36px] flex-none rounded-[3px] shadow" />
+                  <CapaAuto livro={l.livro} className="h-[54px] w-[36px] flex-none rounded-[4px] shadow" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-semibold">{tituloLimpo(l.livro.titulo)}{venceu ? " ✦" : ""}</p>
-                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#75132C]/12"><span className="block h-full rounded-full bg-[#75132C]" style={{ width: `${maisVotos ? (l.votos.length / maisVotos) * 100 : 0}%` }} /></div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#75132C]/12"><span className="block h-full rounded-full bg-[#75132C]" style={{ width: `${maisVotos ? (l.votos.length / maisVotos) * 100 : 0}%` }} /></div>
                   </div>
                   <span className="min-w-6 text-right font-revista text-[24px] leading-none">{l.votos.length}</span>
                 </div>

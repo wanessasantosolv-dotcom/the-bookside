@@ -53,9 +53,9 @@ export function LembreteEmprestado() {
   }
 
   return (
-    <aside className="rounded-[20px] border border-linha bg-creme-quente p-4" aria-label="livro emprestado">
+    <aside className="rounded-[16px] border border-linha bg-creme-quente p-4" aria-label="livro emprestado">
       <p className="text-[11px] font-extrabold tracking-[.14em] text-bordo uppercase">fora de casa{fora.length > 1 ? ` · ${fora.length} livros` : ""}</p>
-      <p className="mt-1.5 text-[15px] leading-snug">
+      <p className="mt-2 text-[15px] leading-snug">
         <Link href={`/livro/${x.l.id}`} className="font-bold">{titulo}</Link> está com <b>{x.para}</b> {tempo(x.dias)}.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">

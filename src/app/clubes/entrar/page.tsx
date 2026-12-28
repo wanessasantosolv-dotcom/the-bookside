@@ -33,7 +33,7 @@ function Codigo() {
   }
 
   return (
-    <form onSubmit={entrar} className="mx-auto w-full max-w-[520px] px-6 pt-8 pb-10 lg:pt-14">
+    <form onSubmit={entrar} className="mx-auto w-full max-w-[520px] px-6 pt-8 pb-10 lg:pt-16">
       <Titulo nivel="tela">entrar num clube</Titulo>
       <p className="mt-1 text-[14px] text-cinza">Digite o código do convite. Se você abriu o link, ele já vem preenchido.</p>
       <input

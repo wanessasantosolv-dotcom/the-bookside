@@ -20,7 +20,7 @@ export function PainelLateral({ eyebrow, frase, passo, totalPassos = PASSOS_PERF
           <p className="text-[11px] font-semibold tracking-[.2em] text-[#D9A9B4] uppercase">
             passo {passo} de {totalPassos}
           </p>
-          <div className="mt-3 flex gap-1.5">
+          <div className="mt-3 flex gap-2">
             {Array.from({ length: totalPassos }, (_, i) => (
               <i key={i} className={`h-0.5 w-6 rounded-full ${i < passo ? "bg-jornal" : "bg-jornal/25"}`} />
             ))}

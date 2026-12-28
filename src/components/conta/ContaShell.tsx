@@ -32,7 +32,7 @@ export function ContaShell({
 }) {
   return (
     <div className="min-h-dvh bg-mesa lg:bg-creme">
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme px-6 pb-[max(28px,env(safe-area-inset-bottom))] lg:max-w-[1080px] lg:px-14 lg:pb-12">
+      <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme px-6 pb-[max(28px,env(safe-area-inset-bottom))] lg:max-w-[1080px] lg:px-16 lg:pb-12">
         <header className="pt-[max(12px,env(safe-area-inset-top))] lg:pt-8">
           <Voltar padrao={voltar.href} rotulo={voltar.rotulo} className="-ml-2 flex size-11 items-center justify-center text-ameixa">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -51,7 +51,7 @@ export function ContaShell({
         {arteSrc || arte ? <div className="flex justify-center pt-1 lg:hidden">{arteSrc ? <Image src={arteSrc} alt="" width={arteTamanho} height={arteTamanho} unoptimized className="h-auto object-contain" style={{ width: arteTamanho }} /> : arte}</div> : null}
         <section className="flex-1 pt-5">
           <h1 className="font-revista animate-subir !text-[32px] !leading-[1.15] text-ameixa lg:!text-[42px]">{comDestaque(titulo)}</h1>
-          <p className="mt-2.5 animate-subir text-[14.5px] leading-[1.55] text-cinza [animation-delay:.12s]">{descricao}</p>
+          <p className="mt-3 animate-subir text-[14.5px] leading-[1.55] text-cinza [animation-delay:.12s]">{descricao}</p>
           <div className="animate-subir [animation-delay:.2s]">{children}</div>
         </section>
         </div>
@@ -62,5 +62,5 @@ export function ContaShell({
 }
 
 export const campoConta =
-  "h-[54px] w-full rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] text-ameixa outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-1 focus:ring-bordo";
-export const rotuloConta = "mb-1.5 block text-[12px] font-bold text-ameixa";
+  "h-[54px] w-full rounded-[16px] border border-linha bg-creme-quente px-4 text-[15px] text-ameixa outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-1 focus:ring-bordo";
+export const rotuloConta = "mb-2 block text-[12px] font-bold text-ameixa";

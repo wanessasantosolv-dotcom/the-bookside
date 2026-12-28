@@ -45,7 +45,7 @@ const Ic = ({ d }: { d: string }) => (
     ))}
   </svg>
 );
-const linha = "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-linha py-3.5";
+const linha = "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-linha py-4";
 
 /** Configurações: como você usa o app (separado da identidade pública do perfil). */
 export function Configuracoes({ secao }: { secao?: Secao }) {
@@ -68,7 +68,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
 
   const sairBotao = (
     <div className="mt-8">
-      <button type="button" onClick={sair} className="flex min-h-11 items-center gap-2.5 text-[14px] font-semibold text-tinta-suave hover:text-bordo">
+      <button type="button" onClick={sair} className="flex min-h-11 items-center gap-3 text-[14px] font-semibold text-tinta-suave hover:text-bordo">
         <Ic d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3 M10 8l-4 4 4 4 M6 12h10" />
         Sair da conta
       </button>
@@ -94,7 +94,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
                 <Link
                   href={`/configuracoes/${i.id}`}
                   aria-current={secao === i.id ? "page" : undefined}
-                  className={`flex min-h-14 items-center gap-3 border-b border-linha py-2.5 ${secao === i.id ? "text-bordo" : "text-ameixa hover:text-bordo"}`}
+                  className={`flex min-h-14 items-center gap-3 border-b border-linha py-3 ${secao === i.id ? "text-bordo" : "text-ameixa hover:text-bordo"}`}
                 >
                   <span className={secao === i.id ? "text-bordo" : "text-tinta-suave"}>
                     <Ic d={i.icone} />
@@ -155,7 +155,7 @@ function ModoDireto() {
   const aparencia = usePerfil((s) => s.aparencia ?? "claro");
   const atualizar = usePerfil((s) => s.atualizar);
   const segmento = (on: boolean) =>
-    `flex min-h-9 flex-1 items-center justify-center rounded-[5px] text-[13px] font-semibold ${on ? "bg-creme text-ameixa shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-tinta-suave hover:text-ameixa"}`;
+    `flex min-h-9 flex-1 items-center justify-center rounded-[4px] text-[13px] font-semibold ${on ? "bg-creme text-ameixa shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-tinta-suave hover:text-ameixa"}`;
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-linha py-3">
       <span>
@@ -167,7 +167,7 @@ function ModoDireto() {
           </Link>
         </span>
       </span>
-      <div role="radiogroup" aria-labelledby="c-modo" className="flex w-full max-w-[280px] gap-1 rounded-[7px] bg-papel p-1">
+      <div role="radiogroup" aria-labelledby="c-modo" className="flex w-full max-w-[280px] gap-1 rounded-[8px] bg-papel p-1">
         {(
           [
             ["claro", "Claro"],
@@ -310,13 +310,13 @@ function ExcluirConta() {
   }
 
   return (
-    <section className="rounded-[6px] border border-bordo/40 p-4">
+    <section className="rounded-[8px] border border-bordo/40 p-4">
       <h2 className="text-[14px] font-semibold text-bordo">Excluir conta</h2>
       <p className="mt-1 text-[12px] text-tinta-suave">
         apaga sua conta{email ? ` (${email})` : ""}, suas estantes, leituras, resenhas e perfil. não dá para desfazer.
       </p>
       {!aberto ? (
-        <button type="button" onClick={() => setAberto(true)} disabled={!supabase} className="mt-3 h-10 rounded-[6px] border border-bordo px-4 text-[13px] font-semibold text-bordo disabled:opacity-40">
+        <button type="button" onClick={() => setAberto(true)} disabled={!supabase} className="mt-3 h-10 rounded-[8px] border border-bordo px-4 text-[13px] font-semibold text-bordo disabled:opacity-40">
           excluir minha conta
         </button>
       ) : (
@@ -327,7 +327,7 @@ function ExcluirConta() {
               value={digitado}
               onChange={(e) => setDigitado(e.target.value)}
               autoComplete="off"
-              className="mt-1 h-10 w-full rounded-[6px] border border-linha bg-creme-quente px-3 text-[14px] text-ameixa"
+              className="mt-1 h-10 w-full rounded-[8px] border border-linha bg-creme-quente px-3 text-[14px] text-ameixa"
             />
           </label>
           {erro ? <p className="text-[12px] text-erro">{erro}</p> : null}
@@ -336,7 +336,7 @@ function ExcluirConta() {
               type="button"
               onClick={excluir}
               disabled={!confirmado || enviando}
-              className="h-10 rounded-[6px] bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-40"
+              className="h-10 rounded-[8px] bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-40"
             >
               {enviando ? "excluindo…" : "excluir conta para sempre"}
             </button>
@@ -412,13 +412,13 @@ function Privacidade() {
 
 function Interruptor({ ligado, onChange, titulo, texto }: { ligado: boolean; onChange: (v: boolean) => void; titulo: string; texto: string }) {
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 border-b border-linha py-3.5">
+    <label className="flex cursor-pointer items-start justify-between gap-4 border-b border-linha py-4">
       <span className="min-w-0">
         <span className="block text-[14px] font-semibold">{titulo}</span>
-        <span className="mt-0.5 block text-[12px] text-cinza">{texto}</span>
+        <span className="mt-1 block text-[12px] text-cinza">{texto}</span>
       </span>
       <input type="checkbox" role="switch" checked={ligado} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-      <span aria-hidden className={`relative mt-0.5 h-6 w-11 flex-none rounded-full transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-bordo ${ligado ? "bg-bordo" : "bg-bege"}`}>
+      <span aria-hidden className={`relative mt-1 h-6 w-11 flex-none rounded-full transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-bordo ${ligado ? "bg-bordo" : "bg-bege"}`}>
         <span className={`absolute top-0.5 size-5 rounded-full bg-creme shadow transition-all ${ligado ? "left-[22px]" : "left-0.5"}`} />
       </span>
     </label>
@@ -515,12 +515,12 @@ function Dados() {
         </div>
       </section>
       {/* ação destrutiva separada e bem identificada */}
-      <section className="rounded-[6px] border border-bordo/40 p-4">
+      <section className="rounded-[8px] border border-bordo/40 p-4">
         <h2 className="text-[14px] font-semibold text-bordo">Esvaziar a estante</h2>
         <p className="mt-1 text-[12px] text-tinta-suave">
           {quantos ? `${quantos} ${quantos === 1 ? "livro" : "livros"} na estante.` : "a estante está vazia."} tira todos os livros, notas e resenhas. não dá para desfazer.
         </p>
-        <button type="button" onClick={esvaziar} disabled={!quantos} className="mt-3 h-10 rounded-[6px] border border-bordo px-4 text-[13px] font-semibold text-bordo disabled:opacity-40">
+        <button type="button" onClick={esvaziar} disabled={!quantos} className="mt-3 h-10 rounded-[8px] border border-bordo px-4 text-[13px] font-semibold text-bordo disabled:opacity-40">
           esvaziar a estante
         </button>
       </section>

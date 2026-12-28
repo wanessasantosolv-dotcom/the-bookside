@@ -106,23 +106,23 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
     <div>
       <Titulo>entre leitores</Titulo>
       {carregando ? (
-        <div aria-hidden className="mt-4 h-[120px] animate-pulse rounded-[10px] bg-linha/50" />
+        <div aria-hidden className="mt-4 h-[120px] animate-pulse rounded-[12px] bg-linha/50" />
       ) : notas.length ? (
         <div className="mt-4 grid items-center gap-6 sm:grid-cols-[auto_1fr] sm:gap-10">
           <div>
             <p className="font-display text-[58px] leading-none font-semibold text-bordo tabular-nums lg:font-revista lg:text-[64px] lg:font-normal">
               {nota1(media!)}
             </p>
-            <p className="mt-1.5 text-[18px] tracking-[2px] text-ouro" aria-label={`média ${nota1(media!)} de 5`}>
+            <p className="mt-2 text-[18px] tracking-[2px] text-ouro" aria-label={`média ${nota1(media!)} de 5`}>
               {estrelas(media!)}
             </p>
             <p className="mt-1 text-[13px] text-tinta-suave">
               {notas.length} {notas.length === 1 ? "avaliação" : "avaliações"} no the bookside
             </p>
           </div>
-          <ul className="space-y-1.5" aria-label="distribuição das notas">
+          <ul className="space-y-2" aria-label="distribuição das notas">
             {faixas.map((x) => (
-              <li key={x.f} className="flex items-center gap-2.5 text-[12px]">
+              <li key={x.f} className="flex items-center gap-3 text-[12px]">
                 <span className="w-7 flex-none text-tinta-suave tabular-nums">
                   {x.f} <span className="text-ouro">★</span>
                 </span>
@@ -143,7 +143,7 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
       )}
       {!carregando && notas.length > 0 && <details className="mt-4 rounded-xl border border-linha px-3">
         <summary className="cursor-pointer py-3 text-[14px] font-semibold text-bordo">ver quem avaliou ({notas.length})</summary>
-        <ul className="divide-y divide-linha">{pessoasQueAvaliaram(c).map(({pessoa, nota}) => <li key={pessoa.id} className="flex items-center gap-3 py-2.5">
+        <ul className="divide-y divide-linha">{pessoasQueAvaliaram(c).map(({pessoa, nota}) => <li key={pessoa.id} className="flex items-center gap-3 py-3">
           <Avatar pessoa={pessoa} tamanho={32} />
           {pessoa.id === c.minha?.pessoa.id ? <span className="min-w-0 flex-1 break-words text-sm font-semibold text-bordo">você</span> : pessoa.usuario ? <Link href={`/u/${pessoa.usuario}`} className="min-w-0 flex-1 break-words text-sm font-semibold text-ameixa">{nomeDe(pessoa)}</Link> : <span className="min-w-0 flex-1 break-words text-sm">{nomeDe(pessoa)}</span>}
           <span className="flex-none text-sm font-semibold text-ouro" aria-label={`${nota1(nota)} de 5`}>★ {nota1(nota)}</span>
@@ -181,7 +181,7 @@ export function NaSuaRede({ c }: { c: Comunidade }) {
         Na sua rede
       </h3>
       {lista === null ? (
-        <div aria-hidden className="mt-4 h-[60px] animate-pulse rounded-[10px] bg-linha/50" />
+        <div aria-hidden className="mt-4 h-[60px] animate-pulse rounded-[12px] bg-linha/50" />
       ) : !lista.length ? (
         <p className="mt-3 font-accent text-sm italic text-cinza">
           ninguém que você segue tem este livro ainda.
@@ -217,7 +217,7 @@ export function NaSuaRede({ c }: { c: Comunidade }) {
             <ul className="mt-3 divide-y divide-linha">
               {lista.map(({ pessoa, livro }) => (
                 <li key={pessoa.id}>
-                  <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"} className="flex items-center gap-3 py-2.5">
+                  <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"} className="flex items-center gap-3 py-3">
                     <Avatar pessoa={pessoa} tamanho={32} />
                     <span className="min-w-0 flex-1 text-[13px]">
                       <b className="font-semibold text-ameixa">{nomeDe(pessoa)}</b>{" "}
@@ -289,7 +289,7 @@ export function OQueDisseram({
     <div>
       <Titulo>o que disseram sobre ele</Titulo>
       {carregando ? (
-        <div aria-hidden className="mt-4 h-[130px] animate-pulse rounded-[10px] bg-linha/50" />
+        <div aria-hidden className="mt-4 h-[130px] animate-pulse rounded-[12px] bg-linha/50" />
       ) : lista.length ? (
         <>
           <ul className="mt-4 divide-y divide-linha lg:divide-fio">

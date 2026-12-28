@@ -55,7 +55,7 @@ export default function GentePage() {
       rodape={<BotaoLink href="/criar-perfil/cara">continuar</BotaoLink>}
     >
       <div className="flex flex-col gap-3">
-        <button type="button" onClick={convidar} className="flex w-full items-center gap-3.5 rounded-[18px] bg-bordo p-4 text-left text-creme">
+        <button type="button" onClick={convidar} className="flex w-full items-center gap-4 rounded-[16px] bg-bordo p-4 text-left text-creme">
           <span className="flex size-11 flex-none items-center justify-center rounded-full bg-creme/15">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1" />
@@ -67,7 +67,7 @@ export default function GentePage() {
           </span>
         </button>
 
-        <form onSubmit={entrarComCodigo} className="rounded-[18px] border border-linha bg-creme-quente p-4">
+        <form onSubmit={entrarComCodigo} className="rounded-[16px] border border-linha bg-creme-quente p-4">
           <label className="block">
             <span className="block text-[15px] font-bold">tenho um convite</span>
             <span className="block text-[13px] text-cinza">cole o código do clube</span>
@@ -79,7 +79,7 @@ export default function GentePage() {
                 autoComplete="off"
                 spellCheck={false}
                 placeholder="ABC123"
-                className="h-12 min-w-0 flex-1 rounded-[14px] border border-linha bg-creme px-4 text-[15px] tracking-[0.2em] outline-none focus:border-bordo focus:ring-1 focus:ring-bordo"
+                className="h-12 min-w-0 flex-1 rounded-[16px] border border-linha bg-creme px-4 text-[15px] tracking-[0.2em] outline-none focus:border-bordo focus:ring-1 focus:ring-bordo"
               />
               <button type="submit" disabled={entrando || codigo.length < 6} className="h-12 flex-none rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
                 {entrando ? "entrando…" : "entrar"}

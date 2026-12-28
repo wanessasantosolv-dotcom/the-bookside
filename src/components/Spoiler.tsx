@@ -9,8 +9,8 @@ import { Cadeado } from "@/components/leituras/ConversaLeitura";
 export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina }: { ativo: boolean; aoAtivar: (v: boolean) => void; pagina: string; aoMudarPagina: (v: string) => void; compacto?: boolean }) {
   return (
     <div className="flex items-center gap-2 text-[12px] text-cinza">
-      <button type="button" aria-pressed={ativo} aria-label={ativo ? "tirar a marca de spoiler" : "marcar como spoiler"} onClick={() => aoAtivar(!ativo)} className={`inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 font-semibold ${ativo ? "bg-rosa-fundo text-bordo" : "hover:bg-papel"}`}><Cadeado className="size-3.5" />spoiler</button>
-      {ativo ? <label className="flex items-center gap-1.5">pág.<input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="nº" aria-label="a partir de que página a mensagem aparece" className="h-8 w-14 rounded-full border border-linha bg-transparent text-center !text-[16px] text-ameixa outline-none focus:border-bordo" /></label> : null}
+      <button type="button" aria-pressed={ativo} aria-label={ativo ? "tirar a marca de spoiler" : "marcar como spoiler"} onClick={() => aoAtivar(!ativo)} className={`inline-flex min-h-9 items-center gap-1 rounded-full px-3 font-semibold ${ativo ? "bg-rosa-fundo text-bordo" : "hover:bg-papel"}`}><Cadeado className="size-3.5" />spoiler</button>
+      {ativo ? <label className="flex items-center gap-2">pág.<input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="nº" aria-label="a partir de que página a mensagem aparece" className="h-8 w-14 rounded-full border border-linha bg-transparent text-center !text-[16px] text-ameixa outline-none focus:border-bordo" /></label> : null}
     </div>
   );
 }
@@ -26,7 +26,7 @@ export function TextoComSpoiler({ texto, proprio, cheguei }: { texto: string; pr
   if (!pagina) return <TextoComMencoes texto={limpo} />;
   const passou = typeof cheguei === "number" && cheguei >= pagina;
   if (proprio || passou || aberto) return <><span className="mr-1 text-[11px] font-bold text-bordo">pág. {pagina}</span><TextoComMencoes texto={limpo} /></>;
-  const chip = "inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-rosa-fundo/60 px-2.5 align-middle text-[12px] font-bold text-bordo";
+  const chip = "inline-flex min-h-8 items-center gap-2 rounded-lg bg-rosa-fundo/60 px-3 align-middle text-[12px] font-bold text-bordo";
   if (typeof cheguei === "number") return <span className={chip}><Cadeado /> Bloqueado até a pág. {pagina}</span>;
   return (
     <span role="button" tabIndex={0} className={`${chip} cursor-pointer`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setAberto(true); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); setAberto(true); } }}>

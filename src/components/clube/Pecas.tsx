@@ -70,7 +70,7 @@ export function TopoForm({
         </Titulo>
       ) : null}
       {frase ? (
-        <p className="mt-1.5 px-6 text-sm leading-relaxed text-cinza lg:px-0">
+        <p className="mt-2 px-6 text-sm leading-relaxed text-cinza lg:px-0">
           {frase}
         </p>
       ) : null}
@@ -81,7 +81,7 @@ export function TopoForm({
 /** Botão principal preso embaixo (no celular) / normal no computador. */
 export function Rodape({ children }: { children: ReactNode }) {
   return (
-    <div data-rodape-acao className="sticky bottom-[var(--altura-menu)] z-10 mt-auto flex gap-2.5 bg-gradient-to-t from-creme via-creme to-creme/0 px-6 pt-6 pb-[calc(16px+max(0px,calc(env(safe-area-inset-bottom,0px)-var(--altura-menu,0px))))] lg:static lg:bg-none lg:px-0">
+    <div data-rodape-acao className="sticky bottom-[var(--altura-menu)] z-10 mt-auto flex gap-3 bg-gradient-to-t from-creme via-creme to-creme/0 px-6 pt-6 pb-[calc(16px+max(0px,calc(env(safe-area-inset-bottom,0px)-var(--altura-menu,0px))))] lg:static lg:bg-none lg:px-0">
       {children}
     </div>
   );

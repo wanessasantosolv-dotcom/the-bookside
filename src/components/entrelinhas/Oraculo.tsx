@@ -119,25 +119,25 @@ function Abertura({ emAndamento, temResultado, comecar, continuar, recomecar }: 
         </Link>
       </header>
       <div className="mx-auto flex w-full max-w-[560px] flex-col items-center px-5 pb-8 text-center lg:my-auto">
-        <div aria-hidden className="relative mt-1.5 grid h-[250px] w-full place-items-center">
+        <div aria-hidden className="relative mt-2 grid h-[250px] w-full place-items-center">
           {(["D", "W", "S", "E"] as const).map((c, n) => (
             <div key={c} className="shadow-[0_10px_22px_#2726252b] [grid-area:1/1]" style={{ transform: `rotate(${(n - 1.5) * 12}deg) translateY(${Math.abs(n - 1.5) * 10}px)`, transformOrigin: "50% 120%" }}>
               <ArteCarta carta={c} forma={tratamento} largura={128} decorativa />
             </div>
           ))}
         </div>
-        <h1 className="mt-3.5 text-[clamp(34px,9.5vw,46px)] leading-[1.05] font-medium tracking-[-.03em]">nas entrelinhas</h1>
-        <p className="mt-2.5 max-w-[30ch] text-[16px] text-cinza">Dez perguntas rápidas. No fim, uma carta e uma pilha de livros com a sua cara.</p>
-        <button type="button" onClick={emAndamento === null ? comecar : continuar} className="mt-6 min-h-[50px] rounded-full bg-bordo px-7 text-[16px] font-semibold text-creme hover:bg-bordo-suave">
+        <h1 className="mt-4 text-[clamp(34px,9.5vw,46px)] leading-[1.05] font-medium tracking-[-.03em]">nas entrelinhas</h1>
+        <p className="mt-3 max-w-[30ch] text-[16px] text-cinza">Dez perguntas rápidas. No fim, uma carta e uma pilha de livros com a sua cara.</p>
+        <button type="button" onClick={emAndamento === null ? comecar : continuar} className="mt-6 min-h-[50px] rounded-full bg-bordo px-8 text-[16px] font-semibold text-creme hover:bg-bordo-suave">
           {emAndamento === null ? "Começar" : "Continuar de onde parei"}
         </button>
         {emAndamento !== null ? (
-          <button type="button" onClick={recomecar} className="mt-1.5 min-h-11 px-3 text-[14px] font-semibold text-bordo">
+          <button type="button" onClick={recomecar} className="mt-2 min-h-11 px-3 text-[14px] font-semibold text-bordo">
             Começar de novo
           </button>
         ) : null}
         {temResultado ? (
-          <Link href="/nas-entrelinhas?ver=carta" className="mt-1.5 flex min-h-11 items-center px-3 text-[14px] font-semibold text-bordo">
+          <Link href="/nas-entrelinhas?ver=carta" className="mt-2 flex min-h-11 items-center px-3 text-[14px] font-semibold text-bordo">
             Ver minha carta
           </Link>
         ) : null}
@@ -269,7 +269,7 @@ function Fluxo() {
             <svg aria-hidden viewBox="0 0 24 24" className={css.estrelaFundo} dangerouslySetInnerHTML={{ __html: `<g fill="${tinta}">${estrela(12, 12, 12)}</g>` }} />
           )}
           <p className="text-[15px] font-semibold opacity-75">{desempate ? `${e.empatados?.length ?? 0} cartas empataram` : p.titulo.toLowerCase()}</p>
-          <h2 ref={titulo} tabIndex={-1} className="mt-1.5 text-[clamp(22px,6.2vw,28px)] leading-[1.2] font-medium tracking-[-.025em] text-balance outline-none">
+          <h2 ref={titulo} tabIndex={-1} className="mt-2 text-[clamp(22px,6.2vw,28px)] leading-[1.2] font-medium tracking-[-.025em] text-balance outline-none">
             {desempate ? "O que você quer sentir na próxima leitura?" : p.enunciado}
           </h2>
         </div>

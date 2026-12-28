@@ -30,7 +30,7 @@ export function ProximoLivro() {
     recarregar();
   }
   return (
-    <section id="proximo" aria-label="o próximo livro" className="mt-3 scroll-mt-24 rounded-[22px] bg-creme-quente p-3.5">
+    <section id="proximo" aria-label="o próximo livro" className="mt-3 scroll-mt-24 rounded-[24px] bg-creme-quente p-4">
       <Titulo>o próximo livro</Titulo>
       {sugeridos.length ? (
         <ul className="mt-3 flex gap-3 overflow-x-auto pb-1">
@@ -39,8 +39,8 @@ export function ProximoLivro() {
             const por = quem(l.sugerido_por);
             return (
               <li key={l.id} className="flex w-[92px] flex-none flex-col">
-                <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[5px] shadow-sm" />
-                <p className="mt-1.5 line-clamp-2 text-[12px] leading-snug font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>
+                <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-sm" />
+                <p className="mt-2 line-clamp-2 text-[12px] leading-snug font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>
                 {por ? <p className="truncate text-[11px] text-cinza">de {por}</p> : null}
                 {aberta ? (
                   <button type="button" aria-pressed={votei} aria-label={`${votei ? "Tirar voto de" : "Votar em"} ${tituloLimpo(l.livro.titulo)}`} onClick={() => alternar(l)} className={`mt-auto min-h-9 rounded-pill border text-[12px] font-semibold ${votei ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}>

@@ -61,11 +61,11 @@ export function JornadaResumida({ p, nome }: { p: Perfil; nome: string }) {
             ))}
           </dl>
           {/* livros por mês, só barras finas */}
-          <div className="mt-5 flex items-end gap-1.5" aria-label="livros terminados por mês">
+          <div className="mt-5 flex items-end gap-2" aria-label="livros terminados por mês">
             {porMes.map((q, m) => (
               <div key={m} className="flex flex-1 flex-col items-center gap-1">
                 <span
-                  className="block w-full rounded-[2px]"
+                  className="block w-full rounded-[4px]"
                   title={`${MESES[m]}: ${q}`}
                   style={{
                     height: Math.max(3, (q / maior) * 46),
@@ -123,7 +123,7 @@ export function EstantesDela({ p, base, nome, propria }: { p: Perfil; base: stri
       <h2 id="estantes-dela" className="sr-only">
         {propria ? "suas estantes" : `estantes de ${nome}`}
       </h2>
-      <ul className="space-y-9 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-10 lg:space-y-0 [&>li]:min-w-0">
+      <ul className="space-y-10 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-10 lg:space-y-0 [&>li]:min-w-0">
         {lista.map((e) => (
           <li key={e.id} className="group">
             <Link href={`${base}/estantes/${e.id}`} className="block">
@@ -134,7 +134,7 @@ export function EstantesDela({ p, base, nome, propria }: { p: Perfil; base: stri
                 </span>
               </span>
               {/* uma estante por linha, capas em tamanho de estante de verdade (as que não cabem ficam para a página da estante) */}
-              <div className="flex h-[124px] items-end gap-2.5 overflow-hidden px-2 sm:h-[160px] sm:gap-3">
+              <div className="flex h-[124px] items-end gap-3 overflow-hidden px-2 sm:h-[160px] sm:gap-3">
                 {e.livros.slice(0, 14).map((l) => (
                   <span key={l.id} className="flex-none transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none">
                     <span className="sm:hidden">

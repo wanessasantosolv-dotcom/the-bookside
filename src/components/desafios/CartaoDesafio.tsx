@@ -64,21 +64,21 @@ export function CartaoDesafio({
   return (
     <Link
       href={`/desafios/${d.id}`}
-      className="block h-full rounded-[22px] p-4"
+      className="block h-full rounded-[24px] p-4"
       style={{ background: pal.fundo, color: pal.texto }}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <span className="inline-block rounded-full border border-current/30 px-2.5 py-0.5 text-[11px] font-semibold">
+          <span className="inline-block rounded-full border border-current/30 px-3 py-1 text-[11px] font-semibold">
             {prazo}
             {d.solicitacaoPendente ? " · aguardando aprovação" : ""}
           </span>
           <p className="mt-2 line-clamp-2 font-revista text-[20px] leading-tight">{d.titulo}</p>
-          <p className="mt-1.5 leading-none font-medium tracking-tight" style={{ color: pal.acento }}>
+          <p className="mt-2 leading-none font-medium tracking-tight" style={{ color: pal.acento }}>
             <span className="text-[44px]">{participo ? num(valor) : num(d.meta)}</span>
             {participo ? <span className="ml-1 text-[18px] opacity-70">/ {num(d.meta)}</span> : null}
           </p>
-          <p className="mt-0.5 text-[12px] opacity-80">
+          <p className="mt-1 text-[12px] opacity-80">
             {participo ? unid : `meta · ${unid}`} · {nomesDeVisibilidade[visibilidadeDe(d)]}
           </p>
         </div>
@@ -89,10 +89,10 @@ export function CartaoDesafio({
           className="w-[84px] flex-none rotate-[4deg] drop-shadow-md"
         />
       </div>
-      {participo ? <Segmentos valor={valor} meta={d.meta} cor={pal.acento} className="mt-3.5" /> : null}
-      <div className="mt-3.5 flex items-center justify-between gap-2 text-[12px]">
+      {participo ? <Segmentos valor={valor} meta={d.meta} cor={pal.acento} className="mt-4" /> : null}
+      <div className="mt-4 flex items-center justify-between gap-2 text-[12px]">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="flex shrink-0 -space-x-1.5">
+          <span className="flex shrink-0 -space-x-2">
             {pessoas.slice(0, 4).map((p) => (
               <span key={p.usuario_id} className="rounded-full border-2" style={{ borderColor: pal.fundo }}>
                 <Avatar pessoa={p.pessoa ?? null} tamanho={24} />

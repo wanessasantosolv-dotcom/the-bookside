@@ -54,7 +54,7 @@ export default function ObjetivoPage() {
               aria-checked={on}
               onClick={() => atualizar({ objetivo: o.id })}
               style={{ background: fundo, borderColor: on ? tinta : "transparent" }}
-              className="flex w-full items-center gap-3.5 rounded-[18px] border-2 p-4 text-left transition-all active:scale-[.98]"
+              className="flex w-full items-center gap-4 rounded-[16px] border-2 p-4 text-left transition-all active:scale-[.98]"
             >
               <span style={{ background: on ? tinta : "rgba(255,255,255,.7)", color: on ? "#FBF2E6" : tinta }} className="flex size-11 flex-none items-center justify-center rounded-full">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

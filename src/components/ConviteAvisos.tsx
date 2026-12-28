@@ -61,9 +61,9 @@ export function ConviteAvisos() {
   return createPortal(
     <div className="fixed inset-0 z-[60]">
       <button type="button" aria-label="fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
-      <section role="dialog" aria-modal="true" aria-label="ativar notificações" className="animate-subir absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[28px] bg-creme px-5 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] font-sans text-ameixa">
+      <section role="dialog" aria-modal="true" aria-label="ativar notificações" className="animate-subir absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[24px] bg-creme px-5 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] font-sans text-ameixa">
         <p className="font-revista text-[26px] leading-tight">quer receber <em className="text-bordo">avisos</em>?</p>
-        <p className="mt-1.5 mb-4 text-[14px] text-cinza">quando comentarem, quando te seguirem e quando o clube escolher o próximo livro.</p>
+        <p className="mt-2 mb-4 text-[14px] text-cinza">quando comentarem, quando te seguirem e quando o clube escolher o próximo livro.</p>
         {situacao === "instalar" ? (
           <>
             <ComoInstalar />

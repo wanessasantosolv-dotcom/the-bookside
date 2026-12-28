@@ -109,7 +109,7 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
     );
   }
   return (
-    <figure className="grao relative overflow-hidden rounded-[10px] bg-rosa-editorial px-4 py-4 lg:px-6 lg:py-5">
+    <figure className="grao relative overflow-hidden rounded-[12px] bg-rosa-editorial px-4 py-4 lg:px-6 lg:py-5">
       {/* detalhe azul suave no canto, sem tomar a peça */}
       <span aria-hidden className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full bg-descoberta-suave/80" />
       <div className="relative flex items-start gap-3 lg:gap-4">
@@ -269,13 +269,13 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
                 <Selo tipo={d.tipo} numero={d.tipo === "livros" ? d.meta : undefined} cor={modelos.find((m) => m.id === d.modelo)?.cor} tamanho={84} girar={-3} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-revista text-[19px] leading-tight text-ameixa group-hover:text-bordo">{d.titulo}</span>
-                  <span className="mt-0.5 block text-[12px] text-tinta-suave">
+                  <span className="mt-1 block text-[12px] text-tinta-suave">
                     Objetivo: {d.meta.toLocaleString("pt-BR")} {unidade[d.tipo][d.meta === 1 ? 0 : 1]} até {new Date(`${d.fim}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}
                   </span>
                   <span aria-hidden className="mt-3 block h-[5px] rounded-full bg-diario-suave">
                     <span className="block h-full rounded-full bg-diario-tinta" style={{ width: `${Math.max(2, pct)}%` }} />
                   </span>
-                  <span className="mt-1.5 flex justify-between text-[11px] text-cinza tabular-nums">
+                  <span className="mt-2 flex justify-between text-[11px] text-cinza tabular-nums">
                     <span>
                       {prog.toLocaleString("pt-BR")} de {d.meta.toLocaleString("pt-BR")}
                     </span>
@@ -292,7 +292,7 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
                 const prog = progressoDe(d, livros, salvo);
                 return (
                   <li key={d.id}>
-                    <Link href={`/desafios/${d.id}`} className="flex items-center gap-3 py-2.5 hover:text-bordo">
+                    <Link href={`/desafios/${d.id}`} className="flex items-center gap-3 py-3 hover:text-bordo">
                       <Selo tipo={d.tipo} numero={d.tipo === "livros" ? d.meta : undefined} cor={modelos.find((m) => m.id === d.modelo)?.cor} tamanho={36} />
                       <span className="min-w-0">
                         <span className="block truncate text-[13px] font-semibold text-ameixa">{d.titulo}</span>
@@ -315,13 +315,13 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
               <li key={m.id} className="w-[150px] flex-none">
                 <Link href={`/desafios/novo?modelo=${m.id}`} className="group block">
                   <Selo tipo={m.tipo} numero={m.tipo === "livros" ? m.meta : undefined} cor={m.cor} tamanho={64} rotulo={m.titulo} />
-                  <span className="mt-1.5 block text-[13px] font-semibold text-ameixa group-hover:text-bordo">{m.titulo}</span>
+                  <span className="mt-2 block text-[13px] font-semibold text-ameixa group-hover:text-bordo">{m.titulo}</span>
                   <span className="line-clamp-2 block text-[11px] text-cinza">{m.descricao}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <Link href="/desafios" className="mt-3 inline-flex h-10 items-center rounded-[6px] bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
+          <Link href="/desafios" className="mt-3 inline-flex h-10 items-center rounded-[8px] bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
             Encontrar um desafio
           </Link>
         </div>
@@ -362,10 +362,10 @@ export function EntrelinhasHome({ proposta = false }: { proposta?: boolean } = {
         {proposta ? <span className="block text-[12px] font-semibold text-ameixa">Teste de perfil literário</span> : (
           <>
             <span className="block text-[12px] font-semibold text-ameixa">O oráculo dos leitores.</span>
-            <span className="mt-0.5 block font-revista text-[13px] text-tinta-suave italic">Nem toda história está escrita nas páginas.</span>
+            <span className="mt-1 block font-revista text-[13px] text-tinta-suave italic">Nem toda história está escrita nas páginas.</span>
           </>
         )}
-        <span className="mt-2.5 inline-flex h-9 items-center rounded-[6px] bg-bordo px-3 text-[12px] font-semibold text-creme group-hover:bg-bordo-suave">
+        <span className="mt-3 inline-flex h-9 items-center rounded-[8px] bg-bordo px-3 text-[12px] font-semibold text-creme group-hover:bg-bordo-suave">
           {andamento ? "Continuar" : "Descobrir minha carta"}
         </span>
       </span>

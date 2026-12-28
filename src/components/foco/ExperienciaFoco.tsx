@@ -46,7 +46,7 @@ export function SelosFoco({resumo}:{resumo:ReturnType<typeof resumoFoco>}){
   <section>
    <div className="flex items-center justify-between gap-2">
     <div className="min-w-0"><h2 className="font-revista text-[21px] leading-tight text-ameixa">selos de foco</h2><p className="mt-1 text-[11px] font-semibold text-bordo">{qtd} de {resumo.selos.length} conquistados</p></div>
-    <div className="flex shrink-0 gap-1.5">
+    <div className="flex shrink-0 gap-2">
      <button type="button" disabled={limites.inicio} onClick={()=>navegar(-1)} aria-label="Selos anteriores" className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30"><svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
      <button type="button" disabled={limites.fim} onClick={()=>navegar(1)} aria-label="Próximos selos" className="grid size-9 place-items-center rounded-full border border-linha text-bordo disabled:opacity-30"><svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>

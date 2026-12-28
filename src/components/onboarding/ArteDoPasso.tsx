@@ -42,8 +42,8 @@ const FAIXAS: Record<TipoArte, { fundo: string; arte: ReactNode }> = {
     arte: (
       <>
         <Brilho x="12%" y="20%" c="#1B2557" /><Brilho x="88%" y="30%" n={1} c="#1B2557" />
-        <span className="flex h-[78px] items-end gap-1.5 border-b-[7px] border-[#C98A5E] px-2">
-          {[["#C94F6D", 46], ["#F2C14E", 62], ["#6C8FC9", 52], ["#8A5CB0", 70], ["#52664e", 56], ["#C07A4C", 48]].map(([c, h], k) => <i key={c as string} className="w-[18px] origin-bottom animate-[altura_.7s_ease-out_both] rounded-t-[3px]" style={{ height: h as number, background: c as string, ...atraso(k) }} />)}
+        <span className="flex h-[78px] items-end gap-2 border-b-[7px] border-[#C98A5E] px-2">
+          {[["#C94F6D", 46], ["#F2C14E", 62], ["#6C8FC9", 52], ["#8A5CB0", 70], ["#52664e", 56], ["#C07A4C", 48]].map(([c, h], k) => <i key={c as string} className="w-[18px] origin-bottom animate-[altura_.7s_ease-out_both] rounded-t-[4px]" style={{ height: h as number, background: c as string, ...atraso(k) }} />)}
         </span>
       </>
     ),
@@ -66,7 +66,7 @@ const FAIXAS: Record<TipoArte, { fundo: string; arte: ReactNode }> = {
         <span className="flex items-center">
           {[["a", "#75132C"], ["m", "#6C8FC9"], ["j", "#C07A4C"]].map(([n, c], k) => <span key={n} className="-ml-3 grid size-[58px] animate-[pop_.5s_both] place-items-center rounded-full border-[3px] border-[#F8DCC8] font-revista text-[24px] text-white first:ml-0" style={{ background: c, ...atraso(k) }}>{n}</span>)}
         </span>
-        <span className="absolute top-[18px] right-[22%] animate-[pop_.5s_.6s_both] rounded-[12px_12px_12px_3px] bg-white px-2.5 py-1 text-[12px] font-bold text-bordo shadow-md">quero ler!</span>
+        <span className="absolute top-[18px] right-[22%] animate-[pop_.5s_.6s_both] rounded-[12px_12px_12px_3px] bg-white px-3 py-1 text-[12px] font-bold text-bordo shadow-md">quero ler!</span>
       </>
     ),
   },

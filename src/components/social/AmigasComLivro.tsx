@@ -26,12 +26,12 @@ export function AmigasComLivro({ livroId }: { livroId: string }) {
     <ul className="mt-3 space-y-3">
       {lista.map(({ pessoa, livro }) => (
         <li key={pessoa.id}>
-          <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"} className="flex items-start gap-2.5">
+          <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"} className="flex items-start gap-3">
             <Avatar pessoa={pessoa} tamanho={30} />
             <span className="min-w-0 text-[13px]">
               <b className="font-semibold">{nomeDe(pessoa)}</b> <span className="text-cinza">{rotulo[livro.status ?? "lendo"] ?? "tem na estante"}</span>
               {livro.nota ? <span className="block text-xs text-bordo">{estrelas(livro.nota)}</span> : null}
-              {livro.resenha ? <span className="mt-0.5 line-clamp-2 block font-accent text-[13px] italic text-cinza">“{livro.resenha}”</span> : null}
+              {livro.resenha ? <span className="mt-1 line-clamp-2 block font-accent text-[13px] italic text-cinza">“{livro.resenha}”</span> : null}
             </span>
           </Link>
         </li>

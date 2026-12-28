@@ -20,7 +20,7 @@ export function EstadoBusca({
     );
   if (estado === "erro")
     return (
-      <p role="status" className="mb-1 rounded-[14px] border border-linha bg-creme-quente px-4 py-3 text-[13px] text-cinza">
+      <p role="status" className="mb-1 rounded-[16px] border border-linha bg-creme-quente px-4 py-3 text-[13px] text-cinza">
         não conseguimos falar com o catálogo agora. mostrando o que temos por aqui.
       </p>
     );

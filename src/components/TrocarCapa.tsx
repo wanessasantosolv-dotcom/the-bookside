@@ -78,7 +78,7 @@ export function TrocarCapa({
       aria-labelledby="titulo-trocar-capa"
       onClick={(e) => e.target === e.currentTarget && onFechar()}
     >
-      <div className="flex max-h-[90dvh] w-full max-w-[560px] animate-subir flex-col rounded-t-[28px] bg-creme px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-[28px]">
+      <div className="flex max-h-[90dvh] w-full max-w-[560px] animate-subir flex-col rounded-t-[24px] bg-creme px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-[24px]">
         <h2
           id="titulo-trocar-capa"
           ref={cabecalho}
@@ -150,7 +150,7 @@ export function TrocarCapa({
             e.target.value = "";
           }}
         />
-        <div className="mt-4 flex gap-2.5">
+        <div className="mt-4 flex gap-3">
           <Botao variante="contorno" className="flex-1" onClick={onFechar}>
             cancelar
           </Botao>

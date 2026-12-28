@@ -114,7 +114,7 @@ function Conteudo({ nome }: { nome: string }) {
             {titulo}
           </h1>
           {autoria?.descricao ? (
-            <p className="mt-1.5 font-accent text-[15px] italic text-cinza">
+            <p className="mt-2 font-accent text-[15px] italic text-cinza">
               {autoria.descricao}
             </p>
           ) : null}
@@ -124,7 +124,7 @@ function Conteudo({ nome }: { nome: string }) {
               {naEstante.length === 1 ? "livro" : "livros"} na sua estante
               {lidos.length ? ` · ${lidos.length} lidos` : ""}
               {media ? (
-                <span className="ml-1.5 text-bordo">
+                <span className="ml-2 text-bordo">
                   · sua média {media.toFixed(1).replace(".", ",")} ★
                 </span>
               ) : null}
@@ -144,7 +144,7 @@ function Conteudo({ nome }: { nome: string }) {
               >
                 {autoria.bio}
               </p>
-              <div className="mt-1.5 flex flex-wrap gap-x-4">
+              <div className="mt-2 flex flex-wrap gap-x-4">
                 {autoria.bio.length > 320 ? (
                   <button
                     type="button"
@@ -175,7 +175,7 @@ function Conteudo({ nome }: { nome: string }) {
       </section>
 
       {naEstante.length ? (
-        <section className="mt-9 px-6 lg:px-0">
+        <section className="mt-10 px-6 lg:px-0">
           <Titulo>
             na sua estante
           </Titulo>
@@ -192,7 +192,7 @@ function Conteudo({ nome }: { nome: string }) {
                   <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic">
                     {tituloLimpo(l.titulo)}
                   </p>
-                  <p className="mt-0.5 text-[11px] font-semibold tracking-[.06em] text-cinza uppercase">
+                  <p className="mt-1 text-[11px] font-semibold tracking-[.06em] text-cinza uppercase">
                     {rotuloStatus[l.status ?? "lendo"] ?? ""}
                     {l.nota ? (
                       <span className="ml-1 tracking-normal text-bordo normal-case">
@@ -207,7 +207,7 @@ function Conteudo({ nome }: { nome: string }) {
         </section>
       ) : null}
 
-      <section className="mt-9 px-6 pb-10 lg:px-0">
+      <section className="mt-10 px-6 pb-10 lg:px-0">
         <Titulo>
           {naEstante.length ? "outros livros" : "livros da autoria"}
         </Titulo>
@@ -231,7 +231,7 @@ function Conteudo({ nome }: { nome: string }) {
                   <p className="mt-2 line-clamp-2 font-display text-sm leading-tight font-semibold italic">
                     {tituloLimpo(l.titulo)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-cinza">
+                  <p className="mt-1 text-[11px] text-cinza">
                     {l.ano ?? ""}
                     {l.avaliacao?.media ? (
                       <span className="ml-1 text-bordo">

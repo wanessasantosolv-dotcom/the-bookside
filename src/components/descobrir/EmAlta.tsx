@@ -16,7 +16,7 @@ export function FileiraEmAlta({ atividades }: { atividades: Atividade[] }) {
   return (
     <section aria-labelledby="em-alta" className="min-w-0">
       <div className="flex items-baseline gap-2"><Titulo id="em-alta">em alta</Titulo><span className="text-[12px] text-cinza">{quando}</span></div>
-      <ul className="-mx-5 mt-2 flex gap-2.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
+      <ul className="-mx-5 mt-2 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
         {livros.map((l) => (
           <li key={l.id} className="w-[76px] flex-none">
             <Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} onClick={() => lembrarLivros([l])}><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></Link>

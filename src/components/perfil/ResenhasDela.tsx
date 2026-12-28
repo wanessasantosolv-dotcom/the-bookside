@@ -40,14 +40,14 @@ export function ResenhasDela({ livros, fixada }: { livros: LivroSalvo[]; fixada?
       {lista.map((l) => (
         <li key={l.id}>
           <article>
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-4">
               <Link href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="w-[52px] flex-none">
                 <CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" />
               </Link>
               <div className="min-w-0">
                 <h2 className="!text-[17px] !leading-tight !font-medium break-words"><Link href={`/livro/${l.id}`} className="hover:text-[var(--acc)]">{tituloLimpo(l.titulo)}</Link></h2>
-                <p className="mt-0.5 text-[13px] text-[var(--suave)]">{l.autor}</p>
-                {l.nota ? <p className="mt-0.5 text-[14px] text-[var(--acc)]" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</p> : null}
+                <p className="mt-1 text-[13px] text-[var(--suave)]">{l.autor}</p>
+                {l.nota ? <p className="mt-1 text-[14px] text-[var(--acc)]" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</p> : null}
               </div>
             </div>
             <div className="mt-3"><ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha!} /></ComSpoiler></div>

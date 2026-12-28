@@ -34,7 +34,7 @@ function CartaoFicha({ f, onEditar }: { f: Ficha; onEditar?: () => void }) {
             {antiga ? <span className="ml-2 text-[11px] font-normal text-cinza">da revista do clube</span> : null}
           </p>
           {f.nota ? (
-            <p className="mt-0.5"><NotaDaFicha nota={Number(f.nota)} tamanho={15} /></p>
+            <p className="mt-1"><NotaDaFicha nota={Number(f.nota)} tamanho={15} /></p>
           ) : null}
         </div>
         {onEditar ? (
@@ -50,7 +50,7 @@ function CartaoFicha({ f, onEditar }: { f: Ficha; onEditar?: () => void }) {
               {f.respostas.map((r) => (
                 <div key={r.pergunta}>
                   <dt className="text-[13px] font-semibold text-ameixa">{r.pergunta}</dt>
-                  <dd className="mt-0.5 text-[14px] leading-relaxed whitespace-pre-line text-tinta">{r.resposta}</dd>
+                  <dd className="mt-1 text-[14px] leading-relaxed whitespace-pre-line text-tinta">{r.resposta}</dd>
                 </div>
               ))}
             </dl>
@@ -110,7 +110,7 @@ function ConversaDoLivro({ livro, leitura }: { livro: string; leitura: string })
   if (!mensagens.length) return null;
   return (
     <>
-      <h3 className="mt-7 font-revista text-[20px] text-ameixa">o que a gente falou</h3>
+      <h3 className="mt-8 font-revista text-[20px] text-ameixa">o que a gente falou</h3>
       <ListaDeMensagens mensagens={mensagens} meu={dados?.progresso.find((p) => p.usuario_id === eu && p.clube_livro_id === leitura)} className="mt-1" />
     </>
   );
@@ -165,7 +165,7 @@ export default function LivroDoClubePage() {
           <p className="text-[12px] font-semibold text-cinza">
             {l.estado === "lido" ? `Lido${l.encerrado_em ? ` em ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}` : ""}` : l.estado === "lendo" ? "Lendo agora" : "Sugestão"}
           </p>
-          <h2 className="mt-0.5 font-revista text-[26px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
+          <h2 className="mt-1 font-revista text-[26px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
           <p className="text-[13px] text-cinza">{l.livro.autor}</p>
           {media !== null ? (
             <p className="mt-1 text-[14px] text-tinta">
@@ -194,7 +194,7 @@ export default function LivroDoClubePage() {
         </div>
       ) : null}
 
-      <h3 className="mt-7 font-revista text-[20px] text-ameixa">Fichas do clube</h3>
+      <h3 className="mt-8 font-revista text-[20px] text-ameixa">Fichas do clube</h3>
       {minhaPrimeiro.length ? (
         <ul className="mt-3 space-y-3">
           {minhaPrimeiro.map((f) => (

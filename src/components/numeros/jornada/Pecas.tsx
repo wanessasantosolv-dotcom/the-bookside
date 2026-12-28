@@ -28,7 +28,7 @@ export function Estrela({ className = "", cor = "currentColor" }: { className?: 
 /** capas em fila; quando não cabem, rolam de lado */
 export function Capas({ livros, largura = "w-20" }: { livros: LivroSalvo[]; largura?: string }) {
   return (
-    <ul className="-mx-5 flex gap-2.5 overflow-x-auto px-5 pt-1 pb-3 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
+    <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pt-1 pb-3 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
       {livros.map((l, i) => (
         <li key={`${l.id}-${i}`} className="flex-none">
           <Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} className="block">

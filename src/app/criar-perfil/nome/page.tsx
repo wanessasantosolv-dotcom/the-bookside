@@ -20,7 +20,7 @@ export default function NomePage() {
     usuarioMostrado.length > 0 &&
     (situacao === "ok" || situacao === "sem_internet");
 
-  const classeCampo = "mt-1.5 block h-12 w-full rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] text-ameixa outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-1 focus:ring-bordo";
+  const classeCampo = "mt-2 block h-12 w-full rounded-[16px] border border-linha bg-creme-quente px-4 text-[15px] text-ameixa outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-1 focus:ring-bordo";
   return (
     <Passo
       tipoArte="perfil"
@@ -66,11 +66,11 @@ export default function NomePage() {
               atualizar({ usuario: u });
             }}
             onSituacao={setSituacao}
-            className="mt-1.5"
-            classeCaixa="flex h-12 items-center rounded-[14px] border border-linha bg-creme-quente px-4 text-[15px] focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo"
+            className="mt-2"
+            classeCaixa="flex h-12 items-center rounded-[16px] border border-linha bg-creme-quente px-4 text-[15px] focus-within:border-bordo focus-within:ring-1 focus-within:ring-bordo"
           />
         </div>
-        <div className="flex items-center gap-3 rounded-[18px] bg-rosa-fundo/60 p-3.5">
+        <div className="flex items-center gap-3 rounded-[16px] bg-rosa-fundo/60 p-4">
           <span className="grid size-12 flex-none place-items-center rounded-full bg-bordo font-revista text-[22px] text-creme">{nome.trim()[0]?.toUpperCase() || "✦"}</span>
           <div className="min-w-0"><p className="truncate font-revista text-[18px]">{nome.trim() || "seu nome"}</p><p className="truncate text-[12px] text-cinza">@{usuarioMostrado || "seu.usuario"}</p></div>
         </div>

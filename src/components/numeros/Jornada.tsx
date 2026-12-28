@@ -62,7 +62,7 @@ function Ritmo({n}:{n:Numeros}){
   return <section className={painel}>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><Titulo className="mb-3">ritmo de leitura</Titulo><Link href={`/numeros/calendario?ano=${n.ano}`} className="text-xs font-semibold text-bordo">Calendário ↗</Link></div>
     <figure aria-label="Leituras concluídas por mês">
-      <div className="grid grid-cols-6 gap-x-2 gap-y-5 md:grid-cols-12 md:gap-x-1.5">
+      <div className="grid grid-cols-6 gap-x-2 gap-y-5 md:grid-cols-12 md:gap-x-2">
         {meses.map((m,mes)=>{
           const forte=m.total>0&&m.total===max;
           const excesso=Math.max(0,m.total-limite);
@@ -71,14 +71,14 @@ function Ritmo({n}:{n:Numeros}){
             <div aria-hidden="true" className="flex w-full flex-col items-center justify-end border-b border-linha pb-1" style={{minHeight:altura}}>
               {excesso>0?<span className="mb-1 text-[11px] font-semibold tabular-nums text-bordo">+{excesso}</span>:null}
               {m.total?<div className="flex w-full max-w-[45px] flex-col-reverse items-center gap-[2px]">
-                {Array.from({length:Math.min(m.total,limite)},(_,i)=><span key={i} className="relative block h-[10px] shrink-0 rounded-[2px] border border-black/15 shadow-[0_1px_1px_#00000020]" style={{width:`${[96,82,91,76,88][i%5]}%`,background:CORES_LIVRINHOS[(mes+i)%CORES_LIVRINHOS.length],transform:`translateX(${[0,1,-1,0,1][i%5]}px)`}}>
-                  <span className="absolute inset-y-[1px] right-[1px] w-[42%] rounded-r-[1px] bg-[#F6F0E5] opacity-90"/>
+                {Array.from({length:Math.min(m.total,limite)},(_,i)=><span key={i} className="relative block h-[10px] shrink-0 rounded-[4px] border border-black/15 shadow-[0_1px_1px_#00000020]" style={{width:`${[96,82,91,76,88][i%5]}%`,background:CORES_LIVRINHOS[(mes+i)%CORES_LIVRINHOS.length],transform:`translateX(${[0,1,-1,0,1][i%5]}px)`}}>
+                  <span className="absolute inset-y-[1px] right-[1px] w-[42%] rounded-r-[4px] bg-[#F6F0E5] opacity-90"/>
                   <span className="absolute right-[2px] top-[3px] h-px w-[33%] bg-[#B6A28F]/70"/>
                   <span className="absolute inset-y-[1px] left-[3px] w-px bg-white/45"/>
                 </span>)}
-              </div>:<span className={`mb-0.5 block h-px w-4 rounded-full ${m.futuro?"bg-linha/40":"bg-linha"}`}/>}
+              </div>:<span className={`mb-1 block h-px w-4 rounded-full ${m.futuro?"bg-linha/40":"bg-linha"}`}/>}
             </div>
-            <span aria-hidden="true" className={`mt-2 text-[11px] ${forte?"font-semibold text-bordo":"text-cinza"}`}>{m.mes.slice(0,3)}{forte?<span className="ml-0.5 text-[11px]">✦</span>:null}</span>
+            <span aria-hidden="true" className={`mt-2 text-[11px] ${forte?"font-semibold text-bordo":"text-cinza"}`}>{m.mes.slice(0,3)}{forte?<span className="ml-1 text-[11px]">✦</span>:null}</span>
           </div>;
         })}
       </div>
@@ -95,7 +95,7 @@ function Revista({livros}:{livros:LivroSalvo[]}){
   return <Link href={`/retrospectivas/${chave}`} className="block h-full rounded-2xl bg-diario-suave p-5 text-ameixa transition-opacity hover:opacity-90">
     <div className="flex items-center justify-between gap-2"><Titulo>seu mês em revista</Titulo><span className="text-xs font-medium">{MESES[aberto.mes]}</span></div>
     <div className="mt-4 flex min-w-0 items-center gap-3">
-      {doMes.length?<div className="flex shrink-0 gap-1.5">{doMes.slice(0,3).map((l,i)=><Capa key={`${l.id}-${i}`} livro={l} classe="w-10 sm:w-12"/>)}</div>:null}
+      {doMes.length?<div className="flex shrink-0 gap-2">{doMes.slice(0,3).map((l,i)=><Capa key={`${l.id}-${i}`} livro={l} classe="w-10 sm:w-12"/>)}</div>:null}
       <div className="min-w-0"><p className="text-sm font-semibold">{contar(doMes.length)} concluídos</p>{paginas.length?<p className="mt-1 text-xs">{paginas.length<doMes.length?"≥ ":""}{numero(soma)} páginas</p>:null}</div>
     </div><span className="mt-4 block text-xs font-semibold">Abrir retrospectiva ↗</span>
   </Link>;
@@ -129,7 +129,7 @@ function Destaques({n,extras}:{n:Numeros;extras?:ReactNode}){
   const formatos=n.porFormato.filter(f=>f.qtd);
   const totalFormatos=formatos.reduce((v,f)=>v+f.qtd,0);
   const melhores=MESES.map((mes,i)=>{const lista=n.lidos.filter(l=>mesDe(l)===i&&l.nota!=null&&l.nota>0).sort((a,b)=>(b.nota??0)-(a.nota??0));return {mes,melhor:lista[0],pior:lista.length>1&&(lista[lista.length-1].nota??0)<(lista[0].nota??0)?lista[lista.length-1]:undefined,total:n.lidos.filter(l=>mesDe(l)===i).length}}).filter(m=>m.melhor);
-  return <div className="space-y-7">
+  return <div className="space-y-8">
     {livros.length?<section><Titulo className="mb-3">livros que marcaram o ano</Titulo><div className={`mt-4 grid gap-3 ${n.livroDoAno?"lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]":""}`}>
       {n.livroDoAno?<article className="flex min-w-0 flex-col justify-center rounded-2xl bg-citacao-suave p-4 sm:p-6"><Link href={`/livro/${n.livroDoAno.id}`} className="group flex min-w-0 items-center gap-4"><Capa livro={n.livroDoAno} classe="w-[76px] sm:w-[94px]"/><div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-wider text-bordo">Mais bem avaliado</p><h3 className="mt-2 break-words font-revista text-[clamp(20px,2.5vw,29px)] leading-tight group-hover:underline">{n.livroDoAno.titulo}</h3><p className="mt-1 break-words text-sm text-cinza">{n.livroDoAno.autor}</p><p className="mt-2 font-revista text-xl text-bordo">{nota(n.livroDoAno.nota)} ★</p></div></Link>{n.maisAmados.length>1?<details className="mt-4 border-t border-linha/70 pt-3 text-xs"><summary className="cursor-pointer font-semibold text-bordo">Outras leituras bem avaliadas</summary><div className="mt-2 space-y-2">{n.maisAmados.filter(l=>l.id!==n.livroDoAno.id).map((l,i)=><Link key={l.id+"-"+i} href={`/livro/${l.id}`} className="flex justify-between gap-2"><span>{tituloLimpo(l.titulo)}</span><span className="shrink-0">{nota(l.nota)} ★</span></Link>)}</div></details>:null}</article>:null}
       <div className="grid grid-cols-2 gap-2 sm:gap-3">{livros.filter(d=>d.rotulo!=="Mais bem avaliado").map((d,i)=><Link key={d.rotulo} href={`/livro/${d.livro.id}`} className={`group flex min-w-0 flex-col justify-between gap-2 rounded-xl p-3 ${tons[(i+2)%tons.length]}`}><span className="text-xs font-medium text-ameixa">{d.rotulo}</span><span className="font-revista text-[20px] leading-tight text-bordo sm:text-[23px]">{d.valor}</span><span className="flex min-w-0 items-center gap-2"><Capa livro={d.livro} classe="w-7"/><span className="line-clamp-2 min-w-0 break-words text-xs text-ameixa group-hover:underline">{tituloLimpo(d.livro.titulo)}</span></span></Link>)}</div>
@@ -139,7 +139,7 @@ function Destaques({n,extras}:{n:Numeros;extras?:ReactNode}){
       <section className={painel}><Titulo className="mb-3">autores mais lidos</Titulo>{!n.autores.some(a=>a.nome)?<p className="mt-3 text-sm text-cinza">Nenhuma autoria registrada.</p>:null}<ol className="mt-3 divide-y divide-linha">{n.autores.filter(a=>a.nome).map((a,i)=><li key={a.nome} className="flex items-center gap-3 py-3"><span className={`${num} text-xl text-bordo`}>{String(i+1).padStart(2,"0")}</span><Link href={linkDaAutoria(a.nome)} className="min-w-0 flex-1 text-sm font-medium text-ameixa hover:text-bordo">{a.nome}</Link><span className="shrink-0 text-xs text-cinza">{contar(a.qtd)}{a.media!=null?` · ${nota(a.media)} ★`:""}</span></li>)}</ol></section>
     </div>
     <div className="grid gap-6 border-t border-linha pt-6 lg:grid-cols-2 lg:gap-10">
-      <section><Titulo className="mb-3">formatos de leitura</Titulo>{totalFormatos?<><div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-linha">{formatos.map(f=><span key={f.id} style={{width:`${f.qtd/totalFormatos*100}%`,background:CORES[["fisico","ebook","audio"].indexOf(f.id)]}}/>)}</div><div className="mt-3 flex flex-wrap gap-x-3 gap-y-2">{formatos.map(f=><div key={f.id} className="flex items-center gap-1.5 text-xs text-cinza"><span className="size-2 rounded-full" style={{background:CORES[["fisico","ebook","audio"].indexOf(f.id)]}}/>{f.curto} {Math.round(f.qtd/totalFormatos*100)}% · {contar(f.qtd)}</div>)}</div>{n.semFormato?<p className="mt-3 text-xs text-cinza">{contar(n.semFormato)} sem formato registrado.</p>:null}</>:<p className="mt-3 text-xs text-cinza">Nenhum formato registrado.</p>}</section>
+      <section><Titulo className="mb-3">formatos de leitura</Titulo>{totalFormatos?<><div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-linha">{formatos.map(f=><span key={f.id} style={{width:`${f.qtd/totalFormatos*100}%`,background:CORES[["fisico","ebook","audio"].indexOf(f.id)]}}/>)}</div><div className="mt-3 flex flex-wrap gap-x-3 gap-y-2">{formatos.map(f=><div key={f.id} className="flex items-center gap-2 text-xs text-cinza"><span className="size-2 rounded-full" style={{background:CORES[["fisico","ebook","audio"].indexOf(f.id)]}}/>{f.curto} {Math.round(f.qtd/totalFormatos*100)}% · {contar(f.qtd)}</div>)}</div>{n.semFormato?<p className="mt-3 text-xs text-cinza">{contar(n.semFormato)} sem formato registrado.</p>:null}</>:<p className="mt-3 text-xs text-cinza">Nenhum formato registrado.</p>}</section>
       <Paises livros={n.lidos}/>
     </div>
     {extras}

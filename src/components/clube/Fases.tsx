@@ -87,8 +87,8 @@ function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
       <CapaAuto livro={l.livro} className="h-[108px] w-[72px] flex-none rounded-[4px] shadow-sm" />
       <div className="min-w-0">
         {sobre ? <p className={rotulo}>{sobre}</p> : null}
-        <h2 className="mt-0.5 font-revista text-[24px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
-        <p className="mt-0.5 text-[13px] text-cinza">{l.livro.autor}</p>
+        <h2 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
+        <p className="mt-1 text-[13px] text-cinza">{l.livro.autor}</p>
       </div>
     </div>
   );
@@ -201,7 +201,7 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
   return (
     <div>
       {titulo ? <p className={compacto ? tituloLateral : rotulo}>{compacto ? titulo.toLowerCase() : titulo}</p> : null}
-      <ol className={`divide-y divide-linha ${compacto ? "mt-0.5" : "mt-2"}`}>
+      <ol className={`divide-y divide-linha ${compacto ? "mt-1" : "mt-2"}`}>
         {ids.map((id, i) => {
           const m = pessoa(id);
           if (!m) return null;
@@ -211,18 +211,18 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
           const livro = escolheuAtual ? lendo ?? undefined : proximo;
           const marca = escolheuAtual ? "livro atual" : rodizio.vez?.usuario_id === id ? (rodizio.lendo ? "escolhe depois" : "é a vez") : null;
           return (
-            <li key={id} className={`flex items-center ${compacto ? "gap-2 py-1.5" : "gap-3 py-2.5"}`}>
+            <li key={id} className={`flex items-center ${compacto ? "gap-2 py-2" : "gap-3 py-3"}`}>
               <span className={`grid flex-none ${compacto ? "size-5 !text-[11px]" : "size-6"} place-items-center rounded-full text-[12px] font-semibold ${marca ? "bg-bordo text-creme" : "border border-linha text-cinza"}`}>{i + 1}</span>
               {compacto ? null : <Avatar pessoa={m.pessoa} tamanho={32} />}
               <div className="min-w-0 flex-1">
                 <p className={`truncate font-semibold text-tinta ${compacto ? "text-[13px]" : "text-[14px]"}`}>
                   {id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}
-                  {marca ? <span className={`text-[12px] font-semibold text-bordo ${compacto ? "ml-1.5 !text-[11px]" : "ml-2"}`}>{marca}</span> : null}
+                  {marca ? <span className={`text-[12px] font-semibold text-bordo ${compacto ? "ml-2 !text-[11px]" : "ml-2"}`}>{marca}</span> : null}
                 </p>
                 <p className="truncate text-[12px] text-cinza">{livro ? livro.livro.titulo : "ainda não escolheu"}</p>
                 {escolheuAtual && proximo && !compacto ? <p className="truncate text-[12px] text-cinza">na próxima vez: {tituloLimpo(proximo.livro.titulo)}</p> : null}
               </div>
-              {livro && !compacto ? <CapaAuto livro={livro.livro} className="h-12 w-8 flex-none rounded-[2px]" /> : null}
+              {livro && !compacto ? <CapaAuto livro={livro.livro} className="h-12 w-8 flex-none rounded-[4px]" /> : null}
               {organizo && ids.length > 1 ? (
                 <span className="flex flex-none flex-col">
                   <button type="button" aria-label={`Subir ${nomeCurto(m.pessoa.nome)}`} disabled={i === 0} onClick={() => mover(i, i - 1)} className={`grid place-items-center text-bordo disabled:opacity-25 ${compacto ? "h-[17px] w-7" : "h-6 w-9"}`}>
@@ -384,7 +384,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
                   <span aria-hidden className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-[#75132C] text-[11px] font-bold text-[#FBF2E6]">{i + 1}</span>
                 </span>
                 <span className="max-w-[64px] truncate text-[11px] font-semibold">{m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}</span>
-                {naVez ? <span className="rounded-full bg-[#75132C] px-2 py-0.5 text-[11px] font-bold text-[#FBF2E6]">é a vez</span> : null}
+                {naVez ? <span className="rounded-full bg-[#75132C] px-2 py-1 text-[11px] font-bold text-[#FBF2E6]">é a vez</span> : null}
               </li>
             );
           })}
@@ -397,7 +397,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             <CapaAuto livro={daVez.livro} className="h-[108px] w-[72px] flex-none rounded-[4px] shadow-sm" />
             <div className="min-w-0">
               <p className="font-revista text-[20px] leading-tight text-ameixa">{daVez.livro.titulo}</p>
-              <p className="mt-0.5 text-[13px] text-cinza">{daVez.livro.autor}</p>
+              <p className="mt-1 text-[13px] text-cinza">{daVez.livro.autor}</p>
             </div>
           </div>
         ) : null}
@@ -455,7 +455,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
           {sugeridos.map((l) => (
             <li key={l.id} className="min-w-0">
               <CapaAuto livro={l.livro} className="w-full rounded-[4px] shadow-md" />
-              <p className="mt-1.5 truncate text-[12px] font-semibold">{tituloLimpo(l.livro.titulo)}</p>
+              <p className="mt-2 truncate text-[12px] font-semibold">{tituloLimpo(l.livro.titulo)}</p>
               <p className="truncate text-[11px] opacity-70">{l.sugerido_por ? `por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : l.livro.autor}</p>
             </li>
           ))}
@@ -467,7 +467,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             const marcado = organizo && alvo?.id === l.id;
             return (
               <li key={l.id} className="flex items-center gap-3 py-3">
-                <CapaAuto livro={l.livro} className="h-14 w-10 flex-none rounded-[3px]" />
+                <CapaAuto livro={l.livro} className="h-14 w-10 flex-none rounded-[4px]" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>
                   <p className="truncate text-[12px] text-cinza">
@@ -521,7 +521,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
           ) : (
             <>
               <p className="mt-2 text-[14px] leading-relaxed text-cinza">Procure um livro e toque em Sugerir para incluí-lo na lista do clube.</p>
-              {restam !== null ? <p className="mt-3 inline-block rounded-full bg-rosa-fundo px-3 py-1.5 text-[12px] font-semibold text-bordo">{restam === 1 ? "1 sugestão restante este mês" : `${restam} sugestões restantes este mês`}</p> : null}
+              {restam !== null ? <p className="mt-3 inline-block rounded-full bg-rosa-fundo px-3 py-2 text-[12px] font-semibold text-bordo">{restam === 1 ? "1 sugestão restante este mês" : `${restam} sugestões restantes este mês`}</p> : null}
               <BuscarLivro
                 emPainel
                 rotulo="Buscar por título ou autor"
@@ -557,7 +557,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             <>
               <label className="block">
                 <span className={rotulo}>Votação até (opcional)</span>
-                <input type="date" value={ate} min={hojeIso} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-2.5 text-[15px]" />
+                <input type="date" value={ate} min={hojeIso} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-3 text-[15px]" />
               </label>
               <button type="button" disabled={ocupado} onClick={() => abrirVotacao(true)} className={`${botao} mt-3`}>
                 {ocupado ? "Abrindo…" : `Abrir votação · ${sugeridos.length} livros`}
@@ -684,7 +684,7 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
   const naEstante = !!(pessoal?.nota || pessoal?.resenha?.trim());
   const todosChegaram = membros.every((m) => progresso.some((p) => p.usuario_id === m.usuario_id && p.status === "terminei"));
   if (terminei && !todosChegaram)
-    return <p className="rounded-xl bg-creme-quente px-4 py-2.5 text-[13px] text-cinza"><b className="font-semibold text-tinta">★ Você terminou.</b> As fichas abrem quando todo mundo terminar.</p>;
+    return <p className="rounded-xl bg-creme-quente px-4 py-3 text-[13px] text-cinza"><b className="font-semibold text-tinta">★ Você terminou.</b> As fichas abrem quando todo mundo terminar.</p>;
   if (terminei)
     return (
       <div className="rounded-xl bg-creme-quente px-4 py-3 text-[14px] text-tinta">
@@ -696,7 +696,7 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
     );
   const pct = total && atual ? Math.min(100, Math.round((atual / total) * 100)) : null;
   return (
-    <div className="rounded-[20px] bg-creme-quente p-4">
+    <div className="rounded-[16px] bg-creme-quente p-4">
       <div className="flex items-baseline justify-between">
         <p className="text-[13px] font-semibold text-tinta">Minha leitura</p>
         <p className="text-[12px] text-cinza">{pct !== null ? `${pct}%` : atual ? `pág. ${atual}` : "ainda não comecei"}</p>
@@ -823,11 +823,11 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
       setOcupado(null);
     }
   }
-  const opcao = "flex min-h-12 w-full flex-col items-start justify-center rounded-[14px] border border-linha bg-papel px-4 py-2.5 text-left disabled:opacity-50";
+  const opcao = "flex min-h-12 w-full flex-col items-start justify-center rounded-[16px] border border-linha bg-papel px-4 py-3 text-left disabled:opacity-50";
   return (
     <div className="mt-2 text-[13px] text-tinta">
       <p className="px-1 font-semibold text-ameixa">O clube chegou a ler {titulo}?</p>
-      <div className="mt-2.5 grid gap-2">
+      <div className="mt-3 grid gap-2">
         <button type="button" disabled={!!ocupado} onClick={() => void fazer("lido")} className={opcao}>
           <span className="text-[14px] font-semibold text-ameixa">{ocupado === "lido" ? "Encerrando…" : "Sim, terminamos"}</span>
           <span className="text-[12px] text-cinza">vai para o histórico de lidos do clube; cada membro decide na própria estante</span>
@@ -837,7 +837,7 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
           <span className="text-[12px] text-cinza">não entra nos lidos e pode ser escolhido de novo depois</span>
         </button>
         {tirando ? (
-          <div className="rounded-[14px] border border-bordo/40 bg-papel px-4 py-3">
+          <div className="rounded-[16px] border border-bordo/40 bg-papel px-4 py-3">
             <p>{titulo} sai do clube, sem ir para os lidos nem para as sugestões. Os comentários desta leitura também somem.</p>
             <div className="mt-2 flex gap-2">
               <button type="button" disabled={!!ocupado} onClick={() => void fazer("tirar")} className="min-h-10 rounded-pill bg-bordo px-4 font-semibold text-creme disabled:opacity-50">{ocupado === "tirar" ? "Tirando…" : "Tirar do clube"}</button>
@@ -901,7 +901,7 @@ function MembrosDaLeitura({ l, modo = "progresso" }: { l: LivroDoClube; modo?: "
         <p className={rotulo}>As notas do clube</p>
         <p className="text-[12px] text-cinza">{comNota} de {linhas.length} deram nota</p>
       </div>
-      <ul className="mt-2 space-y-2.5">
+      <ul className="mt-2 space-y-3">
         {visiveis.map(({ m, nota, souEu }) => (
           <li key={m.usuario_id} className="flex items-center gap-3">
             <Avatar pessoa={m.pessoa} tamanho={34} />
@@ -982,7 +982,7 @@ const respostas: { id: RespostaPresenca; nome: string }[] = [
 
 /** os cartões da lateral têm todos o mesmo título */
 const tituloLateral = "font-revista text-[16px] text-ameixa italic";
-const cartaoLateral = "rounded-[18px] bg-creme-quente px-3.5 py-3";
+const cartaoLateral = "rounded-[16px] bg-creme-quente px-4 py-3";
 
 /** Você vai? Três botões e quem já respondeu. */
 function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
@@ -1014,7 +1014,7 @@ function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
   return (
     <div className={compacto ? "mt-2" : "mt-4"}>
       <p className={compacto ? "sr-only" : "text-[13px] font-semibold text-tinta"}>Você vai?</p>
-      <div role="radiogroup" aria-label="Você vai ao encontro?" className={`grid grid-cols-3 ${compacto ? "gap-1.5" : "mt-2 gap-2"}`}>
+      <div role="radiogroup" aria-label="Você vai ao encontro?" className={`grid grid-cols-3 ${compacto ? "gap-2" : "mt-2 gap-2"}`}>
         {respostas.map((r) => (
           <button
             key={r.id}
@@ -1030,7 +1030,7 @@ function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
         ))}
       </div>
       {vao.length || talvez.length ? (
-        <div className={compacto ? "mt-1.5 text-[12px] text-cinza [&>p:not(:first-child)]:hidden" : "mt-3 space-y-1.5 text-[13px] text-cinza"}>
+        <div className={compacto ? "mt-2 text-[12px] text-cinza [&>p:not(:first-child)]:hidden" : "mt-3 space-y-2 text-[13px] text-cinza"}>
           {vao.length ? (
             <p className="flex items-center gap-2">
               <Avatares pessoas={vao.map((m) => m.pessoa)} max={5} tamanho={22} />
@@ -1074,7 +1074,7 @@ function SemEncontro({ lateral }: { lateral?: boolean }) {
             <p className={tituloLateral}>{titulo}</p>
             <p className="text-[12px] leading-snug text-cinza">{frase}</p>
             {marcar ? (
-              <button type="button" onClick={() => setAbrindo(true)} className="mt-1 min-h-8 rounded-pill bg-bordo px-3.5 text-[12px] font-semibold text-creme">
+              <button type="button" onClick={() => setAbrindo(true)} className="mt-1 min-h-8 rounded-pill bg-bordo px-4 text-[12px] font-semibold text-creme">
                 marcar
               </button>
             ) : null}
@@ -1084,7 +1084,7 @@ function SemEncontro({ lateral }: { lateral?: boolean }) {
       </section>
     );
   return (
-    <section aria-label="Encontro" id="encontro" className="scroll-mt-24 rounded-[22px] bg-creme-quente px-4 py-5 text-center">
+    <section aria-label="Encontro" id="encontro" className="scroll-mt-24 rounded-[24px] bg-creme-quente px-4 py-5 text-center">
       <Folhinha mes={nomeDoMes(new Date())} grande />
       <p className="mt-3 font-revista text-[22px] text-ameixa italic">{titulo}</p>
       <p className="text-[13px] text-cinza">{frase}</p>
@@ -1127,7 +1127,7 @@ export function EncontroEmDestaque({ e }: { e: Encontro }) {
       </div>
     );
   return (
-    <section id="encontro" aria-label="Próximo encontro" className="faixa-encontro mt-3 scroll-mt-24 rounded-[22px] bg-[var(--club-faixa,#f7efd5)] px-4 py-3.5 text-ameixa">
+    <section id="encontro" aria-label="Próximo encontro" className="faixa-encontro mt-3 scroll-mt-24 rounded-[24px] bg-[var(--club-faixa,#f7efd5)] px-4 py-4 text-ameixa">
       <div className="flex items-center gap-3">
         <button type="button" aria-expanded={false} onClick={() => setDetalhes(true)} className="min-w-0 flex-1 text-left">
           <span className="block text-[12px] font-bold text-bordo">próximo encontro ›</span>

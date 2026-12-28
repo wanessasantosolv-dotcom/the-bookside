@@ -16,7 +16,7 @@ const data = (iso?: string) =>
     : null;
 
 const campo =
-  "mt-1.5 w-full rounded-[10px] border border-linha bg-creme-quente px-3.5 py-2.5 text-[14px] text-ameixa outline-none focus:border-bordo lg:border-fio";
+  "mt-2 w-full rounded-[12px] border border-linha bg-creme-quente px-4 py-3 text-[14px] text-ameixa outline-none focus:border-bordo lg:border-fio";
 
 function Bloco({
   numero,
@@ -38,7 +38,7 @@ function Bloco({
       type="button"
       aria-expanded={ativo}
       onClick={onClick}
-      className={`flex min-h-[112px] flex-col items-start rounded-[12px] px-3.5 py-3 text-left transition-colors lg:px-4 ${
+      className={`flex min-h-[112px] flex-col items-start rounded-[12px] px-4 py-3 text-left transition-colors lg:px-4 ${
         ativo ? "bg-rosa-fundo" : "bg-[color-mix(in_srgb,var(--color-bege)_28%,var(--color-creme))] hover:bg-rosa-fundo/70"
       }`}
     >
@@ -126,7 +126,7 @@ export function Margens({
           <Titulo>
             nas suas margens
           </Titulo>
-          <p className="mt-0.5 text-[13px] text-cinza">seus registros desta leitura.</p>
+          <p className="mt-1 text-[13px] text-cinza">seus registros desta leitura.</p>
         </div>
         {salvo ? (
           <button
@@ -146,7 +146,7 @@ export function Margens({
         </p>
       ) : (
         <>
-          <div className="mt-4 grid grid-cols-3 gap-2.5">
+          <div className="mt-4 grid grid-cols-3 gap-3">
             <Bloco
               numero={trechos.length}
               rotulo={trechos.length === 1 ? "trecho" : "trechos"}
@@ -229,7 +229,7 @@ export function Margens({
                     {(todos ? trechos : trechos.slice(-3)).map((t) => {
                       const i = trechos.indexOf(t);
                       return (
-                        <li key={i} className="border-l-2 border-rosa-claro pl-3.5">
+                        <li key={i} className="border-l-2 border-rosa-claro pl-4">
                           <p className="font-accent text-[15px] leading-snug italic text-ameixa">“{t.texto}”</p>
                           <p className="mt-1 flex flex-wrap gap-x-2 text-[11px] text-cinza">
                             {[

@@ -171,7 +171,7 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
   return createPortal(
     <div className="fixed inset-0 z-[90]">
       <button type="button" aria-label="Fechar os comentários" onClick={aoFechar} className="absolute inset-0 size-full bg-[#27272566]" />
-      <section role="dialog" aria-modal aria-label="Comentários" className="absolute inset-x-0 bottom-0 mx-auto flex h-[82dvh] max-h-[760px] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[28px] bg-creme-quente text-tinta shadow-[0_-10px_40px_-12px_rgba(43,20,32,.4)]">
+      <section role="dialog" aria-modal aria-label="Comentários" className="absolute inset-x-0 bottom-0 mx-auto flex h-[82dvh] max-h-[760px] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[24px] bg-creme-quente text-tinta shadow-[0_-10px_40px_-12px_rgba(43,20,32,.4)]">
         <button type="button" aria-label="Fechar" onClick={aoFechar} className="mx-auto grid h-7 w-24 flex-none place-items-center pt-2">
           <span className="block h-1 w-10 rounded-full bg-linha" />
         </button>
@@ -186,7 +186,7 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
                 {frase ? <span className="text-tinta-suave"> {frase}</span> : null}
               </p>
               {corpo ? <p className="mt-1 line-clamp-4 text-[15px] leading-[22px] break-words whitespace-pre-line text-tinta-suave">{corpo}</p> : null}
-              <p className="mt-1.5 text-[13px] text-cinza">{quandoFoi(a.criado_em)}</p>
+              <p className="mt-2 text-[13px] text-cinza">{quandoFoi(a.criado_em)}</p>
             </div>
           </div>
         </div>
@@ -206,20 +206,20 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
               const curtiu = likes.some((l) => l.autor === eu);
               const posso = c.autor === eu || a.autor === eu;
               return (
-                <li key={c.id} className={`flex gap-2.5 pt-3 ${resposta ? "ml-8" : ""}`}>
+                <li key={c.id} className={`flex gap-3 pt-3 ${resposta ? "ml-8" : ""}`}>
                   <Link href={perfilDe(p)} onClick={aoFechar} className="flex-none"><Avatar pessoa={p} tamanho={resposta ? 26 : 32} /></Link>
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
                       <Link href={perfilDe(p)} onClick={aoFechar} className="font-semibold">{c.autor === eu ? "você" : p?.usuario ?? nomeDe(p)}</Link>
                       <span className="text-cinza">{quandoFoi(c.criado_em)}</span>
                     </p>
-                    <p className="mt-0.5 text-[15px] leading-[21px] break-words whitespace-pre-line"><TextoComSpoiler texto={c.texto} proprio={c.autor === eu} /></p>
+                    <p className="mt-1 text-[15px] leading-[21px] break-words whitespace-pre-line"><TextoComSpoiler texto={c.texto} proprio={c.autor === eu} /></p>
                     <p className="flex flex-wrap items-center gap-3 text-[12px] font-medium text-cinza">
                       <button type="button" onClick={() => { setRespostaA(c.id); document.getElementById("folha-comentar")?.focus(); }} className="min-h-8 hover:text-bordo">Responder</button>
                       {posso ? <button type="button" onClick={() => void apagar(c)} className="min-h-8 font-normal hover:text-bordo">apagar</button> : null}
                     </p>
                   </div>
-                  <button type="button" aria-pressed={curtiu} aria-label={curtiu ? "descurtir" : "curtir"} onClick={() => void alternarCurtida(c)} className={`-mr-2 flex h-11 w-11 flex-none flex-col items-center justify-center gap-0.5 ${curtiu ? "text-bordo" : "text-cinza hover:text-bordo"}`}>
+                  <button type="button" aria-pressed={curtiu} aria-label={curtiu ? "descurtir" : "curtir"} onClick={() => void alternarCurtida(c)} className={`-mr-2 flex h-11 w-11 flex-none flex-col items-center justify-center gap-1 ${curtiu ? "text-bordo" : "text-cinza hover:text-bordo"}`}>
                     <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" /></svg>
                     {likes.length ? <span className="text-[11px] leading-none tabular-nums">{likes.length}</span> : null}
                   </button>
@@ -231,15 +231,15 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
 
         <div className="flex-none border-t border-linha bg-creme-quente px-4 pt-2 pb-[max(12px,env(safe-area-inset-bottom))]">
           {alvo ? (
-            <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-1.5 text-[13px] text-cinza">
+            <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-2 text-[13px] text-cinza">
               <span>respondendo a <b className="text-bordo">{alvo.autor === eu ? "você" : pessoas.get(alvo.autor)?.usuario ? "@" + pessoas.get(alvo.autor)!.usuario : nomeDe(pessoas.get(alvo.autor) ?? null)}</b></span>
               <button type="button" aria-label="cancelar a resposta" onClick={() => setRespostaA(null)} className="grid size-8 place-items-center text-[18px]">×</button>
             </div>
           ) : null}
           <EscolhaDeSpoiler compacto ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
-          <form onSubmit={enviar} className="flex items-center gap-2.5">
+          <form onSubmit={enviar} className="flex items-center gap-3">
             <span className="flex-none"><Avatar pessoa={minhaPessoa} tamanho={36} /></span>
-            <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-full border border-linha bg-creme-quente pr-1.5 pl-4 focus-within:border-bordo">
+            <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-full border border-linha bg-creme-quente pr-2 pl-4 focus-within:border-bordo">
               <CampoComMencoes acima id="folha-comentar" value={texto} onChange={setTexto} maxLength={spoiler ? 990 : 1000} rows={1}
                 placeholder={alvo ? "Escreva sua resposta…" : "Escreva um comentário…"}
                 className="block max-h-24 min-h-9 resize-none bg-transparent py-2 text-[16px] leading-5 outline-none! placeholder:text-cinza" />
@@ -248,7 +248,7 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
               </button>
             </div>
           </form>
-          {erro ? <p role="alert" className="mt-1.5 text-[13px] text-erro">{erro}</p> : null}
+          {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
         </div>
       </section>
     </div>,

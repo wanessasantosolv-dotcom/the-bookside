@@ -73,7 +73,7 @@ export default function EscolherLivroParaAvaliar() {
             return (
               <li key={l.id}>
                 <button type="button" onClick={() => abrir(l)} className="flex w-full items-center gap-4 py-3 text-left">
-                  <CapaAuto livro={l} className="h-[66px] w-11 flex-none rounded-[3px]" />
+                  <CapaAuto livro={l} className="h-[66px] w-11 flex-none rounded-[4px]" />
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 text-[15px] leading-snug text-ameixa">{tituloLimpo(l.titulo)}</span>
                     <span className="block truncate text-[12px] text-cinza">{l.autor}</span>

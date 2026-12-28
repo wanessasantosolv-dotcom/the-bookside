@@ -69,7 +69,7 @@ export function Recomendacoes({ carta, extra }: { carta: CartaId; extra?: ReactN
   return (
     <section aria-labelledby="t-livros-carta">
       <Titulo id="t-livros-carta">para ler agora</Titulo>
-      <ul aria-label="Livros da sua carta, deslize para ver todos" className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3.5 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul aria-label="Livros da sua carta, deslize para ver todos" className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
         {dicas.map(({ titulo, autor, l, meu }, i) => {
           const href = meu || l ? `/livro/${meu?.id ?? l!.id}` : `/buscar?q=${encodeURIComponent(`${titulo} ${autor}`)}`;
           return (
@@ -77,9 +77,9 @@ export function Recomendacoes({ carta, extra }: { carta: CartaId; extra?: ReactN
               <Link href={href} className="block">
                 <CapaLivro titulo={titulo} capa={meu?.capa ?? l?.capa} cor={LOMBADAS[i % LOMBADAS.length]} className="w-full" />
                 <span className="mt-2 line-clamp-2 block text-[13px] leading-snug font-semibold">{tituloLimpo(titulo)}</span>
-                <span className="mt-0.5 line-clamp-1 block text-[12px] text-cinza">{autor}</span>
+                <span className="mt-1 line-clamp-1 block text-[12px] text-cinza">{autor}</span>
               </Link>
-              {meu ? <p className="mt-1.5 text-[12px] font-semibold text-oliva">{meu.status === "lido" ? "você já leu" : meu.status === "quero" ? "no quero ler" : "na estante"}</p> : l ? (
+              {meu ? <p className="mt-2 text-[12px] font-semibold text-oliva">{meu.status === "lido" ? "você já leu" : meu.status === "quero" ? "no quero ler" : "na estante"}</p> : l ? (
                 <div className="mt-1 flex items-center gap-3">
                   <button type="button" onClick={() => marcar(l, "quero")} className="min-h-9 text-[12px] font-semibold text-bordo">+ quero ler</button>
                   <button type="button" onClick={() => setTerminando(l)} className="min-h-9 text-[12px] font-semibold text-cinza">já li</button>

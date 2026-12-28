@@ -8,7 +8,7 @@ const num = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 
 /** estrelas (com meia de verdade) e o número */
 export function NotaDaFicha({ nota, tamanho = 16 }: { nota: number; tamanho?: number }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex items-center gap-2">
       <EstrelasFixas valor={Math.round(nota * 2) / 2} tamanho={tamanho} />
       <span className="text-[13px] font-semibold text-tinta">{num(nota)}</span>
     </span>
@@ -48,7 +48,7 @@ export function CorpoDaFicha({
   return (
     <div className="mt-3 space-y-3">
       {sensacoes?.length ? (
-        <ul className="flex flex-wrap gap-1.5">
+        <ul className="flex flex-wrap gap-2">
           {sensacoes.map((s) => (
             <li key={s} className="inverso rounded-pill bg-rosa-claro px-3 py-1 text-[12px] text-ameixa">
               {s.toLocaleLowerCase("pt-BR")}
@@ -63,7 +63,7 @@ export function CorpoDaFicha({
       ) : null}
       {citacao ? <blockquote className="border-l-2 border-rosa-claro pl-3 text-[14px] leading-relaxed text-ameixa">“{citacao}”</blockquote> : null}
       {linhas.length ? (
-        <div className="space-y-0.5 text-[12px] text-cinza">
+        <div className="space-y-1 text-[12px] text-cinza">
           {linhas.map((l) => (
             <p key={l}>{l}</p>
           ))}

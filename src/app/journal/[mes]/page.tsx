@@ -127,7 +127,7 @@ function Leitura({ chave }: { chave: string }) {
       </nav>
 
       {estado === "previa" ? (
-        <p className="mt-4 rounded-[8px] bg-rosa-fundo px-4 py-2.5 text-[13px] text-ameixa">
+        <p className="mt-4 rounded-[8px] bg-rosa-fundo px-4 py-3 text-[13px] text-ameixa">
           <b className="font-semibold">prévia</b> — o mês ainda não acabou e novas leituras podem entrar. a edição fecha no dia 1º.
         </p>
       ) : null}
@@ -149,7 +149,7 @@ function Leitura({ chave }: { chave: string }) {
 
       {!vazia ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12px]">
-          <div role="group" aria-label="como ler a edição" className="flex rounded-full border border-linha p-0.5 lg:border-fio">
+          <div role="group" aria-label="como ler a edição" className="flex rounded-full border border-linha p-1 lg:border-fio">
             {(["rolar", "folhear"] as const).map((m) => (
               <button
                 key={m}
@@ -211,7 +211,7 @@ function Leitura({ chave }: { chave: string }) {
       ) : (
         <div className="mt-6 space-y-10 lg:mt-10 lg:space-y-16">
           {/* página dupla de abertura: capa + editorial */}
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
             <div className="mx-auto w-full max-w-[420px] lg:sticky lg:top-[calc(var(--topo)+24px)]">
               <CapaJournal ed={edicao} textos={textos} paleta={paleta} previa={estado === "previa"} />
               <div className="mt-3 flex items-center justify-between gap-3 text-[11px] text-cinza">
@@ -239,11 +239,11 @@ function Leitura({ chave }: { chave: string }) {
 
           <AsHistorias ed={edicao} cor={cor} />
           <HistoriaDoMes ed={edicao} cor={cor} todos={livros} />
-          <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+          <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <EntreExtremos ed={edicao} cor={cor} />
             <SeuRitmo ed={edicao} textos={textos} cor={cor} />
           </div>
-          <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+          <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <OQueVoceLeu ed={edicao} textos={textos} cor={cor} />
             <QuemEscreveu ed={edicao} cor={cor} />
           </div>

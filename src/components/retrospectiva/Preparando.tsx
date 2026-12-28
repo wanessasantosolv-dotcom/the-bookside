@@ -28,7 +28,7 @@ export function Preparando({ fechar, feitos = 0, total = 0, abrirAssimMesmo }: {
       {POEIRA.map(([x, y], i) => <span key={i} aria-hidden data-prep className="absolute rounded-full bg-[#f6d17f]" style={{ left: `${x}%`, top: `${y}%`, width: i % 3 ? 3 : 4, height: i % 3 ? 3 : 4, animation: `prep-pisca ${2.4 + (i % 4) * 0.5}s ease-in-out ${i * 0.3}s infinite` }} />)}
       <Estrela cor="#f6d17f" className="mb-5 size-9" />
       <div aria-hidden className="flex items-end gap-[6px]" style={{ height: 170 }}>
-        {LIVROS.map(([cor, h, i]) => <span key={i} data-prep className="block w-[26px] origin-bottom rounded-t-[3px]" style={{ height: h, background: cor, animation: `prep-sobe 2.6s cubic-bezier(.2,.8,.2,1) ${i * 0.18}s infinite` }} />)}
+        {LIVROS.map(([cor, h, i]) => <span key={i} data-prep className="block w-[26px] origin-bottom rounded-t-[4px]" style={{ height: h, background: cor, animation: `prep-sobe 2.6s cubic-bezier(.2,.8,.2,1) ${i * 0.18}s infinite` }} />)}
       </div>
       <div aria-hidden className="h-[3px] w-[190px] rounded-full bg-[#f6d17f]/70" />
       <p className="mt-8 font-revista text-[26px] italic">preparando o seu ano<span aria-hidden>{[0, 1, 2].map((i) => <span key={i} data-prep style={{ animation: `prep-ponto 1.4s ease-in-out ${i * 0.2}s infinite` }}>.</span>)}</span></p>

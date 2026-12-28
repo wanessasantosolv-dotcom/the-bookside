@@ -90,13 +90,13 @@ function CartaoLeitura({ l, junto, grande, proposta }: { l: LivroSalvo; junto?: 
         <Link href={`/livro/${l.id}`} className="line-clamp-2 font-revista text-[18px] leading-[1.15] text-ameixa hover:text-bordo">
           {tituloLimpo(l.titulo)}
         </Link>
-        <span className="mt-0.5 truncate text-[12px] text-cinza">{l.autor}</span>
+        <span className="mt-1 truncate text-[12px] text-cinza">{l.autor}</span>
         {junto ? (
           <Link href={`/co-read/${junto.id}`} className="mt-1 truncate text-[11px] text-bordo hover:underline">
             co-read com {junto.nomes} →
           </Link>
         ) : null}
-        <div className="mt-auto pt-2.5">
+        <div className="mt-auto pt-3">
           {p !== null ? (
             <>
               <span className="flex items-baseline justify-between text-[11px] text-tinta-suave tabular-nums">
@@ -105,7 +105,7 @@ function CartaoLeitura({ l, junto, grande, proposta }: { l: LivroSalvo; junto?: 
                 </span>
                 <b className="font-semibold text-bordo">{p}%</b>
               </span>
-              <Barra valor={p} className="mt-1.5" />
+              <Barra valor={p} className="mt-2" />
             </>
           ) : (
             <span className="text-[11px] text-cinza">{rotuloDoProgresso(l)}</span>
@@ -145,7 +145,7 @@ function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
   if (!aberto)
     return (
       <span className="mt-3 flex items-center gap-3">
-        <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setAberto(true)}} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-bordo px-3.5 text-[12px] font-semibold text-bordo hover:bg-bordo/5">
+        <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setAberto(true)}} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-bordo px-4 text-[12px] font-semibold text-bordo hover:bg-bordo/5">
           <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M12 5v14M5 12h14" />
           </svg>
@@ -155,13 +155,13 @@ function RegistrarAqui({ l, proposta }: { l: LivroSalvo; proposta?: boolean }) {
       </span>
     );
   return (
-    <div className="mt-3 rounded-[6px] border border-linha bg-creme-quente p-3">
+    <div className="mt-3 rounded-[8px] border border-linha bg-creme-quente p-3">
       <CamposProgresso livro={l} registro={registro} onChange={setRegistro}/>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" onClick={() => salvar()} className="h-9 rounded-[6px] bg-bordo px-3 text-[12px] font-semibold text-creme">
+        <button type="button" onClick={() => salvar()} className="h-9 rounded-[8px] bg-bordo px-3 text-[12px] font-semibold text-creme">
           Salvar
         </button>
-        <button type="button" onClick={() => setConcluindo(true)} className="h-9 rounded-[6px] border border-bege px-3 text-[12px] font-semibold text-ameixa">
+        <button type="button" onClick={() => setConcluindo(true)} className="h-9 rounded-[8px] border border-bege px-3 text-[12px] font-semibold text-ameixa">
           Terminei
         </button>
         <button type="button" onClick={() => setAberto(false)} className="h-9 px-2 text-[12px] text-cinza">
@@ -263,7 +263,7 @@ export function LendoAgoraHome({ proposta = false }: { proposta?: boolean } = {}
             ))}
           </ul>
           {lendo.length > 1 ? (
-            <div className="mt-3 flex justify-center gap-1.5 lg:hidden" aria-hidden>
+            <div className="mt-3 flex justify-center gap-2 lg:hidden" aria-hidden>
               {lendo.map((l, i) => (
                 <span key={l.id} className={`h-1.5 rounded-full transition-all ${i === atual ? "w-4 bg-bordo" : "w-1.5 bg-linha"}`} />
               ))}
@@ -299,7 +299,7 @@ export function MetaDeLeitura({ faixa, proposta }: { faixa?: boolean; proposta?:
     return (
       <Link
         href="/numeros"
-        className="flex min-h-[60px] items-center gap-3.5 border-y border-linha py-3"
+        className="flex min-h-[60px] items-center gap-4 border-y border-linha py-3"
         aria-label={`meta de ${ano}: ${lidos} de ${meta} livros. ver jornada`}
       >
         <svg aria-hidden width="38" height="38" viewBox="0 0 38 38" className="flex-none -rotate-90">
@@ -352,7 +352,7 @@ function Atividade1({ a, pessoa, eu, comCapa }: { a: Atividade; pessoa: PessoaRe
   const comentarios = a.comentarios[0]?.count ?? 0;
   const mostraTexto = a.texto && (a.tipo === "ficha" || a.tipo === "post" || a.tipo === "trecho" || a.tipo === "clube");
   return (
-    <li className="flex gap-3 border-b border-linha py-3.5 last:border-b-0 lg:border-fio">
+    <li className="flex gap-3 border-b border-linha py-4 last:border-b-0 lg:border-fio">
       <Link href={perfil} className="flex-none" aria-label={`perfil de ${nomeDe(pessoa)}`}>
         <Avatar pessoa={pessoa} tamanho={34} />
       </Link>
@@ -371,7 +371,7 @@ function Atividade1({ a, pessoa, eu, comCapa }: { a: Atividade; pessoa: PessoaRe
         {mostraTexto ? (
           <p className={`mt-1 line-clamp-2 text-[13px] leading-snug text-cinza ${a.tipo === "trecho" ? "font-accent italic" : ""}`}>{semMarca(a.texto)}</p>
         ) : null}
-        <p className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[11px] text-cinza">
+        <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] text-cinza">
           <span>{quandoFoi(a.criado_em)}</span>
           {a.nota ? (
             <span className="text-bordo" aria-label={`nota ${a.nota}`}>
@@ -408,7 +408,7 @@ export function EntreLeitores({ proposta = false }: { proposta?: boolean } = {})
       {feed.carregando && !feed.dados ? (
         <div aria-busy className="space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-12 animate-pulse rounded-[6px] bg-linha/40" />
+            <div key={i} className="h-12 animate-pulse rounded-[8px] bg-linha/40" />
           ))}
         </div>
       ) : feed.erro ? (
@@ -484,19 +484,19 @@ export function SeusClubes({ limite, proposta }: { limite: number; proposta?: bo
           const prazo = c.lendo ? andamento(c.lendo) : null;
           return (
             <li key={c.id}>
-              <Link href={`/clubes/${c.id}`} className="group flex gap-3.5">
+              <Link href={`/clubes/${c.id}`} className="group flex gap-4">
                 <span className="w-[52px] flex-none">
                   {c.lendo ? (
                     <CapaAuto livro={c.lendo.livro} className="w-full [&>span:last-child]:hidden" />
                   ) : (
-                    <span className="flex aspect-[2/3] items-center justify-center rounded-[2px] bg-rosa-fundo font-revista text-[18px] text-bordo italic">
+                    <span className="flex aspect-[2/3] items-center justify-center rounded-[4px] bg-rosa-fundo font-revista text-[18px] text-bordo italic">
                       {c.nome.charAt(0).toLowerCase()}
                     </span>
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-semibold text-ameixa group-hover:text-bordo">{c.nome}</span>
-                  <span className="mt-0.5 block truncate font-revista text-[15px] text-ameixa italic">
+                  <span className="mt-1 block truncate font-revista text-[15px] text-ameixa italic">
                     {c.lendo ? c.lendo.livro.titulo : "sem leitura da vez"}
                   </span>
                   <span className="mt-1 block text-[11px] text-cinza">
@@ -508,7 +508,7 @@ export function SeusClubes({ limite, proposta }: { limite: number; proposta?: bo
                           : "o prazo da leitura é hoje"
                         : null}
                   </span>
-                  {c.sugestoes ? <span className="mt-0.5 block text-[11px] font-semibold text-bordo">votação aberta · {c.sugestoes} sugestões</span> : null}
+                  {c.sugestoes ? <span className="mt-1 block text-[11px] font-semibold text-bordo">votação aberta · {c.sugestoes} sugestões</span> : null}
                 </span>
               </Link>
             </li>
@@ -558,7 +558,7 @@ export function ParaVoce() {
               </div>
               <Link href={`/descobrir?livro=${encodeURIComponent(l.id)}`} className="mt-2 block">
                 <span className="line-clamp-2 font-revista text-[14px] leading-tight text-ameixa">{tituloLimpo(l.titulo)}</span>
-                <span className="mt-0.5 block truncate text-[11px] text-cinza">{l.autor}</span>
+                <span className="mt-1 block truncate text-[11px] text-cinza">{l.autor}</span>
               </Link>
             </li>
           );
@@ -581,13 +581,13 @@ function JournalCartao({ chave, vitrine = false }: { chave: string; vitrine?: bo
   );
   return (
     // card neutro: a cor do mês fica só na capinha da edição
-    <Link href={`/retrospectivas/${chave}`} className="group flex items-center gap-4 rounded-[10px] border border-linha bg-creme-quente px-4 py-4 text-ameixa hover:border-rosa-antigo">
+    <Link href={`/retrospectivas/${chave}`} className="group flex items-center gap-4 rounded-[12px] border border-linha bg-creme-quente px-4 py-4 text-ameixa hover:border-rosa-antigo">
       <span className="w-[72px] flex-none transition-transform group-hover:-rotate-1">
         <CapaJournal ed={edicao} textos={textos} paleta={paleta} tamanho="mini" previa={estado === "previa"} />
       </span>
       <span className="min-w-0">
         <span className="block text-[11px] font-semibold tracking-[.18em] text-bordo uppercase">retrospectiva</span>
-        <span className="mt-0.5 block font-maquina text-[11px] tracking-[.1em] text-cinza">
+        <span className="mt-1 block font-maquina text-[11px] tracking-[.1em] text-cinza">
           vol. {String(edicao.vol).padStart(2, "0")} · {edicao.nome} {edicao.ano}
           {estado === "previa" ? " · prévia" : ""}
         </span>

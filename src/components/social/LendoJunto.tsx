@@ -25,7 +25,7 @@ export function LendoJunto() {
       aria-label="lendo junto"
       className="mx-6 mt-4 flex items-center gap-4 overflow-x-auto border-b border-linha py-3 [scrollbar-width:none] lg:mx-0 lg:border-fio"
     >
-      <h2 className="flex flex-none items-center gap-1.5 text-[12px] font-semibold text-bordo">
+      <h2 className="flex flex-none items-center gap-2 text-[12px] font-semibold text-bordo">
         <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
           <circle cx="9" cy="7" r="4" />
@@ -38,7 +38,7 @@ export function LendoJunto() {
         {juntos.map((l) => {
           const pessoas = mapa!.get(l.id)!;
           return (
-            <li key={l.id} className="flex flex-none items-center gap-2.5">
+            <li key={l.id} className="flex flex-none items-center gap-3">
               <Link href={`/livro/${l.id}`} className="w-[26px] flex-none" aria-label={tituloLimpo(l.titulo)}>
                 <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
               </Link>
@@ -48,7 +48,7 @@ export function LendoJunto() {
                 </Link>
                 <span className="block truncate text-[11px] text-cinza">com {pessoas.map(nomeDe).join(", ")}</span>
               </span>
-              <span className="flex -space-x-1.5">
+              <span className="flex -space-x-2">
                 {pessoas.slice(0, 3).map((p) => (
                   <Link
                     key={p.id}

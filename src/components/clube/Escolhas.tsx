@@ -15,7 +15,7 @@ export function AtalhoEscolhas() {
     : jeito === "votacao" && fase === "escolher" && votacao.aberta ? (votacao.encerrada ? "votação encerrada" : "votação aberta")
     : jeito === "sorteio" ? "escolha por sorteio" : "sugestões do clube";
   return (
-    <Link id={fase === "escolher" ? "minha-acao" : undefined} href={`/clubes/${clube.id}/escolhas`} className="m-3 flex min-w-0 items-center gap-3 rounded-2xl bg-[var(--club-claro,var(--color-rosa-claro))] px-3.5 py-3 text-ameixa lg:m-4">
+    <Link id={fase === "escolher" ? "minha-acao" : undefined} href={`/clubes/${clube.id}/escolhas`} className="m-3 flex min-w-0 items-center gap-3 rounded-2xl bg-[var(--club-claro,var(--color-rosa-claro))] px-4 py-3 text-ameixa lg:m-4">
       <span aria-hidden className="grid size-10 flex-none place-items-center rounded-xl border border-current/20 text-bordo">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6c-2.5-1.7-5-2-9-1v13c4-1 6.5-.7 9 1 2.5-1.7 5-2 9-1V5c-4-1-6.5-.7-9 1Zm0 0v13M6 9h3m-3 4h3"/><path d="M15 9a1.8 1.8 0 1 1 2.1 2.8c-.6.3-1.1.6-1.1 1.3m0 2.4h.01"/></svg>
       </span>
@@ -39,7 +39,7 @@ export function EstanteQueremos({ naAbaEscolhas = false, emPrateleiras = false }
     return <>
       <p className="line-clamp-2 text-[12px] font-semibold leading-snug text-tinta">{tituloLimpo(l.livro.titulo)}</p>
       <p className="truncate text-[11px] text-cinza">{l.livro.autor}</p>
-      <p className="mt-0.5 truncate text-[11px] text-bordo" title={`por ${por}`}>por {por}</p>
+      <p className="mt-1 truncate text-[11px] text-bordo" title={`por ${por}`}>por {por}</p>
     </>;
   };
   return (
@@ -53,8 +53,8 @@ export function EstanteQueremos({ naAbaEscolhas = false, emPrateleiras = false }
         <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 lg:grid-cols-6">
           {livros.map(l => (
               <li key={l.id} className="min-w-0">
-                <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[5px] shadow-sm" />
-                <div className="mt-1.5">{legenda(l)}</div>
+                <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-sm" />
+                <div className="mt-2">{legenda(l)}</div>
               </li>
           ))}
         </ul>
@@ -75,7 +75,7 @@ export function EstanteEstamosLendo({ emPrateleiras = false }: { emPrateleiras?:
         <p className="text-[12px] font-semibold leading-snug text-tinta">{tituloLimpo(l.livro.titulo)}</p>
         <p className="text-[11px] text-cinza">{l.livro.autor}</p>
       </>} /> : <Link href={`/clubes/${clube.id}/livro/${lendo.id}`} className="mt-3 flex items-center gap-4 rounded-2xl border border-linha bg-creme-quente p-3">
-        <CapaAuto livro={lendo.livro} className="h-[102px] w-[68px] flex-none rounded-[5px] shadow-sm" />
+        <CapaAuto livro={lendo.livro} className="h-[102px] w-[68px] flex-none rounded-[4px] shadow-sm" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-tinta">{tituloLimpo(lendo.livro.titulo)}</p>
           <p className="mt-1 text-[13px] text-cinza">{lendo.livro.autor}</p>

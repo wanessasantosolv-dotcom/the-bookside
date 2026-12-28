@@ -36,7 +36,7 @@ export function FileiraLeituras({ children, quantidade, label, className = "" }:
         </div>
       )}
       <ul ref={trilho} aria-label={label} tabIndex={limites.anterior || limites.proxima ? 0 : undefined}
-        className={`flex w-full min-w-0 snap-x snap-proximity items-stretch gap-3 overflow-x-auto overscroll-x-contain px-0.5 pt-0.5 pb-2 [scrollbar-width:thin] [&>li]:min-w-0 [&>li]:flex-none [&>li]:snap-start ${quantidade === 1 ? "[&>li]:w-full [&>li]:max-w-[360px]" : "[&>li]:w-[88%] [&>li]:max-w-[360px] sm:[&>li]:w-[calc(50%-6px)] sm:[&>li]:min-w-[min(100%,260px)]"}`}>
+        className={`flex w-full min-w-0 snap-x snap-proximity items-stretch gap-3 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 [scrollbar-width:thin] [&>li]:min-w-0 [&>li]:flex-none [&>li]:snap-start ${quantidade === 1 ? "[&>li]:w-full [&>li]:max-w-[360px]" : "[&>li]:w-[88%] [&>li]:max-w-[360px] sm:[&>li]:w-[calc(50%-6px)] sm:[&>li]:min-w-[min(100%,260px)]"}`}>
         {children}
       </ul>
     </div>

@@ -151,14 +151,14 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: Context
   const p = bruto !== null && Number.isFinite(bruto) ? Math.max(0, Math.min(100, Math.round(bruto))) : null;
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());
   return (
-    <article className="flex w-full gap-3.5 rounded-[20px] p-4 max-[380px]:gap-2.5 max-[380px]:p-3 lg:gap-[26px] lg:rounded-[24px] lg:p-[26px]" style={{ background: cor, color: CREME }}>
+    <article className="flex w-full gap-4 rounded-[16px] p-4 max-[380px]:gap-3 max-[380px]:p-3 lg:gap-[26px] lg:rounded-[24px] lg:p-[26px]" style={{ background: cor, color: CREME }}>
       <Link href={`/livro/${l.id}`} aria-label={`abrir ${tituloLimpo(l.titulo)}`} className="w-[72px] flex-none self-start max-[380px]:w-14 lg:w-[138px]">
         <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo tentarDiretaEmParalelo={capaLenta(l)} className={`w-full ${capaLenta(l) ? "" : capaLisa}`} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[26px]" : "text-[18px] lg:text-[32px]"}`}>{tituloLimpo(l.titulo)}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${tituloLimpo(l.titulo)}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
-        <p className="mt-1.5 truncate text-[13px] opacity-85 lg:text-[16px]">{l.autor}</p>
-        {junto?.length ? <div className="mt-1.5 flex flex-wrap gap-1.5">{junto.map((c) => <Link key={c.href} href={c.href} className="max-w-full truncate rounded-full border border-current px-2 py-1 text-[11px] opacity-90">{c.nome}</Link>)}</div> : null}
+        <p className="mt-2 truncate text-[13px] opacity-85 lg:text-[16px]">{l.autor}</p>
+        {junto?.length ? <div className="mt-2 flex flex-wrap gap-2">{junto.map((c) => <Link key={c.href} href={c.href} className="max-w-full truncate rounded-full border border-current px-2 py-1 text-[11px] opacity-90">{c.nome}</Link>)}</div> : null}
         <div className="mt-auto pt-5 lg:pt-6">
           {p !== null ? (
             <span role="progressbar" aria-label="progresso da leitura" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} className="relative mx-[7px] block h-[3px] rounded-full bg-white/20">
@@ -167,9 +167,9 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: Context
               <span aria-hidden className="absolute top-1/2 -translate-1/2 transition-[left] duration-500 motion-reduce:transition-none" style={{ left: `${p}%`, color: MANTEIGA }}><Estrela className="size-4" /></span>
             </span>
           ) : null}
-          <div className="-mb-1.5 mt-2 flex min-h-11 flex-wrap lg:mt-3 items-center gap-x-1 text-[12px] font-semibold max-lg:gap-y-0">
+          <div className="-mb-2 mt-2 flex min-h-11 flex-wrap lg:mt-3 items-center gap-x-1 text-[12px] font-semibold max-lg:gap-y-0">
             <p className="shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1" title={rotulo}>{rotulo === "ainda não iniciado" ? rotulo : p !== null ? <span className="text-[15px]" style={{ color: MANTEIGA }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
-            <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 whitespace-nowrap lg:gap-2.5">
+            <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 whitespace-nowrap lg:gap-3">
               <Link
                 href={`/story?tipo=lendo&livro=${encodeURIComponent(l.id)}`}
                 aria-label={`compartilhar progresso de ${tituloLimpo(l.titulo)}`}
@@ -182,13 +182,13 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: Context
                 </span>
               </Link>
               <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} aria-label={`iniciar foco com ${tituloLimpo(l.titulo)}`} className="group flex h-11 items-center">
-                <span className="flex h-[30px] items-center gap-1 rounded-full bg-white/15 pr-2.5 pl-2 max-lg:gap-1 max-lg:px-2 max-lg:text-xs transition-colors group-hover:bg-white/25 group-active:bg-white/30">
+                <span className="flex h-[30px] items-center gap-1 rounded-full bg-white/15 pr-3 pl-2 max-lg:gap-1 max-lg:px-2 max-lg:text-xs transition-colors group-hover:bg-white/25 group-active:bg-white/30">
                   <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.2c0-.8.9-1.3 1.6-.9l12 7.8c.6.4.6 1.4 0 1.8l-12 7.8c-.7.4-1.6 0-1.6-.9z" /></svg>
                   foco
                 </span>
               </Link>
               <button type="button" onClick={registrar} aria-label={`registrar leitura de ${tituloLimpo(l.titulo)}, ${rotulo}`} className="group flex h-11 items-center">
-                <span className="flex h-[30px] items-center gap-1 rounded-full pr-3 pl-2.5 max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-xs" style={{ background: MANTEIGA, color: cor }}>
+                <span className="flex h-[30px] items-center gap-1 rounded-full pr-3 pl-3 max-[380px]:gap-1 max-[380px]:px-2 max-[380px]:text-xs" style={{ background: MANTEIGA, color: cor }}>
                   <Estrela className="size-3.5 transition-transform duration-500 group-hover:rotate-[103deg] group-active:rotate-[103deg] motion-reduce:transition-none" />
                   registrar
                 </span>
@@ -231,7 +231,7 @@ export function Lendo() {
 
   if (!lendo.length)
     return (
-      <section aria-label="lendo agora" data-tour="lendo" className="mx-4 flex items-center justify-between gap-4 rounded-[20px] p-5 lg:mx-0" style={{ background: CORES[0], color: CREME }}>
+      <section aria-label="lendo agora" data-tour="lendo" className="mx-4 flex items-center justify-between gap-4 rounded-[16px] p-5 lg:mx-0" style={{ background: CORES[0], color: CREME }}>
         <p className="font-revista text-[19px] leading-tight">qual é o próximo livro?</p>
         <Link href="/buscar" className="flex h-11 flex-none items-center rounded-full px-5 text-[14px] font-semibold" style={{ background: CREME, color: CORES[0] }}>escolher</Link>
       </section>

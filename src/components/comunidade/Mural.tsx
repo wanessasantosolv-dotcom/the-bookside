@@ -84,8 +84,8 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
 
   // o cartão é o mesmo para tudo; o que muda é o selo e o que vai dentro da caixinha do livro
   return (
-    <article className="rounded-[18px] bg-creme-quente px-3 pt-3 pb-1">
-      <div className="flex items-center gap-2.5">
+    <article className="rounded-[16px] bg-creme-quente px-3 pt-3 pb-1">
+      <div className="flex items-center gap-3">
         <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={30} /></Link>
         <p className="min-w-0 flex-1 leading-tight">
           <span className="flex items-center gap-2">
@@ -102,15 +102,15 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
         </Link>
       ) : null}
       {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}
-      {a.livro.pedido === "indicacao" ? <Link href={post} onClick={aoAbrir} className="mt-2 inline-flex min-h-9 items-center rounded-full border border-bordo px-3.5 text-[12px] font-bold text-bordo">indicar um livro</Link> : null}
+      {a.livro.pedido === "indicacao" ? <Link href={post} onClick={aoAbrir} className="mt-2 inline-flex min-h-9 items-center rounded-full border border-bordo px-4 text-[12px] font-bold text-bordo">indicar um livro</Link> : null}
       {encontro || ehSolto(a.livro) ? null : (
-        <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="mt-2 flex items-center gap-2.5 rounded-[12px] border border-linha p-2">
+        <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="mt-2 flex items-center gap-3 rounded-[12px] border border-linha p-2">
           <CapaAuto livro={a.livro} className="w-10 flex-none [&>span:last-child]:hidden" />
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2 font-revista text-[14px] leading-tight">{tituloLimpo(a.livro.titulo)}</span>
             <span className="block truncate text-[11px] text-cinza">{a.livro.autor}</span>
             {nota ? (
-              <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mt-1 flex items-center gap-0.5 text-bordo">
+              <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mt-1 flex items-center gap-1 text-bordo">
                 {Array.from({ length: 5 }, (_, i) => {
                   const cheia = Math.max(0, Math.min(1, nota - i));
                   return (
@@ -128,7 +128,7 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
                 {total ? (
                   <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${pct}%` }} /></span>
                 ) : null}
-                <span className="mt-0.5 block text-[11px] text-cinza tabular-nums">{total ? <><b className="text-bordo">{pct}%</b> · </> : null}página {pagina}{total ? ` de ${total}` : ""}</span>
+                <span className="mt-1 block text-[11px] text-cinza tabular-nums">{total ? <><b className="text-bordo">{pct}%</b> · </> : null}página {pagina}{total ? ` de ${total}` : ""}</span>
               </span>
             ) : null}
           </span>
@@ -153,12 +153,12 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
         </button>
       </div>
       {escolhendo ? (
-        <div role="group" aria-label="escolher reação" className="surgir mb-2 ml-auto grid w-fit grid-cols-6 gap-0.5 rounded-[22px] bg-creme p-1 shadow-md">
+        <div role="group" aria-label="escolher reação" className="surgir mb-2 ml-auto grid w-fit grid-cols-6 gap-1 rounded-[24px] bg-creme p-1 shadow-md">
           {EMOJIS.map((e) => <button key={e} type="button" aria-pressed={minha === e} onClick={() => void escolher(e)} className={`size-11 rounded-full text-[20px] ${minha === e ? "bg-rosa-fundo" : ""}`}>{mostrar(e)}</button>)}
         </div>
       ) : null}
       {!aberta && n > 0 ? (
-        <div className="space-y-1.5 border-t border-linha pt-2 pb-2">
+        <div className="space-y-2 border-t border-linha pt-2 pb-2">
           {respostas.slice(-2).map((c) => (
             <div key={c.id} className="flex min-w-0 items-start gap-2">
               <Avatar pessoa={pessoas.get(c.autor) ?? null} tamanho={22} />
@@ -274,9 +274,9 @@ export function Mural() {
     <div className="space-y-4">
       <h1 className="sr-only">comunidade</h1>
       <Compor onPublicado={() => setVersao((v) => v + 1)} />
-      <div className="space-y-2.5">
+      <div className="space-y-3">
       <div className="flex items-center justify-end">
-        <div role="group" aria-label="de quem ver" className="inline-flex rounded-pill border border-linha bg-creme-quente p-0.5">
+        <div role="group" aria-label="de quem ver" className="inline-flex rounded-pill border border-linha bg-creme-quente p-1">
           {(["todos", "amigos"] as const).map((q) => (
             <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-7 rounded-pill px-3 text-[12px] capitalize transition-colors ${quem === q ? "bg-bordo font-semibold text-creme" : "font-medium text-cinza hover:text-tinta"}`}>{q}</button>
           ))}
@@ -285,7 +285,7 @@ export function Mural() {
       <div role="group" aria-label="Tipo de publicação" className="grid grid-cols-5 gap-1">
         {FILTROS_COMUNIDADE.map(f => (
           <button key={f.id} type="button" aria-pressed={filtro === f.id} onClick={() => { setFiltro(f.id); setLimite(PORCAO); }}
-            className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[11px] min-[375px]:text-[11px] sm:text-[13px] leading-tight transition-colors focus-visible:outline-2 ${filtro === f.id ? "bg-rosa-fundo font-semibold text-bordo" : "font-medium text-cinza hover:text-bordo"}`}>
+            className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] min-[375px]:text-[11px] sm:text-[13px] leading-tight transition-colors focus-visible:outline-2 ${filtro === f.id ? "bg-rosa-fundo font-semibold text-bordo" : "font-medium text-cinza hover:text-bordo"}`}>
             <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES_FILTRO[f.id]} /></svg>
             {f.nome}
           </button>

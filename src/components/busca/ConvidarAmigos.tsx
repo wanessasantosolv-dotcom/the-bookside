@@ -22,8 +22,8 @@ export function ConvidarAmigos() {
   const pessoa = { nome: perfil.nome || perfil.usuario, foto: perfil.foto, frase: perfil.frase, tema: perfil.tema, capaImagem: perfil.capaImagem, capaPosY: perfil.capaPosY, favoritos };
   return (
     <>
-      <button type="button" onClick={() => setAberto(true)} className="mt-6 flex w-full items-center gap-3.5 rounded-[20px] border border-dashed border-[#c7b8aa] px-4 py-3.5 text-left text-ameixa">
-        <span aria-hidden className="relative h-[52px] w-[40px] flex-none -rotate-6 overflow-hidden rounded-[6px] bg-[#711427] shadow-[0_6px_12px_-8px_rgba(0,0,0,.5)]">
+      <button type="button" onClick={() => setAberto(true)} className="mt-6 flex w-full items-center gap-4 rounded-[16px] border border-dashed border-[#c7b8aa] px-4 py-4 text-left text-ameixa">
+        <span aria-hidden className="relative h-[52px] w-[40px] flex-none -rotate-6 overflow-hidden rounded-[8px] bg-[#711427] shadow-[0_6px_12px_-8px_rgba(0,0,0,.5)]">
           <span className="absolute inset-x-0 top-0 h-[18px] bg-[#FBDB91]" />
           {perfil.foto ? (
             // eslint-disable-next-line @next/next/no-img-element

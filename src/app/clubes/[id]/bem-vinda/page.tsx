@@ -22,7 +22,7 @@ function Passos({ atual, total }: { atual: number; total: number }) {
 
 const titulo = "font-revista text-[28px] leading-[1.12] text-ameixa lg:text-[40px]";
 const descricao = "mt-2 text-[14px] leading-relaxed text-cinza lg:text-[16px]";
-const demoCard = "rounded-[18px] border border-[#E6D8CB] bg-[#FFFCF8] p-3 text-[#711427] shadow-sm";
+const demoCard = "rounded-[16px] border border-[#E6D8CB] bg-[#FFFCF8] p-3 text-[#711427] shadow-sm";
 const exemplo = "text-[11px] font-semibold text-[#76565A]";
 const capas = [
   { titulo: "Piranesi", arquivo: "piranesi--susanna-clarke" },
@@ -36,7 +36,7 @@ function CapaExemplo({ indice, largura = 44 }: { indice: number; largura?: numbe
 }
 
 function Ilustracao({ src, cor }: { src: string; cor: string }) {
-  return <div className="relative grid h-[180px] w-full place-items-center overflow-hidden rounded-[26px]" style={{ background: cor }}>
+  return <div className="relative grid h-[180px] w-full place-items-center overflow-hidden rounded-[24px]" style={{ background: cor }}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={src} alt="" className="absolute inset-0 m-auto h-[85%] w-[90%] object-contain" />
   </div>;
@@ -44,9 +44,9 @@ function Ilustracao({ src, cor }: { src: string; cor: string }) {
 
 function Lamina({ cor, visual, titulo: cabeca, texto, seguir, rotulo = "próximo", aba }: { cor: string; visual: ReactNode; titulo: ReactNode; texto: ReactNode; seguir: () => void; rotulo?: string; aba: string }) {
   return <section className="flex flex-1 flex-col lg:grid lg:grid-cols-2 lg:grid-rows-[1fr_auto_1fr] lg:items-center lg:gap-x-10">
-    <div style={{ background: cor }} className="motion-safe:animate-subir mt-3 flex min-h-[330px] min-w-0 flex-col justify-center rounded-[26px] p-4 sm:min-h-[365px] lg:row-span-3 lg:mt-0 lg:min-h-[400px] lg:p-7">{visual}</div>
+    <div style={{ background: cor }} className="motion-safe:animate-subir mt-3 flex min-h-[330px] min-w-0 flex-col justify-center rounded-[24px] p-4 sm:min-h-[365px] lg:row-span-3 lg:mt-0 lg:min-h-[400px] lg:p-8">{visual}</div>
     <div className="motion-safe:animate-subir pt-5 pb-3 lg:row-start-2 lg:col-start-2 lg:pt-0">
-      <p className="mb-1.5 text-[12px] font-bold text-bordo">{aba}</p>
+      <p className="mb-2 text-[12px] font-bold text-bordo">{aba}</p>
       <h1 className={titulo}>{cabeca}</h1>
       <p className={descricao}>{texto}</p>
     </div>
@@ -61,15 +61,15 @@ function LeituraDemo() {
     <div className="flex items-center justify-between text-[#513A63]"><p className="text-[12px] font-bold">leitura do mês</p><span className="text-[11px]">exemplo</span></div>
     <div className={demoCard}>
       <div className="flex items-center gap-3"><CapaExemplo indice={0} largura={48} /><div className="min-w-0"><p className="font-revista text-[20px] leading-tight">Piranesi</p><p className={exemplo}>Susanna Clarke</p></div></div>
-      <div className="mt-4 space-y-2.5">
+      <div className="mt-4 space-y-3">
         {[["você", "42%", "#711427"], ["Lili", "68%", "#527039"], ["Ana", "24%", "#334E83"]].map(([nome, porcentagem, cor], i) => <div key={nome} className="flex items-center gap-2">
           <span className="grid size-7 flex-none place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: cor }}>{nome[0]}</span>
           <div className="min-w-0 flex-1"><div className="flex justify-between gap-2 text-[11px]"><span>{nome}</span><b>{porcentagem}</b></div><div className="mt-1 h-1.5 rounded-full bg-[#E6D8CB]"><span className="block h-full origin-left rounded-full motion-safe:animate-[cresce_1s_ease-out_both]" style={{ width: porcentagem, background: cor, animationDelay: `${i * 100}ms` }} /></div></div>
         </div>)}
       </div>
     </div>
-    <div className="motion-safe:animate-subir mr-6 rounded-[17px_17px_17px_5px] bg-[#FFFCF8] px-3 py-2.5 text-[13px] text-[#711427]"><p className={exemplo}>Lili · página 34</p>essa história já me pegou!</div>
-    <div className="ml-6 flex items-center gap-2 rounded-[17px_17px_5px_17px] bg-[#711427] px-3 py-2.5 text-[12px] text-[#FEE8D6]"><svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="flex-none"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3" /></svg><span>spoiler da página 200 · protegido</span></div>
+    <div className="motion-safe:animate-subir mr-6 rounded-[17px_17px_17px_5px] bg-[#FFFCF8] px-3 py-3 text-[13px] text-[#711427]"><p className={exemplo}>Lili · página 34</p>essa história já me pegou!</div>
+    <div className="ml-6 flex items-center gap-2 rounded-[17px_17px_5px_17px] bg-[#711427] px-3 py-3 text-[12px] text-[#FEE8D6]"><svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="flex-none"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3" /></svg><span>spoiler da página 200 · protegido</span></div>
   </div>;
 }
 
@@ -101,14 +101,14 @@ function RankingDemo() {
   const regras = ["terminar o livro do clube", "terminar outro livro", "cada dia lendo", "7 dias seguidos lendo"].flatMap(nome =>
     REGRAS.flatMap(grupo => grupo.itens.filter(([texto]) => texto === nome))
   );
-  return <div className="flex min-w-0 flex-col gap-2.5">
+  return <div className="flex min-w-0 flex-col gap-3">
     <div className="flex items-center justify-between gap-2">
       <div className="flex gap-1" aria-label="período do exemplo">
-        {(["semana", "mês", "ano"] as const).map(p => <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`rounded-pill px-2.5 py-1.5 text-[11px] font-semibold ${p === periodo ? "bg-[#711427] text-[#FFFCF8]" : "bg-[#FFFCF8] text-[#711427]"}`}>{p}</button>)}
+        {(["semana", "mês", "ano"] as const).map(p => <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`rounded-pill px-3 py-2 text-[11px] font-semibold ${p === periodo ? "bg-[#711427] text-[#FFFCF8]" : "bg-[#FFFCF8] text-[#711427]"}`}>{p}</button>)}
       </div>
       <span className="text-[11px] text-[#513A63]">exemplo</span>
     </div>
-    <div className="relative overflow-hidden rounded-[19px] bg-[#28244B] p-3 text-[#FFF0DC]">
+    <div className="relative overflow-hidden rounded-[16px] bg-[#28244B] p-3 text-[#FFF0DC]">
       <div aria-hidden className="pointer-events-none absolute inset-0 text-[#FBDB91] opacity-30">{Array.from({length: 10},(_,i)=><span key={i} className="absolute text-[11px]" style={{ left: `${(i*37)%92+3}%`, top: `${(i*29)%90+3}%` }}>✦</span>)}</div>
       <p className="relative text-center font-revista text-[20px] italic">corrida de cometas</p>
       {["Lili", "você", "Ana"].map((nome,i)=>{
@@ -129,7 +129,7 @@ function RankingDemo() {
     </div>
     <div className={demoCard}>
       <p className="mb-2 font-revista text-[17px]">como ganhar pontos</p>
-      <ul className="space-y-1.5">{regras.map(([nome,valor])=><li key={nome} className="flex items-center justify-between gap-2 text-[11px] leading-snug"><span>{nome}</span><b className="flex-none rounded-pill bg-[#F3D5DA] px-2 py-0.5 text-[#711427]">+{valor}</b></li>)}</ul>
+      <ul className="space-y-2">{regras.map(([nome,valor])=><li key={nome} className="flex items-center justify-between gap-2 text-[11px] leading-snug"><span>{nome}</span><b className="flex-none rounded-pill bg-[#F3D5DA] px-2 py-1 text-[#711427]">+{valor}</b></li>)}</ul>
     </div>
   </div>;
 }
@@ -216,7 +216,7 @@ export default function BemVindaPage() {
         <section className="mt-6">
           <div className="mb-5"><Ilustracao src="/retro/pilha.webp" cor="#F3E5DC" /></div>
           <h1 className={titulo}>vocês já leram <em className="font-normal">juntos antes?</em></h1>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-cinza">Adicione os livros que o clube já leu e a estante começa com a história de vocês. Depois, cada pessoa dá a sua nota.</p>
+          <p className="mt-2 text-[14px] leading-relaxed text-cinza">Adicione os livros que o clube já leu e a estante começa com a história de vocês. Depois, cada pessoa dá a sua nota.</p>
           {jaLemos.length ? (
             <ul className="mt-4 divide-y divide-linha rounded-2xl bg-creme-quente px-4">
               {jaLemos.map((t, i) => (
@@ -308,7 +308,7 @@ export default function BemVindaPage() {
           <p className="mt-1 text-[14px] text-cinza">
             O encontro já aconteceu e cada pessoa está dando a sua nota. Se você leu, pode deixar a sua também. Depois, o clube escolhe a próxima leitura.
           </p>
-          <button type="button" onClick={() => router.replace(lendo ? `${base}/livro/${lendo.id}#ficha` : base)} className={`${botao} mt-7`}>
+          <button type="button" onClick={() => router.replace(lendo ? `${base}/livro/${lendo.id}#ficha` : base)} className={`${botao} mt-8`}>
             {lendo ? "dar minha nota" : "entrar no clube"}
           </button>
           {lendo ? <button type="button" onClick={ir} className={`${botaoLeve} mt-2`}>entrar no clube</button> : null}

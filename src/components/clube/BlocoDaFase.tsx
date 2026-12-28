@@ -262,7 +262,7 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
                 ⋯
               </button>{ajustando ? <AjustesDaLeitura aoFechar={() => setAjustando(false)} /> : null}</div>
             ) : null}
-            <p className="flex items-center gap-1.5 pr-8 text-[12px] font-bold text-bordo">
+            <p className="flex items-center gap-2 pr-8 text-[12px] font-bold text-bordo">
               <Estrela7 className="size-3" />
               {[agendado ? "próxima leitura" : "lendo agora", agendado && livro.iniciado_em ? `começa ${dia(livro.iniciado_em)}` : fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}
             </p>
@@ -299,7 +299,7 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
       </section>
       {/* o que o botão abre vem num cartão claro, logo abaixo do livro */}
       {painel ? (
-        <div id="minha-acao" className="scroll-mt-24 space-y-3 border-b border-linha p-3.5">
+        <div id="minha-acao" className="scroll-mt-24 space-y-3 border-b border-linha p-4">
           {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
           {fase === "fechar" ? <FaseFechar /> : null}
         </div>

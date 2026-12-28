@@ -23,7 +23,7 @@ function Cartao({ c, seguindo }: { c: Candidata; seguindo: boolean }) {
   const m = c.match;
   const capas = (m.amaram.length ? m.amaram : m.emComum).slice(0, 4);
   return (
-    <li className="rounded-[14px] border border-linha bg-creme-quente p-4 lg:rounded-[6px] lg:border-fio">
+    <li className="rounded-[16px] border border-linha bg-creme-quente p-4 lg:rounded-[8px] lg:border-fio">
       <div className="flex items-center gap-3">
         <Link href={c.usuario ? `/u/${c.usuario}` : "#"} className="flex min-w-0 flex-1 items-center gap-3">
           <Avatar pessoa={c} tamanho={46} />
@@ -55,14 +55,14 @@ function Cartao({ c, seguindo }: { c: Candidata; seguindo: boolean }) {
           ))}
         </ul>
       ) : null}
-      <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+      <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
         {m.autorias.slice(0, 3).map((a) => (
-          <span key={a} className="rounded-pill bg-rosa-fundo px-2.5 py-1 font-semibold text-bordo">
+          <span key={a} className="rounded-pill bg-rosa-fundo px-3 py-1 font-semibold text-bordo">
             {a}
           </span>
         ))}
         {m.generos.slice(0, 3).map((g) => (
-          <span key={g} className="rounded-pill border border-bege px-2.5 py-1 font-semibold text-ameixa">
+          <span key={g} className="rounded-pill border border-bege px-3 py-1 font-semibold text-ameixa">
             {g}
           </span>
         ))}
@@ -147,7 +147,7 @@ export default function MatchPage() {
           <Titulo nivel="tela" className="mt-4 px-6 lg:px-0">
             leitores parecidos com você
           </Titulo>
-          <p className="mt-1.5 px-6 font-accent text-sm italic text-cinza lg:px-0">
+          <p className="mt-2 px-6 font-accent text-sm italic text-cinza lg:px-0">
             pelos livros em comum, pelas notas que batem, pelas autorias e gêneros ✦
           </p>
           <ComConta>{hidratado ? <Lista /> : null}</ComConta>

@@ -30,13 +30,13 @@ export function ResultadoDoSorteio({ livro, clube, organizo, datas, ocupado, dat
   return (
     <dialog ref={dialogo} aria-labelledby={id}
       onCancel={(e) => { e.preventDefault(); if (!ocupado) fechar(); }}
-      className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-creme text-ameixa backdrop:bg-black/55 sm:inset-0 sm:m-auto sm:h-auto sm:max-h-[92dvh] sm:w-[calc(100%_-_32px)] sm:max-w-[460px] sm:rounded-[28px]">
+      className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-creme text-ameixa backdrop:bg-black/55 sm:inset-0 sm:m-auto sm:h-auto sm:max-h-[92dvh] sm:w-[calc(100%_-_32px)] sm:max-w-[460px] sm:rounded-[24px]">
       <div className="mx-auto flex min-h-full w-full max-w-[460px] flex-col px-5 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] sm:min-h-0 sm:p-5">
         <header className="mb-3 flex items-center justify-between gap-3">
           <p className="min-w-0 truncate text-[13px] font-semibold text-cinza">{clube}</p>
           <button type="button" onClick={fechar} disabled={ocupado} aria-label="Fechar resultado do sorteio" className="grid size-11 flex-none place-items-center rounded-full border border-linha text-xl text-bordo disabled:opacity-50">×</button>
         </header>
-        <section className="relative isolate overflow-hidden rounded-[26px] bg-[linear-gradient(150deg,#ECAABB,#FBE3E9)] px-5 pt-7 pb-6 text-center text-[#5a1127]">
+        <section className="relative isolate overflow-hidden rounded-[24px] bg-[linear-gradient(150deg,#ECAABB,#FBE3E9)] px-5 pt-8 pb-6 text-center text-[#5a1127]">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-60">
             <EstrelaFesta className="absolute top-[19%] left-[10%] size-9 rotate-12 text-bordo motion-safe:animate-[brilha_3s_ease-in-out_infinite]" />
             <EstrelaFesta className="absolute top-[41%] right-[12%] size-8 -rotate-12 text-bordo motion-safe:animate-[brilha_3s_.5s_ease-in-out_infinite]" />

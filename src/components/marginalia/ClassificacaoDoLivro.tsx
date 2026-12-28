@@ -46,8 +46,8 @@ export function ClassificacaoDoLivro({ livro, editavel = true, aoAlterar }: { li
 
   return (
     <section aria-label="Gêneros" className="mt-3">
-      {classificacao.generos.length ? <ul className="flex flex-wrap gap-1.5">
-        {classificacao.generos.slice(0, LIMITE_DE_GENEROS_EXIBIDOS).map((item) => <li key={item} className="rounded-sm border border-linha bg-creme-quente px-2.5 py-1 text-xs font-semibold text-ameixa first-letter:uppercase">{item}</li>)}
+      {classificacao.generos.length ? <ul className="flex flex-wrap gap-2">
+        {classificacao.generos.slice(0, LIMITE_DE_GENEROS_EXIBIDOS).map((item) => <li key={item} className="rounded-sm border border-linha bg-creme-quente px-3 py-1 text-xs font-semibold text-ameixa first-letter:uppercase">{item}</li>)}
       </ul> : null}
       {editavel && !aberto ? <button type="button" className="mt-1 min-h-9 text-xs font-semibold text-bordo hover:underline" onClick={() => {
         setSelecionados(classificacao.generos);
@@ -56,12 +56,12 @@ export function ClassificacaoDoLivro({ livro, editavel = true, aoAlterar }: { li
       }}>Editar gêneros</button> : null}
       {editavel && aberto ? (
         <form onSubmit={salvar} className="mt-2 space-y-3 rounded-2xl border border-linha bg-creme-quente p-3">
-          <div className="flex flex-wrap gap-1.5">
-            {selecionados.map((item) => <button type="button" key={item} aria-label={`Remover ${item}`} onClick={() => setSelecionados(selecionados.filter((i) => i !== item))} className="min-h-9 rounded-full bg-descoberta-suave px-2.5 text-xs text-descoberta-tinta">{item} ×</button>)}
+          <div className="flex flex-wrap gap-2">
+            {selecionados.map((item) => <button type="button" key={item} aria-label={`Remover ${item}`} onClick={() => setSelecionados(selecionados.filter((i) => i !== item))} className="min-h-9 rounded-full bg-descoberta-suave px-3 text-xs text-descoberta-tinta">{item} ×</button>)}
           </div>
           <label className="block text-xs font-semibold text-ameixa">
             Buscar gênero ou categoria
-            <input autoFocus maxLength={48} value={entrada} onChange={(e) => setEntrada(e.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-linha bg-creme px-2.5 text-sm" />
+            <input autoFocus maxLength={48} value={entrada} onChange={(e) => setEntrada(e.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-linha bg-creme px-3 text-sm" />
           </label>
           <div className="max-h-72 overflow-y-auto rounded-xl border border-linha bg-creme p-2">
             {visiveis.map(({ nome, itens }) => <fieldset key={nome} className="mb-3">

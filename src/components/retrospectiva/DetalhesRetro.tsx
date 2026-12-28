@@ -20,7 +20,7 @@ export function DetalhesRetro({t,detalhe,fechar}:{t:Tela;detalhe:"mapa"|number;f
   const ref=useRef<HTMLButtonElement>(null);
   useEffect(()=>{ref.current?.focus();},[]);
   return <div className="absolute inset-0 z-30 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-5">
-    <section role="dialog" aria-modal="true" aria-label={mes?.mes??"Países lidos"} className="max-h-[90dvh] w-full max-w-[700px] overflow-y-auto rounded-t-3xl bg-creme p-5 text-ameixa sm:rounded-3xl sm:p-7">
+    <section role="dialog" aria-modal="true" aria-label={mes?.mes??"Países lidos"} className="max-h-[90dvh] w-full max-w-[700px] overflow-y-auto rounded-t-3xl bg-creme p-5 text-ameixa sm:rounded-3xl sm:p-8">
       <header className="mb-4 flex items-center justify-between gap-3"><h2 className="font-revista text-3xl">{mes?.mes??"seu passaporte literário"}</h2><button ref={ref} type="button" aria-label="Fechar detalhes" onClick={fechar} className="grid size-11 shrink-0 place-items-center rounded-full border border-current/30 text-xl">×</button></header>
       {detalhe==="mapa"?<>
         <MapaInterativo paises={paises} selecionar={p=>setNome(p.nome)} selecionado={nome} destaque="var(--color-bordo)" />

@@ -60,11 +60,11 @@ export function RecapDaLeitura({ dados, fechar }: { dados: DadosDoRecap; fechar:
     <div className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-[#1d1216] px-5 pt-[max(12px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] font-sans">
       <button type="button" onClick={fechar} className="ml-auto min-h-11 flex-none px-2 text-[15px] font-semibold text-[#f6f0e5]">fechar</button>
       <div className="mx-auto my-auto flex-none">
-        <div ref={card} className="flex w-[320px] flex-col items-center bg-[#75132c] px-6 py-7 text-center text-[#f6f0e5]">
+        <div ref={card} className="flex w-[320px] flex-col items-center bg-[#75132c] px-6 py-8 text-center text-[#f6f0e5]">
           <p className="text-[11px] font-bold tracking-[.18em] text-[#f1dfa0] uppercase">{dados.clube} leu</p>
-          <CapaAuto livro={dados.livro} className="mt-4 h-[180px] w-[120px] rounded-[5px]" />
+          <CapaAuto livro={dados.livro} className="mt-4 h-[180px] w-[120px] rounded-[4px]" />
           <p className="mt-4 font-revista text-[24px] leading-tight text-[#f6f0e5]">{tituloLimpo(dados.livro.titulo)}</p>
-          <p className="mt-0.5 text-[12.5px] opacity-80">{dados.livro.autor} · {dados.mes}</p>
+          <p className="mt-1 text-[12.5px] opacity-80">{dados.livro.autor} · {dados.mes}</p>
           {dados.media !== null ? (
             <p className="mt-4 font-revista text-[40px] leading-none text-[#f1dfa0]">{num(dados.media)} ★
               <span className="mt-1 block font-sans text-[11.5px] text-[#f6f0e5] opacity-80">{dados.notas === 1 ? "1 nota" : `média de ${dados.notas} notas`}</span>
@@ -79,7 +79,7 @@ export function RecapDaLeitura({ dados, fechar }: { dados: DadosDoRecap; fechar:
           {dados.pessoas.length ? (
             <div className="mt-4">
               <div className="flex justify-center -space-x-2">{dados.pessoas.slice(0, 7).map((p, i) => <Avatar key={i} pessoa={p} />)}</div>
-              <p className="mt-1.5 text-[12px] leading-snug">{dados.pessoas.map((p) => p.nome).slice(0, 6).join(", ")}{dados.pessoas.length > 6 ? ` e mais ${dados.pessoas.length - 6}` : ""}</p>
+              <p className="mt-2 text-[12px] leading-snug">{dados.pessoas.map((p) => p.nome).slice(0, 6).join(", ")}{dados.pessoas.length > 6 ? ` e mais ${dados.pessoas.length - 6}` : ""}</p>
             </div>
           ) : null}
           <p className="mt-5 font-revista text-[14px] opacity-80">the bookside ✦</p>

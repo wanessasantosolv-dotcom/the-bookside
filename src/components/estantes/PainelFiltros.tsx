@@ -14,7 +14,7 @@ export function BotaoFiltros({ ativos, onAbrir }: { ativos: number; onAbrir: () 
       type="button"
       aria-label={ativos ? `filtros (${ativos} ativos)` : "filtros"}
       onClick={onAbrir}
-      className={`relative grid size-11 flex-none place-items-center rounded-[6px] border sm:size-10 ${ativos ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha text-tinta-suave hover:text-ameixa"}`}
+      className={`relative grid size-11 flex-none place-items-center rounded-[8px] border sm:size-10 ${ativos ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha text-tinta-suave hover:text-ameixa"}`}
     >
       <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         <path d="M4 7h10" />
@@ -37,7 +37,7 @@ export function PainelFiltros({ campos, ativos, onLimpar, onFechar }: { campos: 
   }, [onFechar]);
   return (
     <div role="dialog" aria-modal="true" aria-label="filtros" className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 sm:items-center" onClick={onFechar}>
-      <div className="max-h-[85dvh] w-full max-w-[420px] overflow-y-auto rounded-t-[10px] bg-creme px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[10px]" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[85dvh] w-full max-w-[420px] overflow-y-auto rounded-t-[12px] bg-creme px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] sm:rounded-[12px]" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <p className="font-revista text-[20px] text-ameixa">Filtros</p>
           <button type="button" onClick={onFechar} className="min-h-11 px-2 text-[13px] font-semibold text-bordo">
@@ -47,9 +47,9 @@ export function PainelFiltros({ campos, ativos, onLimpar, onFechar }: { campos: 
         <div className="mt-3 space-y-4">
           {campos.map((c) => (
             <label key={c.rotulo} className="block">
-              <span className="mb-1.5 block text-[12px] font-semibold text-tinta-suave">{c.rotulo}</span>
+              <span className="mb-2 block text-[12px] font-semibold text-tinta-suave">{c.rotulo}</span>
               <span className="relative block">
-                <select value={c.valor} onChange={(e) => c.onMudar(e.target.value)} className="h-11 w-full appearance-none rounded-[6px] border border-linha bg-creme-quente pr-8 pl-3 text-[14px] text-ameixa outline-none focus:border-bordo">
+                <select value={c.valor} onChange={(e) => c.onMudar(e.target.value)} className="h-11 w-full appearance-none rounded-[8px] border border-linha bg-creme-quente pr-8 pl-3 text-[14px] text-ameixa outline-none focus:border-bordo">
                   {c.opcoes.map(([v, n]) => (
                     <option key={v} value={v}>
                       {n}

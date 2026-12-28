@@ -64,7 +64,7 @@ export function OpinioesDoLivro({
   const mediaApp = doApp?.filter((o) => o.nota).map((o) => Number(o.nota));
 
   return (
-    <div className="rounded-[2px] border border-dashed border-linha bg-creme-quente p-4 lg:p-5">
+    <div className="rounded-[4px] border border-dashed border-linha bg-creme-quente p-4 lg:p-5">
       <p className="font-maquina text-[11px] tracking-[.12em] text-rosa-antigo uppercase">
         o que os leitores acham
       </p>
@@ -112,18 +112,18 @@ export function OpinioesDoLivro({
           <Carregamento texto="buscando avaliações da comunidade…"/>
         ) : doApp.length ? (
           <>
-            <ul className="mt-3 space-y-3.5">
+            <ul className="mt-3 space-y-4">
               {visiveis.map((o) => (
                 <li key={o.id}>
                   <Link
                     href={o.usuario ? `/u/${o.usuario}` : "#"}
-                    className="flex items-start gap-2.5"
+                    className="flex items-start gap-3"
                   >
                     <Avatar pessoa={o} tamanho={30} />
                     <span className="min-w-0 text-[13px]">
                       <b className="font-semibold">{nomeDe(o)}</b>
                       {o.nota ? (
-                        <span className="ml-1.5 text-xs text-bordo">
+                        <span className="ml-2 text-xs text-bordo">
                           {estrelas(Number(o.nota))}
                         </span>
                       ) : null}
@@ -163,7 +163,7 @@ export function OpinioesDoLivro({
           <blockquote className="mt-2 font-accent text-[13px] leading-[1.55] italic text-tinta-suave">
             {critica.texto}
           </blockquote>
-          <p className="mt-1.5 text-[11px] text-cinza">
+          <p className="mt-2 text-[11px] text-cinza">
             trecho da{" "}
             <a
               href={critica.url}

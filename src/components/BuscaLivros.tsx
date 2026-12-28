@@ -50,20 +50,20 @@ export function BuscaLivros({
           placeholder="título, autor ou isbn"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          className="h-12 w-full rounded-pill border border-bege bg-creme-quente pr-3.5 pl-[42px] text-[15px] text-ameixa outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo"
+          className="h-12 w-full rounded-pill border border-bege bg-creme-quente pr-4 pl-[42px] text-[15px] text-ameixa outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo"
         />
       </label>
 
       {!digitou ? (
-        <div className="mt-4 rounded-[18px] border border-dashed border-linha bg-creme-quente/60 p-4">
+        <div className="mt-4 rounded-[16px] border border-dashed border-linha bg-creme-quente/60 p-4">
           <p className="font-revista text-[17px] text-ameixa">qual livro está aberto hoje?</p>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-cinza">digite ao menos duas letras do título ou da autoria. Se não estiver lendo nada, pode continuar sem adicionar.</p>
+          <p className="mt-2 text-[13px] leading-relaxed text-cinza">digite ao menos duas letras do título ou da autoria. Se não estiver lendo nada, pode continuar sem adicionar.</p>
         </div>
       ) : (
         <p className="mt-5 mb-1 text-[12px] font-bold text-cinza">resultados da busca</p>
       )}
       {adicionados.length ? (
-        <div className="mt-3 rounded-[14px] bg-manteiga/25 px-3 py-2.5 text-[13px] text-ameixa" role="status">
+        <div className="mt-3 rounded-[16px] bg-manteiga/25 px-3 py-3 text-[13px] text-ameixa" role="status">
           <span className="font-semibold">{adicionados.length} {adicionados.length === 1 ? "livro adicionado" : "livros adicionados"}</span>
           <span className="ml-1 text-cinza">· {adicionados.map((l) => l.titulo).join(", ")}</span>
         </div>
@@ -75,7 +75,7 @@ export function BuscaLivros({
           return (
             <li
               key={l.id}
-              className="flex items-center gap-3 border-b border-linha py-2.5"
+              className="flex items-center gap-3 border-b border-linha py-3"
             >
               <CapaLivro
                 titulo={tituloLimpo(l.titulo)}

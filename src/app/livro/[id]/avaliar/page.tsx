@@ -56,7 +56,7 @@ function Cabecalho({ livro, voltar }: { livro: LivroSalvo; voltar: string }) {
         <CapaAuto livro={livro} className="h-[96px] w-16 flex-none rounded-[4px] shadow-sm" />
         <div className="min-w-0">
           <h2 className="text-[21px] font-semibold tracking-tight leading-tight break-words text-ameixa">{tituloLimpo(livro.titulo)}</h2>
-          <p className="mt-0.5 text-[13px] text-cinza">{livro.autor}</p>
+          <p className="mt-1 text-[13px] text-cinza">{livro.autor}</p>
         </div>
       </div>
     </>
@@ -77,10 +77,10 @@ function JaLeu({ livro, salvo, aoDizerQueLeu }: { livro: LivroSalvo; salvo?: Liv
     router.push(`/livro/${salvo?.id ?? livro.id}`);
   }
   return (
-    <div className="mt-7">
+    <div className="mt-8">
       <h2 className="text-[22px] font-medium text-ameixa">{lendo ? "você já terminou?" : "você já leu este livro?"}</h2>
       <p className="mt-1 text-[14px] text-cinza">{lendo ? "Ele está na sua estante como lendo." : salvo ? "Ele está na sua estante como quero ler." : "Ele ainda não está na sua estante."}</p>
-      <div className="mt-5 space-y-2.5">
+      <div className="mt-5 space-y-3">
         <button type="button" onClick={aoDizerQueLeu} className={primaria}>
           {lendo ? "Terminei, quero avaliar" : "Já li, quero avaliar"}
         </button>
@@ -210,8 +210,8 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
           <button type="button" onClick={recomecar} className="min-h-10 text-[13px] font-semibold underline">Descartar rascunho</button>
         </div>
       ) : null}
-      {semClubes ? <p role="status" className="mb-5 rounded-xl border border-linha px-3 py-2.5 text-[13px] text-cinza">Não conseguimos falar com seus clubes agora. Você pode avaliar normalmente: a ficha fica na sua estante e você envia depois.</p>
-        : salvo?.fichaClubesPendente && vinculos.length > 0 && !naoChegou ? <p role="status" className="mb-5 rounded-xl border border-linha px-3 py-2.5 text-[13px] text-cinza">Esta ficha ainda não chegou ao clube. Salve de novo para enviar.</p> : null}
+      {semClubes ? <p role="status" className="mb-5 rounded-xl border border-linha px-3 py-3 text-[13px] text-cinza">Não conseguimos falar com seus clubes agora. Você pode avaliar normalmente: a ficha fica na sua estante e você envia depois.</p>
+        : salvo?.fichaClubesPendente && vinculos.length > 0 && !naoChegou ? <p role="status" className="mb-5 rounded-xl border border-linha px-3 py-3 text-[13px] text-cinza">Esta ficha ainda não chegou ao clube. Salve de novo para enviar.</p> : null}
       {conflitos.length > 0 && <div className="mb-5 space-y-3 rounded-xl border border-linha p-3 text-[13px]">
         <p className="font-semibold text-ameixa">Encontramos avaliações antigas diferentes</p>
         <p>Confira as versões antes de salvar. Você pode incorporar o conteúdo do clube e editar a ficha livremente.</p>
@@ -249,7 +249,7 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
           <p className="mb-3 text-[12px] text-cinza">As notas e respostas às perguntas são compartilhadas com o clube. A versão exibida no clube tem até 4.000 caracteres de resenha e 400 do primeiro trecho; a ficha completa permanece na estante.</p>
           {[...new Set([...perguntas, ...(respostas[l.id] ?? []).map(r => r.pergunta)])].map(p => <label key={p} className="mb-3 block text-[14px] text-ameixa">
             {p}
-            <textarea rows={2} maxLength={600} value={respostas[l.id]?.find(r => r.pergunta === p)?.resposta ?? ""} onChange={e => { const resposta = e.target.value; setRespostas(rs => ({ ...rs, [l.id]: [...(rs[l.id] ?? []).filter(r => r.pergunta !== p), { pergunta: p, resposta }] })); }} className={`${campoDaFicha} mt-1.5 resize-y`} />
+            <textarea rows={2} maxLength={600} value={respostas[l.id]?.find(r => r.pergunta === p)?.resposta ?? ""} onChange={e => { const resposta = e.target.value; setRespostas(rs => ({ ...rs, [l.id]: [...(rs[l.id] ?? []).filter(r => r.pergunta !== p), { pergunta: p, resposta }] })); }} className={`${campoDaFicha} mt-2 resize-y`} />
           </label>)}
           </> : <p className="mb-1 text-[12px] text-cinza">{vinculos.find(x => x.l.id === l.id)?.ficha ? "Ao salvar, sua ficha sai do clube." : "O clube não vê esta ficha."}</p>}
         </ParteDaFicha>)}
@@ -261,7 +261,7 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
         </p>
       ) : null}
       {naoChegou ? (
-        <div role="alert" className="mt-3 rounded-xl border border-linha px-3 py-2.5 text-[13px] text-ameixa">
+        <div role="alert" className="mt-3 rounded-xl border border-linha px-3 py-3 text-[13px] text-ameixa">
           <p>Salvo na sua estante, mas não chegou ao clube.</p>
           <button type="button" onClick={() => router.push(`/livro/${salvo?.id ?? livro.id}`)} className="min-h-10 font-semibold text-bordo underline">Enviar depois</button>
         </div>
@@ -305,7 +305,7 @@ function Avaliar({ livro }: { livro: LivroSalvo }) {
   const perguntar = !leu && precisaConfirmar && (!!contexto || !!temFichaClube || !jaTemAlgo);
   return <>
     <Cabecalho livro={livro} voltar={voltar} />
-    {vinculos === undefined && !falhou ? <Carregamento texto="abrindo sua ficha…" className="mt-7" />
+    {vinculos === undefined && !falhou ? <Carregamento texto="abrindo sua ficha…" className="mt-8" />
       : perguntar ? <JaLeu livro={livro} salvo={salvo} aoDizerQueLeu={() => setLeu(true)} />
       : <Ficha livro={livro} salvo={salvo} vinculos={vinculos ?? []} semClubes={falhou} contexto={contexto?.l.id} terminou={leu} voltar={voltar} />}
   </>;

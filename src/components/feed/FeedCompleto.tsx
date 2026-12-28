@@ -90,7 +90,7 @@ function Destaques({
     .sort((x, y) => y.d.getTime() - x.d.getTime())[0];
 
   const cartao =
-    "flex min-w-0 items-center gap-3 rounded-2xl bg-diario-suave p-3.5 text-ameixa hover:underline";
+    "flex min-w-0 items-center gap-3 rounded-2xl bg-diario-suave p-4 text-ameixa hover:underline";
   const rotulo =
     "block text-[11px] font-semibold tracking-[.16em] text-bordo uppercase";
 
@@ -111,7 +111,7 @@ function Destaques({
         />
         <span className="min-w-0">
           <span className={rotulo}>lembrança ✦</span>
-          <span className="mt-0.5 block text-[13px]">
+          <span className="mt-1 block text-[13px]">
             há {anos === 1 ? "1 ano" : `${anos} anos`} você terminou{" "}
             <i className="font-accent">{tituloLimpo(lembranca.l.titulo)}</i>
             {lembranca.l.nota ? (
@@ -134,7 +134,7 @@ function Destaques({
         <Avatar pessoa={pessoa} tamanho={34} />
         <span className="min-w-0">
           <span className={rotulo}>lendo junto</span>
-          <span className="mt-0.5 block text-[13px]">
+          <span className="mt-1 block text-[13px]">
             <b className="font-semibold">{nomeDe(pessoa)}</b> também está lendo{" "}
             <i className="font-accent">{tituloLimpo(livro.titulo)}</i>
           </span>
@@ -143,7 +143,7 @@ function Destaques({
     );
   if (!itens.length) return null;
   return (
-    <div className="grid gap-2.5 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       {itens}
     </div>
   );
@@ -204,7 +204,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
             <Link href={`/livro/${livro.id}`} aria-label={`${nomeDe(pessoa)} está lendo ${tituloLimpo(livro.titulo)}`} title={tituloLimpo(livro.titulo)} className="relative block rounded-[12px] border p-[3px]" style={{borderColor:["#52664e","#75132c","#8196ce"][i%3]}}>
               <span className="block overflow-hidden rounded-[8px]"><CapaAuto livro={livro} className="w-full [&>span:last-child]:hidden"/></span>
             </Link>
-            <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} className="mt-1.5 flex items-center gap-1.5">
+            <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "/pessoas"} className="mt-2 flex items-center gap-2">
               <Avatar pessoa={pessoa} tamanho={20}/>
               <span className="min-w-0 truncate text-[11px] font-medium text-ameixa">{nomeDe(pessoa)}</span>
             </Link>
@@ -217,7 +217,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
 
   return (
     <div className="space-y-4">
-      {!compacto ? <section aria-label="Filtros de atividades" className="rounded-[22px] bg-creme-quente p-3.5 ring-1 ring-linha sm:p-4">
+      {!compacto ? <section aria-label="Filtros de atividades" className="rounded-[24px] bg-creme-quente p-4 ring-1 ring-linha sm:p-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <label className="min-w-0 flex-1 text-sm font-semibold text-ameixa">
             Filtrar por pessoa

@@ -565,7 +565,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
 
       <input ref={fotoJournalRef} type="file" accept="image/*" hidden onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file||enviandoFoto)return;const alvo=fotoAlvo.current;fotoAlvo.current=null;setEnviandoFoto(true);try{const url=await reduzirImagem(file,900).then(subirImagem);if(!url)throw new Error("upload");if(alvo)editarColado(alvo,{imagem:url});else colar({tipo:"foto",cor:"#fffaf0",imagem:url,moldura:"polaroid"});}catch{void avisar("não foi possível adicionar a foto.");}finally{setEnviandoFoto(false);}}}/>
       {oferecerPaginas && !colando ? (
-        <div className="mx-3.5 flex max-w-[416px] flex-wrap items-center justify-center gap-2 rounded-2xl bg-[#f1dfa0] px-4 py-2.5 text-center text-[13px] font-semibold text-[#4d2031]">
+        <div className="mx-4 flex max-w-[416px] flex-wrap items-center justify-center gap-2 rounded-2xl bg-[#f1dfa0] px-4 py-3 text-center text-[13px] font-semibold text-[#4d2031]">
           <span>ano novo, caderno novo. trazer suas páginas de {Number(anoAtual) - 1}?</span>
           <button type="button" className="min-h-9 rounded-full bg-[#75132c] px-4 text-[#fff4e5]" onClick={() => responderOferta(true)}>trazer</button>
           <button type="button" className="min-h-9 px-3 underline" onClick={() => responderOferta(false)}>começar do zero</button>
@@ -580,18 +580,18 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
             {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
             {elemento ? <BarraDoItem c={elemento} editar={(alt, agrupar) => editarColado(elemento.id, alt, agrupar)} pedirFoto={() => pedirFoto(elemento.id)} enviando={enviandoFoto} fechar={() => setSelecionado(null)} excluir={() => { editarColado(elemento.id, "excluir"); setSelecionado(null); }} /> : null}
             <div hidden={!bandeja || !!elemento} className="w-full min-w-0 basis-full order-last rounded-t-2xl bg-creme-quente px-3 pb-3 pt-2 shadow-[0_-6px_16px_#0002]">
-              <div className="mb-2 flex gap-1.5 overflow-x-auto lg:mx-auto lg:max-w-[640px]" role="tablist" aria-label="Papelaria">
+              <div className="mb-2 flex gap-2 overflow-x-auto lg:mx-auto lg:max-w-[640px]" role="tablist" aria-label="Papelaria">
                 {([["adesivos","Adesivos"],["papelaria","Papelaria"],["texto","Texto"],["fotos","Fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>setAba(id)} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-creme":"bg-black/5 text-bordo"}`}>{t}</button>)}
               </div>
               <div key={aba} className="flex h-[22dvh] min-h-[130px] items-start gap-3 overflow-y-auto pt-1 lg:mx-auto lg:max-w-[640px]">
                 {aba==="adesivos"?<CartelaAdesivos colar={colar}/>:null}
-                {aba==="papelaria"?<div className="w-full space-y-4"><div className="w-full"><p className="mb-2 text-[12px] text-cinza">escolha a cor do post-it</p><div className="flex flex-wrap gap-3">{CORES_POSTIT.map(p=><button key={p.cor} type="button" aria-label={`Colar post-it ${p.nome}`} onClick={()=>colar({tipo:"bilhete",cor:p.cor,texto:"escreva aqui"})} className="size-14 rounded-[3px] shadow-[0_2px_5px_#3a2a1840]" style={{background:p.cor,rotate:"-3deg"}}/>)}</div></div><p className="text-[12px] text-cinza">fitas</p><div className="grid w-full grid-cols-3 gap-x-3 gap-y-3">{WASHIS.flatMap(w=>CORES_WASHI.slice(0,w.id==="liso"?6:3).map(c=><button key={w.id+c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={()=>colar({tipo:"fita",cor:c,texto:w.id==="liso"?undefined:w.id})} className="h-6 opacity-90" style={{...washiFundo(w.id,c),clipPath:"polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)"}}/>))}</div></div>:null}
+                {aba==="papelaria"?<div className="w-full space-y-4"><div className="w-full"><p className="mb-2 text-[12px] text-cinza">escolha a cor do post-it</p><div className="flex flex-wrap gap-3">{CORES_POSTIT.map(p=><button key={p.cor} type="button" aria-label={`Colar post-it ${p.nome}`} onClick={()=>colar({tipo:"bilhete",cor:p.cor,texto:"escreva aqui"})} className="size-14 rounded-[4px] shadow-[0_2px_5px_#3a2a1840]" style={{background:p.cor,rotate:"-3deg"}}/>)}</div></div><p className="text-[12px] text-cinza">fitas</p><div className="grid w-full grid-cols-3 gap-x-3 gap-y-3">{WASHIS.flatMap(w=>CORES_WASHI.slice(0,w.id==="liso"?6:3).map(c=><button key={w.id+c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={()=>colar({tipo:"fita",cor:c,texto:w.id==="liso"?undefined:w.id})} className="h-6 opacity-90" style={{...washiFundo(w.id,c),clipPath:"polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)"}}/>))}</div></div>:null}
 
 
                 {aba==="texto"?<button type="button" className="rounded-lg bg-black/5 px-4 py-3 text-sm font-semibold text-bordo" onClick={()=>colar({tipo:"texto",cor:"#75132c",texto:"Seu texto aqui"})}>+ texto à mão</button>:null}
-                {aba==="fotos"?<div className="w-full"><p className="mb-2 text-[12px] text-cinza">escolha o formato e depois coloque a foto dentro</p><div className="grid grid-cols-4 gap-3">{MOLDURAS.map(m=><button key={m.id} type="button" aria-label={`Colar moldura ${m.nome}`} onClick={()=>colar({tipo:"foto",cor:"#fffaf0",moldura:m.id})} className="flex flex-col items-center gap-1.5 text-[11px] text-bordo"><span className="block w-[52px]" style={{containerType:"inline-size"}}><ItemColado c={{id:"previa",tipo:"foto",cor:"#fffaf0",x:0,y:0,r:0,moldura:m.id}}/></span>{m.nome}</button>)}</div></div>:null}
+                {aba==="fotos"?<div className="w-full"><p className="mb-2 text-[12px] text-cinza">escolha o formato e depois coloque a foto dentro</p><div className="grid grid-cols-4 gap-3">{MOLDURAS.map(m=><button key={m.id} type="button" aria-label={`Colar moldura ${m.nome}`} onClick={()=>colar({tipo:"foto",cor:"#fffaf0",moldura:m.id})} className="flex flex-col items-center gap-2 text-[11px] text-bordo"><span className="block w-[52px]" style={{containerType:"inline-size"}}><ItemColado c={{id:"previa",tipo:"foto",cor:"#fffaf0",x:0,y:0,r:0,moldura:m.id}}/></span>{m.nome}</button>)}</div></div>:null}
               </div>
-              <p className="mt-1.5 text-[11px] text-cinza lg:mx-auto lg:max-w-[640px]">toque para colar · arraste para mover · dois dedos giram e esticam</p>
+              <p className="mt-2 text-[11px] text-cinza lg:mx-auto lg:max-w-[640px]">toque para colar · arraste para mover · dois dedos giram e esticam</p>
             </div>
           </>
         ) : (
@@ -682,24 +682,24 @@ function BarraDoItem({ c, editar, pedirFoto, enviando, fechar, excluir }: { c: C
   const bolinha = (cor: string, nome: string) => <button key={cor} type="button" aria-label={nome} aria-pressed={c.cor === cor} onClick={() => editar({ cor })} className="size-8 flex-none rounded-full border border-linha" style={{ background: cor, outline: c.cor === cor ? "2px solid #75132c" : undefined, outlineOffset: 2 }} />;
   return (
     <div className="order-last w-full min-w-0 basis-full rounded-t-2xl bg-creme-quente px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_16px_#0002]">
-      <div className="mb-2 flex items-center gap-1.5">
+      <div className="mb-2 flex items-center gap-2">
         <span className="mr-auto text-[12px] font-semibold tracking-wide text-bordo uppercase">{ROTULO_ITEM[c.tipo]}</span>
         <button type="button" className={mini} onClick={() => editar("frente")}>à frente</button>
         <button type="button" className={mini} onClick={() => editar("fundo")}>atrás</button>
         <button type="button" aria-label="Excluir" onClick={excluir} className="grid size-8 place-items-center rounded-full border border-bordo/30 text-bordo"><svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button>
-        <button type="button" onClick={fechar} className="h-8 rounded-full bg-bordo px-3.5 text-[12px] font-semibold text-creme">ok</button>
+        <button type="button" onClick={fechar} className="h-8 rounded-full bg-bordo px-4 text-[12px] font-semibold text-creme">ok</button>
       </div>
       {c.tipo === "texto" || c.tipo === "bilhete" ? <textarea aria-label="Texto" rows={2} maxLength={c.tipo === "bilhete" ? 120 : 300} value={c.texto ?? ""} onChange={(ev) => editar({ texto: ev.target.value }, `texto:${c.id}`)} className={`${CAMPO} mb-2 resize-none py-2 text-[15px]`} /> : null}
       {c.tipo === "foto" && !c.imagem?.startsWith("/celebracoes/") ? (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button type="button" disabled={enviando} onClick={pedirFoto} className="h-9 rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-40">{enviando ? "Enviando…" : c.imagem ? "trocar foto" : "adicionar foto"}</button>
-          <span className="ml-auto flex items-center gap-1.5" role="group" aria-label="Formato da foto">
+          <span className="ml-auto flex items-center gap-2" role="group" aria-label="Formato da foto">
             {MOLDURAS.map((m) => <button key={m.id} type="button" aria-label={`Formato ${m.nome}`} aria-pressed={(c.moldura ?? "quadrada") === m.id} onClick={() => editar({ moldura: m.id as MolduraFoto })} className="grid size-10 place-items-center rounded-full border border-bordo/30 aria-pressed:border-bordo aria-pressed:bg-bordo/10 aria-pressed:ring-2 aria-pressed:ring-bordo"><span className="block w-[22px]" style={{ containerType: "inline-size" }}><ItemColado c={{ id: "previa", tipo: "foto", cor: "#fffaf0", x: 0, y: 0, r: 0, moldura: m.id }} /></span></button>)}
           </span>
         </div>
       ) : null}
-      {c.tipo === "bilhete" ? <div className="flex items-center gap-2.5" role="group" aria-label="Cor do post-it">{CORES_POSTIT.map((p) => <button key={p.cor} type="button" aria-label={`Post-it ${p.nome}`} aria-pressed={c.cor === p.cor} onClick={() => editar({ cor: p.cor })} className="size-8 flex-none rounded-[4px] border border-linha" style={{ background: p.cor, outline: c.cor === p.cor ? "2px solid #75132c" : undefined, outlineOffset: 2 }} />)}</div> : null}
-      {c.tipo !== "foto" && c.tipo !== "bilhete" && !(c.tipo === "adesivo" && adesivoIlustrado(c.texto)) ? <div className="flex items-center gap-2.5 overflow-x-auto" role="group" aria-label="Cor">{TINTAS.map((t) => bolinha(t, `Cor ${t}`))}</div> : null}
+      {c.tipo === "bilhete" ? <div className="flex items-center gap-3" role="group" aria-label="Cor do post-it">{CORES_POSTIT.map((p) => <button key={p.cor} type="button" aria-label={`Post-it ${p.nome}`} aria-pressed={c.cor === p.cor} onClick={() => editar({ cor: p.cor })} className="size-8 flex-none rounded-[4px] border border-linha" style={{ background: p.cor, outline: c.cor === p.cor ? "2px solid #75132c" : undefined, outlineOffset: 2 }} />)}</div> : null}
+      {c.tipo !== "foto" && c.tipo !== "bilhete" && !(c.tipo === "adesivo" && adesivoIlustrado(c.texto)) ? <div className="flex items-center gap-3 overflow-x-auto" role="group" aria-label="Cor">{TINTAS.map((t) => bolinha(t, `Cor ${t}`))}</div> : null}
     </div>
   );
 }
@@ -714,7 +714,7 @@ function Gaveta({ titulo, fechar, children }: { titulo: string; fechar: () => vo
   }, [fechar]);
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-end bg-[#38252C]/40 lg:items-stretch" onClick={(e) => e.target === e.currentTarget && fechar()}>
-      <div role="dialog" aria-modal="true" aria-label={titulo} className="flex max-h-[86dvh] w-full flex-col rounded-t-[18px] bg-creme pb-[env(safe-area-inset-bottom)] lg:h-full lg:max-h-none lg:max-w-[400px] lg:rounded-none shadow-[-20px_0_40px_-30px_rgba(0,0,0,.5)]">
+      <div role="dialog" aria-modal="true" aria-label={titulo} className="flex max-h-[86dvh] w-full flex-col rounded-t-[16px] bg-creme pb-[env(safe-area-inset-bottom)] lg:h-full lg:max-h-none lg:max-w-[400px] lg:rounded-none shadow-[-20px_0_40px_-30px_rgba(0,0,0,.5)]">
         <div className="flex items-center justify-between border-b border-linha px-5 py-4">
           <h2 className="text-[20px] font-medium tracking-[-.02em] text-ameixa">{titulo}</h2>
           <button type="button" onClick={fechar} className="h-10 px-2 text-[13px] font-semibold text-bordo">
@@ -727,7 +727,7 @@ function Gaveta({ titulo, fechar, children }: { titulo: string; fechar: () => vo
   );
 }
 
-const CAMPO = "w-full rounded-[10px] border border-linha bg-creme-quente px-3 text-[16px] text-ameixa outline-none focus:border-bordo";
+const CAMPO = "w-full rounded-[12px] border border-linha bg-creme-quente px-3 text-[16px] text-ameixa outline-none focus:border-bordo";
 const BOTAO = "min-h-11 rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme disabled:opacity-40";
 
 /** escrever sobre o livro e trocar a foto */
@@ -771,8 +771,8 @@ function DoLivro({ l, prefs, salvar, fechar, verPagina }: { verPagina?: () => vo
       {minhas.length ? (
         <ul className="mt-3 divide-y divide-linha border-t border-linha">
           {minhas.map((n) => (
-            <li key={n.id} className="flex items-start gap-3 py-2.5 text-[14px] text-ameixa">
-              <span className="min-w-0 flex-1 pt-2.5 break-words">{n.texto}{n.pagina ? <span className="text-cinza"> · p. {n.pagina}</span> : null}</span>
+            <li key={n.id} className="flex items-start gap-3 py-3 text-[14px] text-ameixa">
+              <span className="min-w-0 flex-1 pt-3 break-words">{n.texto}{n.pagina ? <span className="text-cinza"> · p. {n.pagina}</span> : null}</span>
               <button type="button" onClick={() => gravar(minhas.filter((x) => x.id !== n.id))} className="min-h-11 text-[13px] text-cinza hover:text-bordo">apagar</button>
             </li>
           ))}
@@ -919,7 +919,7 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
           <ItensCapa itens={prefs.capaItens} sel={sel} />
         </div>
       </div>
-      <div role="tablist" className="flex flex-none gap-1.5 overflow-x-auto border-b border-linha px-5 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" className="flex flex-none gap-2 overflow-x-auto border-b border-linha px-5 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {([["cor", "Capa"], ["foto", "Foto"], ["adesivos", "Adesivos"], ["etiqueta", "Etiqueta"]] as const).map(([id, t]) => <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`h-9 flex-none rounded-full px-4 text-[14px] font-semibold ${aba === id ? "bg-bordo text-creme" : "bg-black/5 text-bordo"}`}>{t}</button>)}
       </div>
       <div key={aba} className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">
@@ -931,7 +931,7 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
       <button type="button" disabled={enviando} onClick={() => pedir("capa")} className={`${BOTAO} w-full`}>{enviando ? "Colando a foto…" : prefs.capaImagem ? "Trocar a foto da capa" : "Usar uma foto minha como fundo da capa"}</button>
       {prefs.capaImagem ? <button type="button" onClick={() => salvar({ capaImagem: undefined })} className="mt-2 min-h-11 w-full rounded-full border-[1.5px] border-bordo text-[14px] font-semibold text-bordo">Tirar a foto e voltar à cor e estampa</button> : null}
       <p className="mt-5 mb-2 text-[13px] font-semibold text-ameixa">Ou cole uma foto com moldura em cima da capa</p>
-      <div className="grid grid-cols-4 gap-3">{MOLDURAS.map((m) => <button key={m.id} type="button" aria-label={`Colar moldura ${m.nome}`} onClick={() => colarNaCapa({ tipo: "foto", cor: "#fffaf0", moldura: m.id })} className="flex flex-col items-center gap-1.5 text-[11px] text-bordo"><span className="block w-[52px]" style={{ containerType: "inline-size" }}><ItemColado c={{ id: "previa", tipo: "foto", cor: "#fffaf0", x: 0, y: 0, r: 0, moldura: m.id }} /></span>{m.nome}</button>)}</div>
+      <div className="grid grid-cols-4 gap-3">{MOLDURAS.map((m) => <button key={m.id} type="button" aria-label={`Colar moldura ${m.nome}`} onClick={() => colarNaCapa({ tipo: "foto", cor: "#fffaf0", moldura: m.id })} className="flex flex-col items-center gap-2 text-[11px] text-bordo"><span className="block w-[52px]" style={{ containerType: "inline-size" }}><ItemColado c={{ id: "previa", tipo: "foto", cor: "#fffaf0", x: 0, y: 0, r: 0, moldura: m.id }} /></span>{m.nome}</button>)}</div>
         </>) : null}
         {!elemento && aba === "adesivos" ? (<>
       <p className="mb-2 text-[13px] font-semibold text-ameixa">Toque para colar na capa · depois arraste, estique e gire</p>
@@ -941,17 +941,17 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
         </>) : null}
         {aba === "etiqueta" ? (<>
       <label className="block">
-        <span className="mb-1.5 block text-[13px] font-semibold text-ameixa">Nome na capa</span>
+        <span className="mb-2 block text-[13px] font-semibold text-ameixa">Nome na capa</span>
         <input value={nome} maxLength={40} onChange={(ev) => setNome(ev.target.value)} onBlur={() => salvar({ nome: nome.trim() || undefined })} placeholder="caderno de leitura" className={`${CAMPO} h-11`} />
       </label>
       <label className="mt-4 block">
-        <span className="mb-1.5 block text-[13px] font-semibold text-ameixa">Frase embaixo do nome</span>
+        <span className="mb-2 block text-[13px] font-semibold text-ameixa">Frase embaixo do nome</span>
         <input value={sub} maxLength={36} disabled={!!prefs.semSubtitulo} onChange={(ev) => setSub(ev.target.value)} onBlur={() => salvar({ subtitulo: sub.trim() || undefined })} placeholder="deixe vazio para mostrar o ano" className={`${CAMPO} h-11 disabled:opacity-40`} />
       </label>
       <label className="mt-2 flex min-h-11 items-center gap-2 text-[14px] text-ameixa"><input type="checkbox" checked={!!prefs.semSubtitulo} onChange={(ev) => salvar({ semSubtitulo: ev.target.checked || undefined })} className="size-4" />Só o nome, sem a linha de baixo</label>
         </>) : null}
         {aba === "etiqueta" ? (<>
-      <div className="flex flex-wrap gap-2.5" role="group" aria-label="Cor da etiqueta">{(Object.keys(ETIQUETA_COR) as (keyof typeof ETIQUETA_COR)[]).map(c => <button key={c} type="button" aria-label={`Etiqueta ${c}`} aria-pressed={(prefs.etiqueta?.cor ?? "creme") === c} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, cor: c } })} className={`grid size-11 place-items-center rounded-lg border text-[15px] font-semibold ${(prefs.etiqueta?.cor ?? "creme") === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={{ background: ETIQUETA_COR[c][0], color: ETIQUETA_COR[c][1] }}>Aa</button>)}</div>
+      <div className="flex flex-wrap gap-3" role="group" aria-label="Cor da etiqueta">{(Object.keys(ETIQUETA_COR) as (keyof typeof ETIQUETA_COR)[]).map(c => <button key={c} type="button" aria-label={`Etiqueta ${c}`} aria-pressed={(prefs.etiqueta?.cor ?? "creme") === c} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, cor: c } })} className={`grid size-11 place-items-center rounded-lg border text-[15px] font-semibold ${(prefs.etiqueta?.cor ?? "creme") === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={{ background: ETIQUETA_COR[c][0], color: ETIQUETA_COR[c][1] }}>Aa</button>)}</div>
       <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Letra da etiqueta">{(["serifa", "manuscrita", "moderna"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.letra ?? "serifa") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, letra: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[14px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme" style={{ fontFamily: ETIQUETA_LETRA[l] }}>{l}</button>)}</div>
       <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Posição da etiqueta">{(["cima", "meio", "baixo"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.lugar ?? "meio") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, lugar: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[14px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme">{l}</button>)}</div>
         </>) : null}
@@ -961,7 +961,7 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
       <p className="mb-2 text-[13px] font-semibold text-ameixa">Cor da capa</p>
       <div className="grid grid-cols-5 gap-3">
         {CAPAS.map((c) => (
-          <button key={c.id} type="button" aria-pressed={atual === c.id} onClick={() => salvar({ capa: c.id })} className="flex flex-col items-center gap-1.5 text-[12px] text-tinta-suave">
+          <button key={c.id} type="button" aria-pressed={atual === c.id} onClick={() => salvar({ capa: c.id })} className="flex flex-col items-center gap-2 text-[12px] text-tinta-suave">
             <span className={`block h-[66px] w-[46px] rounded-[2px_5px_5px_2px] ${atual === c.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={pano(c, "lisa")} />
             {c.nome}
           </button>
@@ -989,7 +989,7 @@ function EscolhaDePapel({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno;
         <span className="text-[13px] font-semibold tracking-wide text-bordo uppercase">Papel das páginas</span>
         <button type="button" onClick={fechar} className="h-8 rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">ok</button>
       </div>
-      <div className="flex gap-2.5 overflow-x-auto pb-1" role="group" aria-label="Tipo de papel">
+      <div className="flex gap-3 overflow-x-auto pb-1" role="group" aria-label="Tipo de papel">
         {TIPOS_DE_PAPEL.map((t) => (
           <button key={t.id} type="button" aria-pressed={tipo === t.id} onClick={() => mudar({ tipo: t.id })} className="flex flex-none flex-col items-center gap-1 text-[12px] text-bordo">
             <span className={`block h-[68px] w-[50px] rounded-[2px_4px_4px_2px] border border-linha ${tipo === t.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme-quente" : ""}`} style={{ backgroundColor: "#f6f0e5", ...papelDe({ tipo: t.id, cor: cor || undefined }) }} />
@@ -997,7 +997,7 @@ function EscolhaDePapel({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno;
           </button>
         ))}
       </div>
-      <div className="mt-2 flex items-center gap-2.5 overflow-x-auto" role="group" aria-label="Cor do papel">
+      <div className="mt-2 flex items-center gap-3 overflow-x-auto" role="group" aria-label="Cor do papel">
         {CORES_DE_PAPEL.map((c) => (
           <button key={c.nome} type="button" aria-label={`Papel ${c.nome}`} aria-pressed={cor === c.cor} onClick={() => mudar({ cor: c.cor || undefined })} className={`size-9 flex-none rounded-full border border-linha ${cor === c.cor ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme-quente" : ""}`} style={{ background: c.cor || "#f1e8d6" }} />
         ))}
@@ -1063,7 +1063,7 @@ function EscolherFavorito({ mes, ano, opcoes, atual, salvar, fechar }: { mes: nu
       <ul className="divide-y divide-linha">
         {opcoes.map((l) => (
           <li key={l.id}>
-            <button type="button" onClick={() => salvar(l.id)} aria-pressed={atual === l.id} className={`flex w-full items-center gap-3 py-2.5 text-left ${atual === l.id ? "text-bordo" : "text-ameixa"}`}>
+            <button type="button" onClick={() => salvar(l.id)} aria-pressed={atual === l.id} className={`flex w-full items-center gap-3 py-3 text-left ${atual === l.id ? "text-bordo" : "text-ameixa"}`}>
               <Mini l={l} w="w-8" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold">{tituloLimpo(l.titulo)}</span>
@@ -1123,8 +1123,8 @@ function IconeCaderno({nome}:{nome:IconeNome}) {
   return <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES_CADERNO[nome]}/></svg>;
 }
 function AzulejoCaderno({titulo,descricao,cor,icone,aoClicar,desativado=false}:{titulo:string;descricao:string;cor:string;icone:IconeNome;aoClicar:()=>void;desativado?:boolean}) {
-  return <button type="button" disabled={desativado} onClick={aoClicar} className="flex min-h-[114px] flex-col items-start justify-between gap-2 rounded-2xl p-3.5 text-left text-[#4d2031] disabled:opacity-50" style={{background:cor}}>
-    <IconeCaderno nome={icone}/><span><span className="block text-[15px] font-semibold">{titulo}</span><span className="mt-0.5 block text-[12px] leading-snug opacity-80">{descricao}</span></span>
+  return <button type="button" disabled={desativado} onClick={aoClicar} className="flex min-h-[114px] flex-col items-start justify-between gap-2 rounded-2xl p-4 text-left text-[#4d2031] disabled:opacity-50" style={{background:cor}}>
+    <IconeCaderno nome={icone}/><span><span className="block text-[15px] font-semibold">{titulo}</span><span className="mt-1 block text-[12px] leading-snug opacity-80">{descricao}</span></span>
   </button>;
 }
 function IndiceCaderno({ano,anos,mudarAno,folhas,leituras,livros,abrirLivro,prefs,pag,duplo,abrir,acao,fechar}:{livros:LivroSalvo[];abrirLivro?:(id:string)=>void;ano:string;anos:string[];mudarAno:(ano:string)=>void;folhas:Folha[];leituras:Leitura[];prefs:PreferenciasCaderno;pag:number;duplo:boolean;abrir:(i:number)=>void;acao:(tipo:"modelos"|"paginas")=>void;fechar:()=>void}) {
@@ -1140,10 +1140,10 @@ function IndiceCaderno({ano,anos,mudarAno,folhas,leituras,livros,abrirLivro,pref
     <div className="mt-5 flex items-center justify-between gap-3"><h3 className="font-semibold text-ameixa">Sumário</h3><select aria-label="Ano do caderno" value={ano} onChange={e=>{mudarAno(e.target.value);setQ("");}} className="min-h-11 rounded-xl border border-linha bg-creme-quente px-3 text-sm text-bordo">{[...new Set([ano,...anos])].map(a=><option key={a} value={a}>{a}</option>)}</select></div>
     <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Buscar página, livro ou trecho" aria-label="Buscar no caderno" className={CAMPO+" mt-2 h-11"}/>
     <div className="mt-3 space-y-1">
-      {lista.map(({f,i,nome})=><button type="button" key={f.id} aria-current={i===pag||duplo&&i===pag+1?"page":undefined} onClick={()=>abrir(i)} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left text-ameixa aria-[current=page]:bg-bordo/10">
+      {lista.map(({f,i,nome})=><button type="button" key={f.id} aria-current={i===pag||duplo&&i===pag+1?"page":undefined} onClick={()=>abrir(i)} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-ameixa aria-[current=page]:bg-bordo/10">
         <span className="grid h-10 w-8 flex-none place-items-center rounded-md bg-[#f1e6cf] text-[#75132c] shadow-sm"><IconeCaderno nome="papel"/></span><span className="min-w-0 flex-1 text-[14px] font-medium">{nome}</span><span className="text-xs text-cinza">{i+1}</span><IconeCaderno nome="direita"/>
       </button>)}
-      {resultados.map(r=><button type="button" key={r.livro.id} onClick={()=>r.trecho&&abrirLivro&&!folhas.some(f=>f.tipo==="livro"&&f.livro.id===r.livro.id)?abrirLivro(r.livro.id):r.indice!==undefined&&abrir(r.indice)} className="flex w-full items-center gap-3 rounded-xl border-b border-linha px-2 py-2.5 text-left"><Mini l={r.livro} w="w-8"/><span className="min-w-0 flex-1 text-sm font-semibold text-ameixa">{tituloLimpo(r.livro.titulo)}<small className="block font-normal text-cinza">{r.livro.autor}</small>{r.trecho?<small className="mt-0.5 line-clamp-2 font-normal text-bordo">“{r.trecho}”</small>:null}</span><span className="text-xs text-cinza">{r.indice!==undefined?r.indice+1:""}</span></button>)}
+      {resultados.map(r=><button type="button" key={r.livro.id} onClick={()=>r.trecho&&abrirLivro&&!folhas.some(f=>f.tipo==="livro"&&f.livro.id===r.livro.id)?abrirLivro(r.livro.id):r.indice!==undefined&&abrir(r.indice)} className="flex w-full items-center gap-3 rounded-xl border-b border-linha px-2 py-3 text-left"><Mini l={r.livro} w="w-8"/><span className="min-w-0 flex-1 text-sm font-semibold text-ameixa">{tituloLimpo(r.livro.titulo)}<small className="block font-normal text-cinza">{r.livro.autor}</small>{r.trecho?<small className="mt-1 line-clamp-2 font-normal text-bordo">“{r.trecho}”</small>:null}</span><span className="text-xs text-cinza">{r.indice!==undefined?r.indice+1:""}</span></button>)}
       {termo&&!lista.length&&!resultados.length?<p className="py-4 text-sm text-cinza">Nada encontrado neste ano.</p>:null}
     </div>
   </Gaveta>;
@@ -1163,16 +1163,16 @@ const TOM_MODELO: Record<ModeloJournal, [string, string]> = {
   livre: ["#E9E1D2", "#8A7B64"], prioridades: ["#F3D5DA", "#A13A55"], favoritos: ["#FBE6A8", "#B8861B"], frases: ["#DDE5F5", "#3B4D8A"],
   mes: ["#D8E8D2", "#46763C"], meta: ["#F8DCC8", "#B35A22"], sagas: ["#E8D8EE", "#7B3E8C"], bingo: ["#D6E6F2", "#2F6A94"],
 };
-const Linha = ({ w, c }: { w: string; c: string }) => <i className="mb-1.5 block h-[3px] rounded-full" style={{ width: w, background: c, opacity: .55 }} />;
+const Linha = ({ w, c }: { w: string; c: string }) => <i className="mb-2 block h-[3px] rounded-full" style={{ width: w, background: c, opacity: .55 }} />;
 const MINI_MODELO: Record<ModeloJournal, (c: string) => React.ReactNode> = {
   livre: (c) => <><Linha w="80%" c={c} /><Linha w="60%" c={c} /><Linha w="70%" c={c} /></>,
-  prioridades: (c) => <span className="flex gap-1">{[c, "#D9839A", "#E9B84A"].map((x) => <i key={x} className="h-[44px] flex-1 rounded-[2px]" style={{ background: x }} />)}</span>,
-  favoritos: (c) => <span className="flex justify-center gap-1 pt-1.5 text-[15px]" style={{ color: c }}>★★★</span>,
+  prioridades: (c) => <span className="flex gap-1">{[c, "#D9839A", "#E9B84A"].map((x) => <i key={x} className="h-[44px] flex-1 rounded-[4px]" style={{ background: x }} />)}</span>,
+  favoritos: (c) => <span className="flex justify-center gap-1 pt-2 text-[15px]" style={{ color: c }}>★★★</span>,
   frases: (c) => <span className="font-serif text-[22px] leading-none" style={{ color: c }}>“<i className="mt-1 block"><Linha w="90%" c={c} /><Linha w="55%" c={c} /></i></span>,
-  mes: (c) => <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="h-[17px] rounded-[2px]" style={{ background: c, opacity: .25 + k * .1 }} />)}</span>,
-  meta: (c) => <><span className="mb-1.5 block text-[11px] font-bold" style={{ color: c }}>3 de 12</span><i className="block h-1.5 rounded-full bg-black/10"><i className="block h-1.5 w-1/4 rounded-full" style={{ background: c }} /></i></>,
-  sagas: (c) => <span className="flex items-end gap-1">{[26, 34, 42].map((h) => <i key={h} className="flex-1 rounded-t-[2px]" style={{ height: h, background: c }} />)}</span>,
-  bingo: (c) => <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="h-[17px] rounded-[3px] border" style={{ borderColor: c, background: k === 1 || k === 4 ? c : "transparent", opacity: .8 }} />)}</span>,
+  mes: (c) => <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="h-[17px] rounded-[4px]" style={{ background: c, opacity: .25 + k * .1 }} />)}</span>,
+  meta: (c) => <><span className="mb-2 block text-[11px] font-bold" style={{ color: c }}>3 de 12</span><i className="block h-1.5 rounded-full bg-black/10"><i className="block h-1.5 w-1/4 rounded-full" style={{ background: c }} /></i></>,
+  sagas: (c) => <span className="flex items-end gap-1">{[26, 34, 42].map((h) => <i key={h} className="flex-1 rounded-t-[4px]" style={{ height: h, background: c }} />)}</span>,
+  bingo: (c) => <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="h-[17px] rounded-[4px] border" style={{ borderColor: c, background: k === 1 || k === 4 ? c : "transparent", opacity: .8 }} />)}</span>,
 };
 
 function EscolherAbertura({ ano, prefs, salvar, fechar, ver }: { ano: string; prefs: PreferenciasCaderno; salvar: (p: Partial<PreferenciasCaderno>) => void; fechar: () => void; ver: (id: string) => void }) {
@@ -1180,8 +1180,8 @@ function EscolherAbertura({ ano, prefs, salvar, fechar, ver }: { ano: string; pr
   const segunda = prefs.abertura?.segunda ?? "nenhuma";
   const mudar = (p: Partial<NonNullable<PreferenciasCaderno["abertura"]>>) => salvar({ abertura: { ...prefs.abertura, ...p } });
   const opcao = (ativa: boolean, onClick: () => void, nome: string, descricao?: string) => (
-    <button key={nome} type="button" aria-pressed={ativa} onClick={onClick} className={`rounded-2xl border px-3 py-2.5 text-left ${ativa ? "border-bordo bg-bordo/8" : "border-linha"}`}>
-      <b className="block text-[14px] text-bordo">{nome}</b>{descricao ? <span className="mt-0.5 block text-[11.5px] leading-snug text-cinza">{descricao}</span> : null}
+    <button key={nome} type="button" aria-pressed={ativa} onClick={onClick} className={`rounded-2xl border px-3 py-3 text-left ${ativa ? "border-bordo bg-bordo/8" : "border-linha"}`}>
+      <b className="block text-[14px] text-bordo">{nome}</b>{descricao ? <span className="mt-1 block text-[11.5px] leading-snug text-cinza">{descricao}</span> : null}
     </button>
   );
   const usaCarta = primeira === "carta" || segunda === "carta";
@@ -1239,20 +1239,20 @@ function ModelosPagina({ ano, folhas, atual, prefs, salvar, fechar, saltar, edit
       <p className="mb-3 text-[12px] text-cinza">ela entra logo depois da página que está aberta.</p>
       <div className="mb-4 flex items-center gap-2">
         <span className="text-[12px] text-cinza">papel</span>
-        {(["liso", "pautado", "pontilhado"] as const).map((x) => <button key={x} type="button" aria-pressed={papel === x} onClick={() => setPapel(x)} className={`min-h-9 rounded-full px-3.5 text-[13px] font-semibold ${papel === x ? "bg-bordo text-creme" : "border border-linha text-bordo"}`}>{x}</button>)}
+        {(["liso", "pautado", "pontilhado"] as const).map((x) => <button key={x} type="button" aria-pressed={papel === x} onClick={() => setPapel(x)} className={`min-h-9 rounded-full px-4 text-[13px] font-semibold ${papel === x ? "bg-bordo text-creme" : "border border-linha text-bordo"}`}>{x}</button>)}
       </div>
       {ocultas.length ? (
         <div className="mb-5 rounded-2xl border border-dashed border-bordo/40 p-3">
           <p className="mb-2 text-[13px] font-semibold text-ameixa">páginas que você tirou</p>
           <ul className="flex flex-wrap gap-2">
-            {ocultas.map((id) => <li key={id}><button type="button" onClick={() => devolver(id)} className="min-h-9 rounded-full bg-bordo/8 px-3.5 text-[13px] font-semibold text-bordo">+ {nomeDaFolha(id)}</button></li>)}
+            {ocultas.map((id) => <li key={id}><button type="button" onClick={() => devolver(id)} className="min-h-9 rounded-full bg-bordo/8 px-4 text-[13px] font-semibold text-bordo">+ {nomeDaFolha(id)}</button></li>)}
           </ul>
         </div>
       ) : null}
       {pedindoMes ? (
         <div className="mb-5 rounded-2xl border border-bordo/30 bg-bordo/5 p-3">
           <div className="mb-2 flex items-center justify-between"><p className="text-[14px] font-semibold text-ameixa">qual mês vai nessa página?</p><button type="button" onClick={() => setPedindoMes(false)} className="min-h-9 px-2 text-[13px] text-cinza">cancelar</button></div>
-          <div className="grid grid-cols-4 gap-1.5">{MESES.map((m, i) => <button key={m} type="button" onClick={() => criar("mes", undefined, i)} className={`min-h-10 rounded-full text-[13px] font-semibold ${i === new Date().getMonth() ? "bg-bordo text-creme" : "border border-linha text-bordo"}`}>{m.slice(0, 3).toLowerCase()}</button>)}</div>
+          <div className="grid grid-cols-4 gap-2">{MESES.map((m, i) => <button key={m} type="button" onClick={() => criar("mes", undefined, i)} className={`min-h-10 rounded-full text-[13px] font-semibold ${i === new Date().getMonth() ? "bg-bordo text-creme" : "border border-linha text-bordo"}`}>{m.slice(0, 3).toLowerCase()}</button>)}</div>
           <p className="mt-2 text-[11.5px] text-cinza">os livros que você terminar nesse mês entram sozinhos.</p>
         </div>
       ) : null}
@@ -1261,9 +1261,9 @@ function ModelosPagina({ ano, folhas, atual, prefs, salvar, fechar, saltar, edit
           const [fundo, tinta] = TOM_MODELO[id];
           return (
             <li key={id}>
-              <button type="button" onClick={() => criar(id)} className="flex h-full w-full flex-col overflow-hidden rounded-[18px] border border-linha bg-white/60 text-left active:scale-[.98]">
+              <button type="button" onClick={() => criar(id)} className="flex h-full w-full flex-col overflow-hidden rounded-[16px] border border-linha bg-white/60 text-left active:scale-[.98]">
                 <span aria-hidden className="relative block h-[92px] w-full overflow-hidden" style={{ background: fundo }}><span className="absolute inset-x-5 top-4 bottom-0 rounded-t-[8px] bg-[#fffaf0] p-2 shadow-[0_-2px_8px_rgba(60,20,30,.15)]">{MINI_MODELO[id](tinta)}</span></span>
-                <span className="block px-3 pt-2 pb-3">{MODELOS_VIVOS.includes(id) ? <span className="mb-1 inline-block rounded-full bg-[#dfe7cf] px-2 py-0.5 text-[11px] font-bold text-[#3f4d2c]">atualiza sozinha</span> : null}<b className="block text-[14px] leading-tight text-bordo">{t}</b><span className="mt-0.5 block text-[11px] leading-snug text-cinza">{DESCRICAO_MODELO[id]}</span></span>
+                <span className="block px-3 pt-2 pb-3">{MODELOS_VIVOS.includes(id) ? <span className="mb-1 inline-block rounded-full bg-[#dfe7cf] px-2 py-1 text-[11px] font-bold text-[#3f4d2c]">atualiza sozinha</span> : null}<b className="block text-[14px] leading-tight text-bordo">{t}</b><span className="mt-1 block text-[11px] leading-snug text-cinza">{DESCRICAO_MODELO[id]}</span></span>
               </button>
             </li>
           );

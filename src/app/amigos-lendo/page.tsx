@@ -33,7 +33,7 @@ export default function AmigosLendoPage() {
   return (
     <AppShell aba="inicio">
       <div className="flex-1 bg-creme">
-        <div className="mx-auto max-w-[640px] px-5 pt-2 pb-14 text-ameixa">
+        <div className="mx-auto max-w-[640px] px-5 pt-2 pb-16 text-ameixa">
           <Voltar padrao="/inicio" rotulo="início" className="inline-flex items-center" />
           <Titulo nivel="tela" className="mt-3">amigos lendo</Titulo>
           <p className="mt-1 text-[13.5px] text-cinza">tudo o que quem você segue está lendo agora, das leituras que mexeram por último.</p>
@@ -43,7 +43,7 @@ export default function AmigosLendoPage() {
           ) : consulta.erro ? (
             <p className="mt-8 text-[14px] text-cinza">não deu para carregar agora. tente de novo daqui a pouco.</p>
           ) : !lista.length ? (
-            <div className="mt-8 rounded-[18px] border border-linha bg-creme-quente p-5 text-center">
+            <div className="mt-8 rounded-[16px] border border-linha bg-creme-quente p-5 text-center">
               <p className="text-[15px] font-semibold">ninguém que você segue está lendo agora</p>
               <Link href="/buscar?ver=pessoas" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">encontrar pessoas</Link>
             </div>
@@ -53,20 +53,20 @@ export default function AmigosLendoPage() {
                 const pct = percentualDoLivro(livro);
                 const nome = nomeDe(pessoa);
                 return (
-                  <li key={`${pessoa.id}:${livro.id}`} className="flex items-center gap-3.5 py-3">
+                  <li key={`${pessoa.id}:${livro.id}`} className="flex items-center gap-4 py-3">
                     <Link href={`/livro/${encodeURIComponent(livro.id)}`} className="w-[52px] flex-none" aria-label={tituloLimpo(livro.titulo)}>
                       <CapaAuto livro={livro} className="w-full [&>span:last-child]:hidden" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <Link href={`/livro/${encodeURIComponent(livro.id)}`} className="block truncate text-[15.5px] font-semibold">{tituloLimpo(livro.titulo)}</Link>
                       {livro.autor ? <p className="truncate text-[12.5px] text-cinza">{livro.autor}</p> : null}
-                      <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"} className="mt-1.5 flex items-center gap-1.5 text-[12.5px]">
+                      <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"} className="mt-2 flex items-center gap-2 text-[12.5px]">
                         <Avatar pessoa={pessoa} tamanho={20} />
                         <span className="truncate font-semibold">{nome.split(" ")[0]}</span>
                         <span className="flex-none text-cinza">· {quando(livro)}</span>
                       </Link>
                       {pct !== null ? (
-                        <div className="mt-1.5 flex items-center gap-2">
+                        <div className="mt-2 flex items-center gap-2">
                           <span className="h-1 flex-1 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.min(100, Math.round(pct))}%` }} /></span>
                           <span className="w-9 flex-none text-right text-[11.5px] text-cinza tabular-nums">{Math.round(pct)}%</span>
                         </div>

@@ -49,7 +49,7 @@ export function PrateleirasPersonalizadas({ explorar }: { explorar: (consulta: s
   const naEstante = useMemo(() => new Set(livros.map((livro) => chaveTitulo(livro.titulo))), [livros]);
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-8">
       <section aria-labelledby="sugestoes-descobrir">
         <div className="flex items-center justify-between gap-3">
           <Titulo id="sugestoes-descobrir">por onde começar</Titulo>

@@ -62,7 +62,7 @@ export function Wordmark({ tamanho = 56, assinatura = true, className = "" }: { 
       </span>
       {assinatura ? (
         <span
-          className="mt-1.5 font-mono tracking-[.18em] uppercase"
+          className="mt-2 font-mono tracking-[.18em] uppercase"
           style={{ fontSize: Math.max(9, tamanho * 0.17), color: COR.vinho, opacity: 0.75 }}
         >
           the bookside
@@ -176,7 +176,7 @@ export function Carimbo({ texto, sub, cor = COR.vinho, tamanho = 96, className =
 export function Etiqueta({ children, cor = COR.vinho, fundo = COR.creme, className = "" }: { children: ReactNode; cor?: string; fundo?: string; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-[3px] font-mono text-[11px] tracking-[.12em] uppercase ${className}`}
+      className={`inline-flex items-center gap-2 rounded-[4px] border px-2 py-[3px] font-mono text-[11px] tracking-[.12em] uppercase ${className}`}
       style={{ color: cor, borderColor: cor, background: fundo }}
     >
       <span aria-hidden className="size-1.5 rounded-full border" style={{ borderColor: cor }} />

@@ -66,11 +66,11 @@ export function CartaoConvite({
   const periodo = l.prazo ? `${l.inicio ? `de ${dataLonga(l.inicio)} ` : ""}até ${dataLonga(l.prazo)}` : "no ritmo de cada um";
   return (
     <article className="relative">
-      <div className="relative overflow-hidden rounded-[22px] bg-manteiga p-4 text-[#75132c] sm:p-5">
+      <div className="relative overflow-hidden rounded-[24px] bg-manteiga p-4 text-[#75132c] sm:p-5">
         <div className="absolute -top-5 -right-6 opacity-15"><Estrela className="size-32" cor="#75132c" /></div>
         <div className="relative flex items-center justify-between gap-4"><div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold tracking-wider uppercase">the bookside · ler juntos</p><p className="mt-2 font-revista text-[24px] leading-tight italic">vem ler com a gente?</p><p className="mt-2 text-[16px] font-semibold leading-tight">{tituloLimpo(l.livro.titulo)}</p><p className="mt-1 text-[12px] opacity-80">{l.livro.autor}</p><p className="mt-3 text-[12px]">{periodo}</p>{deQuem ? <p className="mt-1 text-[12px]">convite de {nomeDe(deQuem)}</p> : null}{l.nome ? <p className="mt-1 text-[12px] italic">{l.nome}</p> : null}
-        </div><CapaAuto livro={l.livro} className={`${compacto ? "w-[72px]" : "w-[92px]"} flex-none rounded-[5px] -rotate-3`} /></div>
+        </div><CapaAuto livro={l.livro} className={`${compacto ? "w-[72px]" : "w-[92px]"} flex-none rounded-[4px] -rotate-3`} /></div>
         {l.codigo ? <div className="relative mt-4 flex items-center justify-between border-t border-dashed border-[#75132c]/35 pt-3 text-[12px]"><span>código da leitura</span><strong className="font-mono tracking-[.15em]">{l.codigo}</strong></div> : null}
       </div>
       {children ? <div className="mt-3 flex flex-wrap items-center gap-2">{children}</div> : null}
@@ -95,9 +95,9 @@ function ConviteVisual({ l, fechar, mandarLink, copiarLink, copiado }: { l: Core
   </PainelContextual>;
 }
 export const botaoPrincipal =
-  "inline-flex h-10 items-center rounded-[6px] bg-bordo px-4 font-texto text-[13px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-45";
+  "inline-flex h-10 items-center rounded-[8px] bg-bordo px-4 font-texto text-[13px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-45";
 export const botaoSecundario =
-  "inline-flex h-10 items-center rounded-[6px] border border-bordo/35 px-3.5 font-texto text-[13px] font-medium text-bordo hover:border-bordo disabled:opacity-45";
+  "inline-flex h-10 items-center rounded-[8px] border border-bordo/35 px-4 font-texto text-[13px] font-medium text-bordo hover:border-bordo disabled:opacity-45";
 export const botaoTexto = "inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-cinza underline-offset-4 hover:text-bordo hover:underline";
 
 export function LinkDetalhes({ id }: { id: string }) {

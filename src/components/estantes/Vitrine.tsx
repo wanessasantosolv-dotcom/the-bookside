@@ -135,7 +135,7 @@ export function PrateleiraCapas({
             <Link
               href={maisHref}
               aria-label={maisRotulo ?? "adicionar livro"}
-              className="flex aspect-[2/3] items-center justify-center rounded-[2px] border-[1.5px] border-dashed border-ouro text-2xl font-semibold text-bordo hover:bg-bordo/5"
+              className="flex aspect-[2/3] items-center justify-center rounded-[4px] border-[1.5px] border-dashed border-ouro text-2xl font-semibold text-bordo hover:bg-bordo/5"
             >
               +
             </Link>
@@ -145,7 +145,7 @@ export function PrateleiraCapas({
       {/* a mesma prateleira de madeira das estantes pessoais */}
       <PrateleiraMadeira className="-mt-[5px]" />
       {livros.some((l) => l.legenda) ? (
-        <ul className="mt-1.5 flex gap-3 overflow-hidden px-3 lg:gap-4">
+        <ul className="mt-2 flex gap-3 overflow-hidden px-3 lg:gap-4">
           {livros.map((l) => (
             <li
               key={l.id}
@@ -233,7 +233,7 @@ function LombadaLivro({
     <Link
       href={l.href ?? `/livro/${l.id}`}
       title={tituloLimpo(l.titulo)}
-      className="relative flex-none self-end overflow-hidden rounded-t-[2px] transition-transform hover:-translate-y-1.5"
+      className="relative flex-none self-end overflow-hidden rounded-t-[4px] transition-transform hover:-translate-y-1.5"
       style={{ width: largura, height: altura, background: cor }}
     >
       {comImagem ? (
@@ -309,7 +309,7 @@ export function EstanteDeVerdadeFila({
       </div>
       <span
         aria-hidden
-        className="mt-3 block h-4 rounded-[3px] bg-gradient-to-b from-ouro to-[#A9814E] shadow-[0_5px_0_#8C6B3E,0_9px_14px_-6px_rgba(43,20,32,.35)]"
+        className="mt-3 block h-4 rounded-[4px] bg-gradient-to-b from-ouro to-[#A9814E] shadow-[0_5px_0_#8C6B3E,0_9px_14px_-6px_rgba(43,20,32,.35)]"
       />
     </div>
   );

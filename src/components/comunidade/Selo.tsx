@@ -50,7 +50,7 @@ export function Selo({ a }: { a: Atividade }) {
   // publicação sem livro e sem formato é só uma conversa
   const { nome, cor } = ehSolto(a.livro) && !a.livro.pedido ? { ...SELOS.post, nome: "papo" } : SELOS[tipo];
   return (
-    <span className={`flex flex-none items-center gap-1.5 rounded-full py-1 pr-2.5 pl-2 text-[11px] font-bold ${cor}`}>
+    <span className={`flex flex-none items-center gap-2 rounded-full py-1 pr-3 pl-2 text-[11px] font-bold ${cor}`}>
       <svg aria-hidden width="15" height="15" viewBox="0 0 24 24">{DESENHOS[tipo]}</svg>
       {nome}
     </span>

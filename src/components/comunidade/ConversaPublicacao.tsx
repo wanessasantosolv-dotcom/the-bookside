@@ -236,24 +236,24 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
             <li
               key={c.id} id={comentarioId(c.id)}
               style={{ marginLeft: Math.min(nivel, 2) * 34 }}
-              className={`flex scroll-mt-24 gap-2.5 ${inline ? "py-1.5" : "py-2.5"}`}
+              className={`flex scroll-mt-24 gap-3 ${inline ? "py-2" : "py-3"}`}
             >
               <Link href={p?.usuario ? `/u/${p.usuario}` : "#"} className="flex-none">
                 <Avatar pessoa={p} tamanho={nivel ? 26 : 32} />
               </Link>
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] leading-[1.45] break-words whitespace-pre-line text-ameixa">
-                  <Link href={p?.usuario ? `/u/${p.usuario}` : "#"} className="mr-1.5 font-semibold">{c.autor === eu ? "você" : nomeDe(p)}</Link>
+                  <Link href={p?.usuario ? `/u/${p.usuario}` : "#"} className="mr-2 font-semibold">{c.autor === eu ? "você" : nomeDe(p)}</Link>
                   <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} />
                 </p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-3.5 text-[12px] text-cinza">
+                <p className="mt-1 flex flex-wrap items-center gap-x-4 text-[12px] text-cinza">
                   <span>{quandoFoi(c.criado_em)}</span>
                   <button type="button" onClick={() => { setRespostaA(c.id); setAbertas(v => new Set(v).add(c.id)); requestAnimationFrame(() => document.getElementById(campoId)?.focus()); }} className="min-h-8 font-semibold hover:text-bordo">responder</button>
                   {posso ? <button type="button" onClick={() => apagar(c.id)} className="min-h-8 hover:text-bordo">apagar</button> : null}
                 </p>
-                {respostas.length ? <button type="button" onClick={() => setAbertas(v => { const n = new Set(v); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n; })} className="mb-0.5 flex min-h-8 items-center gap-2 text-[12px] font-semibold text-cinza hover:text-bordo"><span aria-hidden className="h-px w-6 bg-linha" />{abertas.has(c.id) ? "ocultar respostas" : `ver ${respostas.length === 1 ? "1 resposta" : respostas.length + " respostas"}`}</button> : null}
+                {respostas.length ? <button type="button" onClick={() => setAbertas(v => { const n = new Set(v); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n; })} className="mb-1 flex min-h-8 items-center gap-2 text-[12px] font-semibold text-cinza hover:text-bordo"><span aria-hidden className="h-px w-6 bg-linha" />{abertas.has(c.id) ? "ocultar respostas" : `ver ${respostas.length === 1 ? "1 resposta" : respostas.length + " respostas"}`}</button> : null}
               </div>
-              <button type="button" aria-label={curtiu ? "descurtir" : "curtir"} aria-pressed={curtiu} disabled={!!curtindo || consulta.carregando} onClick={() => void alternarCurtida(c)} className={`flex min-h-9 w-9 flex-none flex-col items-center justify-start gap-0.5 pt-1 text-[11px] ${curtiu ? "text-bordo" : "text-cinza hover:text-bordo"}`}>
+              <button type="button" aria-label={curtiu ? "descurtir" : "curtir"} aria-pressed={curtiu} disabled={!!curtindo || consulta.carregando} onClick={() => void alternarCurtida(c)} className={`flex min-h-9 w-9 flex-none flex-col items-center justify-start gap-1 pt-1 text-[11px] ${curtiu ? "text-bordo" : "text-cinza hover:text-bordo"}`}>
                 <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
                 {curtidasDaResposta.length || ""}
               </button>
@@ -268,11 +268,11 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
       </div>
       <form
         onSubmit={enviar}
-        className={inline ? "flex items-end gap-2.5 pb-3" : "sticky bottom-[var(--altura-menu)] flex items-end gap-2.5 border-t border-linha bg-creme px-6 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:px-0"}
+        className={inline ? "flex items-end gap-3 pb-3" : "sticky bottom-[var(--altura-menu)] flex items-end gap-3 border-t border-linha bg-creme px-6 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:px-0"}
       >
         <CampoComMencoes acima id={campoId} value={texto} onChange={setTexto} maxLength={spoiler ? 990 : 1000}
           rows={1} placeholder={alvo ? "escreva sua resposta…" : "escreva um comentário…"}
-          className="block min-h-11 resize-none rounded-full border border-linha bg-creme-quente px-4 py-2.5 text-[16px] leading-5 outline-none focus:border-bordo" />
+          className="block min-h-11 resize-none rounded-full border border-linha bg-creme-quente px-4 py-3 text-[16px] leading-5 outline-none focus:border-bordo" />
         <button
           type="submit"
           disabled={enviando || !texto.trim() || (spoiler && !Number(pagina))}

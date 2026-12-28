@@ -18,7 +18,7 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
  */
 
 const perfilDe = (p: PessoaResumo | null) => (p?.usuario ? `/u/${p.usuario}` : "/pessoas");
-const acao = "flex h-11 min-w-11 items-center gap-1.5 pr-3.5 text-[14px] font-medium tabular-nums";
+const acao = "flex h-11 min-w-11 items-center gap-2 pr-4 text-[14px] font-medium tabular-nums";
 
 function LinkLivro({ livro, href, children, className }: { livro: LivroAtividade; href?: string; children: ReactNode; className?: string }) {
   return <Link href={href ?? `/livro/${livro.id}`} onClick={() => lembrarLivros([livro])} className={className}>{children}</Link>;
@@ -26,7 +26,7 @@ function LinkLivro({ livro, href, children, className }: { livro: LivroAtividade
 
 function Nota({ nota }: { nota: number }) {
   return (
-    <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mt-1.5 flex gap-0.5 text-bordo">
+    <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mt-2 flex gap-1 text-bordo">
       {[0, 1, 2, 3, 4].map((i) => {
         const cheia = Math.max(0, Math.min(1, nota - i));
         return (
@@ -106,7 +106,7 @@ function Interacoes({ a, pessoa, soComentarios = false }: { a: Atividade; pessoa
   );
   return (
     <>
-      {soComentarios ? null : <div className="col-start-1 mt-0.5 flex items-center">
+      {soComentarios ? null : <div className="col-start-1 mt-1 flex items-center">
         <button type="button" onClick={alternar} aria-pressed={curtiu} aria-label={`curtir${curtidas ? `, ${curtidas}` : ""}`} className={`${acao} ${curtiu ? "text-bordo" : "text-cinza hover:text-bordo"}`}>
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z" /></svg>
           {curtidas || null}
@@ -117,7 +117,7 @@ function Interacoes({ a, pessoa, soComentarios = false }: { a: Atividade; pessoa
         </button>
       </div>}
       {!aberta && ultimo ? (
-        <button type="button" onClick={() => (soComentarios ? setAberta(true) : setFolha(true))} className="col-span-2 -mt-1 mb-2.5 block w-full text-left text-[14px] leading-5">
+        <button type="button" onClick={() => (soComentarios ? setAberta(true) : setFolha(true))} className="col-span-2 -mt-1 mb-3 block w-full text-left text-[14px] leading-5">
           <span className="line-clamp-2 break-words">{linha(ultimo)}</span>
         </button>
       ) : null}
@@ -140,7 +140,7 @@ function Interacoes({ a, pessoa, soComentarios = false }: { a: Atividade; pessoa
             <button type="submit" disabled={!texto.trim() || enviando} className="h-11 px-3 text-[14px] font-semibold text-bordo disabled:opacity-40">Enviar</button>
           </form>
           <EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={paginaDoSpoiler} aoMudarPagina={setPaginaDoSpoiler} />
-          {erro ? <p role="alert" className="mt-1.5 text-[13px] text-erro">{erro}</p> : null}
+          {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
         </div>
       ) : null}
     </>
@@ -155,7 +155,7 @@ export function ComentariosNoFeed({ a }: { a: Atividade }) {
 function Moldura({ a, pessoa, frase, capa, children, interage = true }: { a: Atividade; pessoa: PessoaResumo | null; frase: ReactNode; capa?: ReactNode; children?: ReactNode; interage?: boolean }) {
   const eu = useMeuId();
   return (
-    <article className={`flex gap-3 border-b border-linha pt-4 last:border-b-0 ${interage ? "pb-0.5" : "pb-4"}`}>
+    <article className={`flex gap-3 border-b border-linha pt-4 last:border-b-0 ${interage ? "pb-1" : "pb-4"}`}>
       <Link href={perfilDe(pessoa)} aria-hidden tabIndex={-1} className="flex-none"><Avatar pessoa={pessoa} tamanho={36} /></Link>
       {/* a capa acompanha o texto e as ações; a conversa usa a largura toda */}
       <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto] content-start">
@@ -196,7 +196,7 @@ export function ItemFeed({ a, pessoa }: { a: Atividade; pessoa: PessoaResumo | n
         a.tipo === "trecho" ? (
           <blockquote className="mt-2 line-clamp-4 font-revista text-[17px] leading-6 break-words text-bordo">{texto}</blockquote>
         ) : (
-          <Link href={`/atividade/${a.id}`} className="mt-1.5 line-clamp-3 text-[15px] leading-[22px] break-words">{texto}</Link>
+          <Link href={`/atividade/${a.id}`} className="mt-2 line-clamp-3 text-[15px] leading-[22px] break-words">{texto}</Link>
         )
       ) : null}
     </Moldura>
@@ -209,7 +209,7 @@ const FRASES: Record<string, string> = { quer: "quer ler", comecou: "começou a 
 export function GrupoFeed({ itens, pessoa }: { itens: Atividade[]; pessoa: PessoaResumo | null }) {
   return (
     <Moldura a={itens[0]} pessoa={pessoa} frase={<>{FRASES[itens[0].tipo]} <b className="font-semibold">{itens.length} livros</b></>} interage={false}>
-      <ul className="mt-2.5 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+      <ul className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {itens.map((x) => (
           <li key={x.id} className="flex-none"><LinkLivro livro={x.livro}><span className="sr-only">{tituloLimpo(x.livro.titulo)}</span><CapaAuto livro={x.livro} className="w-11 [&>span:last-child]:hidden" /></LinkLivro></li>
         ))}

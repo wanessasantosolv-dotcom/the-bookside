@@ -87,7 +87,7 @@ function Topo({ novo = false }: { novo?: boolean }) {
         </Link>
         <MenuConta />
       </nav>
-      <Link href="/buscar" data-tour="buscar" className="col-span-2 hidden lg:flex h-12 items-center gap-2.5 rounded-md bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
+      <Link href="/buscar" data-tour="buscar" className="col-span-2 hidden lg:flex h-12 items-center gap-3 rounded-md bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
         <Icone d={ICONES.busca} />
         Buscar livro, autor ou ISBN
       </Link>
@@ -150,7 +150,7 @@ function Progresso({ l, contextual }: { l: LivroSalvo; contextual: boolean }) {
   if (!aberto)
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setAberto(true)}} className="inline-flex h-10 items-center gap-1.5 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
+        <button type="button" onClick={() => {setRegistro(registroDoLivro(l));setAberto(true)}} className="inline-flex h-10 items-center gap-2 rounded-md bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
           <Icone d={ICONES.mais} tamanho={14} />
           <span className="sm:hidden">Progresso</span>
           <span className="hidden sm:inline">Registrar progresso</span>
@@ -196,7 +196,7 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="text-[12px] text-descoberta-tinta">Lendo agora{!novo && p !== null ? ` · ${p}%` : ""}</p>
-        <Link href={`/livro/${l.id}`} className="mt-0.5 line-clamp-2 font-revista text-[20px] leading-[1.15] hover:text-bordo sm:text-[22px]">
+        <Link href={`/livro/${l.id}`} className="mt-1 line-clamp-2 font-revista text-[20px] leading-[1.15] hover:text-bordo sm:text-[22px]">
           {tituloLimpo(l.titulo)}
         </Link>
         <p className="truncate text-[13px] text-cinza">{l.autor}</p>
@@ -212,7 +212,7 @@ function CartaoLeitura({ l, junto, novo }: { l: LivroSalvo; junto: { id: string;
                 <span>{rotuloDoProgresso(l)}</span>
                 {novo && l.unidadeProgresso!=="percentual" ? <span>{p}%</span> : faltam ? <span>Faltam {faltam}</span> : null}
               </p>
-              <span className="mt-1.5 mb-3 block h-[5px] rounded-sm bg-linha" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da leitura">
+              <span className="mt-2 mb-3 block h-[5px] rounded-sm bg-linha" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da leitura">
                 <span className="block h-full rounded-full bg-descoberta" style={{ width: `${Math.max(3, p)}%` }} />
               </span>
             </>
@@ -339,7 +339,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
     return (
       <Link href="/desafios" className={`flex h-full flex-col rounded-md p-4 ${fundo}`}>
         <span className="text-[13px] text-bordo">Desafios</span>
-        <span className="mt-2 flex gap-1.5">
+        <span className="mt-2 flex gap-2">
           {modelos.slice(0, 2).map((m, i) => (
             <Selo key={m.id} tipo={m.tipo} numero={m.tipo === "livros" ? m.meta : undefined} cor={m.cor} tamanho={44} girar={i ? 6 : -6} />
           ))}
@@ -452,12 +452,12 @@ function Clubes({ novo = false, somenteLeitura = false }: { novo?: boolean; some
         {c.lendo ? (
           <CapaAuto livro={c.lendo.livro} className="w-full [&>span:last-child]:hidden" />
         ) : (
-          <span className="flex aspect-[2/3] items-center justify-center rounded-[2px] bg-diario-suave font-revista text-[16px] text-diario-tinta">{c.nome.charAt(0)}</span>
+          <span className="flex aspect-[2/3] items-center justify-center rounded-[4px] bg-diario-suave font-revista text-[16px] text-diario-tinta">{c.nome.charAt(0)}</span>
         )}
       </span>
       <span className="min-w-0">
         <span className="block truncate text-[14px] font-semibold text-ameixa group-hover:text-bordo">{c.nome}</span>
-        <span className="mt-0.5 line-clamp-2 block text-[12px] text-cinza">{somenteLeitura && c.lendo ? c.lendo.livro.titulo : info(c)}</span>
+        <span className="mt-1 line-clamp-2 block text-[12px] text-cinza">{somenteLeitura && c.lendo ? c.lendo.livro.titulo : info(c)}</span>
       </span>
     </Link>
   );
@@ -530,7 +530,7 @@ function Amigos({ vitrine = false }: { vitrine?: boolean }) {
                 </li>
               );
               return (
-                <li key={a.id} className={`items-center gap-3 py-2.5 ${i >= 3 ? "hidden lg:flex" : "flex"}`}>
+                <li key={a.id} className={`items-center gap-3 py-3 ${i >= 3 ? "hidden lg:flex" : "flex"}`}>
                   <Link href={pessoa?.usuario ? `/u/${pessoa.usuario}` : "#"} aria-label={`Perfil de ${nomeDe(pessoa)}`} className="flex-none">
                     <Avatar pessoa={pessoa} tamanho={32} />
                   </Link>

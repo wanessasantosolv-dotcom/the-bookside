@@ -81,7 +81,7 @@ function Acervo({ lista, eu }: { lista: Coread[]; eu: string | null }) {
           </div>
         ) : null}
       </div>
-      <ul className="mt-6 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-5">
+      <ul className="mt-6 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
         {filtrada.map((l, i) => {
           const juntas = concluidaPorTodas(l);
           const fim = fimDe(l);
@@ -125,7 +125,7 @@ function Vazio({ frase, texto, acao = false }: { frase: string; texto: string; a
     <div className="flex flex-col items-center border-y border-linha px-6 py-12 text-center lg:border-fio">
       <Envelope tamanho={76} />
       <p className="mt-4 font-revista text-[24px] text-bordo italic">{frase}</p>
-      <p className="mt-1.5 max-w-[380px] text-[14px] text-tinta-suave">{texto}</p>
+      <p className="mt-2 max-w-[380px] text-[14px] text-tinta-suave">{texto}</p>
       {acao ? (
         <Link href="/co-read/novo" className={`${botaoPrincipal} mt-5`}>
           + nova leitura
@@ -236,7 +236,7 @@ function Conteudo() {
               type="button"
               aria-selected={aba === a.id}
               onClick={() => irPara(a.id)}
-              className={`-mb-px flex min-h-10 flex-none items-center gap-1.5 border-b-2 font-texto text-[13px] ${aba === a.id ? "border-bordo font-semibold text-ameixa" : "border-transparent font-medium text-cinza hover:text-ameixa"}`}
+              className={`-mb-px flex min-h-10 flex-none items-center gap-2 border-b-2 font-texto text-[13px] ${aba === a.id ? "border-bordo font-semibold text-ameixa" : "border-transparent font-medium text-cinza hover:text-ameixa"}`}
             >
               {a.nome}
               {n ? <span className="grid size-5 place-items-center rounded-full bg-bordo text-[11px] text-creme">{n}</span> : null}
@@ -245,7 +245,7 @@ function Conteudo() {
         })}
       </div>
 
-      <div className="mt-7">
+      <div className="mt-8">
         {consulta.erro ? (
           <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />
         ) : !dados ? (

@@ -46,14 +46,14 @@ export function MembrosDoClube({ fechar }: { fechar: () => void }) {
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {emOrdem(membros, eu).map((m) => (
-            <li key={m.usuario_id} className="flex items-center gap-3 border-t border-linha py-2.5">
+            <li key={m.usuario_id} className="flex items-center gap-3 border-t border-linha py-3">
               <Avatar pessoa={m.pessoa} tamanho={36} />
               <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-tinta">{m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "alguém"}</span>
-              {m.papel !== "membro" ? <span className="rounded-pill bg-creme-quente px-2.5 py-1 text-[11px] font-semibold text-bordo">{m.papel === "moderadora" ? "modera" : "organiza"}</span> : null}
+              {m.papel !== "membro" ? <span className="rounded-pill bg-creme-quente px-3 py-1 text-[11px] font-semibold text-bordo">{m.papel === "moderadora" ? "modera" : "organiza"}</span> : null}
             </li>
           ))}
         </ul>
-        <div className="mt-2 rounded-[18px] bg-creme-quente p-3.5">
+        <div className="mt-2 rounded-[16px] bg-creme-quente p-4">
           {vencido ? (
             organizo ? (
               <button type="button" onClick={async () => { await novoCodigo(clube.id).catch(() => {}); recarregar(); }} className="min-h-11 w-full rounded-pill bg-bordo text-[14px] font-semibold text-creme">

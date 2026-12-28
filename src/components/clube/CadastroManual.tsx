@@ -31,7 +31,7 @@ export function CadastroManual({
         não encontrou na busca? cadastre o livro manualmente.
       </p>
       <CamposDoLivro dados={dados} onMudar={setDados} />
-      <div className="flex gap-2.5">
+      <div className="flex gap-3">
         <button
           type="button"
           disabled={!pronto}

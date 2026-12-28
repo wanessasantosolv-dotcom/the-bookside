@@ -77,10 +77,10 @@ export function BotaoMais() {
           <div
             role="menu"
             aria-label="adicionar"
-            className="fixed inset-x-3 bottom-[calc(86px+var(--menu-baixo))] z-[61] mx-auto max-h-[calc(100dvh-132px-var(--menu-baixo))] w-auto max-w-[440px] lg:bottom-[104px] lg:max-h-[calc(100dvh-150px)] overflow-y-auto overscroll-contain rounded-[28px] bg-creme-quente px-4 pb-4 pt-3 text-left shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)]"
+            className="fixed inset-x-3 bottom-[calc(86px+var(--menu-baixo))] z-[61] mx-auto max-h-[calc(100dvh-132px-var(--menu-baixo))] w-auto max-w-[440px] lg:bottom-[104px] lg:max-h-[calc(100dvh-150px)] overflow-y-auto overscroll-contain rounded-[24px] bg-creme-quente px-4 pb-4 pt-3 text-left shadow-[0_18px_40px_-16px_rgba(0,0,0,.45)]"
           >
             <span aria-hidden className="mx-auto mb-3 block h-1 w-9 rounded-full bg-linha" />
-            <Link href={FOCO.href} role="menuitem" onClick={() => setAberto(false)} className="flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-bordo text-[15px] font-semibold text-creme hover:bg-ameixa">
+            <Link href={FOCO.href} role="menuitem" onClick={() => setAberto(false)} className="flex min-h-12 items-center justify-center gap-3 rounded-full bg-bordo text-[15px] font-semibold text-creme hover:bg-ameixa">
               <Icone d={FOCO.icone} />
               {FOCO.nome}
             </Link>
@@ -104,7 +104,7 @@ export function BotaoMais() {
             <ul className="mt-3 grid grid-cols-3 gap-2">
               {GRUPOS.flatMap((g) => g.acoes).map((a) => (
                 <li key={a.href}>
-                  <Link href={a.href} role="menuitem" onClick={() => setAberto(false)} className="flex h-full min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-papel/60 px-1.5 py-2 text-center text-[13px] leading-tight text-ameixa hover:text-bordo">
+                  <Link href={a.href} role="menuitem" onClick={() => setAberto(false)} className="flex h-full min-h-[84px] flex-col items-center justify-center gap-2 rounded-2xl bg-papel/60 px-2 py-2 text-center text-[13px] leading-tight text-ameixa hover:text-bordo">
                     <span className="text-bordo"><Icone d={a.icone} /></span>
                     {a.nome}
                   </Link>

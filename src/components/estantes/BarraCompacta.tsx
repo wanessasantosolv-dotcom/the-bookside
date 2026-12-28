@@ -52,19 +52,19 @@ export function BarraCompacta({
     if (buscaAberta) ref.current?.focus();
   }, [buscaAberta]);
   const atual = modos.find((m) => m.id === modo) ?? modos[0];
-  const icone = (on: boolean) => `relative grid size-11 flex-none place-items-center rounded-[6px] border sm:size-10 ${on ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha text-tinta-suave hover:text-ameixa"}`;
+  const icone = (on: boolean) => `relative grid size-11 flex-none place-items-center rounded-[8px] border sm:size-10 ${on ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha text-tinta-suave hover:text-ameixa"}`;
   return (
     <div>
       {filtrosVisiveis && <div role="group" aria-label="Filtrar livros lidos" className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
         {filtros.map((opcao) => <button type="button" key={opcao.id} aria-pressed={filtro === opcao.id} onClick={() => onFiltro(opcao.id)}
-          className={`h-9 flex-none rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap sm:h-auto sm:min-h-11 sm:text-sm ${filtro === opcao.id ? "border-bordo bg-bordo text-creme" : "border-linha bg-papel text-ameixa hover:border-bordo"}`}>
+          className={`h-9 flex-none rounded-full border px-4 text-[13px] font-medium whitespace-nowrap sm:h-auto sm:min-h-11 sm:text-sm ${filtro === opcao.id ? "border-bordo bg-bordo text-creme" : "border-linha bg-papel text-ameixa hover:border-bordo"}`}>
           {opcao.nome}
         </button>)}
       </div>}
       <div className="flex items-center gap-2">
         {!filtrosVisiveis && <label className="relative min-w-0 flex-1 sm:flex-none">
           <span className="sr-only">mostrar</span>
-          <select value={filtro} onChange={(e) => onFiltro(e.target.value)} className="h-11 w-full appearance-none rounded-[6px] border border-linha bg-transparent pr-8 pl-3 text-[14px] font-semibold text-ameixa outline-none focus:border-bordo sm:h-10 sm:w-auto">
+          <select value={filtro} onChange={(e) => onFiltro(e.target.value)} className="h-11 w-full appearance-none rounded-[8px] border border-linha bg-transparent pr-8 pl-3 text-[14px] font-semibold text-ameixa outline-none focus:border-bordo sm:h-10 sm:w-auto">
             {filtros.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.nome}
@@ -76,7 +76,7 @@ export function BarraCompacta({
           </span>
         </label>}
         {onBusca ? (
-          <label className="hidden h-10 min-w-0 flex-1 items-center gap-2 rounded-[6px] border border-linha px-3 focus-within:border-bordo sm:flex lg:max-w-[340px]">
+          <label className="hidden h-10 min-w-0 flex-1 items-center gap-2 rounded-[8px] border border-linha px-3 focus-within:border-bordo sm:flex lg:max-w-[340px]">
             <span className="text-cinza">
               <Ic d={BUSCA} t={15} />
             </span>
@@ -84,7 +84,7 @@ export function BarraCompacta({
             <input type="search" value={busca} onChange={(e) => onBusca(e.target.value)} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-cinza" />
           </label>
         ) : null}
-        <span className="ml-auto flex items-center gap-1.5">
+        <span className="ml-auto flex items-center gap-2">
           {extra}
           {onBusca ? (
             <button type="button" aria-label="buscar" aria-expanded={buscaAberta} onClick={() => setBuscaAberta((v) => !v)} className={`${icone(buscaAberta || !!busca)} sm:hidden`}>
@@ -98,7 +98,7 @@ export function BarraCompacta({
             {menu ? (
               <>
                 <div aria-hidden className="fixed inset-0 z-20" onClick={() => setMenu(false)} />
-                <div role="menu" aria-label="visualização" className="absolute top-12 right-0 z-30 w-48 overflow-hidden rounded-[6px] border border-linha bg-papel py-1 shadow-[0_14px_30px_-16px_rgba(0,0,0,.45)]">
+                <div role="menu" aria-label="visualização" className="absolute top-12 right-0 z-30 w-48 overflow-hidden rounded-[8px] border border-linha bg-papel py-1 shadow-[0_14px_30px_-16px_rgba(0,0,0,.45)]">
                   {modos.map((m) => (
                     <button key={m.id} type="button" role="menuitemradio" aria-checked={modo === m.id} onClick={() => (onModo(m.id), setMenu(false))} className={`flex min-h-11 w-full items-center gap-3 px-4 text-left text-[14px] hover:bg-rosa-fundo ${modo === m.id ? "font-semibold text-bordo" : "text-ameixa"}`}>
                       <Ic d={m.icone} />
@@ -109,7 +109,7 @@ export function BarraCompacta({
               </>
             ) : null}
           </span>
-          <span role="radiogroup" aria-label="visualização" className="hidden rounded-[6px] border border-linha p-0.5 sm:flex">
+          <span role="radiogroup" aria-label="visualização" className="hidden rounded-[8px] border border-linha p-1 sm:flex">
             {modos.map((m) => (
               <button key={m.id} type="button" role="radio" aria-checked={modo === m.id} aria-label={m.nome} title={m.nome} onClick={() => onModo(m.id)} className={`grid size-9 place-items-center rounded-[4px] ${modo === m.id ? "bg-rosa-fundo text-bordo" : "text-tinta-suave hover:text-ameixa"}`}>
                 <Ic d={m.icone} t={17} />
@@ -119,7 +119,7 @@ export function BarraCompacta({
         </span>
       </div>
       {buscaAberta && onBusca ? (
-        <div className="mt-2 flex h-11 items-center gap-2 rounded-[6px] border border-bordo px-3 sm:hidden">
+        <div className="mt-2 flex h-11 items-center gap-2 rounded-[8px] border border-bordo px-3 sm:hidden">
           <span className="text-cinza">
             <Ic d={BUSCA} t={15} />
           </span>
@@ -148,7 +148,7 @@ export function AlternarFace({ face, onChange }: { face: "capas" | "lombadas"; o
       aria-label={lombadas ? "mostrando lombadas (tocar para capas)" : "mostrando capas (tocar para lombadas)"}
       title={lombadas ? "lombadas" : "capas"}
       onClick={() => onChange(lombadas ? "capas" : "lombadas")}
-      className={`grid size-11 flex-none place-items-center rounded-[6px] border sm:size-10 ${lombadas ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha text-tinta-suave hover:text-ameixa"}`}
+      className={`grid size-11 flex-none place-items-center rounded-[8px] border sm:size-10 ${lombadas ? "border-bordo bg-rosa-fundo text-bordo" : "border-linha text-tinta-suave hover:text-ameixa"}`}
     >
       <Ic d={lombadas ? "M5 4h3v16H5z M10 4h3v16h-3z M15 5l3-1 3 15-3 1z" : "M5 4h10v16H5z M15 6h4v14h-4"} />
     </button>

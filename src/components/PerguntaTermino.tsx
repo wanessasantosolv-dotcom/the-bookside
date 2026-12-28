@@ -138,17 +138,17 @@ export function PerguntaTermino({
       type="button"
       aria-pressed={precisao === id}
       onClick={() => (setPrecisao(id), setErro(""))}
-      className={`min-h-10 rounded-[6px] border px-3 text-[13px] ${precisao === id ? "border-[#692536] bg-[#E8D2D8] font-semibold text-[#692536]" : "border-[#DCCDC8] text-ameixa hover:border-bege"}`}
+      className={`min-h-10 rounded-[8px] border px-3 text-[13px] ${precisao === id ? "border-[#692536] bg-[#E8D2D8] font-semibold text-[#692536]" : "border-[#DCCDC8] text-ameixa hover:border-bege"}`}
     >
       {rotulo}
     </button>
   );
-  const campo = "h-11 min-w-0 rounded-[6px] border border-[#DCCDC8] bg-creme-quente px-3 text-[15px] text-ameixa outline-none focus:border-[#692536]";
+  const campo = "h-11 min-w-0 rounded-[8px] border border-[#DCCDC8] bg-creme-quente px-3 text-[15px] text-ameixa outline-none focus:border-[#692536]";
   const rotulo = "mb-2 block text-[13px] font-semibold text-ameixa";
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[#38252C]/50 backdrop-blur-[3px] sm:items-center sm:p-4" onClick={(e) => e.target === e.currentTarget && onCancelar()}>
-      <div ref={caixa} role="dialog" aria-modal="true" aria-labelledby="pergunta-termino" className="relative flex max-h-[92dvh] w-full max-w-[440px] animate-subir flex-col rounded-t-[12px] bg-creme sm:rounded-[10px]">
+      <div ref={caixa} role="dialog" aria-modal="true" aria-labelledby="pergunta-termino" className="relative flex max-h-[92dvh] w-full max-w-[440px] animate-subir flex-col rounded-t-[12px] bg-creme sm:rounded-[12px]">
         <div className="overflow-y-auto px-5 pt-5 pb-3 sm:px-6">
           <button type="button" onClick={onCancelar} aria-label="fechar" className="absolute top-2.5 right-2.5 grid size-10 place-items-center rounded-full text-cinza hover:bg-rosa-fundo">
             <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -159,7 +159,7 @@ export function PerguntaTermino({
             leitura concluída
           </h2>
 
-          <div className="mt-4 flex items-center gap-3.5">
+          <div className="mt-4 flex items-center gap-4">
             <CapaLivro titulo={titulo} capa={capa} cor={corDoLivro(titulo)} className="w-[58px] flex-none [&>span:last-child]:hidden" />
             <div className="min-w-0">
               <p className="line-clamp-2 font-revista text-[18px] leading-tight text-ameixa">{titulo}</p>
@@ -230,7 +230,7 @@ export function PerguntaTermino({
               {formatos.map((f) => {
                 const on = formato === f.id;
                 return (
-                  <button key={f.id} type="button" aria-pressed={on} onClick={() => setFormato(on ? undefined : f.id)} className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-[6px] border text-[12px] ${on ? "border-[#692536] bg-[#E8D2D8] font-semibold text-[#692536]" : "border-[#DCCDC8] text-ameixa hover:border-bege"}`}>
+                  <button key={f.id} type="button" aria-pressed={on} onClick={() => setFormato(on ? undefined : f.id)} className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-[8px] border text-[12px] ${on ? "border-[#692536] bg-[#E8D2D8] font-semibold text-[#692536]" : "border-[#DCCDC8] text-ameixa hover:border-bege"}`}>
                     <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                       {f.icone.split(" M").map((d, i) => (
                         <path key={i} d={i ? `M${d}` : d} />
@@ -248,14 +248,14 @@ export function PerguntaTermino({
                   <input type="date" value={inicio} max={fimDia && precisao !== "mes" && precisao !== "ano" ? fimDia : hoje} onChange={(e) => setInicio(e.target.value)} className={`${campo} block w-full appearance-none`} />
                 </label>
                 {jaLido ? (
-                  <label className="flex items-start gap-2.5 text-[13px] text-ameixa">
+                  <label className="flex items-start gap-3 text-[13px] text-ameixa">
                     <input type="checkbox" checked={releitura} onChange={(e) => {
                       const nova = e.target.checked;
                       setReleitura(nova);
                       setPrecisao(nova ? "hoje" : inicial ? anterior?.lidoSoAno ? "ano" : anterior?.lidoSoMes ? "mes" : "dia" : "nenhuma");
                       setNota(nova ? 0 : anterior?.nota ?? 0);
                       setInicio("");
-                    }} className="mt-0.5 size-4 accent-[var(--color-bordo)]" />
+                    }} className="mt-1 size-4 accent-[var(--color-bordo)]" />
                     <span>
                       É uma releitura
                       <span className="block text-[12px] text-cinza">a leitura anterior{anterior?.lidoEm ? ` (${new Date(anterior.lidoEm).getFullYear()})` : ""} fica guardada no histórico, com nota e datas.</span>
@@ -272,7 +272,7 @@ export function PerguntaTermino({
           ) : null}
         </div>
         <div className="border-t border-[#DCCDC8] px-5 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] sm:px-6">
-          <button type="button" data-foco onClick={confirmar} disabled={enviando} className="flex h-12 w-full items-center justify-center rounded-[6px] bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-60">
+          <button type="button" data-foco onClick={confirmar} disabled={enviando} className="flex h-12 w-full items-center justify-center rounded-[8px] bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-60">
             {enviando ? "Registrando…" : jaLido && !releitura ? "Atualizar leitura" : "Registrar leitura"}
           </button>
           <button type="button" onClick={onCancelar} className="mt-1 min-h-10 w-full text-[13px] text-cinza hover:text-bordo">

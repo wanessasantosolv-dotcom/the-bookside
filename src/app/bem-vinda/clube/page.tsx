@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Passo } from "@/components/onboarding/Passo";
 import { BotaoLink } from "@/components/ui/Botao";
 
-const pill = "inline-flex h-[22px] items-center rounded-pill px-2.5 text-[11px] font-semibold tracking-[.12em] uppercase";
+const pill = "inline-flex h-[22px] items-center rounded-pill px-3 text-[11px] font-semibold tracking-[.12em] uppercase";
 
 export default function ClubePage() {
   return (
@@ -25,7 +25,7 @@ export default function ClubePage() {
           className="block rounded-md border border-linha bg-creme-quente p-5 transition-colors hover:border-bordo"
         >
           <span className={`${pill} border border-bordo text-bordo`}>tenho um convite</span>
-          <h2 className="mt-2.5 font-display text-2xl leading-[1.15] font-semibold italic text-ameixa">entrar em um clube</h2>
+          <h2 className="mt-3 font-display text-2xl leading-[1.15] font-semibold italic text-ameixa">entrar em um clube</h2>
           <p className="mt-2 text-[13px] leading-[1.45] text-cinza">cole o link ou o código que você recebeu.</p>
         </Link>
 
@@ -34,7 +34,7 @@ export default function ClubePage() {
           className="block rounded-md bg-bordo p-5 text-creme transition-colors hover:bg-bordo-suave"
         >
           <span className={`${pill} bg-creme text-bordo`}>começar do zero</span>
-          <h2 className="mt-2.5 font-display text-2xl leading-[1.15] font-semibold italic text-creme">criar um clube ✦</h2>
+          <h2 className="mt-3 font-display text-2xl leading-[1.15] font-semibold italic text-creme">criar um clube ✦</h2>
           <p className="mt-2 text-[13px] leading-[1.45] text-rosa-claro">
             dê um nome, escolha o primeiro livro e convide quem quiser.
           </p>

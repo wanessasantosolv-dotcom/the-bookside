@@ -176,10 +176,10 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
           const tres = daVez[i].slice(0, 3);
           return (
             <li key={c.id} className="w-[86%] flex-none snap-center sm:w-[420px] lg:w-[calc((100%_-_24px)/3)] lg:min-w-[280px] lg:snap-start">
-              <div role="group" aria-label={c.nome} onClick={() => { irPara(i); if (window.matchMedia("(min-width: 1024px)").matches && i !== atual) { setAtual(i); setAberto(null); setLista(false); } }} className="relative flex h-[188px] cursor-pointer flex-col overflow-hidden rounded-[22px] p-4 lg:h-[174px] lg:rounded-xl lg:p-3.5" style={{ background: fundoClima, color: tinta }}>
+              <div role="group" aria-label={c.nome} onClick={() => { irPara(i); if (window.matchMedia("(min-width: 1024px)").matches && i !== atual) { setAtual(i); setAberto(null); setLista(false); } }} className="relative flex h-[188px] cursor-pointer flex-col overflow-hidden rounded-[24px] p-4 lg:h-[174px] lg:rounded-xl lg:p-4" style={{ background: fundoClima, color: tinta }}>
                 <p className="text-[11.5px] opacity-85">{i === 0 ? "clima da semana" : `clima ${i + 1} de ${climas.length}`}</p>
-                <p className="mt-0.5 max-w-[56%] font-revista text-[23px] leading-[1.08] lg:text-[19px]">{c.nome.toLowerCase()}</p>
-                <p className="mt-1.5 line-clamp-3 max-w-[48%] text-[12px] leading-snug opacity-85 lg:line-clamp-2">{c.descricao}</p>
+                <p className="mt-1 max-w-[56%] font-revista text-[23px] leading-[1.08] lg:text-[19px]">{c.nome.toLowerCase()}</p>
+                <p className="mt-2 line-clamp-3 max-w-[48%] text-[12px] leading-snug opacity-85 lg:line-clamp-2">{c.descricao}</p>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -190,7 +190,7 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
                     setLista((v) => (i === atual ? !v : true));
                   }}
                   aria-expanded={i === atual && lista}
-                  className="mt-auto w-fit shrink-0 rounded-pill px-3.5 py-2 text-[12.5px] font-semibold"
+                  className="mt-auto w-fit shrink-0 rounded-pill px-4 py-2 text-[12.5px] font-semibold"
                   style={{ background: tinta, color: tinta === "#2b1420" ? "#fbf8f2" : "#2b1420" }}
                 >
                   {i === atual && lista ? "fechar a lista" : `ver os ${daVez[i].length} livros`}
@@ -207,14 +207,14 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
           );
         })}
       </ul>
-      <div aria-hidden className="mt-2.5 flex justify-center gap-1.5 lg:hidden">
+      <div aria-hidden className="mt-3 flex justify-center gap-2 lg:hidden">
         {climas.map((c, i) => (
           <span key={c.id} className={`h-1.5 rounded-full transition-all ${i === atual ? "w-4 bg-bordo" : "w-1.5 bg-linha"}`} />
         ))}
       </div>
       {lista ? (
         <div className="mt-4 animate-subir">
-          <ul aria-label={`Os livros de ${clima.nome.toLowerCase()}`} className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
+          <ul aria-label={`Os livros de ${clima.nome.toLowerCase()}`} className="grid grid-cols-4 gap-3 sm:grid-cols-5">
             {itens.map((l) => (
               <li key={l.id}>
                 <button type="button" aria-expanded={aberto === l.id} aria-label={tituloLimpo(l.titulo)} onClick={() => setAberto(aberto === l.id ? null : l.id)} className={`block w-full overflow-hidden rounded-[4px] ${aberto === l.id ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>

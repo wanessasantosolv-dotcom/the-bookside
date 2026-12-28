@@ -65,7 +65,7 @@ function Colecao() {
         <section aria-labelledby="t-meses">
           <Titulo id="t-meses" className="mb-3">mês a mês</Titulo>
           {doAno.length ? (
-            <ul className="grid grid-cols-2 gap-2.5 xl:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 xl:grid-cols-3">
               {doAno.map((chave) => {
                 const { mes } = lerChave(chave)!;
                 const previa = estadoDaEdicao(chave) === "previa";
@@ -76,7 +76,7 @@ function Colecao() {
                 const pal = paletaDe(CORES[mes % CORES.length], escuro ? "escuro" : "claro");
                 return (
                   <li key={chave}>
-                    <Link href={`/retrospectivas/${chave}`} className="group flex h-[132px] flex-col justify-between overflow-hidden rounded-lg px-4 pt-3.5" style={{ background: pal.fundo, color: pal.texto }}>
+                    <Link href={`/retrospectivas/${chave}`} className="group flex h-[132px] flex-col justify-between overflow-hidden rounded-lg px-4 pt-4" style={{ background: pal.fundo, color: pal.texto }}>
                       <span>
                         <span className="block text-[19px] leading-tight font-semibold">{MESES[mes].toLowerCase()}</span>
                         <span className="text-[13px]">{lidos.length ? contar(lidos.length) : todos.length ? `${todos.length} em andamento` : "sem leituras"}{previa ? ", prévia" : ""}</span>

@@ -91,13 +91,13 @@ export default function EntrarPage() {
             {!/^\S+@\S+\.\S+$/.test(email.trim()) ? (
               <span aria-hidden className="pointer-events-none absolute top-0 left-4 flex h-[54px] items-center text-[16px] font-extrabold text-bordo">@</span>
             ) : null}
-            <input type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="voce@email.com ou seu.usuario" className={`${campoConta} pl-9`} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="voce@email.com ou seu.usuario" className={`${campoConta} pl-10`} value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
         </label>
         <label className="mt-4 block">
           <span className={rotuloConta}>senha</span>
           <div className="relative">
-            <input type={verSenha ? "text" : "password"} autoComplete="current-password" placeholder="sua senha" className={`${campoConta} pr-14`} value={senha} onChange={(e) => setSenha(e.target.value)} />
+            <input type={verSenha ? "text" : "password"} autoComplete="current-password" placeholder="sua senha" className={`${campoConta} pr-16`} value={senha} onChange={(e) => setSenha(e.target.value)} />
             <button type="button" onClick={() => setVerSenha((v) => !v)} aria-label={verSenha ? "esconder a senha" : "mostrar a senha"} aria-pressed={verSenha} className="absolute top-0 right-0 flex size-[54px] items-center justify-center text-cinza">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z" />

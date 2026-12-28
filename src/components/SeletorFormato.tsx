@@ -29,7 +29,7 @@ export function SeletorFormato({
               type="button"
               aria-pressed={on}
               onClick={() => onChange(on ? undefined : f.id)}
-              className={`flex h-10 flex-1 items-center justify-center gap-1.5 text-[12px] font-semibold ${
+              className={`flex h-10 flex-1 items-center justify-center gap-2 text-[12px] font-semibold ${
                 i ? "border-l border-bordo/25" : ""
               } ${on ? "bg-bordo text-creme" : "bg-transparent text-bordo"}`}
             >

@@ -107,9 +107,9 @@ function LivroContabilizado({ livro, fechar, recorde = false }: { livro: LivroDo
       <span className="w-[44px] flex-none"><CapaAuto livro={livro} className="aspect-[2/3] w-full shadow-sm [&>span:last-child]:hidden" /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-semibold leading-tight">{tituloLimpo(livro.titulo)}</span>
-        <span className="mt-0.5 block text-[12px] opacity-75">{livro.autor}</span>
+        <span className="mt-1 block text-[12px] opacity-75">{livro.autor}</span>
         {livro.paginas != null ? <span className={`mt-1 block text-[12px] ${recorde ? "font-bold" : "opacity-85"}`}>{livro.paginas.toLocaleString("pt-BR")} páginas {recorde && livro.origemPaginas ? <span className="font-normal opacity-75">· {livro.origemPaginas === "catalogo" ? "do catálogo" : "cadastradas na estante"}</span> : null}</span> : null}
-        {livro.detalhe && <span className="mt-0.5 block text-[12px] opacity-80">{livro.detalhe}</span>}
+        {livro.detalhe && <span className="mt-1 block text-[12px] opacity-80">{livro.detalhe}</span>}
       </span>
       <span aria-hidden className="shrink-0 text-lg">›</span>
     </Link>
@@ -133,7 +133,7 @@ function LivrosDoSelo({ c, proprio, fechar }: { c: Serie; proprio: boolean; fech
   const semLivros = SEM_LIVROS.has(c.id);
   return (
     <section aria-label={semLivros ? "Como foi contabilizado" : "Livros que contaram"} className="text-left">
-      {niveis.length > 1 && <div role="group" aria-label="Escolher nível" className="mt-3 flex flex-wrap gap-1.5">
+      {niveis.length > 1 && <div role="group" aria-label="Escolher nível" className="mt-3 flex flex-wrap gap-2">
         {niveis.map((n,i) => <button key={n.id} type="button" aria-pressed={nivel.id === n.id} onClick={() => { setNivelId(n.id); setLimite(12); setBusca(""); }} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${nivel.id === n.id ? "border-current bg-black/10" : "border-current/20"}`}>{n.ganho ? "✓ " : ""}{c.id === "tijolo" ? `${n.alvo.toLocaleString("pt-BR")} p.` : `nível ${i+1}`}</button>)}
       </div>}
       <p className="mt-3 text-sm font-semibold">{nivel.nome}</p>
@@ -173,7 +173,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
   const total = c.niveis.length;
   return createPortal(
     <div className="fixed inset-0 z-[80] grid place-items-center bg-[#2B1420]/55 px-6 py-[max(24px,env(safe-area-inset-top))]" onClick={(e) => e.target === e.currentTarget && fechar()}>
-      <section ref={caixa} role="dialog" aria-modal="true" aria-label={c.titulo} className={`${css.carta} relative max-h-full w-full max-w-[340px] overflow-y-auto overscroll-contain rounded-[30px] bg-creme-quente p-3 text-ameixa shadow-[0_24px_50px_-14px_rgba(0,0,0,.5)]`}>
+      <section ref={caixa} role="dialog" aria-modal="true" aria-label={c.titulo} className={`${css.carta} relative max-h-full w-full max-w-[340px] overflow-y-auto overscroll-contain rounded-[24px] bg-creme-quente p-3 text-ameixa shadow-[0_24px_50px_-14px_rgba(0,0,0,.5)]`}>
         <button type="button" aria-label="fechar" onClick={fechar} className="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full bg-white/70 text-[20px] leading-none text-[#38252C]">×</button>
         {livros ? null : <Figurinha id={c.id} vaga={!c.ganhos} grande className="mx-auto w-[86%] pt-3" />}
         <div className="px-2 pt-4 pb-2">
@@ -193,7 +193,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
             </div>
           ) : (
             <>
-              {proprio && total > 1 ? <span aria-hidden className="mt-3.5 flex gap-1">{c.niveis.map((n) => <i key={n.id} className={`h-[7px] flex-1 rounded-full ${n.ganho ? "bg-bordo" : "bg-linha"}`} />)}</span> : null}
+              {proprio && total > 1 ? <span aria-hidden className="mt-4 flex gap-1">{c.niveis.map((n) => <i key={n.id} className={`h-[7px] flex-1 rounded-full ${n.ganho ? "bg-bordo" : "bg-linha"}`} />)}</span> : null}
               <p className="mt-3 text-[15px] leading-snug">
                 {prox ? (prox.falta ? <><b className="text-bordo">{prox.falta}</b> para ganhar <b>{prox.nome}</b></> : <>{prox.como} para ganhar <b>{prox.nome}</b></>)
                   : proprio ? <>você ganhou todos ✦ o último foi <b>{c.nome}</b></> : <b>{c.nome}</b>}
@@ -353,7 +353,7 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
         </>
       }
     >
-      <p className="mx-auto mt-3.5 max-w-[320px] text-[15px] leading-snug text-cinza">{detalhe}</p>
+      <p className="mx-auto mt-4 max-w-[320px] text-[15px] leading-snug text-cinza">{detalhe}</p>
     </TelaFesta>, document.body,
   );
 }

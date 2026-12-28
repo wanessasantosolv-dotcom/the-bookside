@@ -15,7 +15,7 @@ export function ConviteEnviado({ l, eu }: { l: Coread; eu: string | null }) {
   return (
     <li>
       <CartaoConvite l={l} compacto>
-        <span className="mr-auto flex items-center gap-1.5 text-[12px] text-tinta-suave">
+        <span className="mr-auto flex items-center gap-2 text-[12px] text-tinta-suave">
           {esperando.slice(0, 4).map((p) => (
             <Avatar key={p.usuario_id} pessoa={p.pessoa} tamanho={22} />
           ))}

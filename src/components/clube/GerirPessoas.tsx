@@ -38,11 +38,11 @@ export function GerirPessoas() {
           const mexivel = modero || tiravel;
           const aberto = aberta === m.usuario_id;
           return (
-            <li key={m.usuario_id} className="py-2.5">
+            <li key={m.usuario_id} className="py-3">
               <button type="button" disabled={!mexivel} aria-expanded={mexivel ? aberto : undefined} onClick={() => setAberta(aberto ? null : m.usuario_id)} className="flex min-h-11 w-full items-center gap-3 text-left">
                 <Avatar pessoa={m.pessoa} tamanho={36} />
                 <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ameixa">{nome}</span>
-                {m.papel !== "membro" ? <span className="rounded-pill bg-rosa-fundo px-2.5 py-0.5 text-[11px] font-semibold text-bordo">{cargos.find((c) => c.id === m.papel)?.nome}</span> : null}
+                {m.papel !== "membro" ? <span className="rounded-pill bg-rosa-fundo px-3 py-1 text-[11px] font-semibold text-bordo">{cargos.find((c) => c.id === m.papel)?.nome}</span> : null}
                 {mexivel ? <span aria-hidden className="w-5 text-center text-bordo">⋯</span> : <span aria-hidden className="w-5" />}
               </button>
               {aberto ? (
@@ -64,7 +64,7 @@ export function GerirPessoas() {
                           </button>
                         ))}
                       </div>
-                      <p className="mt-1.5 text-[12px] text-cinza">{cargos.find((c) => c.id === m.papel)?.descricao}.</p>
+                      <p className="mt-2 text-[12px] text-cinza">{cargos.find((c) => c.id === m.papel)?.descricao}.</p>
                     </>
                   ) : null}
                   {tiravel ? (

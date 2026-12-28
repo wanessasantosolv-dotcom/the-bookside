@@ -183,9 +183,9 @@ export function Mural({ grupos, abrir, compartilhar, proprio, dono }: { grupos: 
                     <li key={c.id} className="relative w-[72px] flex-none">
                       <button type="button" aria-pressed={c.id === atual.id} onClick={() => levar(c.id)} aria-label={`${c.titulo}: ${c.ganhos ? `${c.ganhos}${proprio ? ` de ${c.niveis.length}` : ""} ${c.ganhos === 1 ? "selo" : "selos"}${nova ? ", nova" : ""}` : "ainda falta"}`} className={`${css.selinho} block w-full`}>
                         <Figurinha id={c.id} vaga={!c.ganhos} className="mx-auto w-[60px]" />
-                        <span data-nome className={`mt-1.5 line-clamp-2 block text-center text-[11px] leading-[1.2] ${c.ganhos ? "text-ameixa" : "text-cinza"}`}>{c.titulo}</span>
+                        <span data-nome className={`mt-2 line-clamp-2 block text-center text-[11px] leading-[1.2] ${c.ganhos ? "text-ameixa" : "text-cinza"}`}>{c.titulo}</span>
                       </button>
-                      {nova ? <span aria-hidden className="pointer-events-none absolute -top-2 right-0 rounded-full bg-[#75132C] px-1.5 py-0.5 text-[11px] leading-none font-semibold text-white">nova</span> : null}
+                      {nova ? <span aria-hidden className="pointer-events-none absolute -top-2 right-0 rounded-full bg-[#75132C] px-2 py-1 text-[11px] leading-none font-semibold text-white">nova</span> : null}
                     </li>
                   );
                 })}
@@ -193,12 +193,12 @@ export function Mural({ grupos, abrir, compartilhar, proprio, dono }: { grupos: 
               {proprio ? (
                 <div className="mx-[18px] border-t border-linha pt-1">
                   {prox ? (
-                    <button type="button" onClick={() => levar(prox.id)} className="flex min-h-11 w-full items-center gap-2.5 text-left text-[13px] leading-snug text-ameixa">
+                    <button type="button" onClick={() => levar(prox.id)} className="flex min-h-11 w-full items-center gap-3 text-left text-[13px] leading-snug text-ameixa">
                       <Estrela />
                       <span className="min-w-0 flex-1">{prox.proxima!.falta ? <><b className="font-semibold text-bordo">{prox.proxima!.falta}</b> · {prox.titulo}</> : <><b className="font-semibold text-bordo">{prox.titulo}</b> · {prox.proxima!.como}</>}</span>
                       <span aria-hidden className="text-bordo">›</span>
                     </button>
-                  ) : <p className="flex min-h-11 items-center gap-2.5 text-[13px] text-ameixa"><Estrela />tudo completo por aqui</p>}
+                  ) : <p className="flex min-h-11 items-center gap-3 text-[13px] text-ameixa"><Estrela />tudo completo por aqui</p>}
                 </div>
               ) : null}
             </section>

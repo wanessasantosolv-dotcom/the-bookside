@@ -33,7 +33,7 @@ export function Enquete({ id, opcoes }: { id: string; opcoes: string[] }) {
 
   return (
     <div className="mt-2">
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {opcoes.map((nome, i) => {
           const pct = total ? Math.round(((votos?.filter((v) => v.opcao === i).length ?? 0) / total) * 100) : 0;
           return (

@@ -47,7 +47,7 @@ export function RankingDoClube() {
   return (
     <section id="ranking" aria-labelledby="titulo-ranking" className="mx-auto w-full max-w-[760px] scroll-mt-16 px-4 pt-2 pb-8 lg:max-w-none lg:px-0">
       <Titulo id="titulo-ranking" nivel="tela" className="mb-3 px-1">ranking do clube</Titulo>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
         {PERIODOS.map(([p, rotulo]) => (
           <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`min-h-9 rounded-pill px-4 text-[13px] ${periodo === p ? "bg-bordo font-semibold text-creme" : "bg-creme-quente text-cinza"}`}>
             {rotulo}
@@ -56,7 +56,7 @@ export function RankingDoClube() {
         <span className="ml-auto text-[12px] text-cinza">{quandoZera(periodo)}</span>
       </div>
 
-      <section aria-label="corrida de cometas" className="corrida-cometas relative mt-2.5 overflow-hidden rounded-[22px] bg-[color-mix(in_srgb,var(--color-bordo)_65%,#000)] pt-4 pb-3 text-[#fffefa]">
+      <section aria-label="corrida de cometas" className="corrida-cometas relative mt-3 overflow-hidden rounded-[24px] bg-[color-mix(in_srgb,var(--color-bordo)_65%,#000)] pt-4 pb-3 text-[#fffefa]">
         <svg aria-hidden className="absolute inset-0 size-full" viewBox="0 0 360 330" preserveAspectRatio="xMidYMid slice">
           {Array.from({ length: 28 }, (_, i) => <path key={i} d={estrela((i * 89) % 350 + 5, (i * 53) % 270 + 58, 2 + (i % 3))} fill="#fffefa" opacity={0.15 + (i % 4) * 0.08} />)}
         </svg>
@@ -88,7 +88,7 @@ export function RankingDoClube() {
 
       {/* os pontos de cada uma, de onde vieram */}
       {placar?.length ? (
-        <section aria-label="pontos de cada uma" className="mt-4 rounded-[20px] border border-linha bg-creme-quente p-4">
+        <section aria-label="pontos de cada uma" className="mt-4 rounded-[16px] border border-linha bg-creme-quente p-4">
           <h2 className="font-revista text-[18px] text-ameixa">quem pontuou</h2>
           <ol className="mt-3 divide-y divide-linha">
             {placar.map((p) => {
@@ -112,12 +112,12 @@ export function RankingDoClube() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="truncate text-[14px] font-semibold text-tinta">{nome(p.id)}</p>
-                      <p className="flex-none font-revista text-[20px] text-bordo tabular-nums">{p.pontos}<span className="ml-0.5 text-[11px] text-cinza">pts</span></p>
+                      <p className="flex-none font-revista text-[20px] text-bordo tabular-nums">{p.pontos}<span className="ml-1 text-[11px] text-cinza">pts</span></p>
                     </div>
                     {origens.some(([, n]) => n > 0) ? (
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <div className="mt-2 flex flex-wrap gap-2">
                         {origens.filter(([, n]) => n > 0).map(([rotulo, n]) => (
-                          <span key={rotulo} className="rounded-pill bg-creme px-2.5 py-0.5 text-[11.5px] text-cinza">{n} {n === 1 ? UM[rotulo] ?? rotulo : rotulo}</span>
+                          <span key={rotulo} className="rounded-pill bg-creme px-3 py-1 text-[11.5px] text-cinza">{n} {n === 1 ? UM[rotulo] ?? rotulo : rotulo}</span>
                         ))}
                       </div>
                     ) : (

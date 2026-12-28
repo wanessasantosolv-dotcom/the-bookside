@@ -73,7 +73,7 @@ export function ClubesDoLivro({ lista }: { lista: ClubeDoLivro[] }) {
         href={`/clubes/${clube.id}/livro/${livro.id}`}
         className="group mt-4 flex items-center gap-4 border-y border-linha py-4 lg:border-fio"
       >
-        <span className="flex size-[68px] flex-none items-center justify-center overflow-hidden rounded-[10px] bg-bordo text-center font-display text-[13px] leading-tight text-creme italic">
+        <span className="flex size-[68px] flex-none items-center justify-center overflow-hidden rounded-[12px] bg-bordo text-center font-display text-[13px] leading-tight text-creme italic">
           {clube.foto || clube.capa ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={(clube.foto || clube.capa)!} alt="" className="size-full object-cover" />
@@ -154,7 +154,7 @@ function Estante({
       {livros === null ? (
         <ul aria-hidden className="flex gap-4">
           {[0, 1, 2].map((i) => (
-            <li key={i} className="aspect-[2/3] w-[110px] animate-pulse rounded-[6px] bg-linha/60" />
+            <li key={i} className="aspect-[2/3] w-[110px] animate-pulse rounded-[8px] bg-linha/60" />
           ))}
         </ul>
       ) : (
@@ -171,7 +171,7 @@ function Estante({
                 <p className="mt-2 line-clamp-2 font-display text-[14px] leading-tight font-semibold text-ameixa lg:font-revista lg:font-normal">
                   {tituloLimpo(l.titulo)}
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-[12px] text-cinza">{l.autor}</p>
+                <p className="mt-1 line-clamp-2 text-[12px] text-cinza">{l.autor}</p>
               </Link>
             </li>
           ))}

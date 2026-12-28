@@ -135,7 +135,7 @@ export function Curiosidade({ className = "" }: { className?: string }) {
   const meu = lendo.find((l) => l.titulo === obra || (!!obra && tituloLimpo(l.titulo) === tituloLimpo(obra)));
   const de = escolha.rotulo.startsWith("em alta") ? "em alta no mundo" : meu ? "da sua leitura atual" : null;
   const cabeca = (
-    <span className="flex items-center gap-2.5 text-left">
+    <span className="flex items-center gap-3 text-left">
       {meu ? <CapaAuto livro={meu} className="w-8 flex-none -rotate-3 shadow-md [&>span:last-child]:hidden" /> : <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full bg-manteiga text-[17px] text-[#3b0716]">✸</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] font-bold tracking-[.08em] text-bordo uppercase">curiosidade do dia</span>
@@ -144,7 +144,7 @@ export function Curiosidade({ className = "" }: { className?: string }) {
     </span>
   );
   return (
-    <section aria-label="curiosidade literária" className={`lg:self-start rounded-[18px] bg-manteiga/25 px-3.5 py-2.5 ${className}`}>
+    <section aria-label="curiosidade literária" className={`lg:self-start rounded-[16px] bg-manteiga/25 px-4 py-3 ${className}`}>
       <button type="button" onClick={alternar} aria-expanded={aberta} aria-controls={conteudoId} className="flex min-h-11 w-full items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bordo rounded-lg">
         <span className="min-w-0 flex-1">{cabeca}</span>
         <span className="grid size-8 flex-none place-items-center text-bordo" aria-hidden="true">
@@ -155,8 +155,8 @@ export function Curiosidade({ className = "" }: { className?: string }) {
         <span className="sr-only">{aberta ? "recolher curiosidade" : "expandir curiosidade"}</span>
       </button>
       <div id={conteudoId} hidden={!aberta}>
-        <p className="mt-1.5 font-revista text-[15px] leading-snug">{escolha.texto}</p>
-        <p className="mt-1.5 text-[11px] text-cinza">
+        <p className="mt-2 font-revista text-[15px] leading-snug">{escolha.texto}</p>
+        <p className="mt-2 text-[11px] text-cinza">
           {de && `${de} · `}fonte: {escolha.link ? <a href={escolha.link} target="_blank" rel="noreferrer" className="underline underline-offset-2">{escolha.fonte}</a> : escolha.fonte}
         </p>
       </div>

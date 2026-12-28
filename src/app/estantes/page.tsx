@@ -90,7 +90,7 @@ export default function EstantesPage() {
     <AppShell aba="estantes" className="casca-estantes">
       <SuaEstante>
       <AvisoRemovido />
-      <div className="largura-app mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-14 lg:pt-8">
+      <div className="largura-app mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-16 lg:pt-8">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Titulo nivel="tela">estantes</Titulo>
           <div className="-my-2 flex items-center gap-1">
@@ -110,7 +110,7 @@ export default function EstantesPage() {
             <p className="mb-2 text-xs text-cinza">acabamento da madeira</p>
             <div className="grid grid-cols-4 gap-2">
               {MADEIRAS.map(([nome, topo, frente, sombra], i) => (
-                <button type="button" key={nome} aria-pressed={(editor === "geral" ? prefs.madeira : prefs.individuais[editor]?.madeira ?? prefs.madeira) === i} onClick={() => salvar(editor === "geral" ? { ...prefs, madeira: i } : { ...prefs, individuais: { ...prefs.individuais, [editor]: { ...prefs.individuais[editor], madeira: i } } })} className="rounded-md border border-linha p-1.5 text-xs aria-pressed:ring-2 aria-pressed:ring-bordo">
+                <button type="button" key={nome} aria-pressed={(editor === "geral" ? prefs.madeira : prefs.individuais[editor]?.madeira ?? prefs.madeira) === i} onClick={() => salvar(editor === "geral" ? { ...prefs, madeira: i } : { ...prefs, individuais: { ...prefs.individuais, [editor]: { ...prefs.individuais[editor], madeira: i } } })} className="rounded-md border border-linha p-2 text-xs aria-pressed:ring-2 aria-pressed:ring-bordo">
                   <span className="mb-1 block h-8 rounded-sm" style={{ background: `repeating-linear-gradient(3deg,${frente} 0 5px,${sombra} 6px,${topo} 7px,${frente} 9px)` }} />{nome}
                 </button>
               ))}
@@ -120,7 +120,7 @@ export default function EstantesPage() {
         )}
         <RevisarDuplicatas livros={livros} />
           {livros.length === 0 ? (
-            <div className="py-14 text-center">
+            <div className="py-16 text-center">
               <Titulo>sua biblioteca ainda está em branco</Titulo>
               <p className="mt-2 text-[14px] text-tinta-suave">adicione o primeiro livro que você está lendo ou quer ler.</p>
               <Link href="/buscar" className="mt-5 inline-flex h-11 items-center rounded-full bg-bordo px-6 text-[14px] font-semibold text-creme">

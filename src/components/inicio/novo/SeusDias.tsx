@@ -42,7 +42,7 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
   const seta = "grid size-11 place-items-center text-bordo disabled:opacity-30";
 
   return (
-    <section aria-label="seus dias de leitura" className="rounded-[24px] bg-creme-quente px-3.5 pt-3 pb-3 lg:rounded-[20px] lg:px-3 lg:pt-2">
+    <section aria-label="seus dias de leitura" className="rounded-[24px] bg-creme-quente px-4 pt-3 pb-3 lg:rounded-[16px] lg:px-3 lg:pt-2">
       <div className="flex min-h-11 items-center justify-between gap-2">
         <div className="min-w-0 pl-1">
           <Titulo>{mes ? nome : "seus dias"}</Titulo>
@@ -75,7 +75,7 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
           return (
             <span key={chave(d)} className="grid h-[54px] place-items-center text-[14px] lg:h-[42px] lg:text-[12px] tabular-nums">
               {lista.length ? (
-                <span className={`relative block h-[46px] w-[31px] overflow-hidden rounded-[3px] lg:h-[36px] lg:w-[24px] ${ehHoje ? "outline-2 outline-offset-2 outline-bordo" : ""}`}>
+                <span className={`relative block h-[46px] w-[31px] overflow-hidden rounded-[4px] lg:h-[36px] lg:w-[24px] ${ehHoje ? "outline-2 outline-offset-2 outline-bordo" : ""}`}>
                   {lista.length === 1 ? (
                     <Link href={`/livro/${lista[0].id}`} aria-label={`dia ${d.getDate()}: ${tituloLimpo(lista[0].titulo)}`} className="absolute inset-0">
                       <CapaLivro titulo={tituloLimpo(lista[0].titulo)} capa={lista[0].capa} cor={corDoLivro(lista[0].id)} className="!h-full !w-full !rounded-none !p-0 !shadow-none [&_img]:!object-cover [&>span:last-child]:hidden" />

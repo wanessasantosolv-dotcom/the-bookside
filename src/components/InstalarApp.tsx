@@ -39,7 +39,7 @@ export function InstalarApp() {
           ? "no iPhone, abra este site no Safari e siga os passos. ele vira um app na tela de início, sem App Store."
           : "o bookside vira um app na sua tela de início, abre em tela cheia — sem App Store."}
       </p>
-      <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[13px]">
+      <ol className="mt-3 list-decimal space-y-2 pl-5 text-[13px]">
         {passos.map((p) => (
           <li key={p}>{p}</li>
         ))}

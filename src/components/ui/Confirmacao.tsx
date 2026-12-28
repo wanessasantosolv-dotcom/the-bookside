@@ -98,7 +98,7 @@ export function Confirmacao() {
       <div ref={caixa} className="max-h-[80dvh] w-full max-w-[340px] overflow-y-auto rounded-[24px] border border-linha bg-creme p-5 shadow-[0_24px_60px_-24px_#00000080]">
         <p className="text-center text-[16px] leading-relaxed text-ameixa">{pedido.texto}</p>
         {pedido.link ? (
-          <input ref={campo} readOnly value={pedido.link} aria-label="link do livro" onFocus={(e) => e.currentTarget.select()} className="mt-3 h-11 w-full rounded-[10px] border border-bege bg-creme-quente px-3 text-[13px] text-ameixa" />
+          <input ref={campo} readOnly value={pedido.link} aria-label="link do livro" onFocus={(e) => e.currentTarget.select()} className="mt-3 h-11 w-full rounded-[12px] border border-bege bg-creme-quente px-3 text-[13px] text-ameixa" />
         ) : null}
         <div className="mt-5 flex flex-col gap-2">
           {pedido.nao && pedido.perigo ? (

@@ -24,10 +24,10 @@ export function Carregando({
         {Array.from({ length: linhas }, (_, i) => (
           <div
             key={i}
-            className="flex gap-4 rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[18px] lg:border-fio"
+            className="flex gap-4 rounded-xl border border-linha bg-creme-quente p-4 lg:rounded-[16px] lg:border-fio"
           >
             <span className="h-[78px] w-[52px] flex-none motion-safe:animate-pulse rounded-[2px_5px_5px_2px] bg-linha/70" />
-            <span className="flex flex-1 flex-col gap-2.5 pt-1.5">
+            <span className="flex flex-1 flex-col gap-3 pt-2">
               <span className="h-2.5 w-3/5 motion-safe:animate-pulse rounded-full bg-linha/70" />
               <span className="h-2.5 w-2/5 motion-safe:animate-pulse rounded-full bg-linha/70" />
               <span className="h-2.5 w-4/5 motion-safe:animate-pulse rounded-full bg-linha/60" />
@@ -55,7 +55,7 @@ export function Vazio({
     "mt-4 inline-flex min-h-11 items-center rounded-pill bg-bordo px-5 text-[13px] font-semibold text-creme";
   return (
     <div
-      className={`relative rounded-xl border border-linha bg-creme-quente px-5 py-6 lg:rounded-[18px] lg:border-fio ${className}`}
+      className={`relative rounded-xl border border-linha bg-creme-quente px-5 py-6 lg:rounded-[16px] lg:border-fio ${className}`}
     >
       <span aria-hidden className="absolute top-4 right-5 text-lg text-ouro">
         ✦

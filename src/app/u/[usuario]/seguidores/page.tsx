@@ -55,7 +55,7 @@ function Lista({ usuario }: { usuario: string }) {
             <span className="sr-only">Buscar pessoas</span>
             <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="buscar por nome ou @" className="h-11 w-full rounded-xl border border-linha bg-creme-quente px-3 text-base text-ameixa" />
           </label>
-          <div role="group" aria-label="Visualização" className="flex rounded-xl border border-linha bg-creme-quente p-0.5">
+          <div role="group" aria-label="Visualização" className="flex rounded-xl border border-linha bg-creme-quente p-1">
             {(["lista", "grade"] as const).map(m => <button key={m} type="button" aria-label={m === "lista" ? "Ver em lista" : "Ver em grade"} aria-pressed={modo === m} onClick={() => setModo(m)} className={`grid size-10 place-items-center rounded-lg ${modo === m ? "bg-bordo text-creme" : "text-cinza"}`}>
               <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">{m === "lista" ? <><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h1M3 12h1M3 18h1"/></> : <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>}</svg>
             </button>)}

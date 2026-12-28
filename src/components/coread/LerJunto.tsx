@@ -48,7 +48,7 @@ function Andamento({ l, eu, guardados, novos }: { l: Coread; eu: string; guardad
   const quantas = guardados.reduce((s, g) => s + g.quantas, 0);
   const href = `/co-read/${l.id}`;
   return (
-    <li className="overflow-hidden rounded-[20px] text-[#f6f0e5]" style={{ background: NOITE }}>
+    <li className="overflow-hidden rounded-[16px] text-[#f6f0e5]" style={{ background: NOITE }}>
       <Link href={href} className="block px-1 pt-4">
         <span className="block px-4">
           <span className="line-clamp-2 font-revista text-[22px] leading-tight italic">{l.nome || l.livro.titulo}</span>
@@ -61,7 +61,7 @@ function Andamento({ l, eu, guardados, novos }: { l: Coread; eu: string; guardad
         <Ceu semente={l.id} pessoas={[{ nome: "você", pct: pctDe(minha, total) }, ...outras.map((p, i) => ({ nome: nomes[i], pct: pctDe(p, total) }))]} />
       </Link>
       {carta ? (
-        <div className="mx-2.5 mb-2.5 flex flex-wrap items-center gap-3 rounded-[14px] bg-creme-quente p-3 text-tinta">
+        <div className="mx-3 mb-3 flex flex-wrap items-center gap-3 rounded-[16px] bg-creme-quente p-3 text-tinta">
           <Envelope />
           <div className="min-w-[180px] flex-1">
             <p className="font-revista text-[17px] leading-snug text-bordo italic">{outras.length === 1 ? `de ${nomes[0]}, pra você` : "um recado pra você"}</p>
@@ -74,7 +74,7 @@ function Andamento({ l, eu, guardados, novos }: { l: Coread; eu: string; guardad
         </div>
       ) : (
         <div className="flex justify-end px-3 pb-3">
-          <Link href={href} className={`${botao} gap-1.5 bg-[#f6f0e5] text-[#2c1f3d]`}>
+          <Link href={href} className={`${botao} gap-2 bg-[#f6f0e5] text-[#2c1f3d]`}>
             <Estrela className="size-3" />
             marcar pág.
           </Link>
@@ -99,7 +99,7 @@ function Embarque({ href, de, para, livro, nota, children }: { href?: string; de
         <span>cartão de embarque</span>
         <span>ler junto</span>
       </p>
-      <p className="mt-2.5 flex items-center gap-2 text-[15px] font-bold">
+      <p className="mt-3 flex items-center gap-2 text-[15px] font-bold">
         <span className="max-w-[38%] truncate">{de}</span>
         <Estrela className="size-3.5 flex-none text-[#f1dfa0]" />
         <span aria-hidden className="flex-1 border-t-[1.5px] border-dashed border-[#f6f0e5]/35" />
@@ -111,7 +111,7 @@ function Embarque({ href, de, para, livro, nota, children }: { href?: string; de
     </>
   );
   return (
-    <li className="overflow-hidden rounded-[20px] text-[#f6f0e5]" style={{ background: NOITE }}>
+    <li className="overflow-hidden rounded-[16px] text-[#f6f0e5]" style={{ background: NOITE }}>
       {href ? <Link href={href} className="block px-4 pt-4 pb-3">{corpo}</Link> : <div className="px-4 pt-4 pb-3">{corpo}</div>}
       <div aria-hidden className="relative border-t-[1.5px] border-dashed border-[#f6f0e5]/35">
         <span className={`${furo} -left-2`} />
@@ -125,7 +125,7 @@ function Embarque({ href, de, para, livro, nota, children }: { href?: string; de
   );
 }
 
-const canhoto = `${botao} gap-1.5 bg-[#f1dfa0] text-[#2c1f3d] disabled:opacity-50`;
+const canhoto = `${botao} gap-2 bg-[#f1dfa0] text-[#2c1f3d] disabled:opacity-50`;
 
 /** quem criou e ainda está só */
 function ACaminho({ l, eu }: { l: Coread; eu: string }) {
@@ -232,7 +232,7 @@ export function LerJunto({ semTitulo = false, aoMudar }: { semTitulo?: boolean; 
       {semTitulo ? null : (
         <div className="mb-3 flex items-center justify-between gap-3">
           <Titulo>ler junto</Titulo>
-          <Link href="/co-read/novo" className={`${botao} gap-1.5 bg-bordo text-creme`}>
+          <Link href="/co-read/novo" className={`${botao} gap-2 bg-bordo text-creme`}>
             <Estrela className="size-3" />
             nova leitura
           </Link>
@@ -253,7 +253,7 @@ export function LerJunto({ semTitulo = false, aoMudar }: { semTitulo?: boolean; 
               {acompanhadas.map((l) => <Andamento key={l.id} l={l} eu={eu} guardados={dados.guardados.get(l.id) ?? []} novos={novos(l.id)} />)}
             </ul>
           ) : !abertas.length && !recebidos.length ? (
-            <div className="rounded-[20px] px-6 py-7 text-center text-[#f6f0e5]" style={{ background: NOITE }}>
+            <div className="rounded-[16px] px-6 py-8 text-center text-[#f6f0e5]" style={{ background: NOITE }}>
               <p aria-hidden className="flex justify-center gap-6 text-[#f1dfa0]">
                 <Estrela className="size-4 translate-y-3 opacity-40" />
                 <Estrela className="size-7" />
@@ -270,12 +270,12 @@ export function LerJunto({ semTitulo = false, aoMudar }: { semTitulo?: boolean; 
                 {guardadas.length ? (
                   guardadas.slice(0, 3).map((l, i) => <SeloDoCeu key={l.id} semente={l.id} cor={i % 2 ? "#75132c" : NOITE} className="w-[46px]" />)
                 ) : (
-                  <span className="grid h-[54px] w-[46px] place-items-center rounded-[3px] border-[1.5px] border-dashed border-cinza/45 text-cinza/50"><Estrela className="size-4" /></span>
+                  <span className="grid h-[54px] w-[46px] place-items-center rounded-[4px] border-[1.5px] border-dashed border-cinza/45 text-cinza/50"><Estrela className="size-4" /></span>
                 )}
               </span>
               <span className="min-w-0 leading-tight">
                 <span className="block font-revista text-[16px] text-bordo italic">o nosso céu</span>
-                <span className="mt-0.5 block text-[12.5px] text-cinza">
+                <span className="mt-1 block text-[12.5px] text-cinza">
                   {guardadas.length ? `${guardadas.length} ${guardadas.length === 1 ? "leitura guardada" : "leituras guardadas"} →` : "cada leitura terminada vira um selo"}
                 </span>
               </span>

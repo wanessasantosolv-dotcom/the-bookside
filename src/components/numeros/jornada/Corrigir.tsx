@@ -75,7 +75,7 @@ export function Corrigir({ lidos, paises, fechar }: { lidos: LivroSalvo[]; paise
               <ul className="mt-2">
                 {visiveis.map(({ l, genero, pais, formato, faltam }) => (
                   <li key={l.id} className="border-b border-linha last:border-0">
-                    <button type="button" onClick={() => setId(l.id)} className="flex w-full items-center gap-3 py-2.5 text-left">
+                    <button type="button" onClick={() => setId(l.id)} className="flex w-full items-center gap-3 py-3 text-left">
                       <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-10 flex-none" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[16px] font-semibold">{tituloLimpo(l.titulo)}</span>

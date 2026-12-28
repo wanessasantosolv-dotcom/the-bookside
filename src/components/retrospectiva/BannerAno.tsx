@@ -18,7 +18,7 @@ export function BannerAno({ href, inicio, destaque = "em livros.", rotulo = "ver
       <span className="relative min-w-0 flex-1 truncate font-revista text-[19px] leading-tight">
         {inicio} <i className="text-[#f1dfa0]">{destaque}</i>
       </span>
-      <span className="relative flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-[#f1dfa0]">
+      <span className="relative flex shrink-0 items-center gap-2 text-[12px] font-semibold text-[#f1dfa0]">
         <span className="hidden whitespace-nowrap sm:inline">{rotulo}</span>
         <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4 text-[#f6f0e5] transition-transform group-hover:translate-x-0.5"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
       </span>
