@@ -48,6 +48,6 @@ Impacto principal: 2, 3, 5 e 6 afetam o ciclo adicionar → ler → avaliar → 
 - 10/12/2026: tela do clube refeita como no desenho (cabeçalho pequeno com a carta a um toque, livro da vez em destaque, encontro com "eu vou", nossa conversa). Publicado.
 
 ## Auditoria de UI/UX (27–28/dez/2026)
-Feito no código, não publicado: texto repetido ou de enfeite, “review” → “resenha”, rótulo “a leitora” fixo, mensagens com termos técnicos, áreas de toque pequenas, nome acessível do campo @usuário, “meu exemplar” espremido no computador.
-Pendente de decisão: botão “+” sobre o conteúdo; escala de fontes; frases de efeito em “meu capítulo” e no foco; maiúsculas x minúsculas; `/caderno` sem saída quando não há conta.
+Publicado em 28/dez: texto repetido ou de enfeite, “review” → “resenha”, rótulo “a leitora” fixo, mensagens com termos técnicos, áreas de toque pequenas, nome acessível do campo @usuário, “meu exemplar” espremido no computador.
+Pendente de decisão: botão “+” sobre o conteúdo; escala de fontes; frase de efeito no foco; maiúsculas x minúsculas; `/caderno` sem saída quando não há conta.
 Não verificado: telas que exigem conta (feed, clubes, perfis, desafios, notificações).
