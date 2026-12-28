@@ -76,7 +76,7 @@ export function BuscarLivro({
             >
               <CapaAuto livro={l} className="h-14 w-10 flex-none rounded-[4px]" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold text-tinta">{tituloLimpo(l.titulo)}</span>
+                <span className="block truncate text-[15px] font-semibold text-tinta">{tituloLimpo(l.titulo)}</span>
                 <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
               </span>
               <span className={`flex-none text-[12px] font-semibold ${emPainel ? "rounded-full bg-bordo px-3 py-2 text-creme" : "text-bordo"}`}>{enviando === l.id ? "…" : acao}</span>

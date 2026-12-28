@@ -13,7 +13,7 @@ import { nuvemPronta } from "@/lib/nuvem";
 import { usePerfil } from "@/lib/perfil-store";
 import { semPublicar } from "@/lib/social";
 
-const botao = "min-h-11 flex-1 rounded-pill px-4 text-[14px] font-semibold disabled:opacity-50";
+const botao = "min-h-11 flex-1 rounded-pill px-4 text-[15px] font-semibold disabled:opacity-50";
 
 /** Entrou um livro já lido no clube: usa a avaliação da estante ou pergunta se a pessoa leu, um por vez. */
 export function LidosSemMim() {
@@ -91,7 +91,7 @@ export function LidosSemMim() {
     <div className="space-y-4">
       {preenchidas.length ? (
         <section aria-label="Ficha preenchida" className="inverso flex items-start gap-3 rounded-2xl bg-manteiga px-4 py-3 text-ameixa">
-          <p className="flex-1 text-[14px] leading-snug">
+          <p className="flex-1 text-[15px] leading-snug">
             {preenchidas.length === 1 ? (
               <>
                 Preenchi a sua ficha de <b className="font-semibold">{preenchidas[0].titulo}</b> com a avaliação da sua estante.{" "}

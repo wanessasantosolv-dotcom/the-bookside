@@ -49,7 +49,7 @@ export function PainelFiltros({ campos, ativos, onLimpar, onFechar }: { campos: 
             <label key={c.rotulo} className="block">
               <span className="mb-2 block text-[12px] font-semibold text-tinta-suave">{c.rotulo}</span>
               <span className="relative block">
-                <select value={c.valor} onChange={(e) => c.onMudar(e.target.value)} className="h-11 w-full appearance-none rounded-[8px] border border-linha bg-creme-quente pr-8 pl-3 text-[14px] text-ameixa outline-none focus:border-bordo">
+                <select value={c.valor} onChange={(e) => c.onMudar(e.target.value)} className="h-11 w-full appearance-none rounded-[8px] border border-campo bg-creme-quente pr-8 pl-3 text-[15px] text-ameixa outline-none focus:border-bordo">
                   {c.opcoes.map(([v, n]) => (
                     <option key={v} value={v}>
                       {n}

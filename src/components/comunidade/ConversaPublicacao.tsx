@@ -242,7 +242,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
                 <Avatar pessoa={p} tamanho={nivel ? 26 : 32} />
               </Link>
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] leading-[1.45] break-words whitespace-pre-line text-ameixa">
+                <p className="text-[15px] leading-[1.45] break-words whitespace-pre-line text-ameixa">
                   <Link href={p?.usuario ? `/u/${p.usuario}` : "#"} className="mr-2 font-semibold">{c.autor === eu ? "você" : nomeDe(p)}</Link>
                   <TextoComSpoiler texto={c.texto} proprio={c.autor === eu} />
                 </p>

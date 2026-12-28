@@ -92,7 +92,7 @@ export const rotuloCampo =
 export const campo =
   "mt-2 w-full rounded-md border border-linha bg-creme-quente px-4 py-3 text-[15px] outline-none placeholder:text-cinza/60 focus:border-bordo";
 export const botaoPrincipal =
-  "flex min-h-11 flex-1 items-center justify-center rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50";
+  "flex min-h-11 flex-1 items-center justify-center rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50";
 export const botaoContorno =
-  "flex min-h-11 items-center justify-center rounded-pill border border-bordo px-5 text-[14px] font-semibold text-bordo disabled:opacity-50";
+  "flex min-h-11 items-center justify-center rounded-pill border border-bordo px-5 text-[15px] font-semibold text-bordo disabled:opacity-50";
 

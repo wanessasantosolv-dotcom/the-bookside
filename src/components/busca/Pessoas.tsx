@@ -48,7 +48,7 @@ export function PessoasDaBusca({ termo, resumo, aoVerTodas }: { termo: string; r
           ))}
         </ul>
       ) : (
-        <p className="py-4 text-[14px] text-cinza">{buscando ? "ninguém com esse nome ou @usuário ainda" : "nenhuma sugestão por enquanto"}</p>
+        <p className="py-4 text-[15px] text-cinza">{buscando ? "ninguém com esse nome ou @usuário ainda" : "nenhuma sugestão por enquanto"}</p>
       )}
       {pessoas.length > lista.length ? <button type="button" onClick={aoVerTodas} className="min-h-11 text-[13px] font-semibold text-bordo">ver todas as pessoas</button> : null}
     </section>

@@ -51,7 +51,7 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
 // ───────── peças pequenas ─────────
 
 const botao = "inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-bordo px-6 text-[15px] font-semibold text-creme disabled:opacity-50";
-const botaoLeve = "inline-flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 px-5 text-[14px] font-semibold text-bordo disabled:opacity-50";
+const botaoLeve = "inline-flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 px-5 text-[15px] font-semibold text-bordo disabled:opacity-50";
 const link = "min-h-11 text-[13px] font-semibold text-bordo underline-offset-4 hover:underline disabled:opacity-50";
 const rotulo = "text-[12px] font-semibold text-cinza";
 
@@ -87,7 +87,7 @@ function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
       <CapaAuto livro={l.livro} className="h-[108px] w-[72px] flex-none rounded-[4px] shadow-sm" />
       <div className="min-w-0">
         {sobre ? <p className={rotulo}>{sobre}</p> : null}
-        <h2 className="mt-1 font-revista text-[24px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
+        <h2 className="mt-1 font-revista text-[22px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
         <p className="mt-1 text-[13px] text-cinza">{l.livro.autor}</p>
       </div>
     </div>
@@ -99,7 +99,7 @@ export function LivroEscolhido({ livro, inicio, prazo, legenda = "o livro do clu
   return <div className="py-2"><RevelacaoDoLivro livro={livro} legenda={legenda} selo={selo ?? (inicio && prazo ? `${dia(inicio)} — ${dia(prazo)}` : null)} /></div>;
 }
 export function DatasDaLeitura({ inicio, prazo, aoInicio, aoPrazo }: { inicio: string; prazo: string; aoInicio: (v: string) => void; aoPrazo: (v: string) => void }) {
-  const classe = "mt-1 h-12 w-full min-w-0 rounded-xl border border-linha bg-papel px-3 text-[14px] text-tinta";
+  const classe = "mt-1 h-12 w-full min-w-0 rounded-xl border border-linha bg-papel px-3 text-[15px] text-tinta";
   return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
     <label className="min-w-0"><span className={rotulo}>data de início</span><input type="date" required value={inicio} min={daquiA(0)} onChange={e => aoInicio(e.target.value)} className={classe} /></label>
     <label className="min-w-0"><span className={rotulo}>data de término</span><input type="date" required value={prazo} min={inicio || daquiA(0)} onChange={e => aoPrazo(e.target.value)} className={classe} /></label>
@@ -118,10 +118,10 @@ function AteQuando({ valor, aoMudar }: { valor: string; aoMudar: (v: string) => 
           min={daquiA(0)}
           disabled={!valor}
           onChange={(e) => e.target.value && aoMudar(e.target.value)}
-          className="mt-1 block w-full min-w-0 rounded-xl border border-linha bg-creme-quente px-3 py-3 text-[16px] outline-none focus:border-bordo disabled:opacity-50"
+          className="mt-1 block w-full min-w-0 rounded-xl border border-campo bg-creme-quente px-3 py-3 text-[16px] outline-none focus:border-bordo disabled:opacity-50"
         />
       </label>
-      <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-[14px] text-tinta">
+      <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-[15px] text-tinta">
         <input type="checkbox" checked={!valor} onChange={(e) => aoMudar(e.target.checked ? "" : daquiA(30))} className="size-5 accent-bordo" />
         Sem data para terminar
       </label>
@@ -155,7 +155,7 @@ function MudarPrazo({ l, aoFechar }: { l: LivroDoClube; aoFechar: () => void }) 
               setOcupado(false);
             }
           }}
-          className="min-h-12 flex-1 rounded-pill bg-bordo px-4 text-[14px] font-semibold text-creme disabled:opacity-50"
+          className="min-h-12 flex-1 rounded-pill bg-bordo px-4 text-[15px] font-semibold text-creme disabled:opacity-50"
         >
           {ocupado ? "Salvando…" : prazo ? `Ler até ${dia(prazo)}` : "Deixar sem data"}
         </button>
@@ -215,7 +215,7 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
               <span className={`grid flex-none ${compacto ? "size-5 !text-[11px]" : "size-6"} place-items-center rounded-full text-[12px] font-semibold ${marca ? "bg-bordo text-creme" : "border border-linha text-cinza"}`}>{i + 1}</span>
               {compacto ? null : <Avatar pessoa={m.pessoa} tamanho={32} />}
               <div className="min-w-0 flex-1">
-                <p className={`truncate font-semibold text-tinta ${compacto ? "text-[13px]" : "text-[14px]"}`}>
+                <p className={`truncate font-semibold text-tinta ${compacto ? "text-[13px]" : "text-[15px]"}`}>
                   {id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario}
                   {marca ? <span className={`text-[12px] font-semibold text-bordo ${compacto ? "ml-2 !text-[11px]" : "ml-2"}`}>{marca}</span> : null}
                 </p>
@@ -373,7 +373,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
     return (
       <MolduraCor fundo="linear-gradient(150deg,#F6D27A,#FCF0CF)" tinta="#4d1526">
         <p className="text-[11px] font-bold tracking-[.12em] uppercase opacity-80">✦ rodízio · próxima leitura</p>
-        <h2 className="mt-2 font-revista text-[26px] leading-tight">{vez?.usuario_id === eu ? "Sua vez de escolher" : `Vez de ${quem}`}</h2>
+        <h2 className="mt-2 font-revista text-[28px] leading-tight">{vez?.usuario_id === eu ? "Sua vez de escolher" : `Vez de ${quem}`}</h2>
         <ol aria-label="fila do rodízio" className="mt-4 flex items-end gap-3 overflow-x-auto pb-2">
           {rodizio.ordem.map((m, i) => {
             const naVez = vez?.usuario_id === m.usuario_id;
@@ -429,7 +429,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
   return (
     <CascaDaFase sorteio={jeito === "sorteio"} etapa={etapaSorteio}>
       {jeito === "sorteio" ? <PassosDe passos={["sugerir", "sortear", "resultado"]} atual={etapaSorteio} /> : <p className={rotulo}>Próxima leitura</p>}
-      <h2 className={`mt-1 font-revista text-[24px] leading-tight ${jeito === "sorteio" ? "mt-3" : "text-ameixa"}`}>
+      <h2 className={`mt-1 font-revista text-[22px] leading-tight ${jeito === "sorteio" ? "mt-3" : "text-ameixa"}`}>
         {jeito === "sorteio" ? ["Hora de sugerir", "A roleta vai decidir", "O livro sorteado"][etapaSorteio] : etapa === "sugestoes"
           ? "Hora de sugerir"
           : etapa === "aberta"
@@ -469,7 +469,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
               <li key={l.id} className="flex items-center gap-3 py-3">
                 <CapaAuto livro={l.livro} className="h-14 w-10 flex-none rounded-[4px]" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>
+                  <p className="truncate text-[15px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>
                   <p className="truncate text-[12px] text-cinza">
                     {l.livro.autor}
                     {l.sugerido_por ? ` · por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : ""}
@@ -511,16 +511,16 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
       {buscando === "sugerir" && etapa !== "aberta" && etapa !== "encerrada" ? (
         <PainelContextual titulo="Sugerir um livro" aoFechar={() => setBuscando(null)}>
           {verificandoLimite ? (
-            <p role="status" className="py-6 text-center text-[14px] text-cinza">Verificando seu limite de sugestões…</p>
+            <p role="status" className="py-6 text-center text-[15px] text-cinza">Verificando seu limite de sugestões…</p>
           ) : restam === 0 ? (
-            <div className="mt-4 rounded-2xl bg-creme p-4 text-[14px] text-ameixa">
+            <div className="mt-4 rounded-2xl bg-creme p-4 text-[15px] text-ameixa">
               <p className="font-semibold">Você atingiu seu limite do mês.</p>
               <p className="mt-2 text-cinza">Cada pessoa pode sugerir {clube.limite_sugestoes === 1 ? "1 livro" : `${clube.limite_sugestoes} livros`} por mês.</p>
               {organizo ? <Link href={`/clubes/${clube.id}/ajustes#sugestoes-mensais`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-bordo underline">Alterar limite nas configurações</Link> : null}
             </div>
           ) : (
             <>
-              <p className="mt-2 text-[14px] leading-relaxed text-cinza">Procure um livro e toque em Sugerir para incluí-lo na lista do clube.</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-cinza">Procure um livro e toque em Sugerir para incluí-lo na lista do clube.</p>
               {restam !== null ? <p className="mt-3 inline-block rounded-full bg-rosa-fundo px-3 py-2 text-[12px] font-semibold text-bordo">{restam === 1 ? "1 sugestão restante este mês" : `${restam} sugestões restantes este mês`}</p> : null}
               <BuscarLivro
                 emPainel
@@ -557,7 +557,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             <>
               <label className="block">
                 <span className={rotulo}>Votação até (opcional)</span>
-                <input type="date" value={ate} min={hojeIso} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-3 text-[15px]" />
+                <input type="date" value={ate} min={hojeIso} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-campo bg-creme px-4 py-3 text-[15px]" />
               </label>
               <button type="button" disabled={ocupado} onClick={() => abrirVotacao(true)} className={`${botao} mt-3`}>
                 {ocupado ? "Abrindo…" : `Abrir votação · ${sugeridos.length} livros`}
@@ -687,7 +687,7 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
     return <p className="rounded-xl bg-creme-quente px-4 py-3 text-[13px] text-cinza"><b className="font-semibold text-tinta">★ Você terminou.</b> As fichas abrem quando todo mundo terminar.</p>;
   if (terminei)
     return (
-      <div className="rounded-xl bg-creme-quente px-4 py-3 text-[14px] text-tinta">
+      <div className="rounded-xl bg-creme-quente px-4 py-3 text-[15px] text-tinta">
         <b className="font-semibold">Você terminou.</b> <span className="text-cinza">Todo mundo terminou.</span>
         <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} className="mt-1 block text-[13px] font-semibold text-bordo">
           {noClube ? "Ver minha ficha" : naEstante ? "Ver e editar minha ficha" : "Avaliar livro"}
@@ -719,7 +719,7 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
           />
           {total ? <span className="flex-none text-[13px] text-cinza">de {total}</span> : null}
         </label>
-        <button type="button" disabled={ocupado || !(Number(pagina) > 0)} onClick={() => salvar(false)} className="min-h-11 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
+        <button type="button" disabled={ocupado || !(Number(pagina) > 0)} onClick={() => salvar(false)} className="min-h-11 rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50">
           {salvo ? "Salvo" : "Salvar"}
         </button>
       </div>
@@ -783,7 +783,7 @@ function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: E
       <button type="button" disabled={ocupado || !data || !h} onClick={salvar} className="mt-4 min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50">
         {ocupado ? "Salvando…" : editar ? "Salvar mudança" : "Marcar encontro"}
       </button>
-      <button type="button" onClick={aoFechar} className="mt-1 min-h-11 w-full text-[14px] font-semibold text-cinza">
+      <button type="button" onClick={aoFechar} className="mt-1 min-h-11 w-full text-[15px] font-semibold text-cinza">
         Cancelar
       </button>
       {erro ? <p role="alert" className="mt-1 text-center text-[13px] text-erro">Não deu para salvar. Tente de novo.</p> : null}
@@ -829,11 +829,11 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
       <p className="px-1 font-semibold text-ameixa">O clube chegou a ler {titulo}?</p>
       <div className="mt-3 grid gap-2">
         <button type="button" disabled={!!ocupado} onClick={() => void fazer("lido")} className={opcao}>
-          <span className="text-[14px] font-semibold text-ameixa">{ocupado === "lido" ? "Encerrando…" : "Sim, terminamos"}</span>
+          <span className="text-[15px] font-semibold text-ameixa">{ocupado === "lido" ? "Encerrando…" : "Sim, terminamos"}</span>
           <span className="text-[12px] text-cinza">vai para o histórico de lidos do clube; cada membro decide na própria estante</span>
         </button>
         <button type="button" disabled={!!ocupado} onClick={() => void fazer("sugestoes")} className={opcao}>
-          <span className="text-[14px] font-semibold text-ameixa">{ocupado === "sugestoes" ? "Voltando…" : "Nem começamos · voltar para as sugestões"}</span>
+          <span className="text-[15px] font-semibold text-ameixa">{ocupado === "sugestoes" ? "Voltando…" : "Nem começamos · voltar para as sugestões"}</span>
           <span className="text-[12px] text-cinza">não entra nos lidos e pode ser escolhido de novo depois</span>
         </button>
         {tirando ? (
@@ -846,7 +846,7 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
           </div>
         ) : (
           <button type="button" disabled={!!ocupado} onClick={() => setTirando(true)} className={opcao}>
-            <span className="text-[14px] font-semibold text-ameixa">Nem começamos · tirar do clube</span>
+            <span className="text-[15px] font-semibold text-ameixa">Nem começamos · tirar do clube</span>
             <span className="text-[12px] text-cinza">some de vez, sem ficar em lugar nenhum</span>
           </button>
         )}
@@ -936,7 +936,7 @@ export function AjustesDaLeitura({ aoFechar }: { aoFechar: () => void }) {
     return () => { document.removeEventListener("pointerdown", fora); document.removeEventListener("keydown", tecla); };
   }, [aoFechar, abrindo]);
   if (!lendo) return null;
-  const item = "block min-h-11 w-full px-3 text-left text-[14px] text-ameixa hover:bg-creme-quente focus-visible:bg-creme-quente";
+  const item = "block min-h-11 w-full px-3 text-left text-[15px] text-ameixa hover:bg-creme-quente focus-visible:bg-creme-quente";
   if (abrindo === "prazo") return <PainelContextual titulo="prazo da leitura" aoFechar={aoFechar}><MudarPrazo l={lendo} aoFechar={aoFechar} /></PainelContextual>;
   if (abrindo === "encerrar") return <PainelContextual titulo="encerrar leitura" aoFechar={aoFechar}><EncerrarLeitura /></PainelContextual>;
   if (abrindo === "capa") return <TrocarCapa titulo={tituloLimpo(lendo.livro.titulo)} autor={lendo.livro.autor} atual={lendo.livro.capa} onFechar={aoFechar} onEscolher={async nova => { try { await trocarCapaNoClube(lendo, nova); recarregar(); aoFechar(); } catch { setErro(true); setAbrindo(null); } }} />;
@@ -1023,7 +1023,7 @@ function Presencas({ e, compacto }: { e: Encontro; compacto?: boolean }) {
             aria-checked={minha === r.id}
             disabled={!!enviando}
             onClick={() => responder(r.id)}
-            className={`rounded-pill border font-semibold disabled:opacity-60 ${compacto ? "min-h-8 text-[12px]" : "min-h-11 text-[14px]"} ${minha === r.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
+            className={`rounded-pill border font-semibold disabled:opacity-60 ${compacto ? "min-h-8 text-[12px]" : "min-h-11 text-[15px]"} ${minha === r.id ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}
           >
             {enviando === r.id ? "…" : r.nome}
           </button>
@@ -1089,7 +1089,7 @@ function SemEncontro({ lateral }: { lateral?: boolean }) {
       <p className="mt-3 font-revista text-[22px] text-ameixa italic">{titulo}</p>
       <p className="text-[13px] text-cinza">{frase}</p>
       {marcar ? (
-        <button type="button" onClick={() => setAbrindo(true)} className="mt-3 min-h-11 rounded-pill bg-bordo px-6 text-[14px] font-semibold text-creme">
+        <button type="button" onClick={() => setAbrindo(true)} className="mt-3 min-h-11 rounded-pill bg-bordo px-6 text-[15px] font-semibold text-creme">
           marcar
         </button>
       ) : null}
@@ -1131,11 +1131,11 @@ export function EncontroEmDestaque({ e }: { e: Encontro }) {
       <div className="flex items-center gap-3">
         <button type="button" aria-expanded={false} onClick={() => setDetalhes(true)} className="min-w-0 flex-1 text-left">
           <span className="block text-[12px] font-bold text-bordo">próximo encontro ›</span>
-          <span className="block font-revista text-[18px] leading-snug">{dia(e.quando, { weekday: "short", day: "numeric", month: "short" }).toLowerCase()} · {hora(e.quando)}</span>
+          <span className="block font-revista text-[17px] leading-snug">{dia(e.quando, { weekday: "short", day: "numeric", month: "short" }).toLowerCase()} · {hora(e.quando)}</span>
           {quantos ? <span className="block text-[12px] opacity-70">{quantos === 1 ? "1 pessoa vai" : `${quantos} pessoas vão`}</span> : null}
         </button>
         {lista.dados === null ? null : (
-          <button type="button" aria-pressed={vou} disabled={enviando} onClick={confirmar} className={`min-h-11 flex-none rounded-pill px-5 text-[14px] font-bold disabled:opacity-60 ${vou ? "border border-bordo text-bordo" : "bg-bordo text-creme"}`}>
+          <button type="button" aria-pressed={vou} disabled={enviando} onClick={confirmar} className={`min-h-11 flex-none rounded-pill px-5 text-[15px] font-bold disabled:opacity-60 ${vou ? "border border-bordo text-bordo" : "bg-bordo text-creme"}`}>
             {enviando ? "…" : vou ? "vou ✓" : "eu vou"}
           </button>
         )}
@@ -1162,7 +1162,7 @@ export function CartaoEncontro({ lateral }: { lateral?: boolean }) {
         <p className={tituloLateral}>próximo encontro</p>
         <div className="mt-1 mb-1 flex items-center gap-3">
           <Folhinha mes={nomeDoMes(new Date(encontro.quando))} dia={new Date(encontro.quando).getDate()} />
-          <p className="text-[14px] font-semibold text-tinta">
+          <p className="text-[15px] font-semibold text-tinta">
             {dia(encontro.quando, { weekday: "short" }).toLowerCase()} · {hora(encontro.quando)}
           </p>
         </div>
@@ -1374,7 +1374,7 @@ export function NotaPendente() {
   return (
     <Cartao className="bg-creme">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[14px] text-tinta">Como foi <b className="font-semibold">{tituloLimpo(ultimo.livro.titulo)}</b>?</p>
+        <p className="text-[15px] text-tinta">Como foi <b className="font-semibold">{tituloLimpo(ultimo.livro.titulo)}</b>?</p>
         <button type="button" onClick={() => setNotaFechada(ultimo.id)} className="-mt-1 min-h-9 px-1 text-[13px] font-semibold text-cinza">Agora não</button>
       </div>
       <div className="mt-3"><FichaDoClube l={ultimo} fichas={fichas.dados} aoSalvar={() => fichas.recarregar()} /></div>

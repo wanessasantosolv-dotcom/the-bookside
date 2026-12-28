@@ -25,7 +25,7 @@ export function TelaFesta({ caixa, rotulo, cena, antes, destaque, children, acoe
         {cena}
         <div className={css.texto}>
           <h2 className="mt-8">
-            <span className={`font-revista block leading-[1.06] text-ameixa [overflow-wrap:anywhere] ${destaque.length > 34 ? "text-[30px]" : "text-[40px]"}`}>{antes}<em className="line-clamp-3 block text-bordo">{destaque}</em></span>
+            <span className={`font-revista block leading-[1.06] text-ameixa [overflow-wrap:anywhere] ${destaque.length > 34 ? "text-[28px]" : "text-[34px]"}`}>{antes}<em className="line-clamp-3 block text-bordo">{destaque}</em></span>
           </h2>
           {children}
         </div>
@@ -36,4 +36,4 @@ export function TelaFesta({ caixa, rotulo, cena, antes, destaque, children, acoe
 }
 
 export const acaoPrincipal = "flex min-h-[52px] w-full items-center justify-center rounded-full bg-bordo text-[15px] font-semibold text-creme";
-export const acaoTexto = "inline-flex min-h-12 items-center px-3 text-[14px] font-semibold text-bordo disabled:opacity-60";
+export const acaoTexto = "inline-flex min-h-12 items-center px-3 text-[15px] font-semibold text-bordo disabled:opacity-60";

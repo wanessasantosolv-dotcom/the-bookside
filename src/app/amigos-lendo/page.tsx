@@ -41,11 +41,11 @@ export default function AmigosLendoPage() {
           {consulta.carregando && !lista.length ? (
             <Carregamento texto="buscando leituras…" className="mt-8 h-[160px]" />
           ) : consulta.erro ? (
-            <p className="mt-8 text-[14px] text-cinza">não deu para carregar agora. tente de novo daqui a pouco.</p>
+            <p className="mt-8 text-[15px] text-cinza">não deu para carregar agora. tente de novo daqui a pouco.</p>
           ) : !lista.length ? (
             <div className="mt-8 rounded-[16px] border border-linha bg-creme-quente p-5 text-center">
               <p className="text-[15px] font-semibold">ninguém que você segue está lendo agora</p>
-              <Link href="/buscar?ver=pessoas" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">encontrar pessoas</Link>
+              <Link href="/buscar?ver=pessoas" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">encontrar pessoas</Link>
             </div>
           ) : (
             <ul className="mt-5 divide-y divide-linha">
@@ -59,8 +59,8 @@ export default function AmigosLendoPage() {
                     </Link>
                     <div className="min-w-0 flex-1">
                       <Link href={`/livro/${encodeURIComponent(livro.id)}`} className="block truncate text-[15.5px] font-semibold">{tituloLimpo(livro.titulo)}</Link>
-                      {livro.autor ? <p className="truncate text-[12.5px] text-cinza">{livro.autor}</p> : null}
-                      <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"} className="mt-2 flex items-center gap-2 text-[12.5px]">
+                      {livro.autor ? <p className="truncate text-[13px] text-cinza">{livro.autor}</p> : null}
+                      <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"} className="mt-2 flex items-center gap-2 text-[13px]">
                         <Avatar pessoa={pessoa} tamanho={20} />
                         <span className="truncate font-semibold">{nome.split(" ")[0]}</span>
                         <span className="flex-none text-cinza">· {quando(livro)}</span>
@@ -68,7 +68,7 @@ export default function AmigosLendoPage() {
                       {pct !== null ? (
                         <div className="mt-2 flex items-center gap-2">
                           <span className="h-1 flex-1 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.min(100, Math.round(pct))}%` }} /></span>
-                          <span className="w-9 flex-none text-right text-[11.5px] text-cinza tabular-nums">{Math.round(pct)}%</span>
+                          <span className="w-9 flex-none text-right text-[12px] text-cinza tabular-nums">{Math.round(pct)}%</span>
                         </div>
                       ) : null}
                     </div>

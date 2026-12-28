@@ -66,7 +66,7 @@ function Camera({ fechar, aoLer }: { fechar: () => void; aoLer: (isbn: string) =
         <video ref={video} muted playsInline className="size-full object-cover" />
         <span aria-hidden className="absolute top-1/2 left-1/2 h-[130px] w-[78%] max-w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-[#FBDB91] shadow-[0_0_0_9999px_rgba(20,16,15,.45)]" />
       </div>
-      <p role="status" className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center text-[14px]">
+      <p role="status" className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center text-[15px]">
         {erro || (outro ? "esse não é o código do livro. procure o que começa com 978." : "aponte para o código de barras na contracapa.")}
       </p>
     </div>,

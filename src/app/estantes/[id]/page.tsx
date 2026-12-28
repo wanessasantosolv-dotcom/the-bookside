@@ -273,15 +273,15 @@ export default function EstanteAbertaPage() {
         {estante.propria ? (
           <CabecaDaLista
             livros={todos.length ? todos : null}
-            esquerda={<Voltar padrao="/listas?ver=suas" className="flex min-h-11 items-center px-2 text-[14px] font-bold text-bordo" />}
-            direita={<button type="button" onClick={() => { setNomeEd(estante.nome); setEditandoLista(true); }} className="min-h-11 px-3 text-[14px] font-bold text-bordo">editar</button>}
+            esquerda={<Voltar padrao="/listas?ver=suas" className="flex min-h-11 items-center px-2 text-[15px] font-bold text-bordo" />}
+            direita={<button type="button" onClick={() => { setNomeEd(estante.nome); setEditandoLista(true); }} className="min-h-11 px-3 text-[15px] font-bold text-bordo">editar</button>}
           >
             {todos.length ? <TitulosDaLista nome={estante.nome} criador={meuNome || "você"} total={todos.length} /> : <div className="px-6 text-center"><h1 className="font-revista text-[29px] leading-[1.08]">{estante.nome}</h1></div>}
             {adicionados ? <p role="status" className="mt-3 text-[13px] text-oliva">{adicionados === 1 ? "Livro adicionado à sua lista." : "Livros adicionados à sua lista."}</p> : null}
             {editando ? (
-              <button type="button" aria-pressed onClick={() => { setEditando(false); setSaiu(null); }} className="mt-4 min-h-11 rounded-full border border-bordo bg-bordo px-8 text-[14px] font-bold text-creme">pronto</button>
+              <button type="button" aria-pressed onClick={() => { setEditando(false); setSaiu(null); }} className="mt-4 min-h-11 rounded-full border border-bordo bg-bordo px-8 text-[15px] font-bold text-creme">pronto</button>
             ) : (
-              <Link href={`/estantes/${estante.id}/adicionar`} className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-full border border-bordo bg-bordo px-8 text-[14px] font-bold text-creme"><span aria-hidden className="text-[16px] leading-none">+</span> adicionar livro</Link>
+              <Link href={`/estantes/${estante.id}/adicionar`} className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-full border border-bordo bg-bordo px-8 text-[15px] font-bold text-creme"><span aria-hidden className="text-[16px] leading-none">+</span> adicionar livro</Link>
             )}
             {estante.propria.publica && eu ? <div className="[&_p]:justify-center"><QuemSalvou dono={eu} estante={estante.id} /></div> : null}
           </CabecaDaLista>
@@ -295,7 +295,7 @@ export default function EstanteAbertaPage() {
             </svg>
           </Voltar>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-medium text-[25px] leading-none text-ameixa lg:text-[30px]">{estante.nome}</h1>
+            <h1 className="truncate font-medium text-[28px] leading-none text-ameixa lg:text-[28px]">{estante.nome}</h1>
             <span className="block text-[13px] text-cinza">
               {todos.length} {todos.length === 1 ? "livro" : "livros"}
             </span>
@@ -343,7 +343,7 @@ export default function EstanteAbertaPage() {
             <button type="button" aria-label="Ajustes da visualização" title="Ajustes da visualização" aria-expanded={menuAjustes} onClick={()=>{setMenuModelos(false);setMenuAjustes(v=>!v);}} className="grid size-10 place-items-center text-bordo"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="var(--color-papel)"/><circle cx="16" cy="12" r="2" fill="var(--color-papel)"/><circle cx="10" cy="18" r="2" fill="var(--color-papel)"/></svg></button>
             <button type="button" aria-label="Visualização" aria-expanded={menuModelos} onClick={()=>{setMenuAjustes(false);setMenuModelos(v=>!v);}} className="grid size-10 place-items-center text-bordo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/></svg></button>
           </div>
-          {buscar&&<input autoFocus value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar nesta estante" className="mt-2 w-full rounded-md border border-linha bg-transparent p-2 text-sm"/>}
+          {buscar&&<input autoFocus value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar nesta estante" className="mt-2 w-full rounded-md border border-campo bg-transparent p-2 text-sm"/>}
           {menuModelos&&<div className="absolute right-4 top-full z-40 grid w-[min(300px,90vw)] grid-cols-2 gap-1 rounded-lg border border-linha bg-papel p-2 shadow-lg lg:right-0">{MODELOS.map((nome,i)=><button type="button" key={nome} aria-pressed={modelo===i} onClick={()=>escolherModelo(i)} className="rounded-md p-1 text-xs text-bordo aria-pressed:bg-linha/60"><Miniatura modelo={i}/>{nome}</button>)}</div>}
           {menuAjustes&&<div className="absolute right-4 top-full z-40 w-[min(290px,90vw)] rounded-lg border border-linha bg-papel p-2 shadow-lg lg:right-0">
             <div className="flex min-h-10 items-center justify-between px-1"><p className="text-sm font-semibold text-bordo">{MODELOS[modelo]}</p><button type="button" aria-label="Fechar ajustes" onClick={()=>setMenuAjustes(false)} className="grid size-9 place-items-center text-bordo">×</button></div>
@@ -370,7 +370,7 @@ export default function EstanteAbertaPage() {
                     <p className="mt-1 line-clamp-2 flex-1 text-[12px] leading-tight">{tituloLimpo(l.titulo)}</p>
                     <div className="mt-1 flex justify-between">
                       {([[-1, "‹", "antes"], [1, "›", "depois"]] as const).map(([passo, seta, para]) => (
-                        <button key={passo} type="button" aria-label={`mover ${tituloLimpo(l.titulo)} para ${para}`} disabled={passo < 0 ? i === 0 : i === todos.length - 1} onClick={() => mover(i, passo)} className="grid h-9 w-[46%] place-items-center rounded-full border border-linha text-[18px] leading-none text-bordo disabled:opacity-30">{seta}</button>
+                        <button key={passo} type="button" aria-label={`mover ${tituloLimpo(l.titulo)} para ${para}`} disabled={passo < 0 ? i === 0 : i === todos.length - 1} onClick={() => mover(i, passo)} className="grid h-9 w-[46%] place-items-center rounded-full border border-linha text-[17px] leading-none text-bordo disabled:opacity-30">{seta}</button>
                       ))}
                     </div>
                     <button type="button" aria-label={`tirar ${tituloLimpo(l.titulo)} da lista`} onClick={() => { tirarDaLista(estante.id, l); setSaiu(l); }} className="absolute -top-3 -right-3 grid size-11 place-items-center">
@@ -381,7 +381,7 @@ export default function EstanteAbertaPage() {
               </ul>
             </>
           ) : lista.length === 0 && emPausa.length ? (
-            <p className="pt-2 text-[14px] text-cinza">nada em andamento agora.</p>
+            <p className="pt-2 text-[15px] text-cinza">nada em andamento agora.</p>
           ) : lista.length === 0 ? (
             <div className="pt-8 text-center">
               <p aria-hidden className="text-xl text-ouro">
@@ -418,7 +418,7 @@ export default function EstanteAbertaPage() {
           </Lidos.Provider>
           {emPausa.length ? (
             <section className="mt-10">
-              <h2 className="font-revista text-[18px] text-ameixa">dando um tempo</h2>
+              <h2 className="font-revista text-[17px] text-ameixa">dando um tempo</h2>
               <ul className="mt-2 divide-y divide-linha">
                 {emPausa.map((l) => (
                   <li key={l.id} className="flex items-center gap-3 py-3">
@@ -427,7 +427,7 @@ export default function EstanteAbertaPage() {
                         <CapaAuto livro={l} className="w-full" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block truncate text-[14px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
+                        <span className="block truncate text-[15px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span>
                         <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
                       </span>
                     </Link>
@@ -451,7 +451,7 @@ export default function EstanteAbertaPage() {
       {editandoLista && estante.propria ? (
         <Janela titulo="editar lista" onFechar={() => { if (nomeEd.trim() && nomeEd.trim() !== estante.nome) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: nomeEd.trim() } : p)) }); setEditandoLista(false); }}>
           <label className="block text-[13px] font-semibold text-ameixa">nome
-            <input value={nomeEd} maxLength={40} onChange={(e) => setNomeEd(e.target.value)} onBlur={() => { if (nomeEd.trim() && nomeEd.trim() !== estante.nome) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: nomeEd.trim() } : p)) }); }} aria-label="nome da lista" className="mt-1 h-11 w-full rounded-[8px] border border-linha bg-transparent px-3 text-[16px] font-normal focus:border-bordo focus:outline-none" />
+            <input value={nomeEd} maxLength={40} onChange={(e) => setNomeEd(e.target.value)} onBlur={() => { if (nomeEd.trim() && nomeEd.trim() !== estante.nome) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: nomeEd.trim() } : p)) }); }} aria-label="nome da lista" className="mt-1 h-11 w-full rounded-[8px] border border-campo bg-transparent px-3 text-[16px] font-normal focus:border-bordo focus:outline-none" />
           </label>
           <div className="mt-3 divide-y divide-linha border-t border-linha text-[15px] font-medium text-bordo">
             <button type="button" className="flex min-h-12 w-full items-center justify-between text-left" onClick={() => atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, publica: !p.publica } : p)) })}>

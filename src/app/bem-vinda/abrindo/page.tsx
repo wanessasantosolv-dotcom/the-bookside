@@ -40,7 +40,7 @@ export default function AbrindoPage() {
             <h1 className="font-revista !text-[34px] !leading-[1.15] text-ameixa lg:!text-[52px]">
               arrumando a sua <em className="font-accent font-semibold text-bordo italic">estante</em>…
             </h1>
-            <p role="status" className="mt-4 text-[14px] text-cinza">preparando seu perfil e sua biblioteca.</p>
+            <p role="status" className="mt-4 text-[15px] text-cinza">preparando seu perfil e sua biblioteca.</p>
           </div>
         </div>
         <Link href="/bem-vinda/como-usar" className="inline-flex h-[54px] items-center justify-center rounded-pill bg-bordo text-[15px] font-bold text-creme lg:mx-auto lg:mt-12 lg:w-[360px]">

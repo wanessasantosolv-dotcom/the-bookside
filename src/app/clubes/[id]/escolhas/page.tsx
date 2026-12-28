@@ -14,13 +14,13 @@ export default function EscolhasPage() {
     <div className="mx-auto w-full min-w-0 max-w-[720px] space-y-4 px-4 pt-4 pb-6 lg:max-w-none lg:px-0">
       <header>
         <p className="text-[12px] font-semibold text-bordo">{metodo}</p>
-        <h2 className="mt-1 text-[25px] font-medium tracking-tight text-ameixa">qual vai ser o próximo?</h2>
+        <h2 className="mt-1 text-[28px] font-medium tracking-tight text-ameixa">qual vai ser o próximo?</h2>
       </header>
       {fase === "escolher" ? (
         <div id={jeito !== "rodizio" ? "sugerir" : undefined} className="scroll-mt-24"><FaseEscolher /></div>
       ) : (
         <section className="space-y-3 rounded-[24px] border border-linha bg-creme-quente p-4">
-          <p className="text-[14px] text-tinta">A leitura atual ainda está em andamento. Guardem ideias para a próxima.</p>
+          <p className="text-[15px] text-tinta">A leitura atual ainda está em andamento. Guardem ideias para a próxima.</p>
           {jeito === "rodizio" ? <OrdemDoRodizio titulo="a ordem do clube" /> : null}
           <Link href={`/clubes/${clube.id}`} className="inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo">acompanhar leitura atual ›</Link>
           {souMembro && !votando && jeito !== "rodizio" ? <div id="sugerir" className="scroll-mt-24"><SugerirLivro cheio /></div> : null}
@@ -28,7 +28,7 @@ export default function EscolhasPage() {
       )}
       {jeito === "rodizio" ? (
         <section id="minhas-sugestoes" className="scroll-mt-24 space-y-3 rounded-[24px] border border-linha bg-creme-quente p-4">
-          <h3 className="text-[18px] font-semibold text-ameixa">sugestões por pessoa</h3>
+          <h3 className="text-[17px] font-semibold text-ameixa">sugestões por pessoa</h3>
           <p className="text-[13px] text-cinza">A primeira sugestão de cada pessoa tem prioridade na sua vez. As outras continuam na estante.</p>
           <SugestoesPorPessoa />
           <div id="sugerir" className="scroll-mt-24"><SugerirLivro cheio /></div>

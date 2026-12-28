@@ -94,7 +94,7 @@ function Estante({ usuario }: { usuario: string }) {
       <div className="mt-3 flex items-center gap-3 px-6 lg:px-0">
         <Avatar pessoa={pessoa} tamanho={44} />
         <div>
-          <h1 className="font-display text-[30px] leading-none font-semibold italic text-bordo lg:font-revista lg:text-[36px] lg:font-normal lg:text-tinta">
+          <h1 className="font-display text-[28px] leading-none font-semibold italic text-bordo lg:font-revista lg:text-[36px] lg:font-normal lg:text-tinta">
             {titulo}
           </h1>
           <p className="mt-1 font-accent text-sm italic text-cinza">

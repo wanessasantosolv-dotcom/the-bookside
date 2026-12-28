@@ -129,7 +129,7 @@ export function OpinioesDoLivro({
                       ) : null}
                       {o.resenha ? (
                         <span
-                          className={`mt-1 block text-[14px] leading-[1.5] break-words whitespace-pre-line text-tinta-suave ${abertas ? "" : "line-clamp-6"}`}
+                          className={`mt-1 block text-[15px] leading-[1.5] break-words whitespace-pre-line text-tinta-suave ${abertas ? "" : "line-clamp-6"}`}
                         >
                           {o.resenha}
                         </span>

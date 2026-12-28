@@ -114,7 +114,7 @@ function Abertura({ emAndamento, temResultado, comecar, continuar, recomecar }: 
   return (
     <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
       <header className="mx-auto box-content flex h-14 w-[calc(100%-1.5rem)] max-w-[600px] flex-none items-center px-3 pt-[env(safe-area-inset-top)]">
-        <Link href="/descobrir" className="flex min-h-11 items-center px-2 text-[14px] font-semibold text-bordo">
+        <Link href="/descobrir" className="flex min-h-11 items-center px-2 text-[15px] font-semibold text-bordo">
           ‹ sair
         </Link>
       </header>
@@ -132,12 +132,12 @@ function Abertura({ emAndamento, temResultado, comecar, continuar, recomecar }: 
           {emAndamento === null ? "Começar" : "Continuar de onde parei"}
         </button>
         {emAndamento !== null ? (
-          <button type="button" onClick={recomecar} className="mt-2 min-h-11 px-3 text-[14px] font-semibold text-bordo">
+          <button type="button" onClick={recomecar} className="mt-2 min-h-11 px-3 text-[15px] font-semibold text-bordo">
             Começar de novo
           </button>
         ) : null}
         {temResultado ? (
-          <Link href="/nas-entrelinhas?ver=carta" className="mt-2 flex min-h-11 items-center px-3 text-[14px] font-semibold text-bordo">
+          <Link href="/nas-entrelinhas?ver=carta" className="mt-2 flex min-h-11 items-center px-3 text-[15px] font-semibold text-bordo">
             Ver minha carta
           </Link>
         ) : null}
@@ -243,11 +243,11 @@ function Fluxo() {
     <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
       <header className="mx-auto box-content flex h-14 w-[calc(100%-1.5rem)] max-w-[600px] flex-none items-center justify-between gap-3 px-3 pt-[env(safe-area-inset-top)]">
         {desempate || e.indice > 0 ? (
-          <button type="button" onClick={() => !ocupado.current && (desempate ? voltarDoDesempate() : irPara(e.indice - 1))} className="min-h-11 flex-none px-2 text-[14px] font-semibold text-bordo">
+          <button type="button" onClick={() => !ocupado.current && (desempate ? voltarDoDesempate() : irPara(e.indice - 1))} className="min-h-11 flex-none px-2 text-[15px] font-semibold text-bordo">
             ‹ voltar
           </button>
         ) : (
-          <Link href="/descobrir" className="flex min-h-11 flex-none items-center px-2 text-[14px] font-semibold text-bordo">
+          <Link href="/descobrir" className="flex min-h-11 flex-none items-center px-2 text-[15px] font-semibold text-bordo">
             ‹ sair
           </Link>
         )}
@@ -257,7 +257,7 @@ function Fluxo() {
             return <i key={q.id} style={c && (desempate || n <= e.indice) ? { background: DESENHOS[c].g } : n === e.indice ? { background: "var(--color-bege)" } : undefined} />;
           })}
         </div>
-        <span className="w-11 flex-none px-1 text-right text-[14px] text-cinza">{desempate ? "" : `${e.indice + 1}/${PERGUNTAS.length}`}</span>
+        <span className="w-11 flex-none px-1 text-right text-[15px] text-cinza">{desempate ? "" : `${e.indice + 1}/${PERGUNTAS.length}`}</span>
       </header>
 
       <div key={desempate ? "desempate" : p.id} className={`mx-auto w-full max-w-[560px] flex-1 px-5 pb-10 ${css.entra}`}>
@@ -303,7 +303,7 @@ function Fluxo() {
                         <span className={css.legenda}>{a.texto}</span>
                       </>
                     ) : p.id === "q07" || p.id === "q10" ? (
-                      <span className="font-revista text-[18px] leading-[1.38] italic">“{a.texto.replace(/^[“"]|[”"]$/g, "")}”</span>
+                      <span className="font-revista text-[17px] leading-[1.38] italic">“{a.texto.replace(/^[“"]|[”"]$/g, "")}”</span>
                     ) : (
                       a.texto
                     )}

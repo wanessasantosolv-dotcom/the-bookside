@@ -45,7 +45,7 @@ function Convite({ n }: { n: Novidade }) {
   return <li>
     <Link href={n.href || "/juntos"} className="flex items-center gap-3 rounded-2xl bg-manteiga p-4 text-[#3b0716] transition-colors hover:bg-manteiga/80">
       <span className="relative flex-none"><Avatar pessoa={n.pessoa} tamanho={46}/><span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-bordo text-creme"><Icone tipo="convite" className="size-3.5"/></span></span>
-      <span className="min-w-0 flex-1"><span className="block text-[14px] leading-snug"><b>{nomeDe(n.pessoa)}</b> {n.texto}</span><span className="mt-1 block text-[12px] font-semibold">ver convite</span></span>
+      <span className="min-w-0 flex-1"><span className="block text-[15px] leading-snug"><b>{nomeDe(n.pessoa)}</b> {n.texto}</span><span className="mt-1 block text-[12px] font-semibold">ver convite</span></span>
       <Icone tipo="seta" className="size-4 flex-none"/>
     </Link>
   </li>;
@@ -57,7 +57,7 @@ function Item({ n, nova }: { n: Novidade; nova: boolean }) {
   const conteudo = <>
     <span className="relative mt-1 flex-none"><Avatar pessoa={n.pessoa} tamanho={46}/><span className={`absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full ring-2 ring-creme-quente ${iconeCor}`}><Icone tipo={tipo} className="size-3.5"/></span></span>
     <span className="min-w-0 flex-1">
-      <span className="block break-words text-[14px] leading-snug text-tinta sm:text-[15px]"><b className="font-semibold">{nomeDe(n.pessoa)}</b> {n.texto}</span>
+      <span className="block break-words text-[15px] leading-snug text-tinta sm:text-[15px]"><b className="font-semibold">{nomeDe(n.pessoa)}</b> {n.texto}</span>
       {n.citacao ? <span className="mt-2 block line-clamp-2 border-l-2 border-linha pl-2 text-[13px] leading-relaxed text-cinza">{n.citacao}</span> : null}
       <span className="mt-2 flex flex-wrap items-center gap-x-2 text-[12px] text-cinza"><span>{quandoFoi(n.quando)}</span><span aria-hidden>·</span><span>{rotulos[tipo]}{categoriaDaNovidade(n) === "juntos" && tipo !== "convite" && tipo !== "encontro" ? " em juntos" : ""}</span></span>
     </span>
@@ -108,7 +108,7 @@ function Lista() {
 
   return <>
     <div className="mt-2 flex items-center justify-between gap-3">
-      <p className="text-[14px] text-cinza" aria-live="polite">{novas ? <><b className="font-semibold text-bordo">{novas} {novas === 1 ? "nova" : "novas"}</b> desde a última visita</> : "você está em dia"}</p>
+      <p className="text-[15px] text-cinza" aria-live="polite">{novas ? <><b className="font-semibold text-bordo">{novas} {novas === 1 ? "nova" : "novas"}</b> desde a última visita</> : "você está em dia"}</p>
       <button type="button" aria-label="Atualizar novidades" title="Atualizar novidades" onClick={lista.recarregar} disabled={lista.carregando} className="grid size-10 flex-none place-items-center rounded-full border border-linha bg-creme-quente text-bordo disabled:opacity-50"><Icone tipo="atualizar" className={`size-[18px] ${lista.carregando ? "motion-safe:animate-spin" : ""}`}/></button>
     </div>
     <div role="group" aria-label="Filtrar novidades" className="mt-4 flex flex-wrap gap-2">
@@ -116,11 +116,11 @@ function Lista() {
     </div>
     {lista.erro ? <p role="alert" className="mt-3 text-sm text-bordo">Não deu para atualizar. Os últimos avisos continuam aqui.</p> : null}
     {convites.length ? <section className="mt-6"><Titulo>convites pendentes</Titulo><ul className="mt-2 space-y-2">{convites.map(n => <Convite key={n.id} n={n}/>)}</ul></section> : null}
-    {grupos.map(({g,itens}) => <section key={g} className="mt-6"><h2 className="mb-2 font-revista text-[18px] font-semibold text-bordo">{g}</h2><ul className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">{itens.map(n => <Item key={n.id} n={n} nova={ehNova(n)}/>)}</ul></section>)}
+    {grupos.map(({g,itens}) => <section key={g} className="mt-6"><h2 className="mb-2 font-revista text-[17px] font-semibold text-bordo">{g}</h2><ul className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">{itens.map(n => <Item key={n.id} n={n} nova={ehNova(n)}/>)}</ul></section>)}
     {!visiveis.length ? <div className="mt-6 flex flex-col items-center rounded-3xl border border-linha bg-creme-quente px-5 py-10 text-center">
       <span className="grid size-14 place-items-center rounded-full bg-rosa-fundo text-bordo"><Icone tipo="sino" className="size-7"/></span>
       <p className="mt-4 font-revista text-xl italic text-bordo">{itens.length ? "nenhuma novidade aqui" : "tudo quietinho por aqui"}</p>
-      <p className="mt-2 max-w-[280px] text-[14px] leading-relaxed text-cinza">{itens.length ? "Você pode ver os demais avisos em todas as novidades." : "Quando alguém interagir com você ou te convidar para uma leitura, aparece aqui."}</p>
+      <p className="mt-2 max-w-[280px] text-[15px] leading-relaxed text-cinza">{itens.length ? "Você pode ver os demais avisos em todas as novidades." : "Quando alguém interagir com você ou te convidar para uma leitura, aparece aqui."}</p>
       {itens.length ? <button type="button" onClick={() => setFiltro("todas")} className="mt-4 min-h-10 rounded-full bg-bordo px-5 text-sm font-semibold text-creme">ver todas</button> : <Link href="/comunidade" className="mt-4 flex min-h-10 items-center rounded-full bg-bordo px-5 text-sm font-semibold text-creme">ir para a comunidade</Link>}
     </div> : null}
     {demais.length > limite ? <button type="button" onClick={() => setLimite(v => v+30)} className="mt-5 min-h-11 w-full rounded-full border border-linha bg-creme-quente text-sm font-semibold text-bordo">ver mais novidades</button> : null}

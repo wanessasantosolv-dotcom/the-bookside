@@ -18,8 +18,8 @@ function FolhaInferior({ titulo, sub, fechar, children }: { titulo: string; sub:
     <div className="fixed inset-0 z-[80]">
       <button type="button" aria-label="Fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
       <section role="dialog" aria-modal aria-label={titulo} className="absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[24px] bg-creme-quente px-5 pt-6 pb-[max(28px,env(safe-area-inset-bottom))] text-ameixa">
-        <p className="font-revista text-[24px] leading-tight">{titulo}</p>
-        <p className="mt-1 text-[14px] text-cinza">{sub}</p>
+        <p className="font-revista text-[22px] leading-tight">{titulo}</p>
+        <p className="mt-1 text-[15px] text-cinza">{sub}</p>
         {children}
       </section>
     </div>,
@@ -117,7 +117,7 @@ export default function CaraPage() {
       {entrada(capaRef, "capa")}
 
       <section className="mt-4">
-        <h2 className="font-revista text-[18px] text-bordo">o <em>tema</em></h2>
+        <h2 className="font-revista text-[17px] text-bordo">o <em>tema</em></h2>
         <p className="text-[12px] text-cinza">muda só o cartão do seu perfil</p>
         <div role="radiogroup" aria-label="Tema do perfil" className="mt-2 grid grid-cols-4 gap-x-3 gap-y-2 p-[3px]">
           {TEMAS_APP.map((t) => {
@@ -128,7 +128,7 @@ export default function CaraPage() {
                 <span aria-hidden className={`flex h-8 overflow-hidden rounded-lg border border-linha ${on ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`}>
                   {[v.fundo, v.acento, v.primaria].map((cc, i) => <span key={i} className="flex-1" style={{ background: cc }} />)}
                 </span>
-                <span className={`mt-1 block text-[11.5px] leading-tight font-medium [overflow-wrap:anywhere] ${on ? "text-ameixa" : "text-cinza"}`}>{t.nome}</span>
+                <span className={`mt-1 block text-[12px] leading-tight font-medium [overflow-wrap:anywhere] ${on ? "text-ameixa" : "text-cinza"}`}>{t.nome}</span>
               </button>
             );
           })}

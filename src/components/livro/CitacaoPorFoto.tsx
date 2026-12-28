@@ -56,10 +56,10 @@ export function CitacaoPorFoto({ aoEscolher }: { aoEscolher: (texto: string) => 
         {estado === "lendo" ? "lendo a página…" : "fotografar a página"}
         <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => { void ler(e.target.files?.[0]); e.target.value = ""; }} />
       </label>
-      {estado === "erro" ? <p role="alert" className="mt-2 text-[12.5px] text-erro">não consegui ler. tente com mais luz, a página bem reta e de perto.</p> : null}
+      {estado === "erro" ? <p role="alert" className="mt-2 text-[13px] text-erro">não consegui ler. tente com mais luz, a página bem reta e de perto.</p> : null}
       {estado === "escolher" ? (
         <div className="mt-3 rounded-2xl border border-linha p-3">
-          <p className="text-[12.5px] text-cinza">toque nas linhas da frase que você quer guardar.</p>
+          <p className="text-[13px] text-cinza">toque nas linhas da frase que você quer guardar.</p>
           <ul className="mt-2 max-h-[260px] overflow-y-auto">
             {linhas.map((l, i) => (
               <li key={i}>

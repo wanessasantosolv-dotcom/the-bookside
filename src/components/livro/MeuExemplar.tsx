@@ -33,7 +33,7 @@ export function MeuExemplar({
     <section aria-label="meu exemplar" className="mt-4 rounded-[16px] border border-linha bg-papel p-4 text-ameixa">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-[18px] leading-tight">meu exemplar</h2>
+          <h2 className="font-display text-[17px] leading-tight">meu exemplar</h2>
           <p className="mt-1 text-[12px] text-tinta-suave">
             {emp ? `emprestado para ${emp.para} desde ${bonita(emp.em)}` : tenho ? (fora ? "está em meus livros, sem lista de leitura" : "está na sua casa") : fora ? "tem este livro? dá para guardar sem pôr em quero ler" : "você tem este livro?"}
           </p>
@@ -76,7 +76,7 @@ export function MeuExemplar({
                 placeholder="para quem?"
                 maxLength={60}
                 aria-label="para quem você emprestou"
-                className="h-11 min-w-0 flex-1 rounded-full border border-linha bg-creme px-4 text-[14px] outline-none focus:border-bordo"
+                className="h-11 min-w-0 flex-1 rounded-full border border-campo bg-creme px-4 text-[15px] outline-none focus:border-bordo"
               />
               <button type="submit" className={`${botao} bg-bordo text-creme`}>emprestar</button>
               <button type="button" onClick={() => setEmprestando(false)} className={`${botao} text-tinta-suave`}>cancelar</button>

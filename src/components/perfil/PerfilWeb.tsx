@@ -36,7 +36,7 @@ function Coluna({
   return (
     <section>
       <div className="mb-4 flex items-baseline justify-between border-b border-tinta pb-2">
-        <h2 className="font-revista text-[19px] leading-none italic">
+        <h2 className="font-revista text-[20px] leading-none italic">
           {titulo}
         </h2>
         {href ? (
@@ -318,7 +318,7 @@ export function PerfilWeb({
             </div>
 
             <section className="mt-10 border-t border-fio pt-8">
-              <h2 className="mb-4 border-b border-tinta pb-2 font-revista text-[19px] leading-none italic">
+              <h2 className="mb-4 border-b border-tinta pb-2 font-revista text-[20px] leading-none italic">
                 lendo agora
               </h2>
               {lendo.length ? (

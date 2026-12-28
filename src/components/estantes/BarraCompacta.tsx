@@ -64,7 +64,7 @@ export function BarraCompacta({
       <div className="flex items-center gap-2">
         {!filtrosVisiveis && <label className="relative min-w-0 flex-1 sm:flex-none">
           <span className="sr-only">mostrar</span>
-          <select value={filtro} onChange={(e) => onFiltro(e.target.value)} className="h-11 w-full appearance-none rounded-[8px] border border-linha bg-transparent pr-8 pl-3 text-[14px] font-semibold text-ameixa outline-none focus:border-bordo sm:h-10 sm:w-auto">
+          <select value={filtro} onChange={(e) => onFiltro(e.target.value)} className="h-11 w-full appearance-none rounded-[8px] border border-campo bg-transparent pr-8 pl-3 text-[15px] font-semibold text-ameixa outline-none focus:border-bordo sm:h-10 sm:w-auto">
             {filtros.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.nome}
@@ -81,7 +81,7 @@ export function BarraCompacta({
               <Ic d={BUSCA} t={15} />
             </span>
             <span className="sr-only">{placeholder}</span>
-            <input type="search" value={busca} onChange={(e) => onBusca(e.target.value)} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-cinza" />
+            <input type="search" value={busca} onChange={(e) => onBusca(e.target.value)} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-cinza" />
           </label>
         ) : null}
         <span className="ml-auto flex items-center gap-2">
@@ -100,7 +100,7 @@ export function BarraCompacta({
                 <div aria-hidden className="fixed inset-0 z-20" onClick={() => setMenu(false)} />
                 <div role="menu" aria-label="visualização" className="absolute top-12 right-0 z-30 w-48 overflow-hidden rounded-[8px] border border-linha bg-papel py-1 shadow-[0_14px_30px_-16px_rgba(0,0,0,.45)]">
                   {modos.map((m) => (
-                    <button key={m.id} type="button" role="menuitemradio" aria-checked={modo === m.id} onClick={() => (onModo(m.id), setMenu(false))} className={`flex min-h-11 w-full items-center gap-3 px-4 text-left text-[14px] hover:bg-rosa-fundo ${modo === m.id ? "font-semibold text-bordo" : "text-ameixa"}`}>
+                    <button key={m.id} type="button" role="menuitemradio" aria-checked={modo === m.id} onClick={() => (onModo(m.id), setMenu(false))} className={`flex min-h-11 w-full items-center gap-3 px-4 text-left text-[15px] hover:bg-rosa-fundo ${modo === m.id ? "font-semibold text-bordo" : "text-ameixa"}`}>
                       <Ic d={m.icone} />
                       {m.nome}
                     </button>

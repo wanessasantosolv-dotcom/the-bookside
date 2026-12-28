@@ -70,7 +70,7 @@ export function LembreteEmprestado() {
         >
           voltou pra mim
         </button>
-        <button type="button" onClick={adiar} className="ml-auto min-h-10 px-2 text-[12.5px] text-cinza">depois</button>
+        <button type="button" onClick={adiar} className="ml-auto min-h-10 px-2 text-[13px] text-cinza">depois</button>
       </div>
     </aside>
   );

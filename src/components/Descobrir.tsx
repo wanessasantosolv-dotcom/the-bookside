@@ -152,7 +152,7 @@ export function Descobrir({
               <p className="eyebrow !text-[11px] !tracking-[.14em] text-bordo">
                 {livro.motivo}
               </p>
-              <p className="mt-2 font-display text-[23px] leading-[1.15] font-semibold italic text-ameixa lg:font-revista lg:text-[40px] lg:font-normal lg:text-tinta">
+              <p className="mt-2 font-display text-[23px] leading-[1.15] font-semibold italic text-ameixa lg:font-revista lg:text-[34px] lg:font-normal lg:text-tinta">
                 {tituloLimpo(livro.titulo)}
               </p>
               <p className="eyebrow mt-2 !text-[11px] text-cinza">
@@ -211,7 +211,7 @@ export function Descobrir({
         </div>
       ) : (
         <div className="flex flex-1 flex-col lg:max-w-[520px]">
-          <p className="mt-6 font-display text-[26px] leading-[1.15] font-semibold italic text-bordo">
+          <p className="mt-6 font-display text-[28px] leading-[1.15] font-semibold italic text-bordo">
             por hoje é isso ✦
           </p>
           <p className="mt-2 font-accent text-[17px] leading-[1.35] italic text-cinza">

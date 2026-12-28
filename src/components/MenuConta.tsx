@@ -67,7 +67,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
     router.push("/entrar");
   }
 
-  const item = "flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3 text-left text-[14px] text-ameixa hover:bg-papel";
+  const item = "flex min-h-11 w-full items-center gap-3 rounded-[12px] px-3 text-left text-[15px] text-ameixa hover:bg-papel";
   return (
     <div ref={caixa} className="relative">
       <button
@@ -78,7 +78,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
         aria-controls={id}
         aria-label="Menu da conta"
         data-tour="aba-perfil"
-        className={rotulo ? "flex min-h-11 w-full items-center gap-3 rounded-full px-2 text-[14px] text-ameixa hover:bg-papel" : "grid size-11 place-items-center rounded-full"}
+        className={rotulo ? "flex min-h-11 w-full items-center gap-3 rounded-full px-2 text-[15px] text-ameixa hover:bg-papel" : "grid size-11 place-items-center rounded-full"}
       >
         <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={tamanho} className={`border ${aberto ? "border-bordo" : "border-linha"}`} />
         {rotulo}
@@ -88,7 +88,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
           <Link href="/perfil" onClick={() => setAberto(false)} className="flex items-center gap-3 rounded-[12px] p-3 hover:bg-papel">
             <Avatar pessoa={{ id: "eu", usuario, nome, foto }} tamanho={40} />
             <span className="min-w-0">
-              <span className="block truncate text-[14px] font-semibold text-ameixa">{nome || "Seu perfil"}</span>
+              <span className="block truncate text-[15px] font-semibold text-ameixa">{nome || "Seu perfil"}</span>
               <span className="block truncate text-[12px] text-cinza">{usuario ? `@${usuario} · ` : ""}Ver perfil</span>
             </span>
           </Link>
@@ -102,7 +102,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
             encontrar pessoas
           </Link>
           <div className="px-3 py-2">
-            <p id={`${id}-aparencia`} className="flex items-center gap-3 text-[14px] text-ameixa">
+            <p id={`${id}-aparencia`} className="flex items-center gap-3 text-[15px] text-ameixa">
               <Ic d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
               Aparência
             </p>

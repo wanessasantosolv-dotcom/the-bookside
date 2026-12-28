@@ -155,14 +155,14 @@ export function PerguntaTermino({
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
-          <h2 id="pergunta-termino" className="text-[24px] leading-none font-medium text-ameixa">
+          <h2 id="pergunta-termino" className="text-[22px] leading-none font-medium text-ameixa">
             leitura concluída
           </h2>
 
           <div className="mt-4 flex items-center gap-4">
             <CapaLivro titulo={titulo} capa={capa} cor={corDoLivro(titulo)} className="w-[58px] flex-none [&>span:last-child]:hidden" />
             <div className="min-w-0">
-              <p className="line-clamp-2 font-revista text-[18px] leading-tight text-ameixa">{titulo}</p>
+              <p className="line-clamp-2 font-revista text-[17px] leading-tight text-ameixa">{titulo}</p>
               {autor ? <p className="truncate text-[13px] text-cinza">{autor}</p> : null}
             </div>
           </div>

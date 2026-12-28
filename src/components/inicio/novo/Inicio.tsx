@@ -74,7 +74,7 @@ export function InicioNovo() {
     <ConviteAvisos />
     <CabecalhoInicial ativa="inicio" />
     <div className="largura-app mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-8 pt-5 pb-10 font-sans">
-      <Saudacao className="lg:text-[30px]" />
+      <Saudacao className="lg:text-[28px]" />
       <div className="grid min-w-0 grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] items-start gap-8 xl:gap-8" data-layout="inicio-desktop">
         {/* Colunas independentes: a curiosidade recolhida não deixa um buraco abaixo da leitura. */}
         <div className="flex min-w-0 flex-col gap-8">

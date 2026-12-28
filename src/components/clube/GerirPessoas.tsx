@@ -41,7 +41,7 @@ export function GerirPessoas() {
             <li key={m.usuario_id} className="py-3">
               <button type="button" disabled={!mexivel} aria-expanded={mexivel ? aberto : undefined} onClick={() => setAberta(aberto ? null : m.usuario_id)} className="flex min-h-11 w-full items-center gap-3 text-left">
                 <Avatar pessoa={m.pessoa} tamanho={36} />
-                <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ameixa">{nome}</span>
+                <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ameixa">{nome}</span>
                 {m.papel !== "membro" ? <span className="rounded-pill bg-rosa-fundo px-3 py-1 text-[11px] font-semibold text-bordo">{cargos.find((c) => c.id === m.papel)?.nome}</span> : null}
                 {mexivel ? <span aria-hidden className="w-5 text-center text-bordo">⋯</span> : <span aria-hidden className="w-5" />}
               </button>

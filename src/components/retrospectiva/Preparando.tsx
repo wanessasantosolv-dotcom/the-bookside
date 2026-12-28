@@ -31,7 +31,7 @@ export function Preparando({ fechar, feitos = 0, total = 0, abrirAssimMesmo }: {
         {LIVROS.map(([cor, h, i]) => <span key={i} data-prep className="block w-[26px] origin-bottom rounded-t-[4px]" style={{ height: h, background: cor, animation: `prep-sobe 2.6s cubic-bezier(.2,.8,.2,1) ${i * 0.18}s infinite` }} />)}
       </div>
       <div aria-hidden className="h-[3px] w-[190px] rounded-full bg-[#f6d17f]/70" />
-      <p className="mt-8 font-revista text-[26px] italic">preparando o seu ano<span aria-hidden>{[0, 1, 2].map((i) => <span key={i} data-prep style={{ animation: `prep-ponto 1.4s ease-in-out ${i * 0.2}s infinite` }}>.</span>)}</span></p>
+      <p className="mt-8 font-revista text-[28px] italic">preparando o seu ano<span aria-hidden>{[0, 1, 2].map((i) => <span key={i} data-prep style={{ animation: `prep-ponto 1.4s ease-in-out ${i * 0.2}s infinite` }}>.</span>)}</span></p>
       <p className="mt-2 text-[13px] text-[#f6f0e5]/70">juntando as capas, os números e as estrelas</p>
       {total > 0 ? (
         <div className="mt-5 w-[220px] text-center">

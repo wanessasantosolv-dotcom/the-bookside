@@ -20,8 +20,8 @@ function Passos({ atual, total }: { atual: number; total: number }) {
   return <div role="progressbar" aria-label="progresso do passeio" aria-valuemin={1} aria-valuemax={total} aria-valuenow={atual} className="h-1 rounded-full bg-linha"><div className="h-1 rounded-full bg-bordo transition-[width]" style={{ width: `${atual / total * 100}%` }} /></div>;
 }
 
-const titulo = "font-revista text-[28px] leading-[1.12] text-ameixa lg:text-[40px]";
-const descricao = "mt-2 text-[14px] leading-relaxed text-cinza lg:text-[16px]";
+const titulo = "font-revista text-[28px] leading-[1.12] text-ameixa lg:text-[34px]";
+const descricao = "mt-2 text-[15px] leading-relaxed text-cinza lg:text-[16px]";
 const demoCard = "rounded-[16px] border border-[#E6D8CB] bg-[#FFFCF8] p-3 text-[#711427] shadow-sm";
 const exemplo = "text-[11px] font-semibold text-[#76565A]";
 const capas = [
@@ -78,17 +78,17 @@ function EscolhaDemo({ jeito }: { jeito: string }) {
     <div className="flex justify-between text-[#71344B]"><p className="text-[12px] font-bold">próxima leitura</p><span className="text-[11px]">exemplo</span></div>
     {jeito === "sorteio" ? <div className={`${demoCard} flex flex-col items-center gap-2`}><div className="relative grid size-[168px] place-items-center rounded-full border-[5px] border-[#E6D8CB]" style={{ background: "conic-gradient(#F5A5C6 0deg 180deg,#D5DF96 180deg 360deg)" }}><span className="absolute -top-1 z-10 text-[22px] text-[#711427]">▼</span><div className="flex w-full justify-around"><CapaExemplo indice={0} largura={35} /><CapaExemplo indice={1} largura={35} /></div><span className="absolute grid size-9 place-items-center rounded-full border-2 border-[#FFFCF8] bg-[#711427] font-revista italic text-[#FFFCF8]">b</span></div><p className="text-[13px] font-semibold">a roleta escolhe o livro</p></div> : <div className={demoCard}>
       <p className="mb-3 text-[13px] font-semibold">{jeito === "votacao" ? "votação aberta" : jeito === "rodizio" ? "a vez de escolher" : "sugestões para o clube"}</p>
-      {[0,1].map((k) => <div key={k} className="mb-3 flex items-center gap-3 last:mb-0"><CapaExemplo indice={k} /><div className="min-w-0 flex-1"><p className="text-[14px] font-bold">{capas[k].titulo}</p>{jeito === "votacao" ? <><p className={exemplo}>{k ? "1 voto" : "3 votos"}</p><div className="mt-1 h-1.5 rounded-full bg-[#E6D8CB]"><div className="h-full origin-left rounded-full bg-[#711427] motion-safe:animate-[cresce_1s_ease-out_both]" style={{ width: k ? "25%" : "75%" }} /></div></> : <p className={exemplo}>sugestão {k + 1}</p>}</div></div>)}
+      {[0,1].map((k) => <div key={k} className="mb-3 flex items-center gap-3 last:mb-0"><CapaExemplo indice={k} /><div className="min-w-0 flex-1"><p className="text-[15px] font-bold">{capas[k].titulo}</p>{jeito === "votacao" ? <><p className={exemplo}>{k ? "1 voto" : "3 votos"}</p><div className="mt-1 h-1.5 rounded-full bg-[#E6D8CB]"><div className="h-full origin-left rounded-full bg-[#711427] motion-safe:animate-[cresce_1s_ease-out_both]" style={{ width: k ? "25%" : "75%" }} /></div></> : <p className={exemplo}>sugestão {k + 1}</p>}</div></div>)}
     </div>}
-    <div className={demoCard}><p className="font-revista text-[18px]">livro escolhido</p><div className="mt-2 flex items-center gap-3"><CapaExemplo indice={0} largura={36} /><div><p className="text-[13px] font-bold">Piranesi</p><p className={exemplo}>início e término da leitura</p></div></div></div>
+    <div className={demoCard}><p className="font-revista text-[17px]">livro escolhido</p><div className="mt-2 flex items-center gap-3"><CapaExemplo indice={0} largura={36} /><div><p className="text-[13px] font-bold">Piranesi</p><p className={exemplo}>início e término da leitura</p></div></div></div>
   </div>;
 }
 
 function EstanteDemo({ temEncontro }: { temEncontro: boolean }) {
   return <div className="flex min-w-0 flex-col gap-3">
     <div className="flex justify-between text-[#35466C]"><p className="text-[12px] font-bold">a história do clube</p><span className="text-[11px]">exemplo</span></div>
-    <div className={demoCard}><p className="font-revista text-[19px]">nossa estante</p><div className="mt-3 flex items-end justify-around gap-2 border-b-[6px] border-[#711427]/80 pb-1">{[0,1,2].map(i=><CapaExemplo key={i} indice={i} largura={48} />)}</div><p className="mt-2 text-center text-[12px] text-[#76565A]"><span className="text-[#9A6B13]">★</span> avaliações e resenhas</p></div>
-    <div className="grid grid-cols-2 gap-2"><div className={demoCard}><p className="text-[26px] text-[#9A6B13]">✦</p><p className="text-[13px] font-bold">conquistas</p><p className={exemplo}>selos do clube</p></div><div className={demoCard}><p className="font-revista text-[26px]">1º</p><p className="text-[13px] font-bold">ranking</p><p className={exemplo}>corrida de cometas</p></div></div>
+    <div className={demoCard}><p className="font-revista text-[20px]">nossa estante</p><div className="mt-3 flex items-end justify-around gap-2 border-b-[6px] border-[#711427]/80 pb-1">{[0,1,2].map(i=><CapaExemplo key={i} indice={i} largura={48} />)}</div><p className="mt-2 text-center text-[12px] text-[#76565A]"><span className="text-[#9A6B13]">★</span> avaliações e resenhas</p></div>
+    <div className="grid grid-cols-2 gap-2"><div className={demoCard}><p className="text-[28px] text-[#9A6B13]">✦</p><p className="text-[13px] font-bold">conquistas</p><p className={exemplo}>selos do clube</p></div><div className={demoCard}><p className="font-revista text-[28px]">1º</p><p className="text-[13px] font-bold">ranking</p><p className={exemplo}>corrida de cometas</p></div></div>
     {temEncontro ? <div className={demoCard}><p className="text-[13px] font-bold">encontros do clube</p><p className={exemplo}>combinem a conversa sobre o livro</p></div> : null}
   </div>;
 }
@@ -216,11 +216,11 @@ export default function BemVindaPage() {
         <section className="mt-6">
           <div className="mb-5"><Ilustracao src="/retro/pilha.webp" cor="#F3E5DC" /></div>
           <h1 className={titulo}>vocês já leram <em className="font-normal">juntos antes?</em></h1>
-          <p className="mt-2 text-[14px] leading-relaxed text-cinza">Adicione os livros que o clube já leu e a estante começa com a história de vocês. Depois, cada pessoa dá a sua nota.</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-cinza">Adicione os livros que o clube já leu e a estante começa com a história de vocês. Depois, cada pessoa dá a sua nota.</p>
           {jaLemos.length ? (
             <ul className="mt-4 divide-y divide-linha rounded-2xl bg-creme-quente px-4">
               {jaLemos.map((t, i) => (
-                <li key={i} className="py-3 text-[14px] text-tinta">
+                <li key={i} className="py-3 text-[15px] text-tinta">
                   <span aria-hidden className="mr-2 text-bordo">✓</span>
                   {t}
                 </li>
@@ -245,14 +245,14 @@ export default function BemVindaPage() {
         >
           <h1 className={titulo}>em que página <em className="font-normal">você está?</em></h1>
           {lendo ? <div className="mt-4 flex items-center gap-3 rounded-2xl border border-linha bg-creme-quente p-3"><CapaAuto livro={lendo.livro} className="h-[72px] w-12 flex-none rounded-[4px] shadow-sm" /><div className="min-w-0"><p className="font-revista text-[20px] leading-tight text-ameixa [overflow-wrap:anywhere]">{tituloLimpo(lendo.livro.titulo)}</p><p className="mt-1 text-[13px] text-cinza">{lendo.livro.autor}</p></div></div> : null}
-          <p className="mt-1 text-[14px] text-cinza">
+          <p className="mt-1 text-[15px] text-cinza">
             Assim o clube sabe por onde você anda, e a conversa esconde o que vem depois da sua página.
             {fase === "encontro" && encontro
               ? ` O encontro é ${new Date(encontro.quando).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}.`
               : ""}
           </p>
           <label className="mt-6 flex items-center gap-3 rounded-2xl border border-linha bg-creme-quente px-4">
-            <span className="text-[14px] text-cinza">Página</span>
+            <span className="text-[15px] text-cinza">Página</span>
             <input
               inputMode="numeric"
               value={pagina}
@@ -261,7 +261,7 @@ export default function BemVindaPage() {
               aria-label="Em que página você está"
               className="min-h-14 w-full bg-transparent text-[20px] font-semibold text-tinta outline-none!"
             />
-            {lendo?.livro.paginas ? <span className="flex-none text-[14px] text-cinza">de {lendo.livro.paginas}</span> : null}
+            {lendo?.livro.paginas ? <span className="flex-none text-[15px] text-cinza">de {lendo.livro.paginas}</span> : null}
           </label>
           {lendo?.livro.paginas && Number(pagina) > lendo.livro.paginas ? <p className="mt-2 text-[13px] text-tinta" role="alert">O livro tem {lendo.livro.paginas} páginas.</p> : null}
           {erroPagina ? <p role="alert" className="mt-3 text-[13px] text-tinta">{erroPagina}</p> : null}
@@ -276,9 +276,9 @@ export default function BemVindaPage() {
       ) : fase === "escolher" ? (
         <section className="mt-6">
           <h1 className={titulo}>{criei ? (jaLemos.length ? "qual vai ser o próximo livro?" : "qual vai ser o primeiro livro?") : "quer sugerir um livro?"}</h1>
-          <p className="mt-1 text-[14px] text-cinza">{criei ? "Sugira um para começar a lista. Quem entrar no clube pode sugerir também." : "O clube está escolhendo a próxima leitura. Sua sugestão entra na lista."}</p>
+          <p className="mt-1 text-[15px] text-cinza">{criei ? "Sugira um para começar a lista. Quem entrar no clube pode sugerir também." : "O clube está escolhendo a próxima leitura. Sua sugestão entra na lista."}</p>
           {sugeriu ? (
-            <p className="mt-5 rounded-2xl bg-creme-quente px-4 py-3 text-[14px] text-tinta">
+            <p className="mt-5 rounded-2xl bg-creme-quente px-4 py-3 text-[15px] text-tinta">
               <b className="font-semibold">{sugeriu}</b> entrou nas sugestões.
             </p>
           ) : (
@@ -304,8 +304,8 @@ export default function BemVindaPage() {
         </section>
       ) : (
         <section className="mt-6">
-          <h1 className="font-revista text-[30px] leading-tight text-ameixa">o clube está fechando {lendo?.livro.titulo ?? "a leitura"}</h1>
-          <p className="mt-1 text-[14px] text-cinza">
+          <h1 className="font-revista text-[28px] leading-tight text-ameixa">o clube está fechando {lendo?.livro.titulo ?? "a leitura"}</h1>
+          <p className="mt-1 text-[15px] text-cinza">
             O encontro já aconteceu e cada pessoa está dando a sua nota. Se você leu, pode deixar a sua também. Depois, o clube escolhe a próxima leitura.
           </p>
           <button type="button" onClick={() => router.replace(lendo ? `${base}/livro/${lendo.id}#ficha` : base)} className={`${botao} mt-8`}>

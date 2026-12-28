@@ -16,7 +16,7 @@ export function SugerirLivro({ cheio = false }: { cheio?: boolean }) {
   if (!souMembro) return null;
   if (!buscando)
     return (
-      <button type="button" onClick={() => setBuscando(true)} className={`min-h-11 w-full rounded-pill border text-[14px] font-semibold ${cheio ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}>
+      <button type="button" onClick={() => setBuscando(true)} className={`min-h-11 w-full rounded-pill border text-[15px] font-semibold ${cheio ? "border-bordo bg-bordo text-creme" : "border-bordo/40 text-bordo"}`}>
         + sugerir livro
       </button>
     );
@@ -124,7 +124,7 @@ export function ProximaLeituraDoRodizio() {
           <p className="font-revista mt-2 text-[22px] leading-tight">próxima leitura</p>
           <p className="mt-2 leading-none font-medium tracking-tight text-bordo">
             <span className="text-[44px]">{sugeridos.length}</span>
-            <span className="ml-2 text-[18px] opacity-70">{sugeridos.length === 1 ? "sugestão" : "sugestões"}</span>
+            <span className="ml-2 text-[17px] opacity-70">{sugeridos.length === 1 ? "sugestão" : "sugestões"}</span>
           </p>
           <p className="mt-1 text-[12px] opacity-80">na fila do clube</p>
         </div>
@@ -258,7 +258,7 @@ export function SugestoesPorPessoa() {
                     </span>
                   ) : null}
                   {minhas ? (
-                    <button type="button" aria-label={`Opções de ${tituloLimpo(l.livro.titulo)}`} aria-expanded={opcoes?.id === l.id} onClick={() => setOpcoes(opcoes?.id === l.id ? null : { id: l.id, modo: "menu" })} className="grid size-8 flex-none place-items-center text-[18px] leading-none text-bordo">⋯</button>
+                    <button type="button" aria-label={`Opções de ${tituloLimpo(l.livro.titulo)}`} aria-expanded={opcoes?.id === l.id} onClick={() => setOpcoes(opcoes?.id === l.id ? null : { id: l.id, modo: "menu" })} className="grid size-8 flex-none place-items-center text-[17px] leading-none text-bordo">⋯</button>
                   ) : null}
                   </div>
                   {minhas && opcoes?.id === l.id ? (

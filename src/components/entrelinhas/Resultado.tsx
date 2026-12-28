@@ -100,32 +100,32 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
   return (
     <main className="min-h-dvh overflow-x-clip bg-creme font-sans text-ameixa">
       <header className="mx-auto flex min-h-14 w-full max-w-[860px] items-center justify-between px-5 pt-[env(safe-area-inset-top)] sm:px-8">
-        <Link href="/descobrir" className="flex min-h-11 items-center text-[14px] font-semibold text-bordo">‹ sair</Link>
+        <Link href="/descobrir" className="flex min-h-11 items-center text-[15px] font-semibold text-bordo">‹ sair</Link>
         <span className="font-revista text-[20px] text-bordo italic">nas entrelinhas</span>
         <span aria-hidden className="w-10" />
       </header>
       <div className="mx-auto w-full max-w-[860px] px-5 pb-[max(28px,env(safe-area-inset-bottom))] sm:px-8">
         <section className={`relative mx-auto grid items-center gap-4 rounded-[24px] ${!aberta || revelar ? "max-w-[560px] justify-items-center" : "sm:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] sm:gap-8 sm:bg-[var(--fundo-carta)] sm:p-8"}`}
           style={{ "--fundo-carta": `color-mix(in srgb, ${DESENHOS[carta].g} ${Math.round(tomDoFundo(carta) * 40)}%, var(--color-creme))` } as CSSProperties}>
-          {!aberta ? <h1 aria-live="polite" className="grid min-h-[62px] place-items-center text-center text-[26px] leading-tight font-medium">{fase === "embaralhando" ? "embaralhando…" : "a sua carta está no topo"}</h1> : null}
+          {!aberta ? <h1 aria-live="polite" className="grid min-h-[62px] place-items-center text-center text-[28px] leading-tight font-medium">{fase === "embaralhando" ? "embaralhando…" : "a sua carta está no topo"}</h1> : null}
           <div className={`flex w-full min-w-0 flex-col items-center rounded-[16px] py-3 ${aberta && !revelar ? "bg-[var(--fundo-carta)] sm:bg-transparent" : ""}`}>
             <Baralho carta={carta} forma={forma} revelar={revelar} aoMudar={(f) => {
               setFase(f);
               if (f === "aberta") espera.current = setTimeout(() => aoAbrir?.(), movimentoReduzido() ? 0 : 1500);
             }} />
-            {!aberta && fase === "pronta" ? <p className="mt-2 text-center text-[14px] text-cinza">gire a carta para o lado ou toque</p> : null}
+            {!aberta && fase === "pronta" ? <p className="mt-2 text-center text-[15px] text-cinza">gire a carta para o lado ou toque</p> : null}
           </div>
           {aberta ? (
             <div className={`min-w-0 w-full px-1 pb-2 text-left sm:px-0 ${revelar ? css.sobe : ""}`} style={revelar ? { animationDelay: movimentoReduzido() ? "0s" : "1s" } : undefined}>
               <p className="mb-1 text-center text-[13px] text-cinza sm:text-left">{consulta ? "carta literária" : "sua carta literária"}</p>
-              <h1 className="font-revista font-semibold text-ameixa text-center text-[32px] leading-[1.08] tracking-[-.02em] text-balance sm:text-left sm:text-[38px]">{nome}</h1>
+              <h1 className="font-revista font-semibold text-ameixa text-center text-[34px] leading-[1.08] tracking-[-.02em] text-balance sm:text-left sm:text-[38px]">{nome}</h1>
               <p className="mt-2 font-revista text-[20px] leading-[1.35] text-bordo italic text-center text-balance sm:text-left">{c.assinatura}</p>
               <p id="leitura-da-carta" className={`mt-4 text-[15px] leading-[1.75] text-ameixa ${inteira ? "" : "line-clamp-3"}`}>
                 {partesDoGrifo(carta).map((x, i) => x.grifo ? (
                   <mark key={i} className={css.grifo} style={{ "--m": MARCA[Math.floor(i / 2) % 4], "--m-escuro": MARCA_ESCURA[Math.floor(i / 2) % 4], "--d": `${(revelar ? 1.4 : 0.35) + Math.floor(i / 2) * 0.28}s` } as CSSProperties}>{x.texto}</mark>
                 ) : x.texto)}
               </p>
-              <button type="button" aria-expanded={inteira} aria-controls="leitura-da-carta" onClick={() => setInteira((v) => !v)} className="mt-1 min-h-10 text-[14px] font-semibold text-bordo">{inteira ? "mostrar menos" : "continuar lendo"}</button>
+              <button type="button" aria-expanded={inteira} aria-controls="leitura-da-carta" onClick={() => setInteira((v) => !v)} className="mt-1 min-h-10 text-[15px] font-semibold text-bordo">{inteira ? "mostrar menos" : "continuar lendo"}</button>
             </div>
           ) : null}
         </section>
@@ -138,7 +138,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
           ) : (
             <>
               {confirmar ? <div className="mt-5 rounded-[16px] border border-linha p-4">
-                <p className="text-[14px]">Seu perfil mostra <b>{ehCarta(noPerfil?.carta) ? nomeDaCarta(noPerfil.carta, forma) : "outra carta"}</b>. Trocar por {nome}?</p>
+                <p className="text-[15px]">Seu perfil mostra <b>{ehCarta(noPerfil?.carta) ? nomeDaCarta(noPerfil.carta, forma) : "outra carta"}</b>. Trocar por {nome}?</p>
                 <div className="mt-3 grid grid-cols-2 gap-3"><Botao onClick={guardar}>trocar</Botao><Botao variante="contorno" onClick={() => setConfirmar(false)}>manter</Botao></div>
               </div> : <div className="mx-auto mt-4 grid max-w-[440px] grid-cols-2 gap-3">
                 {jaGuardada ? <BotaoLink href="/perfil" variante="contorno">✓ no perfil</BotaoLink> : <Botao disabled={revelar} onClick={guardar} className="!px-3"><Icone d="M6 3h12v18l-6-4-6 4z" /><span className="ml-2">guardar</span></Botao>}
@@ -148,7 +148,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
               <div className="mt-10"><Recomendacoes key={carta} carta={carta} extra={
                 <div className="flex h-full flex-col rounded-[16px] p-4" style={{ background: `color-mix(in srgb, ${DESENHOS[carta].g} 30%, var(--color-creme))` }}>
                   <p className="text-[12px] font-semibold text-bordo">desafio da carta</p>
-                  <p className="mt-1 font-revista text-[19px] leading-tight font-semibold">{d.titulo}</p>
+                  <p className="mt-1 font-revista text-[20px] leading-tight font-semibold">{d.titulo}</p>
                   <p className="mt-2 text-[13px] leading-snug text-ameixa/80">{d.texto}</p>
                   <div className="mt-auto pt-3">
                     {meusDaCarta?.[`carta-${carta}`] ? <Link href={`/desafios/${meusDaCarta[`carta-${carta}`]}`} className="text-[13px] font-semibold text-bordo">ver desafio ›</Link> : eu ? (
@@ -162,14 +162,14 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
 
               <section aria-labelledby="t-baralho" className="mt-10">
                 <Titulo id="t-baralho">no seu baralho</Titulo>
-                {afinidade && afinidade !== carta ? <p className="mt-1 text-[14px] text-cinza">Em você, também vive um pouco de <b className="font-semibold text-ameixa">{nomeDaCarta(afinidade, forma)}</b>.</p> : null}
+                {afinidade && afinidade !== carta ? <p className="mt-1 text-[15px] text-cinza">Em você, também vive um pouco de <b className="font-semibold text-ameixa">{nomeDaCarta(afinidade, forma)}</b>.</p> : null}
                 <ul className="mt-4 grid grid-cols-2 gap-3">
                   {([["sua dupla", dupla], ["seu oposto", OPOSTA[carta]]] as const).map(([rotulo, k]) => (
                     <li key={rotulo}>
                       <Link href={`/nas-entrelinhas?carta=${k}${forma ? `&forma=${forma}` : ""}`} className="relative z-10 flex touch-manipulation flex-col items-center gap-2 rounded-[16px] border border-linha p-3 text-center">
                         <ArteCarta carta={k} forma={forma} largura={96} decorativa />
                         <span className="text-[12px] text-cinza">{rotulo}</span>
-                        <span className="-mt-2 text-[14px] leading-tight font-semibold">{nomeDaCarta(k, forma)}</span>
+                        <span className="-mt-2 text-[15px] leading-tight font-semibold">{nomeDaCarta(k, forma)}</span>
                       </Link>
                     </li>
                   ))}
@@ -177,7 +177,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
               </section>
             </>
           )}
-          <footer className="mx-auto mt-10 flex w-full max-w-[440px] flex-col items-center gap-2 border-t border-linha pt-5 text-[14px]">
+          <footer className="mx-auto mt-10 flex w-full max-w-[440px] flex-col items-center gap-2 border-t border-linha pt-5 text-[15px]">
             <BotaoLink href="/inicio">voltar ao início</BotaoLink>
             {consulta ? null : <button type="button" disabled={revelar} onClick={refazer} className="min-h-11 text-cinza underline underline-offset-4 disabled:opacity-50">refazer o teste</button>}
           </footer>

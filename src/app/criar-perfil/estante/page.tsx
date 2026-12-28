@@ -83,7 +83,7 @@ export default function EstantePage() {
             </span>
           </span>
         </span>
-        <span className="font-revista block text-[25px] leading-[1.1]">sua estante <i>já pronta</i></span>
+        <span className="font-revista block text-[28px] leading-[1.1]">sua estante <i>já pronta</i></span>
         <span className="mt-2 block text-[13px] leading-snug text-[#5A2A1A]">importe do Goodreads, do StoryGraph ou de uma planilha e comece com tudo no lugar: livros, notas e datas.</span>
         <span className="mt-4 inline-flex h-10 items-center rounded-full bg-bordo px-5 text-[13px] font-bold text-creme">importar meus livros</span>
       </Link>

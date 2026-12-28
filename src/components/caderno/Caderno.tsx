@@ -603,7 +603,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
                 <button type="button" aria-label={verCapa ? "Abrir o caderno" : "Próxima folha"} disabled={!verCapa && pag + passo > limite} onClick={() => verCapa ? abrirCaderno() : ir(pag + passo)}><IconeCaderno nome="direita"/></button>
               </div>
               {visita ? <div className="flex items-center justify-center gap-3 py-2">
-                <label className="text-sm font-semibold text-bordo">ano <select className="ml-2 rounded-full border border-linha bg-creme px-3 py-1" value={ano} onChange={ev => { setAno(ev.target.value); setPag(0); setVerCapa(true); }}>{anos.map(a => <option key={a} value={a}>{a}</option>)}</select></label>
+                <label className="text-sm font-semibold text-bordo">ano <select className="ml-2 rounded-full border border-campo bg-creme px-3 py-1" value={ano} onChange={ev => { setAno(ev.target.value); setPag(0); setVerCapa(true); }}>{anos.map(a => <option key={a} value={a}>{a}</option>)}</select></label>
               </div> : <div className={css.acoesCaderno}>
                 <button type="button" onClick={() => setPainel({tipo:"indice"})}><IconeCaderno nome="paginas"/><span>Páginas</span></button>
                 <button type="button" className={css.acaoPrincipal} onClick={() => verCapa ? abrirCaderno() : setColando(true)}><IconeCaderno nome={verCapa?"livro":"decorar"}/><span>{verCapa?"Abrir":"Decorar"}</span></button>
@@ -759,7 +759,7 @@ function DoLivro({ l, prefs, salvar, fechar, verPagina }: { verPagina?: () => vo
           <button type="submit" disabled={!texto.trim()} className={BOTAO}>Escrever</button>
         </div>
       </form>
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 border-t border-linha pt-3 text-[14px] font-semibold text-bordo">
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 border-t border-linha pt-3 text-[15px] font-semibold text-bordo">
         <label className="flex min-h-11 cursor-pointer items-center focus-within:underline">
           {foto === "subindo" ? "Colando a foto" : prefs.fotos?.[l.id] ? "Trocar a foto" : "Colar uma foto sua"}
           <input type="file" accept="image/*" disabled={foto === "subindo"} className="sr-only" onChange={(ev) => void trocar(ev.target.files?.[0])} />
@@ -771,7 +771,7 @@ function DoLivro({ l, prefs, salvar, fechar, verPagina }: { verPagina?: () => vo
       {minhas.length ? (
         <ul className="mt-3 divide-y divide-linha border-t border-linha">
           {minhas.map((n) => (
-            <li key={n.id} className="flex items-start gap-3 py-3 text-[14px] text-ameixa">
+            <li key={n.id} className="flex items-start gap-3 py-3 text-[15px] text-ameixa">
               <span className="min-w-0 flex-1 pt-3 break-words">{n.texto}{n.pagina ? <span className="text-cinza"> · p. {n.pagina}</span> : null}</span>
               <button type="button" onClick={() => gravar(minhas.filter((x) => x.id !== n.id))} className="min-h-11 text-[13px] text-cinza hover:text-bordo">apagar</button>
             </li>
@@ -909,8 +909,8 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
   return (
     <div role="dialog" aria-modal="true" aria-label="Editar capa" className="fixed inset-0 z-[80] flex flex-col bg-creme">
       <div className="flex flex-none items-center justify-between px-5 pt-[max(12px,env(safe-area-inset-top))] pb-2">
-        <h2 className="text-[18px] font-medium tracking-[-.02em] text-ameixa">Editar capa</h2>
-        <button type="button" onClick={guardar} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">Pronto</button>
+        <h2 className="text-[17px] font-medium tracking-[-.02em] text-ameixa">Editar capa</h2>
+        <button type="button" onClick={guardar} className="min-h-11 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">Pronto</button>
       </div>
       <div className="flex h-[40dvh] flex-none items-center justify-center bg-[#e5e1d8]">
         <div ref={caixa} role="img" aria-label="Prévia da capa" onPointerDown={descer} onPointerMove={mexer} onPointerUp={soltar} onPointerCancel={soltar} className="relative aspect-[.68] h-[82%] overflow-hidden rounded-[6px_14px_14px_6px] shadow-[0_14px_24px_#0004,inset_6px_0_0_#0003] touch-none" style={{ ...panoCapa(prefs), containerType: "inline-size" }}>
@@ -920,7 +920,7 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
         </div>
       </div>
       <div role="tablist" className="flex flex-none gap-2 overflow-x-auto border-b border-linha px-5 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {([["cor", "Capa"], ["foto", "Foto"], ["adesivos", "Adesivos"], ["etiqueta", "Etiqueta"]] as const).map(([id, t]) => <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`h-9 flex-none rounded-full px-4 text-[14px] font-semibold ${aba === id ? "bg-bordo text-creme" : "bg-black/5 text-bordo"}`}>{t}</button>)}
+        {([["cor", "Capa"], ["foto", "Foto"], ["adesivos", "Adesivos"], ["etiqueta", "Etiqueta"]] as const).map(([id, t]) => <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`h-9 flex-none rounded-full px-4 text-[15px] font-semibold ${aba === id ? "bg-bordo text-creme" : "bg-black/5 text-bordo"}`}>{t}</button>)}
       </div>
       <div key={aba} className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">
         <input ref={arquivo} type="file" accept="image/*" hidden onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ""; void receber(f); }} />
@@ -929,7 +929,7 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
         ) : null}
         {!elemento && aba === "foto" ? (<>
       <button type="button" disabled={enviando} onClick={() => pedir("capa")} className={`${BOTAO} w-full`}>{enviando ? "Colando a foto…" : prefs.capaImagem ? "Trocar a foto da capa" : "Usar uma foto minha como fundo da capa"}</button>
-      {prefs.capaImagem ? <button type="button" onClick={() => salvar({ capaImagem: undefined })} className="mt-2 min-h-11 w-full rounded-full border-[1.5px] border-bordo text-[14px] font-semibold text-bordo">Tirar a foto e voltar à cor e estampa</button> : null}
+      {prefs.capaImagem ? <button type="button" onClick={() => salvar({ capaImagem: undefined })} className="mt-2 min-h-11 w-full rounded-full border-[1.5px] border-bordo text-[15px] font-semibold text-bordo">Tirar a foto e voltar à cor e estampa</button> : null}
       <p className="mt-5 mb-2 text-[13px] font-semibold text-ameixa">Ou cole uma foto com moldura em cima da capa</p>
       <div className="grid grid-cols-4 gap-3">{MOLDURAS.map((m) => <button key={m.id} type="button" aria-label={`Colar moldura ${m.nome}`} onClick={() => colarNaCapa({ tipo: "foto", cor: "#fffaf0", moldura: m.id })} className="flex flex-col items-center gap-2 text-[11px] text-bordo"><span className="block w-[52px]" style={{ containerType: "inline-size" }}><ItemColado c={{ id: "previa", tipo: "foto", cor: "#fffaf0", x: 0, y: 0, r: 0, moldura: m.id }} /></span>{m.nome}</button>)}</div>
         </>) : null}
@@ -948,15 +948,15 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
         <span className="mb-2 block text-[13px] font-semibold text-ameixa">Frase embaixo do nome</span>
         <input value={sub} maxLength={36} disabled={!!prefs.semSubtitulo} onChange={(ev) => setSub(ev.target.value)} onBlur={() => salvar({ subtitulo: sub.trim() || undefined })} placeholder="deixe vazio para mostrar o ano" className={`${CAMPO} h-11 disabled:opacity-40`} />
       </label>
-      <label className="mt-2 flex min-h-11 items-center gap-2 text-[14px] text-ameixa"><input type="checkbox" checked={!!prefs.semSubtitulo} onChange={(ev) => salvar({ semSubtitulo: ev.target.checked || undefined })} className="size-4" />Só o nome, sem a linha de baixo</label>
+      <label className="mt-2 flex min-h-11 items-center gap-2 text-[15px] text-ameixa"><input type="checkbox" checked={!!prefs.semSubtitulo} onChange={(ev) => salvar({ semSubtitulo: ev.target.checked || undefined })} className="size-4" />Só o nome, sem a linha de baixo</label>
         </>) : null}
         {aba === "etiqueta" ? (<>
       <div className="flex flex-wrap gap-3" role="group" aria-label="Cor da etiqueta">{(Object.keys(ETIQUETA_COR) as (keyof typeof ETIQUETA_COR)[]).map(c => <button key={c} type="button" aria-label={`Etiqueta ${c}`} aria-pressed={(prefs.etiqueta?.cor ?? "creme") === c} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, cor: c } })} className={`grid size-11 place-items-center rounded-lg border text-[15px] font-semibold ${(prefs.etiqueta?.cor ?? "creme") === c ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} style={{ background: ETIQUETA_COR[c][0], color: ETIQUETA_COR[c][1] }}>Aa</button>)}</div>
-      <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Letra da etiqueta">{(["serifa", "manuscrita", "moderna"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.letra ?? "serifa") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, letra: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[14px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme" style={{ fontFamily: ETIQUETA_LETRA[l] }}>{l}</button>)}</div>
-      <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Posição da etiqueta">{(["cima", "meio", "baixo"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.lugar ?? "meio") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, lugar: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[14px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme">{l}</button>)}</div>
+      <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Letra da etiqueta">{(["serifa", "manuscrita", "moderna"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.letra ?? "serifa") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, letra: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[15px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme" style={{ fontFamily: ETIQUETA_LETRA[l] }}>{l}</button>)}</div>
+      <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Posição da etiqueta">{(["cima", "meio", "baixo"] as const).map(l => <button key={l} type="button" aria-pressed={(prefs.etiqueta?.lugar ?? "meio") === l} onClick={() => salvar({ etiqueta: { ...prefs.etiqueta, lugar: l } })} className="min-h-11 rounded-full border border-bordo/30 text-[15px] text-bordo aria-pressed:bg-bordo aria-pressed:text-creme">{l}</button>)}</div>
         </>) : null}
         {aba === "cor" ? (<>
-      <button type="button" disabled={enviando} onClick={() => pedir("capa")} className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-bordo text-[14px] font-semibold text-bordo disabled:opacity-40">{enviando ? "Colando a foto…" : prefs.capaImagem ? "Trocar a foto de fundo" : "Usar uma foto minha como fundo"}</button>
+      <button type="button" disabled={enviando} onClick={() => pedir("capa")} className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-bordo text-[15px] font-semibold text-bordo disabled:opacity-40">{enviando ? "Colando a foto…" : prefs.capaImagem ? "Trocar a foto de fundo" : "Usar uma foto minha como fundo"}</button>
       {prefs.capaImagem ? <button type="button" onClick={() => salvar({ capaImagem: undefined })} className="mb-4 -mt-2 min-h-11 w-full text-[13px] font-semibold text-bordo underline">Tirar a foto de fundo</button> : null}
       <p className="mb-2 text-[13px] font-semibold text-ameixa">Cor da capa</p>
       <div className="grid grid-cols-5 gap-3">
@@ -1066,7 +1066,7 @@ function EscolherFavorito({ mes, ano, opcoes, atual, salvar, fechar }: { mes: nu
             <button type="button" onClick={() => salvar(l.id)} aria-pressed={atual === l.id} className={`flex w-full items-center gap-3 py-3 text-left ${atual === l.id ? "text-bordo" : "text-ameixa"}`}>
               <Mini l={l} w="w-8" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold">{tituloLimpo(l.titulo)}</span>
+                <span className="block truncate text-[15px] font-semibold">{tituloLimpo(l.titulo)}</span>
                 <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
               </span>
               {atual === l.id ? <span className="text-[12px] font-semibold">escolhido</span> : null}
@@ -1137,11 +1137,11 @@ function IndiceCaderno({ano,anos,mudarAno,folhas,leituras,livros,abrirLivro,pref
       <AzulejoCaderno titulo="Nova página" descricao="Modelos prontos" cor="#e8d5dc" icone="mais" aoClicar={()=>acao("modelos")}/>
       <AzulejoCaderno titulo="Organizar" descricao="Editar e ordenar" cor="#dbe1f0" icone="organizar" aoClicar={()=>acao("paginas")}/>
     </div>
-    <div className="mt-5 flex items-center justify-between gap-3"><h3 className="font-semibold text-ameixa">Sumário</h3><select aria-label="Ano do caderno" value={ano} onChange={e=>{mudarAno(e.target.value);setQ("");}} className="min-h-11 rounded-xl border border-linha bg-creme-quente px-3 text-sm text-bordo">{[...new Set([ano,...anos])].map(a=><option key={a} value={a}>{a}</option>)}</select></div>
+    <div className="mt-5 flex items-center justify-between gap-3"><h3 className="font-semibold text-ameixa">Sumário</h3><select aria-label="Ano do caderno" value={ano} onChange={e=>{mudarAno(e.target.value);setQ("");}} className="min-h-11 rounded-xl border border-campo bg-creme-quente px-3 text-sm text-bordo">{[...new Set([ano,...anos])].map(a=><option key={a} value={a}>{a}</option>)}</select></div>
     <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Buscar página, livro ou trecho" aria-label="Buscar no caderno" className={CAMPO+" mt-2 h-11"}/>
     <div className="mt-3 space-y-1">
       {lista.map(({f,i,nome})=><button type="button" key={f.id} aria-current={i===pag||duplo&&i===pag+1?"page":undefined} onClick={()=>abrir(i)} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-ameixa aria-[current=page]:bg-bordo/10">
-        <span className="grid h-10 w-8 flex-none place-items-center rounded-md bg-[#f1e6cf] text-[#75132c] shadow-sm"><IconeCaderno nome="papel"/></span><span className="min-w-0 flex-1 text-[14px] font-medium">{nome}</span><span className="text-xs text-cinza">{i+1}</span><IconeCaderno nome="direita"/>
+        <span className="grid h-10 w-8 flex-none place-items-center rounded-md bg-[#f1e6cf] text-[#75132c] shadow-sm"><IconeCaderno nome="papel"/></span><span className="min-w-0 flex-1 text-[15px] font-medium">{nome}</span><span className="text-xs text-cinza">{i+1}</span><IconeCaderno nome="direita"/>
       </button>)}
       {resultados.map(r=><button type="button" key={r.livro.id} onClick={()=>r.trecho&&abrirLivro&&!folhas.some(f=>f.tipo==="livro"&&f.livro.id===r.livro.id)?abrirLivro(r.livro.id):r.indice!==undefined&&abrir(r.indice)} className="flex w-full items-center gap-3 rounded-xl border-b border-linha px-2 py-3 text-left"><Mini l={r.livro} w="w-8"/><span className="min-w-0 flex-1 text-sm font-semibold text-ameixa">{tituloLimpo(r.livro.titulo)}<small className="block font-normal text-cinza">{r.livro.autor}</small>{r.trecho?<small className="mt-1 line-clamp-2 font-normal text-bordo">“{r.trecho}”</small>:null}</span><span className="text-xs text-cinza">{r.indice!==undefined?r.indice+1:""}</span></button>)}
       {termo&&!lista.length&&!resultados.length?<p className="py-4 text-sm text-cinza">Nada encontrado neste ano.</p>:null}
@@ -1181,7 +1181,7 @@ function EscolherAbertura({ ano, prefs, salvar, fechar, ver }: { ano: string; pr
   const mudar = (p: Partial<NonNullable<PreferenciasCaderno["abertura"]>>) => salvar({ abertura: { ...prefs.abertura, ...p } });
   const opcao = (ativa: boolean, onClick: () => void, nome: string, descricao?: string) => (
     <button key={nome} type="button" aria-pressed={ativa} onClick={onClick} className={`rounded-2xl border px-3 py-3 text-left ${ativa ? "border-bordo bg-bordo/8" : "border-linha"}`}>
-      <b className="block text-[14px] text-bordo">{nome}</b>{descricao ? <span className="mt-1 block text-[11.5px] leading-snug text-cinza">{descricao}</span> : null}
+      <b className="block text-[15px] text-bordo">{nome}</b>{descricao ? <span className="mt-1 block text-[12px] leading-snug text-cinza">{descricao}</span> : null}
     </button>
   );
   const usaCarta = primeira === "carta" || segunda === "carta";
@@ -1195,7 +1195,7 @@ function EscolherAbertura({ ano, prefs, salvar, fechar, ver }: { ano: string; pr
         {ESTILOS_ABERTURA.filter((e) => e.id !== primeira).map((e) => opcao(segunda === e.id, () => { mudar({ segunda: e.id }); ver("rosto:2"); }, e.nome, e.descricao))}
       </div>
       {usaCarta ? (
-        <label className="mt-5 block text-[14px] font-semibold text-ameixa">sua carta
+        <label className="mt-5 block text-[15px] font-semibold text-ameixa">sua carta
           <textarea className={CAMPO + " mt-1 py-3"} rows={6} maxLength={420} placeholder="querido eu de dezembro, neste ano eu quero…" value={prefs.cartas?.[ano] ?? ""} onChange={(e) => salvar({ cartas: { ...prefs.cartas, [ano]: e.target.value } })} />
         </label>
       ) : null}
@@ -1251,9 +1251,9 @@ function ModelosPagina({ ano, folhas, atual, prefs, salvar, fechar, saltar, edit
       ) : null}
       {pedindoMes ? (
         <div className="mb-5 rounded-2xl border border-bordo/30 bg-bordo/5 p-3">
-          <div className="mb-2 flex items-center justify-between"><p className="text-[14px] font-semibold text-ameixa">qual mês vai nessa página?</p><button type="button" onClick={() => setPedindoMes(false)} className="min-h-9 px-2 text-[13px] text-cinza">cancelar</button></div>
+          <div className="mb-2 flex items-center justify-between"><p className="text-[15px] font-semibold text-ameixa">qual mês vai nessa página?</p><button type="button" onClick={() => setPedindoMes(false)} className="min-h-9 px-2 text-[13px] text-cinza">cancelar</button></div>
           <div className="grid grid-cols-4 gap-2">{MESES.map((m, i) => <button key={m} type="button" onClick={() => criar("mes", undefined, i)} className={`min-h-10 rounded-full text-[13px] font-semibold ${i === new Date().getMonth() ? "bg-bordo text-creme" : "border border-linha text-bordo"}`}>{m.slice(0, 3).toLowerCase()}</button>)}</div>
-          <p className="mt-2 text-[11.5px] text-cinza">os livros que você terminar nesse mês entram sozinhos.</p>
+          <p className="mt-2 text-[12px] text-cinza">os livros que você terminar nesse mês entram sozinhos.</p>
         </div>
       ) : null}
       <ul className="grid grid-cols-2 gap-3">
@@ -1263,7 +1263,7 @@ function ModelosPagina({ ano, folhas, atual, prefs, salvar, fechar, saltar, edit
             <li key={id}>
               <button type="button" onClick={() => criar(id)} className="flex h-full w-full flex-col overflow-hidden rounded-[16px] border border-linha bg-white/60 text-left active:scale-[.98]">
                 <span aria-hidden className="relative block h-[92px] w-full overflow-hidden" style={{ background: fundo }}><span className="absolute inset-x-5 top-4 bottom-0 rounded-t-[8px] bg-[#fffaf0] p-2 shadow-[0_-2px_8px_rgba(60,20,30,.15)]">{MINI_MODELO[id](tinta)}</span></span>
-                <span className="block px-3 pt-2 pb-3">{MODELOS_VIVOS.includes(id) ? <span className="mb-1 inline-block rounded-full bg-[#dfe7cf] px-2 py-1 text-[11px] font-bold text-[#3f4d2c]">atualiza sozinha</span> : null}<b className="block text-[14px] leading-tight text-bordo">{t}</b><span className="mt-1 block text-[11px] leading-snug text-cinza">{DESCRICAO_MODELO[id]}</span></span>
+                <span className="block px-3 pt-2 pb-3">{MODELOS_VIVOS.includes(id) ? <span className="mb-1 inline-block rounded-full bg-[#dfe7cf] px-2 py-1 text-[11px] font-bold text-[#3f4d2c]">atualiza sozinha</span> : null}<b className="block text-[15px] leading-tight text-bordo">{t}</b><span className="mt-1 block text-[11px] leading-snug text-cinza">{DESCRICAO_MODELO[id]}</span></span>
               </button>
             </li>
           );

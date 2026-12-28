@@ -80,11 +80,11 @@ export function AtalhosDaBusca({ buscar }: { buscar: (t: string) => void }) {
                 <span key={l.id} className={`w-[36px] ${i ? "-ml-3 rotate-6" : ""}`}><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></span>
               ))}
             </span>
-          ) : <span className="text-[11.5px] opacity-75">o que a comunidade anda lendo</span>}
+          ) : <span className="text-[12px] opacity-75">o que a comunidade anda lendo</span>}
         </Link>
         <Link href="/descobrir#d-clima" className="flex min-h-[132px] flex-col justify-between rounded-[16px] bg-[#CDDCF1] p-4 text-[#3b2a2f]">
           <b className="text-[15px] leading-tight font-extrabold">por <i className="font-normal text-[#711427]" style={fraunces}>clima</i></b>
-          <span className="text-[11.5px] opacity-75">aconchegante, pra chorar, não dá pra largar…</span>
+          <span className="text-[12px] opacity-75">aconchegante, pra chorar, não dá pra largar…</span>
         </Link>
         <Link href="/listas" className="col-span-2 flex min-h-[64px] items-center justify-between rounded-[16px] bg-[#F6CBD8] px-4 text-[#3b2a2f]">
           <b className="text-[15px] font-extrabold">listas <i className="font-normal text-[#711427]" style={fraunces}>da comunidade</i></b>

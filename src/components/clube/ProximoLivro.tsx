@@ -73,7 +73,7 @@ export function ProximoLivro() {
           />
         </div>
       ) : (
-        <button type="button" onClick={() => setBuscando(true)} className="mt-3 min-h-11 w-full rounded-pill border border-bordo/40 text-[14px] font-semibold text-bordo">
+        <button type="button" onClick={() => setBuscando(true)} className="mt-3 min-h-11 w-full rounded-pill border border-bordo/40 text-[15px] font-semibold text-bordo">
           + sugerir livro
         </button>
       )}

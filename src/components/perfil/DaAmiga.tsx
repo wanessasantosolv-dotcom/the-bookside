@@ -45,7 +45,7 @@ export function JornadaResumida({ p, nome }: { p: Perfil; nome: string }) {
         </h2>
       </div>
       {!lidos.length ? (
-        <p className="text-[14px] opacity-75">nenhum livro terminado em {ano} ainda.</p>
+        <p className="text-[15px] opacity-75">nenhum livro terminado em {ano} ainda.</p>
       ) : (
         <>
           <dl className="grid grid-cols-3 border-y border-[var(--linha,#E7DCD3)] py-3 text-center">
@@ -55,7 +55,7 @@ export function JornadaResumida({ p, nome }: { p: Perfil; nome: string }) {
               { v: media !== null ? nota1(media) : "—", r: "nota média" },
             ].map((x, i) => (
               <div key={x.r} className={i ? "border-l border-[var(--linha,#E7DCD3)]" : ""}>
-                <dd className="font-revista text-[24px] leading-none tabular-nums">{x.v}</dd>
+                <dd className="font-revista text-[22px] leading-none tabular-nums">{x.v}</dd>
                 <dt className="mt-1 text-[11px] opacity-70">{x.r}</dt>
               </div>
             ))}
@@ -128,7 +128,7 @@ export function EstantesDela({ p, base, nome, propria }: { p: Perfil; base: stri
           <li key={e.id} className="group">
             <Link href={`${base}/estantes/${e.id}`} className="block">
               <span className="mb-2 flex items-baseline justify-between gap-2 px-1">
-                <span className="truncate font-revista text-[22px] italic group-hover:underline lg:text-[24px]">{e.nome}</span>
+                <span className="truncate font-revista text-[22px] italic group-hover:underline lg:text-[22px]">{e.nome}</span>
                 <span className="flex-none text-[12px] opacity-70">
                   {e.livros.length} {e.livros.length === 1 ? "livro" : "livros"}
                 </span>

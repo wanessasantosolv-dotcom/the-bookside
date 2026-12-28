@@ -73,9 +73,9 @@ export function DetalheAno({ n, semData, atual }: { n: Numeros; semData: number;
   return (
     <div className="mx-auto w-full max-w-[840px] px-5 pb-8 lg:px-10">
       <div className="flex items-center gap-4">
-        <p className="min-w-0 flex-1 text-[14px] leading-snug">
+        <p className="min-w-0 flex-1 text-[15px] leading-snug">
           <b className="block text-[46px] leading-[.95] font-extrabold tracking-[-.03em] tabular-nums">
-            {numero(n.total)} <em className="text-[24px] font-normal tracking-normal text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{n.total === 1 ? "livro" : "livros"}</em>
+            {numero(n.total)} <em className="text-[22px] font-normal tracking-normal text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{n.total === 1 ? "livro" : "livros"}</em>
           </b>
           <span className="mt-2 block opacity-70">
           {[n.paginasConhecidas ? `${numero(n.paginas)} páginas` : "", autores ? `${numero(autores)} ${autores === 1 ? "autor" : "autores"}` : ""].filter(Boolean).join(" · ")}</span>
@@ -150,7 +150,7 @@ export function DetalheMeses({ n }: { n: Numeros }) {
                 <span className={`absolute inset-x-0 bottom-0 z-[5] flex h-[66px] flex-col justify-end rounded-[4px_12px_12px_12px] px-3 py-2 ${aberto === x.m ? "outline-[1.5px] outline-offset-2 outline-[var(--acento)]" : ""}`}
                   style={q ? { background: tom, boxShadow: "0 8px 14px -12px rgba(59,7,22,.5)" } : { border: "1px dashed color-mix(in srgb, currentColor 22%, transparent)" }}>
                   <b className={`text-[13px] font-extrabold ${q ? "text-[#3b2a2f]" : "opacity-40"}`}>{MES_CURTO[x.m]}</b>
-                  <small className={`text-[11.5px] font-semibold ${q ? "text-[#3b2a2f]/65" : "opacity-60"}`}>{q || "—"}</small>
+                  <small className={`text-[12px] font-semibold ${q ? "text-[#3b2a2f]/65" : "opacity-60"}`}>{q || "—"}</small>
                   {maior ? <Estrela className="absolute top-2 right-2.5 size-3" cor="#711427" /> : null}
                 </span>
               </button>
@@ -173,7 +173,7 @@ export function DetalheMeses({ n }: { n: Numeros }) {
       ) : null}
       <div className="mt-4">
         {semMes ? <p className="text-[13px] opacity-70">{contar(semMes)} sem mês definido.</p> : null}
-        <Link href={`/numeros/calendario?ano=${n.ano}`} className="inline-flex min-h-11 items-center text-[14px] font-bold text-[var(--acento)]">abrir calendário →</Link>
+        <Link href={`/numeros/calendario?ano=${n.ano}`} className="inline-flex min-h-11 items-center text-[15px] font-bold text-[var(--acento)]">abrir calendário →</Link>
       </div>
     </div>
   );
@@ -216,7 +216,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
             </span>
             <span className="min-w-0">
               <span className="block text-[11px] font-bold tracking-[.16em] uppercase opacity-60">gênero do ano</span>
-              <span className="block text-[26px] leading-none font-extrabold tracking-[-.01em] break-words">{topo.nome}<i className="text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>.</i></span>
+              <span className="block text-[28px] leading-none font-extrabold tracking-[-.01em] break-words">{topo.nome}<i className="text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>.</i></span>
               <span className="mt-1 block text-[13px] opacity-70">{contar(topo.livros.length)}{n.total ? ` · ${Math.round((topo.livros.length * 100) / n.total)}%` : ""}</span>
             </span>
           </div>
@@ -226,8 +226,8 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
               return (
                 <li key={g.nome}>
                   <button type="button" aria-pressed={i === escolhido} onClick={() => setEscolhido(i)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b border-current/12 py-3 text-left">
-                    <b className={`text-[14.5px] font-bold ${outros ? "opacity-60" : ""} ${i === escolhido ? "text-[var(--acento)]" : ""}`}>{g.nome}</b>
-                    <small className="text-[12.5px] opacity-65 tabular-nums">{g.livros.length}</small>
+                    <b className={`text-[15px] font-bold ${outros ? "opacity-60" : ""} ${i === escolhido ? "text-[var(--acento)]" : ""}`}>{g.nome}</b>
+                    <small className="text-[13px] opacity-65 tabular-nums">{g.livros.length}</small>
                     {outros ? null : <span aria-hidden className="col-span-2 h-[3px] overflow-hidden rounded-full bg-current/10"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(g.livros.length * 100) / maiorG}%`, opacity: i === 0 ? 1 : i < 3 ? .75 : .55 }} /></span>}
                   </button>
                 </li>
@@ -248,7 +248,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
         {!autorias ? <Carregamento texto="consultando autorias…" /> : (
           <>
             <div aria-hidden className="mt-3 flex h-2 overflow-hidden rounded-full bg-current/10">{partes.map((p) => <span key={p.categoria} style={{ width: `${(100 * p.qtd) / Math.max(1, n.total)}%`, background: COR_AUTORIA[p.categoria] }} />)}</div>
-            <ul className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[12.5px] opacity-80">
+            <ul className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] opacity-80">
               {partes.map((p) => <li key={p.categoria}><b className="font-extrabold">{p.qtd}</b> {rotuloAutoria[p.categoria].replace("autoria ", "")}</li>)}
             </ul>
             <p className="mt-2 text-[11px] opacity-60">{alheia ? "Pelo Wikidata." : "Pelo Wikidata e pelas suas correções."}</p>
@@ -264,8 +264,8 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
               <li key={a.nome} className="flex items-center gap-3 border-b border-current/12 py-3 last:border-0">
                 <span className="w-4 text-[13px] font-extrabold text-[var(--acento)]">{k + 1}</span>
                 <span aria-hidden className="flex flex-none">{a.livros.slice(0, 3).map((l, j) => <span key={`${l.id}-${j}`} className="w-[26px] flex-none" style={{ marginLeft: j ? -8 : 0 }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}</span>
-                <Link href={linkDaAutoria(a.nome)} className="min-w-0 flex-1 truncate text-[14px] font-bold">{nomeDePessoa(a.nome)}</Link>
-                <span className="text-[12.5px] opacity-65">{contar(a.qtd)}</span>
+                <Link href={linkDaAutoria(a.nome)} className="min-w-0 flex-1 truncate text-[15px] font-bold">{nomeDePessoa(a.nome)}</Link>
+                <span className="text-[13px] opacity-65">{contar(a.qtd)}</span>
               </li>
             ))}
           </ol>
@@ -286,7 +286,7 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
     <div className="mx-auto w-full max-w-[640px] px-5 pb-8 lg:col-span-2 lg:px-10">
       {[topo, ...resto].map((x, i) => <section key={x.rotulo} aria-label={x.rotulo} className={`border-b border-current/12 py-4 ${i === 0 ? "text-center" : ""}`}>
         <p className="text-[11px] font-bold tracking-[.16em] uppercase text-[var(--acento)]">{x.rotulo}</p>
-        <p className="mt-1 text-[21px] font-extrabold">{x.valor}</p>
+        <p className="mt-1 text-[22px] font-extrabold">{x.valor}</p>
         <div className={`mt-3 ${i === 0 ? "lg:flex lg:justify-center" : ""}`}><Capas livros={x.livros} largura={i === 0 ? "w-[112px] lg:w-[132px]" : "w-[64px] lg:w-[82px]"} /></div>
         <p className="text-[13px] opacity-80">{x.livros.map(l => tituloLimpo(l.titulo)).join(" · ")}</p>
         {x.livros.length > 1 ? <p className="mt-1 text-xs opacity-70">{x.livros.length} livros empatados</p> : null}
@@ -323,8 +323,8 @@ export function DetalheFormatos({ n }: { n: Numeros }) {
     <div className="mx-auto w-full max-w-[640px] px-5 pb-8 lg:col-span-2 lg:px-10">
       {lider ? (
         <>
-          <p className="text-[40px] leading-[1] font-extrabold tracking-[-.02em]">você é<br /><i className="font-normal text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{FRASE_FORMATO[lider.id] ?? lider.nome.toLowerCase()}.</i></p>
-          <p className="mt-3 max-w-[320px] text-[14px] leading-normal opacity-75">{pct(lider) > 50 ? "mais da metade" : `${pct(lider)}%`} das leituras do ano {lider.id === "audio" ? "foi ouvindo" : lider.id === "ebook" ? "foi na tela" : "foi com o livro na mão"}.</p>
+          <p className="text-[34px] leading-[1] font-extrabold tracking-[-.02em]">você é<br /><i className="font-normal text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{FRASE_FORMATO[lider.id] ?? lider.nome.toLowerCase()}.</i></p>
+          <p className="mt-3 max-w-[320px] text-[15px] leading-normal opacity-75">{pct(lider) > 50 ? "mais da metade" : `${pct(lider)}%`} das leituras do ano {lider.id === "audio" ? "foi ouvindo" : lider.id === "ebook" ? "foi na tela" : "foi com o livro na mão"}.</p>
         </>
       ) : null}
       {comFormato ? (
@@ -338,7 +338,7 @@ export function DetalheFormatos({ n }: { n: Numeros }) {
             <button type="button" aria-pressed={atual?.id === f.id} disabled={!f.livros.length} onClick={() => setEscolhido(f.id)}
               className={`flex w-full items-center gap-3 border-b border-current/12 py-3 text-left disabled:opacity-40 ${atual?.id === f.id ? "text-[var(--acento)]" : ""}`}>
               <Simbolo id={f.id} cor={cor(f)} />
-              <b className="flex-1 text-[14.5px] font-bold">{f.nome.toLowerCase()}</b>
+              <b className="flex-1 text-[15px] font-bold">{f.nome.toLowerCase()}</b>
               <strong className="text-[20px] font-extrabold tabular-nums">{pct(f)}%</strong>
               <small className="w-[64px] text-right text-[12px] opacity-65">{contar(f.livros.length)}</small>
             </button>

@@ -65,10 +65,10 @@ function Leitura({ chave }: { chave: string }) {
   if (estado === "futura")
     return (
       <div className="py-16 text-center">
-        <p className="font-display text-[26px] font-semibold text-ameixa lg:font-revista lg:font-normal">
+        <p className="font-display text-[28px] font-semibold text-ameixa lg:font-revista lg:font-normal">
           esta edição ainda não saiu.
         </p>
-        <p className="mt-2 text-[14px] text-cinza">
+        <p className="mt-2 text-[15px] text-cinza">
           a revista de {edicao.nome} fica disponível quando o mês começar.
         </p>
         <Link href="/journal" className="mt-6 inline-block text-[13px] font-semibold text-bordo underline underline-offset-4">
@@ -203,10 +203,10 @@ function Leitura({ chave }: { chave: string }) {
         </div>
       ) : vazia ? (
         <div className="py-16 text-center">
-          <p className="font-display text-[26px] font-semibold text-ameixa lg:font-revista lg:font-normal">
+          <p className="font-display text-[28px] font-semibold text-ameixa lg:font-revista lg:font-normal">
             {edicao.nome} não teve leituras registradas.
           </p>
-          <p className="mt-2 text-[14px] text-cinza">quando houver um livro aberto no mês, ele vira edição.</p>
+          <p className="mt-2 text-[15px] text-cinza">quando houver um livro aberto no mês, ele vira edição.</p>
         </div>
       ) : (
         <div className="mt-6 space-y-10 lg:mt-10 lg:space-y-16">

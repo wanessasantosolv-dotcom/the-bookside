@@ -29,7 +29,7 @@ function CartaoFicha({ f, onEditar }: { f: Ficha; onEditar?: () => void }) {
       <div className="flex items-center gap-3">
         <Avatar pessoa={pessoa} tamanho={36} />
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold text-tinta">
+          <p className="text-[15px] font-semibold text-tinta">
             {nome}
             {antiga ? <span className="ml-2 text-[11px] font-normal text-cinza">da revista do clube</span> : null}
           </p>
@@ -50,7 +50,7 @@ function CartaoFicha({ f, onEditar }: { f: Ficha; onEditar?: () => void }) {
               {f.respostas.map((r) => (
                 <div key={r.pergunta}>
                   <dt className="text-[13px] font-semibold text-ameixa">{r.pergunta}</dt>
-                  <dd className="mt-1 text-[14px] leading-relaxed whitespace-pre-line text-tinta">{r.resposta}</dd>
+                  <dd className="mt-1 text-[15px] leading-relaxed whitespace-pre-line text-tinta">{r.resposta}</dd>
                 </div>
               ))}
             </dl>
@@ -129,8 +129,8 @@ export default function LivroDoClubePage() {
   if (!l)
     return (
       <div className="px-6 pt-8 text-center lg:px-0">
-        <p className="text-[14px] text-cinza">Esse livro não está mais no clube.</p>
-        <Link href={`/clubes/${clube.id}`} className="mt-3 inline-block text-[14px] font-semibold text-bordo">
+        <p className="text-[15px] text-cinza">Esse livro não está mais no clube.</p>
+        <Link href={`/clubes/${clube.id}`} className="mt-3 inline-block text-[15px] font-semibold text-bordo">
           Voltar para o clube
         </Link>
       </div>
@@ -165,10 +165,10 @@ export default function LivroDoClubePage() {
           <p className="text-[12px] font-semibold text-cinza">
             {l.estado === "lido" ? `Lido${l.encerrado_em ? ` em ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}` : ""}` : l.estado === "lendo" ? "Lendo agora" : "Sugestão"}
           </p>
-          <h2 className="mt-1 font-revista text-[26px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
+          <h2 className="mt-1 font-revista text-[28px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
           <p className="text-[13px] text-cinza">{l.livro.autor}</p>
           {media !== null ? (
-            <p className="mt-1 text-[14px] text-tinta">
+            <p className="mt-1 text-[15px] text-tinta">
               <b className="font-semibold text-bordo">{num(media)} ★</b>{" "}
               <span className="text-cinza">· {notas.length === 1 ? "1 nota" : `${notas.length} notas`}</span>
             </p>
@@ -177,7 +177,7 @@ export default function LivroDoClubePage() {
       </div>
 
       {l.estado === "lido" && fichas.dados ? (
-        <button type="button" onClick={() => setRecap(true)} className="mt-4 min-h-12 w-full rounded-full border border-bordo text-[14px] font-semibold text-bordo">
+        <button type="button" onClick={() => setRecap(true)} className="mt-4 min-h-12 w-full rounded-full border border-bordo text-[15px] font-semibold text-bordo">
           compartilhar o recap da leitura
         </button>
       ) : null}
@@ -202,7 +202,7 @@ export default function LivroDoClubePage() {
           ))}
         </ul>
       ) : fichas.dados ? (
-        <p className="mt-2 text-[14px] text-cinza">Ninguém deixou ficha para este livro.</p>
+        <p className="mt-2 text-[15px] text-cinza">Ninguém deixou ficha para este livro.</p>
       ) : null}
       {l.estado === "lido" ? <ConversaDoLivro livro={l.livro.id} leitura={l.id} /> : null}
       {organizo && l.estado === "lido" ? (

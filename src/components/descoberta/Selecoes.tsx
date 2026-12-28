@@ -30,7 +30,7 @@ export function SelecaoDoMomento({ explorar }: { explorar: (q: string) => void }
   return (
     <section aria-labelledby="d-momento" className="min-w-0 overflow-hidden rounded-xl bg-[#dfe4d2] p-4 text-[#354331] sm:p-4">
       <p className="text-[11px] font-semibold text-[#46543d]">Seleção da semana</p>
-      <h2 id="d-momento" className="mt-1 font-revista text-[21px] leading-tight text-[#354331] lg:text-[23px]">
+      <h2 id="d-momento" className="mt-1 font-revista text-[22px] leading-tight text-[#354331] lg:text-[23px]">
         {c.nome}
       </h2>
 

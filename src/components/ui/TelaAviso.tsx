@@ -8,8 +8,8 @@ export function TelaAviso({ titulo, texto, children }: { titulo: string; texto: 
         <div className="mx-auto grid size-[84px] place-items-center rounded-[24px] bg-papel">
           <MarcaEstado className="!size-12" />
         </div>
-        <h1 id="titulo-aviso" className="mt-6 font-revista !text-[28px] !leading-[1.15] lg:!text-[32px]">{titulo}</h1>
-        <p className="mx-auto mt-3 max-w-[34ch] text-[14px] leading-relaxed text-cinza">{texto}</p>
+        <h1 id="titulo-aviso" className="mt-6 font-revista !text-[28px] !leading-[1.15] lg:!text-[34px]">{titulo}</h1>
+        <p className="mx-auto mt-3 max-w-[34ch] text-[15px] leading-relaxed text-cinza">{texto}</p>
         <div className="mx-auto mt-6 flex max-w-[300px] flex-col gap-3">{children}</div>
       </section>
     </main>

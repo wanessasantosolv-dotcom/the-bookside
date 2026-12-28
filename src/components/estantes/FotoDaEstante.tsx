@@ -39,7 +39,7 @@ const mudar = (chave: string, dados: Partial<Achado>) =>
 
 const cartao = "rounded-[16px] bg-creme-quente shadow-[0_0_0_1px_var(--color-linha)]";
 const botao = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-40";
-const botaoLinha = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-bordo px-6 text-[14px] font-semibold text-bordo disabled:opacity-40";
+const botaoLinha = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-bordo px-6 text-[15px] font-semibold text-bordo disabled:opacity-40";
 
 const MENSAGEM: Record<string, string> = {
   conta: "Entre na sua conta para usar a foto.",
@@ -183,7 +183,7 @@ function Cartao({ a, repetido }: { a: Achado; repetido: boolean }) {
     setOpcoes(null);
     void procurarCapas();
   }
-  const campo = "w-full rounded-[12px] border border-bege bg-creme px-3 py-2 text-[14px] text-ameixa outline-none focus:border-bordo";
+  const campo = "w-full rounded-[12px] border border-bege bg-creme px-3 py-2 text-[15px] text-ameixa outline-none focus:border-bordo";
   const acao = "inline-flex min-h-10 flex-1 items-center justify-center rounded-full border border-bege px-3 text-[13px] font-semibold text-bordo hover:border-bordo";
   return (
     <li className={`p-3 ${cartao} ${a.marcado ? "" : "opacity-55"}`}>
@@ -213,7 +213,7 @@ function Cartao({ a, repetido }: { a: Achado; repetido: boolean }) {
               <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void buscar(); }}>
                 <input aria-label="título" placeholder="título" value={titulo} onChange={(e) => setTitulo(e.target.value)} className={campo} />
                 <input aria-label="autor" placeholder="autor" value={autor} onChange={(e) => setAutor(e.target.value)} className={campo} />
-                <button type="submit" disabled={buscando} className="inline-flex h-11 w-full items-center justify-center rounded-full bg-bordo text-[14px] font-semibold text-creme disabled:opacity-40">{buscando ? "buscando…" : "buscar de novo"}</button>
+                <button type="submit" disabled={buscando} className="inline-flex h-11 w-full items-center justify-center rounded-full bg-bordo text-[15px] font-semibold text-creme disabled:opacity-40">{buscando ? "buscando…" : "buscar de novo"}</button>
               </form>
               {!buscando && opcoes?.length ? (
                 <>
@@ -317,7 +317,7 @@ export function FotoDaEstante({ aoLer, voltar }: { aoLer: (itens: ItemImport[], 
       ) : !achados.length ? (
         <>
           <Titulo nivel="tela">escanear estante</Titulo>
-          <p className="mt-1 text-[14px] text-cinza">Uma foto, vários livros. Você confere tudo antes de salvar.</p>
+          <p className="mt-1 text-[15px] text-cinza">Uma foto, vários livros. Você confere tudo antes de salvar.</p>
           <button type="button" onClick={() => camera.current?.click()} aria-label="abrir a câmera" className="relative mt-4 flex h-[230px] w-full items-end justify-center rounded-[24px] bg-bordo pb-10">
             <Prateleira />
             <Cantos />
@@ -346,8 +346,8 @@ export function FotoDaEstante({ aoLer, voltar }: { aoLer: (itens: ItemImport[], 
               <img key={f} src={f} alt={`foto ${i + 1}`} className="size-12 rounded-[12px] object-cover" />
             ))}
           </div>
-          <h1 className="mt-3 font-revista text-[32px] leading-none text-ameixa tabular-nums">{achados.length} {achados.length === 1 ? "livro" : "livros"}</h1>
-          <p className="mt-2 text-[14px] text-cinza">Confira o que foi lido: desmarque o que veio errado, corrija o nome e escolha a estante.</p>
+          <h1 className="mt-3 font-revista text-[34px] leading-none text-ameixa tabular-nums">{achados.length} {achados.length === 1 ? "livro" : "livros"}</h1>
+          <p className="mt-2 text-[15px] text-cinza">Confira o que foi lido: desmarque o que veio errado, corrija o nome e escolha a estante.</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
             <button type="button" onClick={() => marcados.forEach((a) => mudar(a.chave, { estante: seguinte }))} className="min-h-11 text-[13px] font-semibold text-bordo">{rotuloSeguinte}</button>
             <button type="button" onClick={limparFoto} className="min-h-11 text-[13px] text-cinza">começar de novo</button>

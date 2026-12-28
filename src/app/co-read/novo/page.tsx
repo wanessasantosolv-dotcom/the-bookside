@@ -124,8 +124,8 @@ function Criador() {
   const botaoPasso = "h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-45";
   const Cabeca = ({ titulo, children }: { titulo: string; children?: React.ReactNode }) => (
     <header className="mb-5">
-      <h1 className="font-revista text-[30px] leading-[1.05] text-ameixa">{titulo}</h1>
-      {children ? <p className="mt-2 text-[14px] leading-relaxed text-tinta-suave">{children}</p> : null}
+      <h1 className="font-revista text-[28px] leading-[1.05] text-ameixa">{titulo}</h1>
+      {children ? <p className="mt-2 text-[15px] leading-relaxed text-tinta-suave">{children}</p> : null}
     </header>
   );
 

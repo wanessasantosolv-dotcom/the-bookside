@@ -24,13 +24,13 @@ export function MetaEstante() {
   return (
     <Link href="/numeros" aria-label={alvo ? `Meta de ${ano}: ${n} de ${alvo} livros. Ver jornada` : "Definir meta na jornada"}
       className="block min-w-0 py-4 text-ameixa transition-opacity hover:opacity-90">
-      <div className="flex items-center justify-between gap-2 text-[12.5px] font-bold text-bordo">
+      <div className="flex items-center justify-between gap-2 text-[13px] font-bold text-bordo">
         <span>meu ano em livros</span>
         <span>minha jornada ↗</span>
       </div>
       <div className="mt-2 flex items-baseline gap-2">
-        <b className="text-[40px] leading-none font-semibold tracking-[-.04em] tabular-nums"><Conta valor={n} /></b>
-        <span className="text-[14px]">{alvo ? `de ${alvo} livros` : n === 1 ? "livro lido neste ano" : "livros lidos neste ano"}</span>
+        <b className="text-[34px] leading-none font-semibold tracking-[-.04em] tabular-nums"><Conta valor={n} /></b>
+        <span className="text-[15px]">{alvo ? `de ${alvo} livros` : n === 1 ? "livro lido neste ano" : "livros lidos neste ano"}</span>
         {alvo ? <span className="ml-auto text-[12px] text-cinza">{faltam ? `faltam ${faltam}` : "meta alcançada ✦"}</span> : null}
       </div>
       {alvo ? (
@@ -42,10 +42,10 @@ export function MetaEstante() {
                 style={{ height: `${[86, 96, 78, 100, 90, 82, 94][i % 7]}%`, ...(i < cheias ? { background: LOMBADAS[(i * 3) % LOMBADAS.length] } : { border: "1.5px dashed var(--color-linha)", borderBottom: 0 }) }} />
             ))}
           </div>
-          <p className="mt-3 text-[12.5px] text-cinza">{faltam ? "cada livro lido entra na prateleira" : "prateleira cheia! cada livro a mais agora é bônus"} · <b className="text-bordo">{pct}%</b></p>
+          <p className="mt-3 text-[13px] text-cinza">{faltam ? "cada livro lido entra na prateleira" : "prateleira cheia! cada livro a mais agora é bônus"} · <b className="text-bordo">{pct}%</b></p>
         </>
       ) : (
-        <span className="mt-3 inline-flex rounded-full bg-bordo px-3 py-2 text-[12.5px] font-bold [color:var(--color-creme-quente)]">definir uma meta</span>
+        <span className="mt-3 inline-flex rounded-full bg-bordo px-3 py-2 text-[13px] font-bold [color:var(--color-creme-quente)]">definir uma meta</span>
       )}
     </Link>
   );

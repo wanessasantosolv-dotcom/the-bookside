@@ -146,15 +146,15 @@ function Compartilhar() {
               <div className="mt-1 space-y-2">
                 <input ref={entrada} type="file" accept="image/*" tabIndex={-1} aria-label="Foto de fundo" className="sr-only" onChange={receberFoto} />
                 <button type="button" onClick={() => entrada.current?.click()} className="h-11 w-full rounded-full border border-linha text-[15px] font-semibold text-bordo">{foto ? "Trocar foto" : "Escolher foto"}</button>
-                {foto ? <label className="flex items-center gap-3 text-[14px] font-semibold">Posição<input type="range" min={0} max={100} value={posicao} onChange={(e) => setPosicao(Number(e.target.value))} className="h-11 flex-1 accent-bordo" /></label> : null}
+                {foto ? <label className="flex items-center gap-3 text-[15px] font-semibold">Posição<input type="range" min={0} max={100} value={posicao} onChange={(e) => setPosicao(Number(e.target.value))} className="h-11 flex-1 accent-bordo" /></label> : null}
                 {avisoFoto ? <p role="alert" className="text-center text-[13px]">{avisoFoto}</p> : null}
               </div>
             ) : null}
             {modelo === "adesivo" || modelo === "semfundo" ? <p className="mx-auto max-w-[330px] text-center text-[13px] leading-snug text-cinza">Copie, abra um story no Instagram com a sua foto, toque em Aa e cole. Lá você muda o tamanho e o lugar.</p> : null}
             {modelo === "resenha" ? (
-              <label className="mt-1 block text-[14px] font-semibold">
+              <label className="mt-1 block text-[15px] font-semibold">
                 Texto da arte
-                <textarea rows={3} value={resenha} onChange={(e) => setTrechos((t) => ({ ...t, [livro!.id]: e.target.value }))} className="mt-1 block w-full rounded-xl border border-linha bg-creme-quente px-3 py-2 text-[16px] font-normal" />
+                <textarea rows={3} value={resenha} onChange={(e) => setTrechos((t) => ({ ...t, [livro!.id]: e.target.value }))} className="mt-1 block w-full rounded-xl border border-campo bg-creme-quente px-3 py-2 text-[16px] font-normal" />
                 <span className="mt-1 block text-[12px] font-normal text-cinza">{livro!.resenhaSpoiler ? "Sua resenha está marcada com spoiler. Confira antes de postar. " : ""}Cabem até {LIMITE_RESENHA.story} letras no story e {LIMITE_RESENHA.post} no post. Mudar aqui não altera a sua resenha.</span>
               </label>
             ) : null}

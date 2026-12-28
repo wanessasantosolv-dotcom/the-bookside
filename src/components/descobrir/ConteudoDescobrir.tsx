@@ -79,7 +79,7 @@ export function ConteudoDescobrir() {
   return (
     <div className="largura-app flex min-w-0 flex-1 flex-col px-5 pt-2 pb-8 lg:px-10 lg:py-8">
       <div className="mx-auto w-full min-w-0 lg:max-w-none">
-        <h1 className="sr-only lg:not-sr-only lg:mb-4 lg:text-[26px] lg:font-revista">explorar</h1>
+        <h1 className="sr-only lg:not-sr-only lg:mb-4 lg:text-[28px] lg:font-revista">explorar</h1>
         {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">‹ voltar a explorar</button> : null}
         <div className={buscando ? "mx-auto w-full max-w-[960px] lg:max-w-none" : "w-full"}>
           <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Livro, autor ou o que você quer sentir" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
@@ -105,7 +105,7 @@ function ConviteEntrelinhas() {
   const carta = usePerfil((s) => s.cartaLiteraria);
   if (feito || carta) return null;
   return (
-    <Link href="/nas-entrelinhas" className="flex min-w-0 items-center gap-3 border-y border-linha py-3 text-[14px] text-ameixa">
+    <Link href="/nas-entrelinhas" className="flex min-w-0 items-center gap-3 border-y border-linha py-3 text-[15px] text-ameixa">
       <VersoCarta largura={24} className="rotate-6" />
       <span className="min-w-0 flex-1">descubra sua carta literária <span className="text-cinza">nas entrelinhas</span></span>
       <span aria-hidden className="text-bordo">→</span>
@@ -120,7 +120,7 @@ function OQueAcharam({ livro }: { livro: Indicacao }) {
     <div className="mt-3 rounded-[12px] border border-linha bg-creme px-4 py-3 text-left lg:border-fio">
       {livro.notaApp ? (
         <p className="flex flex-wrap items-baseline gap-x-2 text-[12px]">
-          <b className="font-display text-[18px] leading-none font-semibold text-bordo">
+          <b className="font-display text-[17px] leading-none font-semibold text-bordo">
             {livro.notaApp.toLocaleString("pt-BR", {
               minimumFractionDigits: 1,
               maximumFractionDigits: 1,
@@ -294,7 +294,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
               <CapaAuto livro={livro} cor={livro.cor} className="w-full shadow-[0_18px_30px_-14px_rgba(43,20,32,.6)] [&>span:last-child]:hidden" />
             </Link>
             <div className="min-w-0 lg:col-start-2 lg:row-start-2">
-              <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[26px] leading-[1.1] text-bordo sm:text-[34px] lg:text-[24px] lg:leading-[1.2]">{tituloLimpo(livro.titulo)}</Link>
+              <Link href={`/livro/${livro.id}`} className="block break-words font-revista text-[28px] leading-[1.1] text-bordo sm:text-[34px] lg:text-[22px] lg:leading-[1.2]">{tituloLimpo(livro.titulo)}</Link>
               <Link href={`/autor/${encodeURIComponent(livro.autor)}`} className="mt-1 block text-[13px] text-tinta-suave">{livro.autor}</Link>
               <p className="mt-1 text-xs text-cinza">{[tipos[0], livro.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(" · ")}</p>
             </div>
@@ -317,7 +317,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
           ) : null}
           <div className="contents lg:col-start-2 lg:row-start-5 lg:block"><OQueAcharam livro={livro} /></div>
           <div className="mt-4 flex items-center gap-3 lg:col-start-2 lg:row-start-6 lg:mt-3 lg:gap-2">
-            <button type="button" onClick={() => responder("quero")} className="min-h-12 flex-1 rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme sm:max-w-[240px] lg:min-h-10 lg:max-w-[168px] lg:text-[14px]">Quero ler</button>
+            <button type="button" onClick={() => responder("quero")} className="min-h-12 flex-1 rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme sm:max-w-[240px] lg:min-h-10 lg:max-w-[168px] lg:text-[15px]">Quero ler</button>
             <button type="button" aria-label="Já li" title="Já li" className={botao} onClick={() => responder("lido")}>{icone("M5 12.5l4.5 4.5L19 7.5")}</button>
             <button type="button" aria-label="Passar para a próxima indicação" title="Próxima" className={botao} onClick={() => responder(null)}>{icone("M5 12h14M13 6l6 6-6 6")}</button>
           </div>

@@ -35,11 +35,11 @@ export function DestinoDaLeitura({ livro, acao, executar, aoFechar, aoConcluir }
     finally { setOcupado(false); }
   }
   if (termino) return <PerguntaTermino titulo={tituloLimpo(livro.titulo)} autor={livro.autor} capa={livro.capa} anterior={pessoal} formatoInicial={pessoal?.formato} onCancelar={() => setTermino(false)} onConfirmar={(t) => void confirmar("lido", t)} />;
-  const botao = "min-h-12 rounded-xl border border-linha bg-creme-quente px-4 text-left text-[14px] font-semibold text-ameixa disabled:opacity-50";
+  const botao = "min-h-12 rounded-xl border border-linha bg-creme-quente px-4 text-left text-[15px] font-semibold text-ameixa disabled:opacity-50";
   return (
     <PainelContextual titulo={acao.charAt(0).toLowerCase() + acao.slice(1)} aoFechar={() => { if (!ocupado) aoFechar(); }}>
       <p className="mt-2 font-revista text-xl text-ameixa">{tituloLimpo(livro.titulo)}</p>
-      <p className="mt-2 text-[14px] text-tinta-suave">como fica esse livro na sua biblioteca? seu progresso, anotações e participação nos outros grupos serão preservados.</p>
+      <p className="mt-2 text-[15px] text-tinta-suave">como fica esse livro na sua biblioteca? seu progresso, anotações e participação nos outros grupos serão preservados.</p>
       <div className="mt-4 grid gap-2">
         <button type="button" disabled={ocupado} className={botao} onClick={() => void confirmar("manter")}>{pessoal?.status === "lido" ? "manter como lido" : "continuar lendo"}</button>
         {pessoal?.status !== "lido" ? <>

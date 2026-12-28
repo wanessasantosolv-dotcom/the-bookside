@@ -145,7 +145,7 @@ export function AmigosLendo() {
                   <button type="button" aria-expanded={aberta === chave(x)} aria-label={`${nomeDe(x.pessoa)} está lendo ${tituloLimpo(x.livro.titulo)}${e ? `. sua reação: ${mostrar(e)}` : ""}`} {...segurar.alvo(chave(x))} className="relative block w-full lg:mx-auto select-none [-webkit-touch-callout:none] transition-transform active:scale-95 [&_img]:pointer-events-none">
                     <CapaAuto livro={x.livro} className={`w-full [&>span:last-child]:hidden`} />
                     {e ? (
-                      <span aria-hidden className="absolute -right-1.5 -bottom-1.5 grid size-7 place-items-center rounded-full border border-linha bg-creme-quente text-[14px] text-cinza shadow-sm">
+                      <span aria-hidden className="absolute -right-1.5 -bottom-1.5 grid size-7 place-items-center rounded-full border border-linha bg-creme-quente text-[15px] text-cinza shadow-sm">
                         {mostrar(e)}
                       </span>
                     ) : null}

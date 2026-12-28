@@ -68,7 +68,7 @@ export function Passo({ voltar, passo, totalPassos = 6, titulo, descricao, child
           {tipoArte ? <ArteDoPasso tipo={tipoArte} /> : null}
           {arte ? <div className="mb-4 flex justify-center">{arte}</div> : null}
           <h1 className={`font-revista !text-[28px] !leading-[1.15] lg:!text-[36px] ${escuro ? "text-[#F6E7D8]" : "text-ameixa"}`}>{comDestaque(titulo)}</h1>
-          {descricao ? <p className={`mt-2 text-[14px] leading-[1.5] ${suave}`}>{descricao}</p> : null}
+          {descricao ? <p className={`mt-2 text-[15px] leading-[1.5] ${suave}`}>{descricao}</p> : null}
         </div>
 
         <div className="flex-1 animate-subir px-5 pt-5 pb-5 lg:px-6 [animation-delay:.1s]">{children}</div>

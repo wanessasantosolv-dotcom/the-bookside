@@ -54,7 +54,7 @@ function Contorno({ forma }: { forma: FormaTela }) {
 export function Carregamento({ texto = "carregando…", className = "", tela = false, painel = false, herdarCor = false, sub, forma = "lista" }: { texto?: string; className?: string; tela?: boolean; painel?: boolean; herdarCor?: boolean; sub?: string; forma?: FormaTela }) {
   if (tela) return <div role="status" aria-live="polite" className={`flex min-h-dvh flex-col items-center justify-center gap-5 bg-creme px-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] text-center ${className}`}>
     <Estantezinha />
-    <span className="font-accent text-[19px] text-ameixa italic">{texto}</span>
+    <span className="font-accent text-[20px] text-ameixa italic">{texto}</span>
     {sub ? <span className="max-w-[32ch] text-[13px] text-cinza">{sub}</span> : null}
   </div>;
   if (painel) return <div role="status" aria-live="polite" className={`mx-auto min-h-[40dvh] w-full max-w-[430px] self-stretch px-5 pt-6 pb-8 ${className}`}>

@@ -47,7 +47,7 @@ export function VitrineFavoritos({
   return (
     <section className="relative overflow-hidden rounded-xl bg-gradient-to-b from-rosa-fundo to-creme-quente px-5 pt-5 pb-4 lg:rounded-[8px] lg:px-8 lg:pt-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-[22px] leading-none font-semibold italic text-bordo lg:font-revista lg:text-[24px] lg:font-normal">
+        <h2 className="font-display text-[22px] leading-none font-semibold italic text-bordo lg:font-revista lg:text-[22px] lg:font-normal">
           {titulo} <span className="text-ouro">✦</span>
         </h2>
         {acao ? (

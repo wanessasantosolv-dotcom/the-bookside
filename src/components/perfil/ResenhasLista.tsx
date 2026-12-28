@@ -74,7 +74,7 @@ function Nota({ nota, grande }: { nota?: number; grande?: boolean }) {
           );
         })}
       </span>
-      <span className={`font-semibold text-ameixa tabular-nums ${grande ? "text-[14px]" : "text-[12px]"}`}>{numero(nota)}</span>
+      <span className={`font-semibold text-ameixa tabular-nums ${grande ? "text-[15px]" : "text-[12px]"}`}>{numero(nota)}</span>
     </span>
   );
 }
@@ -158,7 +158,7 @@ function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoM
         <Capa l={l} largura="w-[44px]" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <Link href={`/livro/${l.id}`} className="font-revista text-[18px] leading-tight text-bordo hover:underline">
+            <Link href={`/livro/${l.id}`} className="font-revista text-[17px] leading-tight text-bordo hover:underline">
               {tituloLimpo(l.titulo)}
             </Link>
             <span className="text-[12px] text-cinza">{l.autor}</span>
@@ -179,7 +179,7 @@ function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoM
       <div className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-x-4 lg:grid-cols-[minmax(90px,12%)_minmax(0,23%)_minmax(0,1fr)_auto] lg:gap-x-8">
         <Capa l={l} largura="w-[72px] lg:col-start-1 lg:w-[100px]" />
         <div className="min-w-0 lg:col-start-2">
-          <Link href={`/livro/${l.id}`} className="block font-revista text-[21px] leading-[1.15] text-bordo hover:underline lg:text-[24px]">
+          <Link href={`/livro/${l.id}`} className="block font-revista text-[22px] leading-[1.15] text-bordo hover:underline lg:text-[22px]">
             {tituloLimpo(l.titulo)}
           </Link>
           <p className="mt-2 text-[13px] text-tinta-suave">{l.autor}</p>
@@ -219,7 +219,7 @@ function Destaque({ l, acoes }: { l: LivroSalvo; acoes: AcaoDoMenu[] }) {
         <Capa l={l} largura="w-[84px] lg:w-[120px]" />
         <div className="min-w-0">
           <p className="text-[11px] font-bold tracking-[.14em] text-bordo uppercase">Em destaque</p>
-          <Link href={`/livro/${l.id}`} className="mt-2 block font-revista text-[24px] leading-[1.1] text-bordo hover:underline lg:text-[30px]">
+          <Link href={`/livro/${l.id}`} className="mt-2 block font-revista text-[22px] leading-[1.1] text-bordo hover:underline lg:text-[28px]">
             {tituloLimpo(l.titulo)}
           </Link>
           <p className="mt-1 text-[13px] text-tinta-suave">{l.autor}</p>
@@ -411,7 +411,7 @@ export function ResenhasLista() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Titulo>resenhas</Titulo>
-          <p className="mt-2 text-[14px] text-tinta-suave">Impressões e reflexões sobre suas leituras.</p>
+          <p className="mt-2 text-[15px] text-tinta-suave">Impressões e reflexões sobre suas leituras.</p>
         </div>
         <Link href="/avaliar" className="inline-flex h-10 items-center gap-2 rounded-full border border-bordo px-4 text-[13px] font-semibold text-bordo hover:bg-bordo/5">
           Escrever resenha
@@ -426,7 +426,7 @@ export function ResenhasLista() {
           { n: String(noMes), r: "lidas e resenhadas este mês" },
         ].map((x, i) => (
           <div key={x.r} className={`px-2 text-center ${i ? "border-l border-linha lg:border-fio" : ""}`}>
-            <dd className="font-revista text-[26px] leading-none text-bordo tabular-nums lg:text-[32px]">{x.n}</dd>
+            <dd className="font-revista text-[28px] leading-none text-bordo tabular-nums lg:text-[34px]">{x.n}</dd>
             <dt className="mt-2 text-[11px] text-tinta-suave lg:text-[12px]">{x.r}</dt>
           </div>
         ))}
@@ -479,14 +479,14 @@ export function ResenhasLista() {
         )
       ) : !resenhas.length ? (
         <div className="py-12">
-          <p className="font-revista text-[24px] text-bordo italic">Você ainda não escreveu nenhuma resenha.</p>
-          <p className="mt-2 text-[14px] text-tinta-suave">
+          <p className="font-revista text-[22px] text-bordo italic">Você ainda não escreveu nenhuma resenha.</p>
+          <p className="mt-2 text-[15px] text-tinta-suave">
             {pendentes.length
               ? `Você tem ${pendentes.length === 1 ? "um livro lido" : `${pendentes.length} livros lidos`} esperando suas palavras.`
               : "Quando terminar um livro, conte aqui o que ficou dele."}
           </p>
           {pendentes.length ? (
-            <Link href={`/livro/${pendentes[0].id}/avaliar`} className="mt-4 inline-block text-[14px] font-semibold text-bordo hover:underline">
+            <Link href={`/livro/${pendentes[0].id}/avaliar`} className="mt-4 inline-block text-[15px] font-semibold text-bordo hover:underline">
               Começar por {pendentes[0].titulo} →
             </Link>
           ) : null}
@@ -596,12 +596,12 @@ export function ResenhasLista() {
         >
           <div className="w-full rounded-t-[16px] bg-papel px-6 pt-5 pb-8">
             <p className="font-revista text-[22px] text-bordo italic">Filtros</p>
-            <div className="mt-4 grid gap-3 text-[14px]">{filtrosSecundarios}</div>
+            <div className="mt-4 grid gap-3 text-[15px]">{filtrosSecundarios}</div>
             <div className="mt-6 flex justify-between">
-              <button type="button" onClick={limpar} className="h-11 text-[14px] font-semibold text-cinza">
+              <button type="button" onClick={limpar} className="h-11 text-[15px] font-semibold text-cinza">
                 Limpar
               </button>
-              <button type="button" autoFocus onClick={() => setPainel(false)} className="h-11 rounded-full bg-bordo px-6 text-[14px] font-semibold text-creme">
+              <button type="button" autoFocus onClick={() => setPainel(false)} className="h-11 rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">
                 Ver {filtradas.length} {filtradas.length === 1 ? "resenha" : "resenhas"}
               </button>
             </div>
@@ -625,7 +625,7 @@ export function ResenhasLista() {
         >
           <div className="w-full max-w-[380px] rounded-[12px] border border-linha bg-papel p-5">
             <p className="font-revista text-[22px] text-bordo italic">Excluir a resenha de {apagando.titulo}?</p>
-            <p className="mt-2 text-[14px] text-tinta-suave">Só o texto sai, daqui e dos clubes em que você compartilhou. O livro, a nota e o resto da ficha continuam.</p>
+            <p className="mt-2 text-[15px] text-tinta-suave">Só o texto sai, daqui e dos clubes em que você compartilhou. O livro, a nota e o resto da ficha continuam.</p>
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setApagando(null)} className="h-10 rounded-full px-4 text-[13px] font-semibold text-cinza">
                 cancelar

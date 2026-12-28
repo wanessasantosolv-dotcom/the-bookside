@@ -65,7 +65,7 @@ export function TitulosDaLista({ nome, criador, total }: { nome: string; criador
   return (
     <>
       <h1 className="mt-2 font-revista text-[29px] leading-[1.08]">{nome}</h1>
-      <p className="mt-3 flex items-center justify-center gap-2 text-[12.5px] text-cinza">
+      <p className="mt-3 flex items-center justify-center gap-2 text-[13px] text-cinza">
         <span aria-hidden className="grid size-[22px] place-items-center rounded-full bg-bordo text-[11px] font-bold text-creme">{criador.slice(0, 1).toLowerCase()}</span>
         <span>de <b className="text-ameixa">{criador}</b> · {total} {total === 1 ? "livro" : "livros"}</span>
       </p>
@@ -115,7 +115,7 @@ export function LivrosDaLista({ livros, lidos, guardados, aoGuardar, modo, aoMud
                 <li key={b.id} className="relative">
                   <Link href={`/livro/${b.id}`} aria-label={b.titulo} className="block"><CapaAuto livro={b} className="w-full" /></Link>
                   {selo}
-                  <p className="mt-2 line-clamp-2 font-revista text-[14px] leading-tight">{b.titulo}</p>
+                  <p className="mt-2 line-clamp-2 font-revista text-[15px] leading-tight">{b.titulo}</p>
                   <p className="mt-1 truncate text-[11px] text-cinza">{b.autor}</p>
                   <div className="mt-2">{acao}</div>
                 </li>

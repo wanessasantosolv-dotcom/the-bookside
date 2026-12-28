@@ -17,9 +17,9 @@ export default function PrimeirosPassosPage() {
   return (
     <TelaApp aba="inicio">
       <div data-topo-proprio className="px-5 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-10 lg:px-0">
-        <Voltar padrao="/" className="text-[14px] font-semibold text-bordo" />
-        <h1 className="font-revista mt-3 text-[32px] leading-tight text-bordo">primeiros <i>passos</i></h1>
-        <p className="mt-2 text-[14px] text-cinza">{feitos} de {passos.length} feitos. Leva poucos minutos.</p>
+        <Voltar padrao="/" className="text-[15px] font-semibold text-bordo" />
+        <h1 className="font-revista mt-3 text-[34px] leading-tight text-bordo">primeiros <i>passos</i></h1>
+        <p className="mt-2 text-[15px] text-cinza">{feitos} de {passos.length} feitos. Leva poucos minutos.</p>
         <ul className="mt-5 border-t border-linha">
           {passos.map((p) => (
             <li key={p.id} className="border-b border-linha">

@@ -27,7 +27,7 @@ function Bloco({ rotulo, largo, className = "bg-creme-quente", children }: { rot
     </div>
   );
 }
-const grande = "font-revista text-[19px] leading-tight break-words text-ameixa line-clamp-2";
+const grande = "font-revista text-[20px] leading-tight break-words text-ameixa line-clamp-2";
 const detalhe = "mt-1 text-[12px] text-bordo";
 
 /** o resumo do ano em blocos; bloco sem dado não aparece */
@@ -137,7 +137,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
       ) : null}
       {recado ? (
         <Bloco rotulo="o recado mais amado" largo className="bg-[color-mix(in_srgb,var(--color-bordo)_10%,var(--color-creme-quente))]">
-          <p className="line-clamp-4 font-revista text-[18px] leading-snug text-ameixa">“{recado.r.texto}”</p>
+          <p className="line-clamp-4 font-revista text-[17px] leading-snug text-ameixa">“{recado.r.texto}”</p>
           <p className="mt-2 flex items-center gap-2 text-[12px] text-cinza">
             <Avatar pessoa={pessoa(recado.r.autor)} tamanho={24} />
             <span className="min-w-0 flex-1 truncate">{nome(recado.r.autor)}, em {idsLidos.get(recado.r.livro!)!.livro.titulo}</span>
@@ -195,7 +195,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
           <p className="flex text-center">
             {([[recados.length, recados.length === 1 ? "recado" : "recados"], [reacoes.length, reacoes.length === 1 ? "reação" : "reações"], ...(emoji ? [[desenhoDaReacao(emoji), "o mais usado"] as const] : []), [encontros, encontros === 1 ? "encontro" : "encontros"]] as const).map(([n, r]) => (
               <span key={r} className="flex-1">
-                <span className="block font-revista text-[26px] text-bordo">{n}</span>
+                <span className="block font-revista text-[28px] text-bordo">{n}</span>
                 <span className="block text-[11px] text-cinza">{r}</span>
               </span>
             ))}

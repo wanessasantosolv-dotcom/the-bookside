@@ -72,7 +72,7 @@ export default function NomePage() {
         </div>
         <div className="flex items-center gap-3 rounded-[16px] bg-rosa-fundo/60 p-4">
           <span className="grid size-12 flex-none place-items-center rounded-full bg-bordo font-revista text-[22px] text-creme">{nome.trim()[0]?.toUpperCase() || "✦"}</span>
-          <div className="min-w-0"><p className="truncate font-revista text-[18px]">{nome.trim() || "seu nome"}</p><p className="truncate text-[12px] text-cinza">@{usuarioMostrado || "seu.usuario"}</p></div>
+          <div className="min-w-0"><p className="truncate font-revista text-[17px]">{nome.trim() || "seu nome"}</p><p className="truncate text-[12px] text-cinza">@{usuarioMostrado || "seu.usuario"}</p></div>
         </div>
       </div>
     </Passo>

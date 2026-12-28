@@ -45,7 +45,7 @@ function EstanteDela({ usuario, id }: { usuario: string; id: string }) {
   return (
     <div>
       <p className="text-[12px] text-cinza">estante de {nome}</p>
-      <h1 className="mt-1 font-revista text-[32px] leading-none text-bordo italic lg:text-[40px]">{estante.nome}</h1>
+      <h1 className="mt-1 font-revista text-[34px] leading-none text-bordo italic lg:text-[34px]">{estante.nome}</h1>
       <p className="mt-2 text-[13px] text-tinta-suave">
         {estante.livros.length} {estante.livros.length === 1 ? "livro" : "livros"}
       </p>

@@ -57,7 +57,7 @@ export function DetalhePaises({ lista, total, alheia }: { lista: PaisLido[]; tot
       </div>
       <div aria-live="polite" className={`${palco} mt-3 lg:row-span-2 lg:mt-0`}>
         <p className="text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{p === lista[0] ? "o país que você mais leu" : "país"}</p>
-        <h3 className="mt-1 text-[30px] leading-tight font-extrabold tracking-[-.01em] break-words lg:text-[40px]">{bandeira(p.pais.codigo)} {p.pais.nome}<i className="text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>.</i></h3>
+        <h3 className="mt-1 text-[28px] leading-tight font-extrabold tracking-[-.01em] break-words lg:text-[34px]">{bandeira(p.pais.codigo)} {p.pais.nome}<i className="text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>.</i></h3>
         <p className="mt-1 mb-3 text-[13px] opacity-70">{contar(p.qtd)}</p>
         <Capas livros={p.livros} />
         <p className="text-sm opacity-80">{[...new Set(p.livros.map(l => l.autor).filter(Boolean))].join(" · ")}</p>
@@ -67,8 +67,8 @@ export function DetalhePaises({ lista, total, alheia }: { lista: PaisLido[]; tot
           {lista.map((x) => (
             <li key={x.pais.nome}>
               <button type="button" aria-pressed={x === p} onClick={() => setNome(x.pais.nome)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b border-current/12 py-3 text-left">
-                <b className={`text-[14.5px] font-bold ${x === p ? "text-[var(--acento)]" : ""}`}>{bandeira(x.pais.codigo)} {x.pais.nome}</b>
-                <small className="text-[12.5px] opacity-65 tabular-nums">{x.qtd}</small>
+                <b className={`text-[15px] font-bold ${x === p ? "text-[var(--acento)]" : ""}`}>{bandeira(x.pais.codigo)} {x.pais.nome}</b>
+                <small className="text-[13px] opacity-65 tabular-nums">{x.qtd}</small>
                 <span aria-hidden className="col-span-2 h-[3px] overflow-hidden rounded-full bg-current/10"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(x.qtd * 100) / lista[0].qtd}%`, opacity: x === p ? 1 : .55 }} /></span>
               </button>
             </li>
@@ -94,13 +94,13 @@ export function Frases() {
   if (!guardadas.length) return null;
   return (
     <section className="mt-8 lg:mt-0">
-      <h3 className={`${titulo} lg:text-[21px] lg:font-bold`}>frases que você guardou</h3>
+      <h3 className={`${titulo} lg:text-[22px] lg:font-bold`}>frases que você guardou</h3>
       <ul className="mt-4 grid gap-8 lg:grid-cols-2 lg:gap-x-12">
         {[...guardadas].sort((a, b) => b.em.localeCompare(a.em)).map((c) => (
           <li key={c.id}>
             <figure>
               <blockquote className="font-revista text-[20px] leading-snug whitespace-pre-line lg:text-[22px]">“{c.texto.replace(/\s+\/\s+/g, "\n")}”</blockquote>
-              <figcaption className="mt-2 text-[14px] text-cinza">{c.autor}, <cite>{c.obra}</cite></figcaption>
+              <figcaption className="mt-2 text-[15px] text-cinza">{c.autor}, <cite>{c.obra}</cite></figcaption>
             </figure>
           </li>
         ))}

@@ -124,8 +124,8 @@ function Vazio({ frase, texto, acao = false }: { frase: string; texto: string; a
   return (
     <div className="flex flex-col items-center border-y border-linha px-6 py-12 text-center lg:border-fio">
       <Envelope tamanho={76} />
-      <p className="mt-4 font-revista text-[24px] text-bordo italic">{frase}</p>
-      <p className="mt-2 max-w-[380px] text-[14px] text-tinta-suave">{texto}</p>
+      <p className="mt-4 font-revista text-[22px] text-bordo italic">{frase}</p>
+      <p className="mt-2 max-w-[380px] text-[15px] text-tinta-suave">{texto}</p>
       {acao ? (
         <Link href="/co-read/novo" className={`${botaoPrincipal} mt-5`}>
           + nova leitura
@@ -291,7 +291,7 @@ function Conteudo() {
                   onChange={(e) => setCodigo(e.target.value.toUpperCase().slice(0, 6))}
                   placeholder="código"
                   aria-label="código do convite"
-                  className="h-12 min-w-0 flex-1 rounded-[4px] border border-linha bg-transparent px-4 font-mono text-lg tracking-[.2em] uppercase outline-none focus:border-bordo"
+                  className="h-12 min-w-0 flex-1 rounded-[4px] border border-campo bg-transparent px-4 font-mono text-lg tracking-[.2em] uppercase outline-none focus:border-bordo"
                 />
                 <button type="button" onClick={entrar} disabled={codigo.length < 6} className={botaoPrincipal}>
                   entrar

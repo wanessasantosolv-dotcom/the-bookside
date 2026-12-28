@@ -68,7 +68,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
 
   const sairBotao = (
     <div className="mt-8">
-      <button type="button" onClick={sair} className="flex min-h-11 items-center gap-3 text-[14px] font-semibold text-tinta-suave hover:text-bordo">
+      <button type="button" onClick={sair} className="flex min-h-11 items-center gap-3 text-[15px] font-semibold text-tinta-suave hover:text-bordo">
         <Ic d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3 M10 8l-4 4 4 4 M6 12h10" />
         Sair da conta
       </button>
@@ -100,7 +100,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
                     <Ic d={i.icone} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] font-semibold">{i.nome}</span>
+                    <span className="block text-[15px] font-semibold">{i.nome}</span>
                     <span className="block truncate text-[12px] text-cinza">{i.sub}</span>
                   </span>
                   <span aria-hidden className="text-cinza">
@@ -159,7 +159,7 @@ function ModoDireto() {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-linha py-3">
       <span>
-        <span id="c-modo" className="block text-[14px] font-semibold text-ameixa">Aparência</span>
+        <span id="c-modo" className="block text-[15px] font-semibold text-ameixa">Aparência</span>
         <span className="block text-[12px] text-cinza">
           o tema do seu perfil fica em{" "}
           <Link href="/perfil/editar?aba=identidade" className="text-bordo hover:underline">
@@ -270,7 +270,7 @@ function Conta() {
         <Titulo>segurança</Titulo>
         <div className={linha}>
           <span>
-            <span className="block text-[14px] font-semibold">Senha</span>
+            <span className="block text-[15px] font-semibold">Senha</span>
             <span className="block text-[12px] text-cinza">você entra com o e-mail ou com o @usuário.</span>
           </span>
           <button type="button" onClick={trocarSenha} disabled={!email} className="min-h-10 text-[13px] font-semibold text-bordo disabled:text-cinza">
@@ -311,7 +311,7 @@ function ExcluirConta() {
 
   return (
     <section className="rounded-[8px] border border-bordo/40 p-4">
-      <h2 className="text-[14px] font-semibold text-bordo">Excluir conta</h2>
+      <h2 className="text-[15px] font-semibold text-bordo">Excluir conta</h2>
       <p className="mt-1 text-[12px] text-tinta-suave">
         apaga sua conta{email ? ` (${email})` : ""}, suas estantes, leituras, resenhas e perfil. não dá para desfazer.
       </p>
@@ -327,7 +327,7 @@ function ExcluirConta() {
               value={digitado}
               onChange={(e) => setDigitado(e.target.value)}
               autoComplete="off"
-              className="mt-1 h-10 w-full rounded-[8px] border border-linha bg-creme-quente px-3 text-[14px] text-ameixa"
+              className="mt-1 h-10 w-full rounded-[8px] border border-campo bg-creme-quente px-3 text-[15px] text-ameixa"
             />
           </label>
           {erro ? <p className="text-[12px] text-erro">{erro}</p> : null}
@@ -353,7 +353,7 @@ function ExcluirConta() {
 function Linha({ t, d }: { t: string; d: ReactNode }) {
   return (
     <div className={linha}>
-      <dt className="text-[14px] font-semibold">{t}</dt>
+      <dt className="text-[15px] font-semibold">{t}</dt>
       <dd className="text-[13px] text-tinta-suave">{d}</dd>
     </div>
   );
@@ -414,7 +414,7 @@ function Interruptor({ ligado, onChange, titulo, texto }: { ligado: boolean; onC
   return (
     <label className="flex cursor-pointer items-start justify-between gap-4 border-b border-linha py-4">
       <span className="min-w-0">
-        <span className="block text-[14px] font-semibold">{titulo}</span>
+        <span className="block text-[15px] font-semibold">{titulo}</span>
         <span className="mt-1 block text-[12px] text-cinza">{texto}</span>
       </span>
       <input type="checkbox" role="switch" checked={ligado} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
@@ -495,7 +495,7 @@ function Dados() {
         <Titulo>seus dados</Titulo>
         <div className={linha}>
           <span>
-            <span className="block text-[14px] font-semibold">Exportar meus livros</span>
+            <span className="block text-[15px] font-semibold">Exportar meus livros</span>
             <span className="block text-[12px] text-cinza">
               {quantos} {quantos === 1 ? "livro" : "livros"} numa planilha: status, notas, datas, páginas, listas, resenhas e citações.
             </span>
@@ -506,7 +506,7 @@ function Dados() {
         </div>
         <div className={linha}>
           <span>
-            <span className="block text-[14px] font-semibold">Cópia completa</span>
+            <span className="block text-[15px] font-semibold">Cópia completa</span>
             <span className="block text-[12px] text-cinza">tudo da conta (livros com sessões de leitura, fichas, estantes, meta e perfil), para guardar ou importar.</span>
           </span>
           <button type="button" onClick={baixar} className="min-h-10 text-[13px] font-semibold text-bordo">
@@ -516,7 +516,7 @@ function Dados() {
       </section>
       {/* ação destrutiva separada e bem identificada */}
       <section className="rounded-[8px] border border-bordo/40 p-4">
-        <h2 className="text-[14px] font-semibold text-bordo">Esvaziar a estante</h2>
+        <h2 className="text-[15px] font-semibold text-bordo">Esvaziar a estante</h2>
         <p className="mt-1 text-[12px] text-tinta-suave">
           {quantos ? `${quantos} ${quantos === 1 ? "livro" : "livros"} na estante.` : "a estante está vazia."} tira todos os livros, notas e resenhas. não dá para desfazer.
         </p>

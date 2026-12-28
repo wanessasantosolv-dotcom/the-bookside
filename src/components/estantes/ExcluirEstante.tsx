@@ -9,7 +9,7 @@ export function ExcluirEstante({ nome, livros, onFechar, onExcluir }: { nome: st
   const ficam = livros.length - soAqui;
   return (
     <Janela titulo={`excluir “${nome}”?`} onFechar={onFechar}>
-      <p className="text-[14px] text-tinta-suave">
+      <p className="text-[15px] text-tinta-suave">
         {!livros.length ? "ela está vazia. " : null}
         {ficam ? `${ficam === 1 ? "1 livro continua" : `${ficam} livros continuam`} na sua biblioteca. ` : null}
         {soAqui ? `${soAqui === 1 ? "1 livro está só nesta lista e sai" : `${soAqui} livros estão só nesta lista e saem`} junto com ela. ` : null}

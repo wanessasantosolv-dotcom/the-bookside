@@ -32,7 +32,7 @@ function Seta({ lado, aoClicar }: { lado: "esquerda" | "direita"; aoClicar: () =
 
 const rotulo = "mb-1 text-[11px] font-extrabold tracking-[.12em] text-[#a08d90] uppercase";
 const seg = "flex flex-1 rounded-full bg-[#ebe4d9] p-[3px]";
-const segItem = (on: boolean) => `min-h-9 flex-1 rounded-full text-[12.5px] font-bold ${on ? "bg-white text-bordo shadow-[0_2px_6px_-3px_rgba(0,0,0,.3)]" : "text-cinza"}`;
+const segItem = (on: boolean) => `min-h-9 flex-1 rounded-full text-[13px] font-bold ${on ? "bg-white text-bordo shadow-[0_2px_6px_-3px_rgba(0,0,0,.3)]" : "text-cinza"}`;
 const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 underline-offset-[6px] ${on ? "text-bordo underline" : "text-cinza"}`;
 
 /**
@@ -359,7 +359,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
       </div>
       {varios ? (
         <div className="-mt-1 flex flex-col items-center">
-          <p role="status" className="text-[14px] font-semibold text-bordo">{ativo.nome}</p>
+          <p role="status" className="text-[15px] font-semibold text-bordo">{ativo.nome}</p>
           <div className="flex">
             {lista.map((s, i) => (
               <button key={s.id} type="button" aria-label={s.nome} aria-pressed={i === idx} onClick={() => ir(i)} className="grid h-7 w-5 place-items-center">

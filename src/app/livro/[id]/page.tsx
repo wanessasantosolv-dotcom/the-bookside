@@ -69,7 +69,7 @@ function FichaNoLivro({ livro, onExcluir }: { livro: LivroSalvo; onExcluir: () =
     <section aria-label="Sua ficha" className="mt-6 rounded-2xl border border-linha bg-creme-quente p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[14px] font-semibold text-tinta">
+          <p className="text-[15px] font-semibold text-tinta">
             Sua ficha {livro.amei ? <span role="img" aria-label="favorito" className="text-bordo">♥</span> : null}
           </p>
           {livro.nota ? <NotaDaFicha nota={livro.nota} /> : <p className="text-[13px] text-cinza">sem nota</p>}
@@ -208,7 +208,7 @@ function SobreAObra({
             ) : critica ? (
               <div>
                 <p className="text-[11px] text-cinza">o que a crítica disse</p>
-                <p className="mt-1 text-[14px] leading-[1.6] text-tinta-suave">{critica.texto}</p>
+                <p className="mt-1 text-[15px] leading-[1.6] text-tinta-suave">{critica.texto}</p>
                 <a href={critica.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[12px] font-semibold text-bordo underline underline-offset-2">
                   na Wikipédia{critica.idioma === "en" ? " (em inglês)" : ""} ↗
                 </a>
@@ -470,12 +470,12 @@ export default function LivroPage() {
               <div className="min-w-0 flex-1 lg:pt-1">
                 <h1
                   className={`mt-1 break-words font-display leading-[1.05] font-semibold text-bordo lg:font-revista lg:font-normal lg:text-tinta ${
-                    livro.titulo.length > 50 ? "text-[22px] lg:text-[34px]" : "text-[25px] lg:text-[44px]"
+                    livro.titulo.length > 50 ? "text-[22px] lg:text-[34px]" : "text-[28px] lg:text-[44px]"
                   }`}
                 >
                   {tituloLimpo(livro.titulo)}
                 </h1>
-                <p className="mt-2 text-[14px] text-tinta-suave lg:text-[15px]">
+                <p className="mt-2 text-[15px] text-tinta-suave lg:text-[15px]">
                   {autoriaConhecida(livro.autor) ? (
                     <Link href={linkDaAutoria(livro.autor)} className="-my-3 inline-block py-3 hover:text-bordo hover:underline">
                       {livro.autor} →
@@ -487,8 +487,8 @@ export default function LivroPage() {
                 {livro.ano ? <p className="mt-1 text-xs text-tinta-suave">{livro.ano}</p> : null}
                 {mediaApp !== null ? (
                   <p className="mt-3 flex items-baseline gap-2">
-                    <span className="text-[18px] text-ouro">★</span>
-                    <b className="text-[18px] font-semibold text-ameixa tabular-nums">{nota1(mediaApp)}</b>
+                    <span className="text-[17px] text-ouro">★</span>
+                    <b className="text-[17px] font-semibold text-ameixa tabular-nums">{nota1(mediaApp)}</b>
                     <span className="text-[13px] text-cinza">
                       ({notas.length} {notas.length === 1 ? "avaliação" : "avaliações"})
                     </span>
@@ -608,9 +608,9 @@ export default function LivroPage() {
       {editandoInfo && salvo ? (
         <PainelContextual titulo="Editar informações do livro" aoFechar={() => setEditandoInfo(false)}>
           <div className="grid gap-4">
-            <label className="grid gap-2 text-sm">Título<input autoFocus className="min-h-11 w-full rounded-md border border-linha bg-creme px-3 text-sm" value={tituloEditado} onChange={(e) => setTituloEditado(e.target.value)} maxLength={300}/></label>
-            <label className="grid gap-2 text-sm">Autor<input className="min-h-11 w-full rounded-md border border-linha bg-creme px-3 text-sm" value={autorEditado} onChange={(e) => setAutorEditado(e.target.value)} maxLength={200}/></label>
-            <label className="grid gap-2 text-sm">Páginas da minha edição<input type="number" inputMode="numeric" min={1} max={100000} step={1} className="min-h-11 w-full rounded-md border border-linha bg-creme px-3 text-sm" value={paginasEditadas} onChange={(e) => setPaginasEditadas(e.target.value)} /></label>
+            <label className="grid gap-2 text-sm">Título<input autoFocus className="min-h-11 w-full rounded-md border border-campo bg-creme px-3 text-sm" value={tituloEditado} onChange={(e) => setTituloEditado(e.target.value)} maxLength={300}/></label>
+            <label className="grid gap-2 text-sm">Autor<input className="min-h-11 w-full rounded-md border border-campo bg-creme px-3 text-sm" value={autorEditado} onChange={(e) => setAutorEditado(e.target.value)} maxLength={200}/></label>
+            <label className="grid gap-2 text-sm">Páginas da minha edição<input type="number" inputMode="numeric" min={1} max={100000} step={1} className="min-h-11 w-full rounded-md border border-campo bg-creme px-3 text-sm" value={paginasEditadas} onChange={(e) => setPaginasEditadas(e.target.value)} /></label>
             {paginasEditadas && Number(paginasEditadas) < (livro.paginaAtual ?? 0) ? <p role="alert" className="text-xs text-bordo">O total não pode ser menor que a página atual. Ajuste seu progresso primeiro.</p> : null}
             <p className="text-xs text-cinza">As alterações ficam na sua estante pessoal.</p>
           </div>

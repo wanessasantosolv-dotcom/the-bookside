@@ -63,11 +63,11 @@ export function RecapDaLeitura({ dados, fechar }: { dados: DadosDoRecap; fechar:
         <div ref={card} className="flex w-[320px] flex-col items-center bg-[#75132c] px-6 py-8 text-center text-[#f6f0e5]">
           <p className="text-[11px] font-bold tracking-[.18em] text-[#f1dfa0] uppercase">{dados.clube} leu</p>
           <CapaAuto livro={dados.livro} className="mt-4 h-[180px] w-[120px] rounded-[4px]" />
-          <p className="mt-4 font-revista text-[24px] leading-tight text-[#f6f0e5]">{tituloLimpo(dados.livro.titulo)}</p>
-          <p className="mt-1 text-[12.5px] opacity-80">{dados.livro.autor} · {dados.mes}</p>
+          <p className="mt-4 font-revista text-[22px] leading-tight text-[#f6f0e5]">{tituloLimpo(dados.livro.titulo)}</p>
+          <p className="mt-1 text-[13px] opacity-80">{dados.livro.autor} · {dados.mes}</p>
           {dados.media !== null ? (
-            <p className="mt-4 font-revista text-[40px] leading-none text-[#f1dfa0]">{num(dados.media)} ★
-              <span className="mt-1 block font-sans text-[11.5px] text-[#f6f0e5] opacity-80">{dados.notas === 1 ? "1 nota" : `média de ${dados.notas} notas`}</span>
+            <p className="mt-4 font-revista text-[34px] leading-none text-[#f1dfa0]">{num(dados.media)} ★
+              <span className="mt-1 block font-sans text-[12px] text-[#f6f0e5] opacity-80">{dados.notas === 1 ? "1 nota" : `média de ${dados.notas} notas`}</span>
             </p>
           ) : null}
           {citacao ? (
@@ -82,11 +82,11 @@ export function RecapDaLeitura({ dados, fechar }: { dados: DadosDoRecap; fechar:
               <p className="mt-2 text-[12px] leading-snug">{dados.pessoas.map((p) => p.nome).slice(0, 6).join(", ")}{dados.pessoas.length > 6 ? ` e mais ${dados.pessoas.length - 6}` : ""}</p>
             </div>
           ) : null}
-          <p className="mt-5 font-revista text-[14px] opacity-80">the bookside ✦</p>
+          <p className="mt-5 font-revista text-[15px] opacity-80">the bookside ✦</p>
         </div>
       </div>
       <div className="mx-auto mt-3 w-full max-w-[320px] flex-none">
-        {dados.frases.length > 1 ? <button type="button" onClick={() => setFrase((f) => f + 1)} className="min-h-11 w-full text-[14px] font-semibold text-[#f6f0e5]">trocar a frase</button> : null}
+        {dados.frases.length > 1 ? <button type="button" onClick={() => setFrase((f) => f + 1)} className="min-h-11 w-full text-[15px] font-semibold text-[#f6f0e5]">trocar a frase</button> : null}
         <button type="button" disabled={ocupado} onClick={() => void compartilhar()} className="min-h-12 w-full rounded-full bg-[#f1dfa0] text-[15px] font-bold text-[#3b0716] disabled:opacity-60">{ocupado ? "preparando…" : "compartilhar"}</button>
       </div>
     </div>,

@@ -20,7 +20,7 @@ export default function BoasVindasPage() {
           <br />
           <em className="font-accent font-semibold text-manteiga italic">ao lado</em> da cama
         </h1>
-        <p className="mx-auto mt-4 max-w-[300px] text-center text-[14.5px] leading-[1.5] text-[#f6dfe3] lg:mx-0 lg:mt-6 lg:max-w-[380px] lg:text-left lg:text-[18px]">guarde o que você lê, leia junto e lembre do que sentiu.</p>
+        <p className="mx-auto mt-4 max-w-[300px] text-center text-[15px] leading-[1.5] text-[#f6dfe3] lg:mx-0 lg:mt-6 lg:max-w-[380px] lg:text-left lg:text-[17px]">guarde o que você lê, leia junto e lembre do que sentiu.</p>
         <div className="mt-5 flex flex-col gap-3 lg:mt-10 lg:max-w-[360px]">
           <Link href="/criar-conta" className="inline-flex h-[54px] items-center justify-center rounded-pill bg-manteiga text-[15px] font-bold text-[#3b0716]">
             criar minha conta

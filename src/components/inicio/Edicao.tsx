@@ -118,7 +118,7 @@ export function EntrePalavras({ proposta = false }: { proposta?: boolean } = {})
         </span>
         <div className="min-w-0 flex-1">
           <p className="mb-1 font-revista text-[15px] leading-none text-bordo italic">{proposta ? "Citação do dia" : "quotes"}</p>
-          <blockquote className="font-revista text-[17px] leading-[1.4] text-ameixa italic lg:text-[19px]">
+          <blockquote className="font-revista text-[17px] leading-[1.4] text-ameixa italic lg:text-[20px]">
             {c.texto.split(" / ").map((v, i, a) => (
               <span key={i}>
                 {v}
@@ -268,7 +268,7 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
               <Link key={d.id} href={`/desafios/${d.id}`} className="group flex gap-4">
                 <Selo tipo={d.tipo} numero={d.tipo === "livros" ? d.meta : undefined} cor={modelos.find((m) => m.id === d.modelo)?.cor} tamanho={84} girar={-3} />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-revista text-[19px] leading-tight text-ameixa group-hover:text-bordo">{d.titulo}</span>
+                  <span className="block font-revista text-[20px] leading-tight text-ameixa group-hover:text-bordo">{d.titulo}</span>
                   <span className="mt-1 block text-[12px] text-tinta-suave">
                     Objetivo: {d.meta.toLocaleString("pt-BR")} {unidade[d.tipo][d.meta === 1 ? 0 : 1]} até {new Date(`${d.fim}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}
                   </span>
@@ -412,7 +412,7 @@ export function DesafiosNaJornada() {
                 <Link href={`/desafios/${d.id}`} className="flex items-center gap-3 py-3 hover:text-bordo">
                   <Selo tipo={d.tipo} numero={d.tipo === "livros" ? d.meta : undefined} cor={modelos.find((m) => m.id === d.modelo)?.cor} tamanho={42} estado="andamento" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-semibold text-ameixa">{d.titulo}</span>
+                    <span className="block truncate text-[15px] font-semibold text-ameixa">{d.titulo}</span>
                     <span className="block text-[12px] text-cinza tabular-nums">
                       {prog.toLocaleString("pt-BR")} de {d.meta.toLocaleString("pt-BR")} {unidade[d.tipo][1]} · até {new Date(`${d.fim}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short" })}
                     </span>

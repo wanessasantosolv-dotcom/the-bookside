@@ -106,7 +106,7 @@ function LivroContabilizado({ livro, fechar, recorde = false }: { livro: LivroDo
     <Link href={`/livro/${encodeURIComponent(livro.id)}`} onClick={fechar} className="flex min-w-0 items-center gap-3 rounded-xl py-2 text-left hover:opacity-85">
       <span className="w-[44px] flex-none"><CapaAuto livro={livro} className="aspect-[2/3] w-full shadow-sm [&>span:last-child]:hidden" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-semibold leading-tight">{tituloLimpo(livro.titulo)}</span>
+        <span className="block text-[15px] font-semibold leading-tight">{tituloLimpo(livro.titulo)}</span>
         <span className="mt-1 block text-[12px] opacity-75">{livro.autor}</span>
         {livro.paginas != null ? <span className={`mt-1 block text-[12px] ${recorde ? "font-bold" : "opacity-85"}`}>{livro.paginas.toLocaleString("pt-BR")} páginas {recorde && livro.origemPaginas ? <span className="font-normal opacity-75">· {livro.origemPaginas === "catalogo" ? "do catálogo" : "cadastradas na estante"}</span> : null}</span> : null}
         {livro.detalhe && <span className="mt-1 block text-[12px] opacity-80">{livro.detalhe}</span>}
@@ -178,14 +178,14 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
         {livros ? null : <Figurinha id={c.id} vaga={!c.ganhos} grande className="mx-auto w-[86%] pt-3" />}
         <div className="px-2 pt-4 pb-2">
           <div className={`flex items-baseline justify-between gap-3 ${livros ? "pr-12" : ""}`}>
-            <h2 className="min-w-0"><span className="font-revista block text-[26px] leading-[1.1]">{c.titulo}</span></h2>
+            <h2 className="min-w-0"><span className="font-revista block text-[28px] leading-[1.1]">{c.titulo}</span></h2>
             <span className="flex-none text-[13px] text-cinza tabular-nums">{proprio ? `${c.ganhos} de ${total}` : `${c.ganhos} ${c.ganhos === 1 ? "selo" : "selos"}`}</span>
           </div>
           {livros ? (
             <div className="mt-2">
               {c.id === "tijolo" && (c.recordistas?.length ?? 0) > 0 ? (
                 <section aria-label="Maior livro concluído" className="mt-3">
-                  <h3 className="text-[14px] font-semibold">{c.recordistas!.length > 1 ? "seus maiores livros (empate)" : "seu maior livro"}</h3>
+                  <h3 className="text-[15px] font-semibold">{c.recordistas!.length > 1 ? "seus maiores livros (empate)" : "seu maior livro"}</h3>
                   <ul>{c.recordistas!.map((l) => <li key={l.id}><LivroContabilizado livro={l} fechar={fechar} recorde /></li>)}</ul>
                 </section>
               ) : null}
@@ -201,8 +201,8 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
             </>
           )}
           <div className="mt-4 flex gap-2">
-            <button type="button" onClick={() => setLivros((v) => !v)} className="min-h-12 flex-1 rounded-full bg-papel text-[14px] font-semibold text-ameixa">{livros ? "‹ voltar" : SEM_LIVROS.has(c.id) ? "como ganhar" : "ver livros"}</button>
-            {proprio && c.ganhos ? <button type="button" data-foco disabled={enviando} onClick={() => void compartilhar()} className="min-h-12 flex-1 rounded-full bg-bordo text-[14px] font-semibold text-creme disabled:opacity-60">{enviando ? "preparando…" : "compartilhar"}</button> : null}
+            <button type="button" onClick={() => setLivros((v) => !v)} className="min-h-12 flex-1 rounded-full bg-papel text-[15px] font-semibold text-ameixa">{livros ? "‹ voltar" : SEM_LIVROS.has(c.id) ? "como ganhar" : "ver livros"}</button>
+            {proprio && c.ganhos ? <button type="button" data-foco disabled={enviando} onClick={() => void compartilhar()} className="min-h-12 flex-1 rounded-full bg-bordo text-[15px] font-semibold text-creme disabled:opacity-60">{enviando ? "preparando…" : "compartilhar"}</button> : null}
           </div>
         </div>
       </section>
@@ -275,7 +275,7 @@ function ColecaoMural({ itens, abrir }: { itens: Serie[]; abrir: (id: string) =>
         <p className="text-[13px] text-cinza"><b className="font-semibold text-bordo tabular-nums">{ganhos}</b> {ganhos === 1 ? "ganho" : "ganhos"}{total - ganhos ? ` · ${total - ganhos} esperando` : " · completo ✦"}</p>
       </div>
       <Mural grupos={grupos} abrir={abrir} compartilhar={compartilharSelo} proprio dono={dono} />
-      {ganhos ? <button type="button" disabled={preparando} onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full border border-bordo text-[14px] font-semibold text-bordo disabled:opacity-60">{preparando ? "preparando…" : "compartilhar meu mural"}</button> : null}
+      {ganhos ? <button type="button" disabled={preparando} onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full border border-bordo text-[15px] font-semibold text-bordo disabled:opacity-60">{preparando ? "preparando…" : "compartilhar meu mural"}</button> : null}
       {aviso ? <p role="status" className="mt-2 text-xs text-bordo">{aviso}</p> : null}
     </section>
   );

@@ -41,11 +41,11 @@ function Colecao() {
         <span className="block text-[64px] leading-[.9] font-medium tracking-[-.05em] lg:text-[96px]">{ano}</span>
         <span className="mt-3 block text-[16px]">{ano === atual ? "seu ano até agora" : "seu ano em livros"}</span>
       </span>
-      <span className="flex items-end justify-between gap-4 text-[14px]">
+      <span className="flex items-end justify-between gap-4 text-[15px]">
         <span className="flex-none">{contar(total)}{ano === atual ? " até agora" : ""}</span>
         <span aria-hidden className="flex max-w-[200px] flex-wrap justify-end gap-1 text-[#f1dfa0]">{Array.from({ length: Math.min(30, total) }, (_, i) => <Estrela key={i} className="size-[14px]" />)}</span>
       </span>
-      <span className="flex min-h-11 items-center justify-between rounded-full bg-[#f1dfa0] px-4 text-[14px] font-semibold text-[#75132c]">ver retrospectiva e criar story <span aria-hidden>→</span></span>
+      <span className="flex min-h-11 items-center justify-between rounded-full bg-[#f1dfa0] px-4 text-[15px] font-semibold text-[#75132c]">ver retrospectiva e criar story <span aria-hidden>→</span></span>
     </>
   );
   const classeCartaz = "inverso flex min-h-[236px] flex-col justify-between gap-6 rounded-lg bg-[#75132c] px-5 py-6 text-[#f6f0e5] lg:sticky lg:top-[calc(var(--topo)+32px)] lg:min-h-[420px] lg:p-8";
@@ -78,7 +78,7 @@ function Colecao() {
                   <li key={chave}>
                     <Link href={`/retrospectivas/${chave}`} className="group flex h-[132px] flex-col justify-between overflow-hidden rounded-lg px-4 pt-4" style={{ background: pal.fundo, color: pal.texto }}>
                       <span>
-                        <span className="block text-[19px] leading-tight font-semibold">{MESES[mes].toLowerCase()}</span>
+                        <span className="block text-[20px] leading-tight font-semibold">{MESES[mes].toLowerCase()}</span>
                         <span className="text-[13px]">{lidos.length ? contar(lidos.length) : todos.length ? `${todos.length} em andamento` : "sem leituras"}{previa ? ", prévia" : ""}</span>
                       </span>
                       <span className="-mb-5 flex transition-transform group-hover:-translate-y-1 motion-reduce:transition-none">

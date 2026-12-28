@@ -52,11 +52,11 @@ export function ResultadoDoSorteio({ livro, clube, organizo, datas, ocupado, dat
             <div className="mt-3">{datas}</div>
             {erro ? <p role="alert" className="mt-3 text-[13px] text-erro">{erro}</p> : null}
             <button type="button" disabled={ocupado || !datasValidas} onClick={confirmar} className="mt-4 min-h-12 w-full rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50">{ocupado ? "salvando…" : "Confirmar leitura do clube"}</button>
-            <button type="button" onClick={fechar} disabled={ocupado} className="mt-2 min-h-11 w-full text-[14px] font-semibold text-bordo disabled:opacity-50">Voltar ao clube</button>
+            <button type="button" onClick={fechar} disabled={ocupado} className="mt-2 min-h-11 w-full text-[15px] font-semibold text-bordo disabled:opacity-50">Voltar ao clube</button>
           </div>
         ) : (
           <div className="mt-5 text-center">
-            <p className="text-[14px] leading-relaxed text-cinza">Quem organiza o clube vai confirmar as datas da próxima leitura.</p>
+            <p className="text-[15px] leading-relaxed text-cinza">Quem organiza o clube vai confirmar as datas da próxima leitura.</p>
             <button type="button" onClick={fechar} className="mt-5 min-h-12 w-full rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">Voltar ao clube</button>
           </div>
         )}

@@ -83,13 +83,13 @@ export function RankingDoClube() {
             );
           })}
         </ul>
-        {placar && !lider ? <p className="relative px-4 pt-1 text-center text-[12.5px] opacity-80">ninguém pontuou ainda. um recado já tira você da largada.</p> : null}
+        {placar && !lider ? <p className="relative px-4 pt-1 text-center text-[13px] opacity-80">ninguém pontuou ainda. um recado já tira você da largada.</p> : null}
       </section>
 
       {/* os pontos de cada uma, de onde vieram */}
       {placar?.length ? (
         <section aria-label="pontos de cada uma" className="mt-4 rounded-[16px] border border-linha bg-creme-quente p-4">
-          <h2 className="font-revista text-[18px] text-ameixa">quem pontuou</h2>
+          <h2 className="font-revista text-[17px] text-ameixa">quem pontuou</h2>
           <ol className="mt-3 divide-y divide-linha">
             {placar.map((p) => {
               const origens: [string, number][] = [
@@ -111,13 +111,13 @@ export function RankingDoClube() {
                   <Avatar pessoa={pessoa(p.id)} tamanho={34} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
-                      <p className="truncate text-[14px] font-semibold text-tinta">{nome(p.id)}</p>
+                      <p className="truncate text-[15px] font-semibold text-tinta">{nome(p.id)}</p>
                       <p className="flex-none font-revista text-[20px] text-bordo tabular-nums">{p.pontos}<span className="ml-1 text-[11px] text-cinza">pts</span></p>
                     </div>
                     {origens.some(([, n]) => n > 0) ? (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {origens.filter(([, n]) => n > 0).map(([rotulo, n]) => (
-                          <span key={rotulo} className="rounded-pill bg-creme px-3 py-1 text-[11.5px] text-cinza">{n} {n === 1 ? UM[rotulo] ?? rotulo : rotulo}</span>
+                          <span key={rotulo} className="rounded-pill bg-creme px-3 py-1 text-[12px] text-cinza">{n} {n === 1 ? UM[rotulo] ?? rotulo : rotulo}</span>
                         ))}
                       </div>
                     ) : (

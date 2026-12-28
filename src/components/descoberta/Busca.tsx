@@ -374,7 +374,7 @@ function Resultados({
     );
   if (erro)
     return (
-      <div className="mt-6 text-[14px] text-tinta-suave">
+      <div className="mt-6 text-[15px] text-tinta-suave">
         Não foi possível carregar os resultados. Tente novamente.
         <button type="button" onClick={tentar} className="ml-2 font-semibold text-bordo">
           Tentar de novo
@@ -385,7 +385,7 @@ function Resultados({
   if (!visiveis.length)
     return (
       <div className="mt-6 rounded-[8px] border border-dashed border-bege px-4 py-5">
-        <p className="font-revista text-[18px] text-ameixa">Não encontramos histórias com essas características.</p>
+        <p className="font-revista text-[17px] text-ameixa">Não encontramos histórias com essas características.</p>
         <p className="mt-1 text-[13px] text-tinta-suave">Experimente outros termos ou retire alguns filtros.</p>
         <button type="button" onClick={ampliar} className="mt-3 min-h-10 text-[13px] font-semibold text-bordo">
           Ampliar pesquisa
@@ -557,7 +557,7 @@ function Refinar({ iniciais, fechar, aplicar }: { iniciais: string[]; fechar: ()
                   type="button"
                   aria-expanded={aberto}
                   onClick={() => setAbertos((s) => (s.has(g) ? new Set([...s].filter((x) => x !== g)) : new Set([...s, g])))}
-                  className="flex min-h-12 w-full items-center justify-between text-left text-[14px] font-semibold text-ameixa"
+                  className="flex min-h-12 w-full items-center justify-between text-left text-[15px] font-semibold text-ameixa"
                 >
                   <span>
                     {NOMES_CATEGORIA[g]}
@@ -591,10 +591,10 @@ function Refinar({ iniciais, fechar, aplicar }: { iniciais: string[]; fechar: ()
           <p className="pt-3 text-[11px] text-cinza">Opções da mesma categoria valem como alternativas; categorias diferentes se somam. Extensão, idioma e período usam os dados da edição.</p>
         </div>
         <div className="flex gap-2 border-t border-linha px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={() => setSel([])} className="h-12 rounded-[8px] border border-bege px-4 text-[14px] font-semibold text-ameixa">
+          <button type="button" onClick={() => setSel([])} className="h-12 rounded-[8px] border border-bege px-4 text-[15px] font-semibold text-ameixa">
             Limpar filtros
           </button>
-          <button type="button" onClick={() => aplicar(sel)} className="h-12 flex-1 rounded-[8px] bg-bordo text-[14px] font-semibold text-creme hover:bg-bordo-suave">
+          <button type="button" onClick={() => aplicar(sel)} className="h-12 flex-1 rounded-[8px] bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave">
             Encontrar livros
           </button>
         </div>

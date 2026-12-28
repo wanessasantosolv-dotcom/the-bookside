@@ -22,12 +22,12 @@ export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; t
   const [aberta, setAberta] = useState(false);
   if (!sinopse) {
     if (buscando) return <Carregamento texto="buscando sinopse…"/>;
-    return pista ? <div><p className="mb-1 text-[11px] font-semibold text-cinza">pista do livreiro</p><p className={`font-revista text-ameixa ${grande ? "text-[19px] leading-[1.35] lg:text-[16px]" : "text-[16px] leading-[1.4]"}`}>{pista}</p></div> : <p className="text-[12px] text-cinza">sinopse ainda não disponível</p>;
+    return pista ? <div><p className="mb-1 text-[11px] font-semibold text-cinza">pista do livreiro</p><p className={`font-revista text-ameixa ${grande ? "text-[20px] leading-[1.35] lg:text-[16px]" : "text-[16px] leading-[1.4]"}`}>{pista}</p></div> : <p className="text-[12px] text-cinza">sinopse ainda não disponível</p>;
   }
   return (
     <div>
       <p className="mb-1 text-[11px] font-semibold text-cinza">sinopse</p>
-      <p className={`text-[14px] leading-[1.6] text-tinta-suave ${aberta ? "" : "line-clamp-4"}`}>{sinopse}</p>
+      <p className={`text-[15px] leading-[1.6] text-tinta-suave ${aberta ? "" : "line-clamp-4"}`}>{sinopse}</p>
       {sinopse.length > 200 ? (
         <button type="button" aria-expanded={aberta} onClick={() => setAberta(!aberta)} className="min-h-9 text-[13px] font-semibold text-bordo">
           {aberta ? "ler menos" : "ler mais"}
@@ -177,8 +177,8 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
           return (
             <li key={c.id} className="w-[86%] flex-none snap-center sm:w-[420px] lg:w-[calc((100%_-_24px)/3)] lg:min-w-[280px] lg:snap-start">
               <div role="group" aria-label={c.nome} onClick={() => { irPara(i); if (window.matchMedia("(min-width: 1024px)").matches && i !== atual) { setAtual(i); setAberto(null); setLista(false); } }} className="relative flex h-[188px] cursor-pointer flex-col overflow-hidden rounded-[24px] p-4 lg:h-[174px] lg:rounded-xl lg:p-4" style={{ background: fundoClima, color: tinta }}>
-                <p className="text-[11.5px] opacity-85">{i === 0 ? "clima da semana" : `clima ${i + 1} de ${climas.length}`}</p>
-                <p className="mt-1 max-w-[56%] font-revista text-[23px] leading-[1.08] lg:text-[19px]">{c.nome.toLowerCase()}</p>
+                <p className="text-[12px] opacity-85">{i === 0 ? "clima da semana" : `clima ${i + 1} de ${climas.length}`}</p>
+                <p className="mt-1 max-w-[56%] font-revista text-[23px] leading-[1.08] lg:text-[20px]">{c.nome.toLowerCase()}</p>
                 <p className="mt-2 line-clamp-3 max-w-[48%] text-[12px] leading-snug opacity-85 lg:line-clamp-2">{c.descricao}</p>
                 <button
                   type="button"
@@ -190,7 +190,7 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
                     setLista((v) => (i === atual ? !v : true));
                   }}
                   aria-expanded={i === atual && lista}
-                  className="mt-auto w-fit shrink-0 rounded-pill px-4 py-2 text-[12.5px] font-semibold"
+                  className="mt-auto w-fit shrink-0 rounded-pill px-4 py-2 text-[13px] font-semibold"
                   style={{ background: tinta, color: tinta === "#2b1420" ? "#fbf8f2" : "#2b1420" }}
                 >
                   {i === atual && lista ? "fechar a lista" : `ver os ${daVez[i].length} livros`}
@@ -231,7 +231,7 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
                 <Link href={`/livro/${livro.id}`} prefetch={false} className="min-w-0 font-revista text-[20px] leading-tight text-bordo">
                   {tituloLimpo(livro.titulo)}
                 </Link>
-                <button type="button" aria-label="Fechar" onClick={() => setAberto(null)} className="-mt-1 -mr-2 grid size-9 flex-none place-items-center text-[18px] text-cinza">
+                <button type="button" aria-label="Fechar" onClick={() => setAberto(null)} className="-mt-1 -mr-2 grid size-9 flex-none place-items-center text-[17px] text-cinza">
                   ×
                 </button>
               </div>
@@ -245,7 +245,7 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
                     setAviso(`${tituloLimpo(livro.titulo)} está no seu quero ler.`);
                     setAberto(null);
                   }}
-                  className="min-h-11 rounded-pill bg-bordo px-6 text-[14px] font-semibold text-creme"
+                  className="min-h-11 rounded-pill bg-bordo px-6 text-[15px] font-semibold text-creme"
                 >
                   Quero ler
                 </button>

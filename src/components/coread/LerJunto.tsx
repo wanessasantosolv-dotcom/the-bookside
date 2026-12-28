@@ -65,7 +65,7 @@ function Andamento({ l, eu, guardados, novos }: { l: Coread; eu: string; guardad
           <Envelope />
           <div className="min-w-[180px] flex-1">
             <p className="font-revista text-[17px] leading-snug text-bordo italic">{outras.length === 1 ? `de ${nomes[0]}, pra você` : "um recado pra você"}</p>
-            <p className="text-[12.5px] text-cinza">
+            <p className="text-[13px] text-cinza">
               acende quando você chegar na pág. {carta.pagina}
               {quantas > 1 ? ` · mais ${quantas - 1} à frente` : ""}
             </p>
@@ -107,7 +107,7 @@ function Embarque({ href, de, para, livro, nota, children }: { href?: string; de
         <span className="max-w-[38%] truncate">{para}</span>
       </p>
       <p className="mt-3 text-[11px] opacity-60">destino</p>
-      <p className="line-clamp-2 font-revista text-[21px] leading-tight italic">{livro}</p>
+      <p className="line-clamp-2 font-revista text-[22px] leading-tight italic">{livro}</p>
     </>
   );
   return (
@@ -118,7 +118,7 @@ function Embarque({ href, de, para, livro, nota, children }: { href?: string; de
         <span className={`${furo} -right-2`} />
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-        <p className="min-w-[130px] flex-1 text-[12.5px] opacity-75">{nota}</p>
+        <p className="min-w-[130px] flex-1 text-[13px] opacity-75">{nota}</p>
         <span className="ml-auto flex gap-1">{children}</span>
       </div>
     </li>
@@ -275,7 +275,7 @@ export function LerJunto({ semTitulo = false, aoMudar }: { semTitulo?: boolean; 
               </span>
               <span className="min-w-0 leading-tight">
                 <span className="block font-revista text-[16px] text-bordo italic">o nosso céu</span>
-                <span className="mt-1 block text-[12.5px] text-cinza">
+                <span className="mt-1 block text-[13px] text-cinza">
                   {guardadas.length ? `${guardadas.length} ${guardadas.length === 1 ? "leitura guardada" : "leituras guardadas"} →` : "cada leitura terminada vira um selo"}
                 </span>
               </span>

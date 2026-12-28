@@ -246,7 +246,7 @@ export function ListaDeDesafios() {
                 setErro("");
               }}
               placeholder="ABC123"
-              className="h-12 min-w-0 flex-1 rounded-xl border border-linha bg-creme px-3 tracking-widest outline-none focus:border-bordo"
+              className="h-12 min-w-0 flex-1 rounded-xl border border-campo bg-creme px-3 tracking-widest outline-none focus:border-bordo"
             />
             <button
               disabled={ocupado || codigo.length !== 6}
@@ -421,7 +421,7 @@ export function ListaDeDesafios() {
               placeholder="buscar na comunidade…"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              className="mb-3 h-12 w-full rounded-xl border border-linha bg-creme-quente px-4 outline-none focus:border-bordo"
+              className="mb-3 h-12 w-full rounded-xl border border-campo bg-creme-quente px-4 outline-none focus:border-bordo"
             />
             {publicos.erro ? (
               <ErroOuFalta

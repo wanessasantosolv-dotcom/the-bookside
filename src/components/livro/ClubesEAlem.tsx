@@ -132,7 +132,7 @@ function Estante({
   return (
     <div className="min-w-0">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h3 className="font-display text-[18px] font-semibold text-ameixa lg:font-revista lg:text-[21px] lg:font-normal">
+        <h3 className="font-display text-[17px] font-semibold text-ameixa lg:font-revista lg:text-[22px] lg:font-normal">
           {titulo}
         </h3>
         <span className="flex items-center gap-2">
@@ -145,7 +145,7 @@ function Estante({
             type="button"
             aria-label="ver mais"
             onClick={() => faixa.current?.scrollBy({ left: 300, behavior: "smooth" })}
-            className="hidden size-8 items-center justify-center rounded-full text-[18px] text-cinza hover:bg-rosa-fundo hover:text-bordo sm:flex"
+            className="hidden size-8 items-center justify-center rounded-full text-[17px] text-cinza hover:bg-rosa-fundo hover:text-bordo sm:flex"
           >
             ›
           </button>
@@ -168,7 +168,7 @@ function Estante({
                   cor={l.cor ?? corDoLivro(l.id)}
                   className="w-full !rounded-[4px] shadow-[0_12px_20px_-14px_rgba(43,20,32,.5)] transition-transform group-hover:-translate-y-1 [&>span:last-child]:text-[11px]"
                 />
-                <p className="mt-2 line-clamp-2 font-display text-[14px] leading-tight font-semibold text-ameixa lg:font-revista lg:font-normal">
+                <p className="mt-2 line-clamp-2 font-display text-[15px] leading-tight font-semibold text-ameixa lg:font-revista lg:font-normal">
                   {tituloLimpo(l.titulo)}
                 </p>
                 <p className="mt-1 line-clamp-2 text-[12px] text-cinza">{l.autor}</p>

@@ -88,7 +88,7 @@ function SecaoMatch({
           <p className="text-[11px] font-semibold tracking-[.14em] text-[var(--suave)] uppercase">
             match de leitura
           </p>
-          <h2 className="font-display text-[21px] leading-tight font-semibold italic text-[var(--acc)]">
+          <h2 className="font-display text-[22px] leading-tight font-semibold italic text-[var(--acc)]">
             {rotuloDoMatch(m.pontos)}
           </h2>
           <p className="mt-1 text-[12px] text-[var(--suave)]">{m.resumo}</p>

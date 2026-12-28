@@ -102,11 +102,11 @@ export function Confirmacao() {
         ) : null}
         <div className="mt-5 flex flex-col gap-2">
           {pedido.nao && pedido.perigo ? (
-            <button type="button" onClick={() => pedido.responder(false)} className="min-h-11 rounded-full border border-bordo/40 px-5 text-[14px] font-semibold text-bordo">{pedido.nao}</button>
+            <button type="button" onClick={() => pedido.responder(false)} className="min-h-11 rounded-full border border-bordo/40 px-5 text-[15px] font-semibold text-bordo">{pedido.nao}</button>
           ) : null}
-          <button type="button" onClick={aceitar} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">{pedido.sim}</button>
+          <button type="button" onClick={aceitar} className="min-h-11 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">{pedido.sim}</button>
           {pedido.nao && !pedido.perigo ? (
-            <button type="button" onClick={() => pedido.responder(false)} className="min-h-11 rounded-full px-5 text-[14px] font-semibold text-bordo">{pedido.nao}</button>
+            <button type="button" onClick={() => pedido.responder(false)} className="min-h-11 rounded-full px-5 text-[15px] font-semibold text-bordo">{pedido.nao}</button>
           ) : null}
         </div>
       </div>

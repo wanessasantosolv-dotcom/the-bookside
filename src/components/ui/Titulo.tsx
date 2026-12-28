@@ -48,10 +48,10 @@ export const Titulo = forwardRef<HTMLHeadingElement, Props>(function Titulo(
   ref,
 ) {
   const H = nivel === "tela" ? "h1" : nivel === "sub" ? "h3" : "h2";
-  const tamanho = nivel === "tela" ? "text-[25px] leading-[1.15] lg:text-[28px]"
-    : nivel === "bloco" ? "text-[21px] leading-tight lg:text-[22px]"
+  const tamanho = nivel === "tela" ? "text-[28px] leading-[1.15] lg:text-[28px]"
+    : nivel === "bloco" ? "text-[22px] leading-tight lg:text-[22px]"
     : nivel === "sub" ? "text-[16px] leading-tight lg:text-[16px]"
-    : "text-[18px] leading-tight lg:text-[19px]";
+    : "text-[17px] leading-tight lg:text-[20px]";
   return (
     <H ref={ref} {...props} className={`font-sans !font-semibold ${tamanho} ${herdarCor ? "" : "text-ameixa"} ${className}`}>
       {destacar(children, destaque, herdarCor ? "" : "text-bordo")}

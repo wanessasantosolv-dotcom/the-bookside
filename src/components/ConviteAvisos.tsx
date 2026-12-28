@@ -36,7 +36,7 @@ export function useLigarAvisos(depois: () => void) {
 }
 
 export function ComoInstalar() {
-  return <p className="text-[14px] leading-relaxed">no iPhone, elas chegam com o bookside na tela de início: no Safari, toque em <b>compartilhar</b>, depois em <b>Adicionar à Tela de Início</b> e abra por lá.</p>;
+  return <p className="text-[15px] leading-relaxed">no iPhone, elas chegam com o bookside na tela de início: no Safari, toque em <b>compartilhar</b>, depois em <b>Adicionar à Tela de Início</b> e abra por lá.</p>;
 }
 
 /** para quem já tem conta: aparece uma vez, ao abrir o início */
@@ -62,8 +62,8 @@ export function ConviteAvisos() {
     <div className="fixed inset-0 z-[60]">
       <button type="button" aria-label="fechar" onClick={fechar} className="absolute inset-0 size-full bg-[#27272566]" />
       <section role="dialog" aria-modal="true" aria-label="ativar notificações" className="animate-subir absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[24px] bg-creme px-5 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] font-sans text-ameixa">
-        <p className="font-revista text-[26px] leading-tight">quer receber <em className="text-bordo">avisos</em>?</p>
-        <p className="mt-2 mb-4 text-[14px] text-cinza">quando comentarem, quando te seguirem e quando o clube escolher o próximo livro.</p>
+        <p className="font-revista text-[28px] leading-tight">quer receber <em className="text-bordo">avisos</em>?</p>
+        <p className="mt-2 mb-4 text-[15px] text-cinza">quando comentarem, quando te seguirem e quando o clube escolher o próximo livro.</p>
         {situacao === "instalar" ? (
           <>
             <ComoInstalar />
@@ -72,7 +72,7 @@ export function ConviteAvisos() {
         ) : (
           <>
             <button type="button" disabled={ocupado} onClick={() => void ligar()} className="min-h-12 w-full rounded-full bg-bordo text-[15px] font-semibold text-creme disabled:opacity-60">ativar notificações</button>
-            <button type="button" onClick={fechar} className="mt-1 min-h-11 w-full text-[14px] font-semibold text-cinza">agora não</button>
+            <button type="button" onClick={fechar} className="mt-1 min-h-11 w-full text-[15px] font-semibold text-cinza">agora não</button>
           </>
         )}
         {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}

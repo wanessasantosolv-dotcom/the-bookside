@@ -29,7 +29,7 @@ export function BlocoDaEstante<T extends { id: string }>({ b, href, menu, madeir
     <li id={b.id} className="group min-w-0 rounded-lg p-3 sm:p-4">
       <div className={`mb-2 flex items-start justify-between gap-1 overflow-hidden ${tituloEmDuasLinhas ? "h-[90px] sm:h-[60px]" : "h-[60px] sm:h-[52px]"}`}>
         <Link href={href} className="min-w-0 flex-1">
-          <span className={`block text-[17px] leading-tight font-medium min-[400px]:text-[19px] tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px] ${tituloEmDuasLinhas ? "line-clamp-2" : "truncate"}`}>
+          <span className={`block text-[17px] leading-tight font-medium min-[400px]:text-[20px] tracking-[-.025em] text-ameixa decoration-1 underline-offset-4 group-hover:underline sm:text-[20px] ${tituloEmDuasLinhas ? "line-clamp-2" : "truncate"}`}>
             {b.nome}
           </span>
           <span className="line-clamp-3 text-[11px] leading-tight text-cinza sm:line-clamp-2 sm:text-[13px]">

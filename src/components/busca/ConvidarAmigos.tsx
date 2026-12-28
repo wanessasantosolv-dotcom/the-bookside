@@ -34,7 +34,7 @@ export function ConvidarAmigos() {
         </span>
         <span className="min-w-0 flex-1">
           <b className="block text-[15px] font-extrabold">convidar <i className="font-normal text-bordo" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>alguém</i></b>
-          <span className="block text-[12.5px] text-cinza">mande sua carteirinha com o link do perfil</span>
+          <span className="block text-[13px] text-cinza">mande sua carteirinha com o link do perfil</span>
         </span>
         <span aria-hidden className="text-bordo">→</span>
       </button>

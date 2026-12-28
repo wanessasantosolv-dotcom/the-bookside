@@ -24,7 +24,7 @@ function PrimeirosPassos() {
       <p className="font-revista text-[20px] text-ameixa">Primeiros passos</p>
       <ol className="mt-3 space-y-2">
         {passos.map((p, i) => (
-          <li key={p.nome} className="flex items-center gap-3 text-[14px]">
+          <li key={p.nome} className="flex items-center gap-3 text-[15px]">
             <span className={`grid size-6 flex-none place-items-center rounded-full text-[12px] font-semibold ${p.feito ? "bg-bordo text-creme" : "border border-bordo/40 text-bordo"}`}>
               {p.feito ? "✓" : i + 1}
             </span>

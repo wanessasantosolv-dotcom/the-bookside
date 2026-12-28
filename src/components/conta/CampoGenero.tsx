@@ -10,7 +10,7 @@ export function CampoGenero({ valor, onChange, classeRotulo = "" }: { valor: Gen
         {GENEROS_PESSOA.map(([id, nome]) => (
           <label
             key={id}
-            className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-[14px] font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bordo ${
+            className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-[15px] font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bordo ${
               valor === id ? "border-bordo bg-bordo text-creme" : "border-bege text-ameixa"
             }`}
           >

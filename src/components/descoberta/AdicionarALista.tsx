@@ -72,7 +72,7 @@ export function AdicionarALista({ livro, onFeito }: { livro: LivroBusca; onFeito
             }}
             className="mt-1 flex gap-1 border-t border-linha pt-2"
           >
-            <input value={nova} onChange={(e) => setNova(e.target.value)} maxLength={40} placeholder="Criar nova lista" aria-label="Nome da nova lista" className="h-9 min-w-0 flex-1 rounded-[4px] border border-linha bg-creme px-2 text-[13px] outline-none focus:border-bordo" />
+            <input value={nova} onChange={(e) => setNova(e.target.value)} maxLength={40} placeholder="Criar nova lista" aria-label="Nome da nova lista" className="h-9 min-w-0 flex-1 rounded-[4px] border border-campo bg-creme px-2 text-[13px] outline-none focus:border-bordo" />
             <button type="submit" disabled={!nova.trim()} className="h-9 rounded-[4px] bg-bordo px-3 text-[12px] font-semibold text-creme disabled:opacity-40">
               criar
             </button>

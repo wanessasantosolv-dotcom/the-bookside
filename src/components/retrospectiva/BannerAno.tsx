@@ -15,7 +15,7 @@ export function BannerAno({ href, inicio, destaque = "em livros.", rotulo = "ver
         ))}
       </span>
       <Estrela className="relative size-[19px] shrink-0 text-[#f1dfa0]" />
-      <span className="relative min-w-0 flex-1 truncate font-revista text-[19px] leading-tight">
+      <span className="relative min-w-0 flex-1 truncate font-revista text-[20px] leading-tight">
         {inicio} <i className="text-[#f1dfa0]">{destaque}</i>
       </span>
       <span className="relative flex shrink-0 items-center gap-2 text-[12px] font-semibold text-[#f1dfa0]">

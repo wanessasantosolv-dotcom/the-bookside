@@ -57,7 +57,7 @@ export function AvisoReviewDoClube() {
       aria-label="Review do clube"
       className="fixed inset-x-3 bottom-[calc(var(--altura-menu,0px)+12px)] z-50 mx-auto max-w-[460px] rounded-2xl border border-linha bg-creme p-4 shadow-[0_8px_30px_rgba(56,30,37,.18)]"
     >
-      <p className="text-[14px] leading-snug text-tinta">
+      <p className="text-[15px] leading-snug text-tinta">
         Você já avaliou <b className="font-semibold">{achada.titulo}</b> no clube <b className="font-semibold">{achada.clube}</b>. Quer trazer a review para a estante?
       </p>
       <div className="mt-3 flex gap-2">
@@ -67,11 +67,11 @@ export function AvisoReviewDoClube() {
             fechar();
             router.push(`/livro/${achada.livroId}/avaliar`);
           }}
-          className="min-h-11 flex-1 rounded-pill bg-bordo px-4 text-[14px] font-semibold text-creme"
+          className="min-h-11 flex-1 rounded-pill bg-bordo px-4 text-[15px] font-semibold text-creme"
         >
           Trazer review
         </button>
-        <button type="button" onClick={fechar} className="min-h-11 rounded-pill px-4 text-[14px] font-semibold text-cinza">
+        <button type="button" onClick={fechar} className="min-h-11 rounded-pill px-4 text-[15px] font-semibold text-cinza">
           Agora não
         </button>
       </div>

@@ -87,7 +87,7 @@ function CartaoLeitura({ l, junto, grande, proposta }: { l: LivroSalvo; junto?: 
         <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={proposta ? "w-full" : "w-full [&>span:last-child]:hidden"} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Link href={`/livro/${l.id}`} className="line-clamp-2 font-revista text-[18px] leading-[1.15] text-ameixa hover:text-bordo">
+        <Link href={`/livro/${l.id}`} className="line-clamp-2 font-revista text-[17px] leading-[1.15] text-ameixa hover:text-bordo">
           {tituloLimpo(l.titulo)}
         </Link>
         <span className="mt-1 truncate text-[12px] text-cinza">{l.autor}</span>
@@ -235,7 +235,7 @@ export function LendoAgoraHome({ proposta = false }: { proposta?: boolean } = {}
     <section aria-labelledby="titulo-lendo" data-tour="lendo">
       <Cabecalho id="titulo-lendo" titulo="lendo agora" acao={lendo.length ? { href: "/estantes/lendo", rotulo: "todas" } : undefined} />
       {!lendo.length ? (
-        <p className="text-[14px] text-tinta-suave">
+        <p className="text-[15px] text-tinta-suave">
           nenhuma leitura em andamento.{" "}
           <Link href="/buscar" className="font-semibold text-bordo hover:underline">
             começar um livro
@@ -316,7 +316,7 @@ export function MetaDeLeitura({ faixa, proposta }: { faixa?: boolean; proposta?:
           />
         </svg>
         <span className="min-w-0 flex-1">
-          <span className="block text-[14px] text-ameixa">
+          <span className="block text-[15px] text-ameixa">
             <b className="font-semibold tabular-nums">{lidos} de {meta}</b> livros na meta de {ano}
           </span>
           <span className="block text-[12px] text-cinza">{faltam ? `faltam ${faltam}` : "meta atingida ✦"}</span>
@@ -363,7 +363,7 @@ function Atividade1({ a, pessoa, eu, comCapa }: { a: Atividade; pessoa: PessoaRe
           </Link>{" "}
           {a.tipo === "clube" && a.clube ? <>no {a.clube.nome}: </> : <>{verbo[a.tipo]} </>}
           {!ehEncontro ? (
-            <Link href={livroHref} onClick={() => lembrarLivros([a.livro])} className="font-revista text-[14px] text-ameixa italic hover:text-bordo">
+            <Link href={livroHref} onClick={() => lembrarLivros([a.livro])} className="font-revista text-[15px] text-ameixa italic hover:text-bordo">
               {tituloLimpo(a.livro.titulo)}
             </Link>
           ) : null}
@@ -419,7 +419,7 @@ export function EntreLeitores({ proposta = false }: { proposta?: boolean } = {})
           </button>
         </p>
       ) : !lista.length ? (
-        <p className="text-[14px] text-tinta-suave">
+        <p className="text-[15px] text-tinta-suave">
           quando você seguir outros leitores, as leituras deles aparecem aqui.{" "}
           <Link href="/pessoas" className="font-semibold text-bordo hover:underline">
             encontrar pessoas
@@ -489,7 +489,7 @@ export function SeusClubes({ limite, proposta }: { limite: number; proposta?: bo
                   {c.lendo ? (
                     <CapaAuto livro={c.lendo.livro} className="w-full [&>span:last-child]:hidden" />
                   ) : (
-                    <span className="flex aspect-[2/3] items-center justify-center rounded-[4px] bg-rosa-fundo font-revista text-[18px] text-bordo italic">
+                    <span className="flex aspect-[2/3] items-center justify-center rounded-[4px] bg-rosa-fundo font-revista text-[17px] text-bordo italic">
                       {c.nome.charAt(0).toLowerCase()}
                     </span>
                   )}
@@ -557,7 +557,7 @@ export function ParaVoce() {
                 </button>
               </div>
               <Link href={`/descobrir?livro=${encodeURIComponent(l.id)}`} className="mt-2 block">
-                <span className="line-clamp-2 font-revista text-[14px] leading-tight text-ameixa">{tituloLimpo(l.titulo)}</span>
+                <span className="line-clamp-2 font-revista text-[15px] leading-tight text-ameixa">{tituloLimpo(l.titulo)}</span>
                 <span className="mt-1 block truncate text-[11px] text-cinza">{l.autor}</span>
               </Link>
             </li>

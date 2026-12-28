@@ -10,7 +10,7 @@ export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina }: { a
   return (
     <div className="flex items-center gap-2 text-[12px] text-cinza">
       <button type="button" aria-pressed={ativo} aria-label={ativo ? "tirar a marca de spoiler" : "marcar como spoiler"} onClick={() => aoAtivar(!ativo)} className={`inline-flex min-h-9 items-center gap-1 rounded-full px-3 font-semibold ${ativo ? "bg-rosa-fundo text-bordo" : "hover:bg-papel"}`}><Cadeado className="size-3.5" />spoiler</button>
-      {ativo ? <label className="flex items-center gap-2">pág.<input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="nº" aria-label="a partir de que página a mensagem aparece" className="h-8 w-14 rounded-full border border-linha bg-transparent text-center !text-[16px] text-ameixa outline-none focus:border-bordo" /></label> : null}
+      {ativo ? <label className="flex items-center gap-2">pág.<input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="nº" aria-label="a partir de que página a mensagem aparece" className="h-8 w-14 rounded-full border border-campo bg-transparent text-center !text-[16px] text-ameixa outline-none focus:border-bordo" /></label> : null}
     </div>
   );
 }

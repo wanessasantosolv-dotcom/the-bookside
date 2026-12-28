@@ -87,7 +87,7 @@ export function AvisoFichaDoClube() {
       className="fixed inset-x-3 bottom-[calc(var(--altura-menu,0px)+12px)] z-50 mx-auto max-w-[460px] rounded-2xl border border-linha bg-creme p-4 shadow-[0_8px_30px_rgba(56,30,37,.18)]"
     >
       <div className="flex items-start gap-3">
-        <p className="flex-1 text-[14px] leading-snug text-tinta">
+        <p className="flex-1 text-[15px] leading-snug text-tinta">
           Você terminou <b className="font-semibold">{titulo}</b>, a leitura do <b className="font-semibold">{clube.nome}</b>.
         </p>
         <button type="button" onClick={() => setAviso(null)} aria-label="Agora não" className="-mt-1 -mr-1 grid size-9 flex-none place-items-center rounded-full text-cinza">
@@ -97,7 +97,7 @@ export function AvisoFichaDoClube() {
       <button
         type="button"
         onClick={() => router.push(`/livro/${livroId}/avaliar?clubeLivro=${clube.lendo!.id}`)}
-        className="mt-3 min-h-11 w-full rounded-pill bg-bordo px-4 text-[14px] font-semibold text-creme"
+        className="mt-3 min-h-11 w-full rounded-pill bg-bordo px-4 text-[15px] font-semibold text-creme"
       >
         Avaliar
       </button>

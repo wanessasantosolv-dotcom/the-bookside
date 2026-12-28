@@ -38,9 +38,9 @@ export function Janela({ titulo, children, onFechar }: { titulo: string; childre
 export function PerguntaReleitura({ onReler, onCorrigir, onFechar, planejada = false }: { planejada?: boolean; onReler: () => void; onCorrigir: () => void; onFechar: () => void }) {
   return (
     <Janela titulo={planejada ? "quer reler depois?" : "é uma releitura?"} onFechar={onFechar}>
-      <p className="text-[14px] text-tinta-suave">na releitura, a leitura anterior fica guardada, com data e nota.</p>
+      <p className="text-[15px] text-tinta-suave">na releitura, a leitura anterior fica guardada, com data e nota.</p>
       <div className="mt-5 flex flex-col gap-2">
-        <button type="button" autoFocus onClick={onReler} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">
+        <button type="button" autoFocus onClick={onReler} className="min-h-11 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">
           {planejada ? "sim, quero reler" : "sim, estou relendo"}
         </button>
         <button type="button" onClick={onCorrigir} className="min-h-11 rounded-full px-4 text-[13px] font-semibold text-bordo">
@@ -142,7 +142,7 @@ export function useAcoesDoLivro() {
     </Janela>
   ) : removendo ? (
     <Janela titulo={`remover “${removendo.titulo}”?`} onFechar={() => setRemovendo(null)}>
-      <p className="text-[14px] text-tinta-suave">o livro sai da sua biblioteca, junto com a nota e a ficha dele.</p>
+      <p className="text-[15px] text-tinta-suave">o livro sai da sua biblioteca, junto com a nota e a ficha dele.</p>
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={() => setRemovendo(null)} className="h-10 rounded-full px-4 text-[13px] font-semibold text-cinza hover:text-ameixa">
           cancelar

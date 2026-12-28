@@ -140,7 +140,7 @@ function Conteudo({ nome }: { nome: string }) {
           ) : autoria?.bio ? (
             <div className="mt-4 text-left">
               <p
-                className={`text-[14px] leading-[1.65] text-tinta-suave ${bioAberta ? "" : "line-clamp-5"}`}
+                className={`text-[15px] leading-[1.65] text-tinta-suave ${bioAberta ? "" : "line-clamp-5"}`}
               >
                 {autoria.bio}
               </p>

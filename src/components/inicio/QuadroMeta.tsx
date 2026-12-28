@@ -24,7 +24,7 @@ export function QuadroMeta({ ano, lidos, meta, href, rotulo, editorial, vitrine 
   const cheiasVitrine = !meta ? Math.min(n, vagasVitrine) : total ? Math.min(vagasVitrine, Math.floor(n / total * vagasVitrine)) : 0;
   const conteudo = vitrine ? (
     <>
-      <p className="flex items-center justify-between gap-2 text-[14px] font-semibold"><span>Meta de leitura</span><span aria-hidden className="text-bordo">↗</span></p>
+      <p className="flex items-center justify-between gap-2 text-[15px] font-semibold"><span>Meta de leitura</span><span aria-hidden className="text-bordo">↗</span></p>
       <div className="relative isolate mt-3 overflow-hidden rounded-md" style={{aspectRatio:"320 / 164"}}>
         <svg viewBox="0 0 320 164" className="absolute inset-0 h-full w-full" aria-hidden="true">
           {Array.from({ length: vagasVitrine }, (_, i) => {
@@ -55,7 +55,7 @@ export function QuadroMeta({ ano, lidos, meta, href, rotulo, editorial, vitrine 
         <span>Meta de {ano}</span>
         <span className="text-cinza">{meta ? (faltam ? `${n} de ${meta} · faltam ${faltam}` : `${n} de ${meta} · meta alcançada`) : href ? "Definir meta" : null}</span>
       </p>
-      <p className="mt-1 font-revista text-[30px] leading-none text-bordo tabular-nums">
+      <p className="mt-1 font-revista text-[28px] leading-none text-bordo tabular-nums">
         {n}
         {meta ? <span className="text-[16px] text-cinza"> / {meta}</span> : null}
       </p>

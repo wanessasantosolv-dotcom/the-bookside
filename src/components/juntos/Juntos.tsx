@@ -149,9 +149,9 @@ function Dupla({ l, eu, recados }: { l: Coread; eu: string; recados: number }) {
               {outras.length ? <AvataresDoResumo pessoas={outras.map(p => p.pessoa)} /> : null}
               <span className={`min-w-0 truncate text-[12px] font-extrabold ${escuro ? "" : "text-bordo"}`}>{nomes ? `você e ${nomes}` : "aguardando companhia"}</span>
             </div>
-            <p style={SERIFA} className="mt-3 line-clamp-3 text-[21px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{titulo}</p>
+            <p style={SERIFA} className="mt-3 line-clamp-3 text-[22px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{titulo}</p>
             <p className={`mt-1 truncate text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{[l.livro.autor, l.prazo ? `até ${dataCurta(l.prazo)}` : ""].filter(Boolean).join(" · ")}</p>
-            <span className={`mt-auto self-start rounded-full px-3 py-1 text-[11.5px] font-bold ${recados > 0 ? "bg-bordo [color:var(--color-creme-quente)]" : escuro ? "bg-white/15" : "bg-white/75 text-bordo"}`}>{recados > 0 ? `${recados} ${recados === 1 ? "recado novo" : "recados novos"}` : "abrir leitura ›"}</span>
+            <span className={`mt-auto self-start rounded-full px-3 py-1 text-[12px] font-bold ${recados > 0 ? "bg-bordo [color:var(--color-creme-quente)]" : escuro ? "bg-white/15" : "bg-white/75 text-bordo"}`}>{recados > 0 ? `${recados} ${recados === 1 ? "recado novo" : "recados novos"}` : "abrir leitura ›"}</span>
           </div>
         </div>
         <div className="relative px-3 pb-3"><FaixaDeLeitura corredores={leitores} escuro={escuro} /></div>
@@ -210,17 +210,17 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
         {atual ? <FundoDaCapa livro={atual.livro} escuro={escuro} /> : null}
         <div className="relative flex min-w-0 items-center gap-2 px-4 pt-4">
           <span className="flex-none rounded-full border-2 border-white/80"><IconeDoClube foto={c.foto} nome={c.nome} tamanho={24} /></span>
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-extrabold" style={escuro ? undefined : { color: cor }}>{c.nome}</span>
-          <span className={`flex-none text-[11.5px] ${escuro ? "opacity-95" : "text-cinza"}`}>{n} {n === 1 ? "membro" : "membros"}</span>
+          <span className="min-w-0 flex-1 truncate text-[13px] font-extrabold" style={escuro ? undefined : { color: cor }}>{c.nome}</span>
+          <span className={`flex-none text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{n} {n === 1 ? "membro" : "membros"}</span>
         </div>
         {atual ? (
           <>
             <div className="relative flex flex-1 gap-4 px-4 pt-3 pb-4">
               <CapaAuto livro={atual.livro} className={capaGrande} />
               <div className="flex min-w-0 flex-1 flex-col">
-                <p style={SERIFA} className="line-clamp-3 text-[21px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{tituloLivro}</p>
+                <p style={SERIFA} className="line-clamp-3 text-[22px] leading-[1.08] font-semibold [overflow-wrap:anywhere]">{tituloLivro}</p>
                 <p className={`mt-1 truncate text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{atual.livro.autor}</p>
-                <span className={`mt-auto self-start rounded-full px-3 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/75"}`} style={escuro ? undefined : { color: cor }}>{atual.prazo ? (atual.prazo.slice(0, 10) < diaLocal() ? "o prazo passou" : `até ${dataCurta(atual.prazo)}`) : "lendo agora"}</span>
+                <span className={`mt-auto self-start rounded-full px-3 py-1 text-[12px] font-bold ${escuro ? "bg-white/15" : "bg-white/75"}`} style={escuro ? undefined : { color: cor }}>{atual.prazo ? (atual.prazo.slice(0, 10) < diaLocal() ? "o prazo passou" : `até ${dataCurta(atual.prazo)}`) : "lendo agora"}</span>
               </div>
             </div>
             <div className="relative px-3 pb-3">
@@ -244,12 +244,12 @@ function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string | null |
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <span className={`inline-block rounded-full px-3 py-1 text-[11.5px] font-bold ${escuro ? "bg-white/15" : "bg-white/80"}`} style={escuro ? undefined : { color: cor }}>{sugestoes ? (c.escolha === "votacao" ? "votação aberta" : "sugestões abertas") : "sem livro ainda"}</span>
-                <p style={SERIFA} className="mt-2 text-[21px] leading-[1.08] font-semibold">{sugestoes ? <>qual vai ser <em className="font-normal" style={escuro ? undefined : { color: cor }}>o próximo?</em></> : <>escolham <em className="font-normal" style={escuro ? undefined : { color: cor }}>o primeiro livro</em></>}</p>
+                <span className={`inline-block rounded-full px-3 py-1 text-[12px] font-bold ${escuro ? "bg-white/15" : "bg-white/80"}`} style={escuro ? undefined : { color: cor }}>{sugestoes ? (c.escolha === "votacao" ? "votação aberta" : "sugestões abertas") : "sem livro ainda"}</span>
+                <p style={SERIFA} className="mt-2 text-[22px] leading-[1.08] font-semibold">{sugestoes ? <>qual vai ser <em className="font-normal" style={escuro ? undefined : { color: cor }}>o próximo?</em></> : <>escolham <em className="font-normal" style={escuro ? undefined : { color: cor }}>o primeiro livro</em></>}</p>
                 {sugestoes ? <p className={`mt-1 text-[12px] ${escuro ? "opacity-95" : "text-cinza"}`}>{sugestoes} {sugestoes === 1 ? "sugestão" : "sugestões"}{c.escolha === "votacao" ? ` · ${c.votaram} de ${n} votaram` : ""}</p> : null}
               </div>
             </div>
-            <span className={`mt-3 flex h-11 items-center justify-center rounded-full text-[14px] font-extrabold ${escuro ? "bg-[#fbf3ea] text-[#2b2527]" : "text-white"}`} style={escuro ? undefined : { background: cor }}>
+            <span className={`mt-3 flex h-11 items-center justify-center rounded-full text-[15px] font-extrabold ${escuro ? "bg-[#fbf3ea] text-[#2b2527]" : "text-white"}`} style={escuro ? undefined : { background: cor }}>
               {sugestoes ? (c.escolha === "votacao" ? "votar" : "ver sugestões") : "sugerir um livro"}
             </span>
           </div>

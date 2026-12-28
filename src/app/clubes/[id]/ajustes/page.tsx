@@ -37,7 +37,7 @@ function Escolha<T extends string | number | null>({ rotulo, opcoes, valor, aoMu
   const dica = opcoes.find(([v]) => v === valor)?.[2];
   return (
     <div className="py-4">
-      <p className="text-[14px] font-semibold text-ameixa">{rotulo}</p>
+      <p className="text-[15px] font-semibold text-ameixa">{rotulo}</p>
       <div role="radiogroup" aria-label={rotulo} className="mt-2 flex gap-1 rounded-pill bg-linha/60 p-1">
         {opcoes.map(([v, nome]) => (
           <button
@@ -52,7 +52,7 @@ function Escolha<T extends string | number | null>({ rotulo, opcoes, valor, aoMu
           </button>
         ))}
       </div>
-      {dica ? <p className="mt-2 text-[12.5px] text-cinza">{dica}</p> : null}
+      {dica ? <p className="mt-2 text-[13px] text-cinza">{dica}</p> : null}
     </div>
   );
 }
@@ -173,7 +173,7 @@ function Editar() {
 
       <Bloco titulo="o tema">
         <SeletorDeTema valor={id.temaPerfil ? id.tema : undefined} escuro={escuro} aoMudar={(tema) => mudar({ id: escolherTemaDoClube(id, tema) })} rotulo="Tema do clube" />
-        {!id.temaPerfil ? <p className="mt-2 text-[12.5px] text-cinza">a cor atual do clube é mantida até vocês escolherem um novo tema.</p> : null}
+        {!id.temaPerfil ? <p className="mt-2 text-[13px] text-cinza">a cor atual do clube é mantida até vocês escolherem um novo tema.</p> : null}
       </Bloco>
 
       <Bloco titulo="como funciona">
@@ -182,7 +182,7 @@ function Editar() {
           <Escolha rotulo="encontros" opcoes={ENCONTROS} valor={v.encontros} aoMudar={(encontros) => mudar({ encontros })} />
           <div id="sugestoes-mensais" className="scroll-mt-24">
             <Escolha<number | null> rotulo="sugestões por pessoa no mês" opcoes={[[null, "livre"], [1, "1"], [2, "2"], [3, "3"]]} valor={v.limite} aoMudar={(limite) => mudar({ limite, limiteConfirmado: true })} />
-            {!v.limiteConfirmado && !livros.some((l) => !l.livro.historico && l.estado === "lido") ? <p className="pb-3 text-[12.5px] text-cinza">Escolha uma opção e salve para concluir este primeiro passo, mesmo que prefira manter a quantidade atual.</p> : null}
+            {!v.limiteConfirmado && !livros.some((l) => !l.livro.historico && l.estado === "lido") ? <p className="pb-3 text-[13px] text-cinza">Escolha uma opção e salve para concluir este primeiro passo, mesmo que prefira manter a quantidade atual.</p> : null}
           </div>
         </div>
       </Bloco>
@@ -190,7 +190,7 @@ function Editar() {
       <Bloco titulo="quem pode entrar">
         <div className="divide-y divide-linha rounded-2xl border border-linha bg-creme-quente px-4">
           <div className="flex min-h-14 items-center justify-between gap-3 py-2">
-            <span className="text-[14px] font-semibold text-ameixa">código</span>
+            <span className="text-[15px] font-semibold text-ameixa">código</span>
             {conviteVencido(clube) ? (
               <button type="button" onClick={async () => { await novoCodigo(clube.id).catch(() => {}); recarregar(); }} className="min-h-10 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme">
                 gerar convite novo
@@ -227,7 +227,7 @@ function Editar() {
       {mudou || estado === "salvo" ? (
         <div className="pointer-events-none sticky bottom-[calc(80px+env(safe-area-inset-bottom))] z-20 mt-6 flex flex-col items-center [&>*]:pointer-events-auto lg:bottom-[var(--altura-menu)]">
           {estado === "erro" ? <p role="alert" className="mb-2 rounded-xl bg-creme px-4 py-2 text-[13px] font-semibold text-erro shadow">não deu para salvar. tente de novo.</p> : null}
-          <button type="button" disabled={!mudou || !v.nome.trim() || estado === "salvando"} onClick={salvar} className="min-h-11 rounded-pill bg-bordo px-6 text-[14px] font-semibold text-creme shadow-lg disabled:opacity-60">
+          <button type="button" disabled={!mudou || !v.nome.trim() || estado === "salvando"} onClick={salvar} className="min-h-11 rounded-pill bg-bordo px-6 text-[15px] font-semibold text-creme shadow-lg disabled:opacity-60">
             {estado === "salvando" ? "salvando…" : estado === "salvo" && !mudou ? "salvo" : "salvar"}
           </button>
         </div>
@@ -262,21 +262,21 @@ function Sair() {
     <section className="mt-10 border-t border-linha pt-5">
       {destino && lendo ? <DestinoDaLeitura livro={lendo.livro} acao={criei ? "Apagar clube" : "Sair do clube"} executar={async () => { if (!eu) throw new Error("sem conta"); if (criei) await apagarClube(clube.id); else await tirarMembro(clube.id, eu); }} aoFechar={() => setDestino(false)} aoConcluir={() => router.replace("/juntos")} /> : null}
       {!certeza ? (
-        <button type="button" onClick={() => setCerteza(true)} className="min-h-11 text-[14px] font-semibold text-erro">
+        <button type="button" onClick={() => setCerteza(true)} className="min-h-11 text-[15px] font-semibold text-erro">
           {criei ? "Apagar o clube" : "Sair do clube"}
         </button>
       ) : (
         <div className="rounded-2xl bg-creme-quente p-4">
-          <p className="text-[14px] text-tinta">
+          <p className="text-[15px] text-tinta">
             {criei
               ? "O clube some para todo mundo, com livros, notas e conversa. Não dá para desfazer."
               : "Você sai do clube. Para voltar, vai precisar de um convite."}
           </p>
           <div className="mt-3 flex gap-2">
-            <button type="button" disabled={ocupado} onClick={confirmar} className="min-h-11 rounded-pill bg-erro px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
+            <button type="button" disabled={ocupado} onClick={confirmar} className="min-h-11 rounded-pill bg-erro px-5 text-[15px] font-semibold text-creme disabled:opacity-50">
               {ocupado ? "Um momento…" : criei ? "Apagar de vez" : "Sair"}
             </button>
-            <button type="button" onClick={() => setCerteza(false)} className="min-h-11 px-4 text-[14px] font-semibold text-cinza">
+            <button type="button" onClick={() => setCerteza(false)} className="min-h-11 px-4 text-[15px] font-semibold text-cinza">
               Voltar
             </button>
           </div>
@@ -291,11 +291,11 @@ export default function AjustesPage() {
   const { clube, organizo } = useClube();
   return (
     <div className="mx-auto w-full max-w-[720px] px-6 pt-4 lg:mx-0 lg:px-0 lg:pt-8">
-      <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[14px] font-semibold text-bordo">
+      <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[15px] font-semibold text-bordo">
         ‹ {clube.nome}
       </Link>
       <Titulo nivel="tela" className="mt-1">ajustes do clube</Titulo>
-      {organizo ? <Editar /> : <p className="mt-4 text-[14px] text-cinza">Quem organiza o clube cuida do nome, do visual e de como escolhem os livros.</p>}
+      {organizo ? <Editar /> : <p className="mt-4 text-[15px] text-cinza">Quem organiza o clube cuida do nome, do visual e de como escolhem os livros.</p>}
       <Sair />
     </div>
   );

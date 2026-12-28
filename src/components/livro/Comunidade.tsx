@@ -113,7 +113,7 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
             <p className="font-display text-[58px] leading-none font-semibold text-bordo tabular-nums lg:font-revista lg:text-[64px] lg:font-normal">
               {nota1(media!)}
             </p>
-            <p className="mt-2 text-[18px] tracking-[2px] text-ouro" aria-label={`média ${nota1(media!)} de 5`}>
+            <p className="mt-2 text-[17px] tracking-[2px] text-ouro" aria-label={`média ${nota1(media!)} de 5`}>
               {estrelas(media!)}
             </p>
             <p className="mt-1 text-[13px] text-tinta-suave">
@@ -142,7 +142,7 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
         </p>
       )}
       {!carregando && notas.length > 0 && <details className="mt-4 rounded-xl border border-linha px-3">
-        <summary className="cursor-pointer py-3 text-[14px] font-semibold text-bordo">ver quem avaliou ({notas.length})</summary>
+        <summary className="cursor-pointer py-3 text-[15px] font-semibold text-bordo">ver quem avaliou ({notas.length})</summary>
         <ul className="divide-y divide-linha">{pessoasQueAvaliaram(c).map(({pessoa, nota}) => <li key={pessoa.id} className="flex items-center gap-3 py-3">
           <Avatar pessoa={pessoa} tamanho={32} />
           {pessoa.id === c.minha?.pessoa.id ? <span className="min-w-0 flex-1 break-words text-sm font-semibold text-bordo">você</span> : pessoa.usuario ? <Link href={`/u/${pessoa.usuario}`} className="min-w-0 flex-1 break-words text-sm font-semibold text-ameixa">{nomeDe(pessoa)}</Link> : <span className="min-w-0 flex-1 break-words text-sm">{nomeDe(pessoa)}</span>}
@@ -177,7 +177,7 @@ export function NaSuaRede({ c }: { c: Comunidade }) {
   const lendo = (lista ?? []).filter((a) => !a.livro.status || a.livro.status === "lendo").length;
   return (
     <div>
-      <h3 className="font-display text-[20px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[24px] lg:font-normal lg:text-tinta">
+      <h3 className="font-display text-[20px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[22px] lg:font-normal lg:text-tinta">
         Na sua rede
       </h3>
       {lista === null ? (
@@ -305,12 +305,12 @@ export function OQueDisseram({
                       <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                         <Link
                           href={r.pessoa.usuario ? `/u/${r.pessoa.usuario}` : "#"}
-                          className="text-[14px] font-semibold text-ameixa hover:text-bordo"
+                          className="text-[15px] font-semibold text-ameixa hover:text-bordo"
                         >
                           {r.eu ? "você" : nomeDe(r.pessoa)}
                         </Link>
                         {r.nota ? (
-                          <span className="text-[14px] tracking-[1px] text-ouro" aria-label={`nota ${r.nota} de 5`}>
+                          <span className="text-[15px] tracking-[1px] text-ouro" aria-label={`nota ${r.nota} de 5`}>
                             {estrelas(r.nota)}
                           </span>
                         ) : null}
@@ -326,7 +326,7 @@ export function OQueDisseram({
                           .join(" · ")}
                       </p>
                       <p
-                        className={`mt-2 text-[14px] leading-[1.6] break-words whitespace-pre-line text-tinta-suave ${aberta ? "" : "line-clamp-4"}`}
+                        className={`mt-2 text-[15px] leading-[1.6] break-words whitespace-pre-line text-tinta-suave ${aberta ? "" : "line-clamp-4"}`}
                       >
                         {r.texto}
                       </p>

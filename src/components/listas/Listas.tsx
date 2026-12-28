@@ -97,7 +97,7 @@ export function Listas() {
         {!hidratado ? null : aba === "suas" ? (
           <div className="space-y-5">
             <ListaGrande href="/estantes/quero-ler" nome="para ler depois" info={plural(querem.length)} livros={querem} />
-            {minhas.length ? <GradeDeListas itens={minhas} /> : <p className="text-[14px] text-cinza">crie a sua primeira lista no botão +.</p>}
+            {minhas.length ? <GradeDeListas itens={minhas} /> : <p className="text-[15px] text-cinza">crie a sua primeira lista no botão +.</p>}
             {curti.length ? (
               <section aria-labelledby="curtiu">
                 <div className="mb-2 flex items-center justify-between"><Titulo id="curtiu">você salvou</Titulo><button type="button" onClick={() => trocar("comunidade")} className="min-h-11 text-[13px] font-bold text-bordo">ver todas</button></div>
@@ -118,7 +118,7 @@ export function Listas() {
             ) : null}
           </div>
         ) : (
-          <p className="rounded-[16px] border border-linha p-4 text-[14px] text-cinza">{erro ? "não conseguimos carregar as listas agora." : "ainda não há listas públicas por aqui."}</p>
+          <p className="rounded-[16px] border border-linha p-4 text-[15px] text-cinza">{erro ? "não conseguimos carregar as listas agora." : "ainda não há listas públicas por aqui."}</p>
         )}
       </div>
     </AppShell>

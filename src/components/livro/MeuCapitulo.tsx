@@ -31,7 +31,7 @@ function Dado({ r, v }: { r: string; v: string | null | undefined }) {
   return (
     <div className="min-w-0">
       <dt className="text-[11px] text-manteiga">{r}</dt>
-      <dd className="mt-1 truncate text-[14px] font-semibold">{v}</dd>
+      <dd className="mt-1 truncate text-[15px] font-semibold">{v}</dd>
     </div>
   );
 }
@@ -84,7 +84,7 @@ function TrocaFormato({
 }
 
 const botaoClaro =
-  "flex h-12 w-full items-center justify-center rounded-[12px] bg-[#F4E5B5] px-5 text-[14px] font-semibold text-[#75132c] hover:brightness-95";
+  "flex h-12 w-full items-center justify-center rounded-[12px] bg-[#F4E5B5] px-5 text-[15px] font-semibold text-[#75132c] hover:brightness-95";
 const linkPequeno =
   "min-h-11 text-[12px] font-semibold text-manteiga underline-offset-4 hover:text-creme hover:underline";
 
@@ -134,10 +134,10 @@ export function MeuCapitulo({
       aria-label="meu capítulo"
       className="inverso rounded-[16px] bg-bordo px-4 py-5 text-creme sm:px-6 lg:rounded-[16px] lg:px-8 lg:py-8"
     >
-      <p className="font-display text-[17px] font-semibold lg:font-revista lg:text-[19px] lg:font-normal">
+      <p className="font-display text-[17px] font-semibold lg:font-revista lg:text-[20px] lg:font-normal">
         meu capítulo
       </p>
-      <h2 className="mt-1 font-display text-[22px] leading-tight font-semibold italic lg:font-revista lg:text-[30px] lg:font-normal">
+      <h2 className="mt-1 font-display text-[22px] leading-tight font-semibold italic lg:font-revista lg:text-[28px] lg:font-normal">
         {relendo ? status === "quero" ? "Uma releitura à sua espera." : status === "lendo" ? "De volta a esta história." : titulo[status] : titulo[status ?? "nenhum"]}
       </h2>
 
@@ -146,7 +146,7 @@ export function MeuCapitulo({
         <div className="mt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-sm font-medium text-manteiga">{rotuloDoProgresso(livro)}</span>
-            {progresso !== null ? <span className="font-display text-[30px] font-semibold tabular-nums">{progresso}%</span> : null}
+            {progresso !== null ? <span className="font-display text-[28px] font-semibold tabular-nums">{progresso}%</span> : null}
           </div>
           <div
             className="mt-3 h-[8px] overflow-hidden rounded-full bg-creme/20"
@@ -177,7 +177,7 @@ export function MeuCapitulo({
               </span>
             </>
           ) : (
-            <span className="text-[14px] text-manteiga">sem nota ainda</span>
+            <span className="text-[15px] text-manteiga">sem nota ainda</span>
           )}
         </p>
       ) : null}
@@ -237,7 +237,7 @@ export function MeuCapitulo({
             <button
               type="button"
               onClick={() => onMarcar("lendo")}
-              className="flex h-12 items-center justify-center rounded-[12px] border border-creme/40 text-[14px] font-semibold hover:border-creme"
+              className="flex h-12 items-center justify-center rounded-[12px] border border-creme/40 text-[15px] font-semibold hover:border-creme"
             >
               começar a ler
             </button>

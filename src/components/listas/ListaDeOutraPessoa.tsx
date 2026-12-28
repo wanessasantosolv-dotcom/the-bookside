@@ -14,7 +14,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
 
-const botao = "min-h-11 rounded-full border px-4 text-[14px] font-bold disabled:opacity-50";
+const botao = "min-h-11 rounded-full border px-4 text-[15px] font-bold disabled:opacity-50";
 
 /** uma lista pública aberta: o que é, de quem é e quanto dela você já leu */
 export function ListaDeOutraPessoa() {
@@ -99,8 +99,8 @@ export function ListaDeOutraPessoa() {
     <AppShell aba="listas">
       <CabecaDaLista
         livros={lista ? lista.livros : null}
-        esquerda={<Voltar padrao="/listas?ver=comunidade" className="flex min-h-11 items-center px-2 text-[14px] font-bold text-bordo" />}
-        direita={lista ? <button type="button" onClick={() => void compartilhar()} className="min-h-11 px-3 text-[14px] font-bold text-bordo">compartilhar</button> : null}
+        esquerda={<Voltar padrao="/listas?ver=comunidade" className="flex min-h-11 items-center px-2 text-[15px] font-bold text-bordo" />}
+        direita={lista ? <button type="button" onClick={() => void compartilhar()} className="min-h-11 px-3 text-[15px] font-bold text-bordo">compartilhar</button> : null}
       >
         {lista ? (
           <>
@@ -115,7 +115,7 @@ export function ListaDeOutraPessoa() {
             <p role="status" className="mt-1 text-[12px] text-cinza">{aviso}</p>
           </>
         ) : (
-          <p role="status" className="px-6 py-8 text-center text-[14px] text-cinza">{recado}</p>
+          <p role="status" className="px-6 py-8 text-center text-[15px] text-cinza">{recado}</p>
         )}
       </CabecaDaLista>
       {lista && hidratado ? (

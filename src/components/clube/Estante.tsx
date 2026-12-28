@@ -58,7 +58,7 @@ export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className
     );
   return (
     <div className="mt-3 rounded-2xl border border-linha bg-creme-quente p-4">
-      <p className="text-[14px] text-tinta">
+      <p className="text-[15px] text-tinta">
         <b className="font-semibold">{tituloLimpo(livro.titulo)}</b> <span className="text-cinza">· {livro.autor}</span>
       </p>
       <label className="mt-3 block">
@@ -68,15 +68,15 @@ export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className
           value={mes}
           max={`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`}
           onChange={(e) => setMes(e.target.value)}
-          className="mt-1 block w-full rounded-xl border border-linha bg-creme px-4 py-3 text-[15px]"
+          className="mt-1 block w-full rounded-xl border border-campo bg-creme px-4 py-3 text-[15px]"
         />
       </label>
       <p className="mt-2 text-[12px] text-cinza">Depois, cada pessoa pode abrir o livro e deixar a nota dela.</p>
       <div className="mt-3 flex gap-2">
-        <button type="button" disabled={ocupado || !mes} onClick={salvar} className="min-h-11 flex-1 rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
+        <button type="button" disabled={ocupado || !mes} onClick={salvar} className="min-h-11 flex-1 rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50">
           {ocupado ? "Adicionando…" : "Adicionar aos lidos"}
         </button>
-        <button type="button" onClick={() => setLivro(null)} className="min-h-11 rounded-pill border border-bordo/40 px-4 text-[14px] font-semibold text-bordo">
+        <button type="button" onClick={() => setLivro(null)} className="min-h-11 rounded-pill border border-bordo/40 px-4 text-[15px] font-semibold text-bordo">
           Trocar livro
         </button>
       </div>

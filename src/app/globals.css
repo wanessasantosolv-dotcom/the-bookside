@@ -24,6 +24,7 @@
   --color-ameixa: #711427; /* text-primary */
   --color-oliva: #52664e; /* success */
   --color-linha: #DED4C8; /* border */
+  --color-campo: #928273; /* borda de campo de texto: 3:1 sobre o fundo (WCAG 1.4.11) */
   --color-cinza: #76565A; /* text-secondary (ajustado de #79686D para passar AA sobre surface-secondary) */
   --color-ouro: #8a5a21; /* warning (ajustado de #986326 para AA) e estrelas sobre fundo claro */
   --color-mesa: #F7F4ED; /* atrás da coluna do app */
@@ -140,6 +141,7 @@ html[data-modo="escuro"] {
   --color-cinza: #C9C1AE;
   --color-grafite: #C9C1AE;
   --color-linha: #3B362C;
+  --color-campo: #7D775F;
   --color-fio: #3B362C;
   --color-bege: #9C9275;
   --color-bordo: #FBDB91;

@@ -57,7 +57,7 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
     >
       <div className="flex items-center gap-3">
         {eus ? <span className="flex-none pl-1"><Avatar pessoa={eus} tamanho={30} /></span> : null}
-        <CampoComMencoes participantes={participantes} value={texto} onChange={setTexto} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] sm:text-[14px] leading-relaxed outline-none placeholder:text-cinza focus-visible:outline-none!" />
+        <CampoComMencoes participantes={participantes} value={texto} onChange={setTexto} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] sm:text-[15px] leading-relaxed outline-none placeholder:text-cinza focus-visible:outline-none!" />
         <button type="submit" disabled={ocupado || !texto.trim() || faltaPagina} aria-label="Publicar recado" className="grid size-11 flex-none place-items-center self-end rounded-full bg-bordo text-creme disabled:opacity-60">
           <Estrela className="size-4" />
         </button>
@@ -102,9 +102,9 @@ export function Mural({ children }: { children?: ReactNode }) {
           {mensagens?.length ? (
             <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} livroAtual={livroAtual} aoMarcos={atualizarMarcos} alvo={alvo} limparAlvo={() => setAlvo(null)} />
           ) : mensagens ? (
-            <p className="py-6 text-center text-[14px] text-cinza lg:py-16">o primeiro recado é seu.</p>
+            <p className="py-6 text-center text-[15px] text-cinza lg:py-16">o primeiro recado é seu.</p>
           ) : lista.erro ? (
-            <p className="py-6 text-center text-[14px] text-cinza">Não deu para carregar os recados.</p>
+            <p className="py-6 text-center text-[15px] text-cinza">Não deu para carregar os recados.</p>
           ) : null}
           <div className="mt-3 lg:mt-auto lg:pt-3">
             <Escrever aoPublicar={() => lista.recarregar()} />

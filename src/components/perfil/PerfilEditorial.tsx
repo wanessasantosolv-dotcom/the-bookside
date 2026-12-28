@@ -59,7 +59,7 @@ function Secao({ id, nome, acao, children }: { id: string; nome: string; acao?: 
 
 function Convite({ href, texto }: { href: string; texto: string }) {
   return (
-    <Link href={href} className="inline-flex min-h-10 items-center text-[14px] text-[var(--suave)] hover:text-[var(--acc)]">
+    <Link href={href} className="inline-flex min-h-10 items-center text-[15px] text-[var(--suave)] hover:text-[var(--acc)]">
       {texto} <span className="ml-1 text-[var(--acc)]">→</span>
     </Link>
   );
@@ -104,7 +104,7 @@ function LendoAgora({ lendo, proprio }: { lendo: LivroSalvo[]; proprio: boolean 
                   <span className="mt-1 block truncate text-[13px] text-[var(--suave)]">{l.autor}</span>
                   {pct !== null ? <span aria-hidden className="mt-2 block h-[3px] rounded-full bg-[var(--linha)]"><span className="block h-full rounded-full bg-[var(--acc)]" style={{ width: `${pct}%` }} /></span> : null}
                 </span>
-                {pct !== null ? <span className="flex-none text-[14px] text-[var(--acc)]">{pct}%</span> : null}
+                {pct !== null ? <span className="flex-none text-[15px] text-[var(--acc)]">{pct}%</span> : null}
               </Link>
             </li>
           );
@@ -165,7 +165,7 @@ function CardCaderninho({ p, proprio, base }: { p: Perfil; proprio: boolean; bas
     <Link href={proprio ? "/caderno" : `${base}/caderno`} aria-label={proprio ? "Abrir meu caderninho" : `Abrir caderninho de ${primeiroNome}`} className={`${FONTE_MAO} group flex min-h-[136px] items-center gap-5 rounded-[24px] border border-[var(--linha)] bg-[color-mix(in_srgb,var(--papel)_94%,var(--acc))] p-4 transition-colors hover:bg-[color-mix(in_srgb,var(--papel)_89%,var(--acc))] sm:gap-6 sm:px-6`}>
       <div className="w-[76px] flex-none -rotate-3 transition-transform group-hover:rotate-0 sm:w-[88px]"><MiniaturaCaderno prefs={prefs} ano={ano} /></div>
       <div className="min-w-0 flex-1">
-        <h2 className="font-revista text-[22px] leading-tight font-semibold text-[var(--tinta)] sm:text-[26px]">{proprio ? "meu caderninho" : <>caderninho de <em>{primeiroNome}</em></>}</h2>
+        <h2 className="font-revista text-[22px] leading-tight font-semibold text-[var(--tinta)] sm:text-[28px]">{proprio ? "meu caderninho" : <>caderninho de <em>{primeiroNome}</em></>}</h2>
         {typeof prefs.nome === "string" && prefs.nome.trim() ? <p className="mt-1 line-clamp-2 text-[13px] text-[var(--suave)]">{prefs.nome}</p> : null}
         {proprio ? <p className="mt-1 text-[12px] text-[var(--suave)]">{cadernoPublico(prefs) ? "visível no seu perfil" : "só você pode ver"}</p> : null}
         <span className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full bg-[var(--acc)] px-4 text-[13px] font-semibold text-[var(--papel)]">abrir caderninho <span aria-hidden>›</span></span>
@@ -273,7 +273,7 @@ function Afinidade({ match, favoritosDela, pessoa }: { match: Match; favoritosDe
       <div className="flex items-center justify-between gap-2"><h2 id="t-comum" className="text-xs font-semibold tracking-wider text-[var(--inverso-texto,#F4E5B5)]">CONEXÃO LITERÁRIA</h2><svg aria-hidden viewBox="0 0 40 40" className="size-5 fill-[var(--inverso-texto,#F4E5B5)]"><polygon points="20,1 24,12 35,8 30,19 39,25 26,27 28,39 20,31 12,39 14,27 1,25 10,19 5,8 16,12"/></svg></div>
       <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5">
         {[{nome:meuNome,foto:minhaFoto},{nome:pessoa.nome || pessoa.usuario,foto:pessoa.foto}].map((leitor,i) => <div key={i} className={`flex w-16 min-w-0 flex-col items-center gap-1 ${i===1 ? "order-3" : "order-1"}`}><span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-[var(--inverso-texto,#F4E5B5)] bg-[var(--inverso-rosa-claro,#ECAABB)] text-xl font-semibold text-[var(--inverso-bordo,#75132c)]">{leitor.foto ? <span role="img" aria-label={leitor.nome || "Leitor"} className="size-full bg-cover bg-center" style={{backgroundImage:`url(${JSON.stringify(leitor.foto)})`}}/> : (leitor.nome || "L").charAt(0).toUpperCase()}</span><span className="w-full truncate text-center text-xs">{leitor.nome || "Leitor"}</span></div>)}
-        <div className="order-2 min-w-0 text-center">{suficiente ? <><p className="font-revista text-[24px] leading-none tabular-nums text-[var(--inverso-texto,#F4E5B5)]">{match.pontos}%</p><p className="mt-1 text-xs">de afinidade</p></> : <p className="font-revista text-2xl text-[var(--inverso-texto,#F4E5B5)]">✷</p>}</div>
+        <div className="order-2 min-w-0 text-center">{suficiente ? <><p className="font-revista text-[22px] leading-none tabular-nums text-[var(--inverso-texto,#F4E5B5)]">{match.pontos}%</p><p className="mt-1 text-xs">de afinidade</p></> : <p className="font-revista text-2xl text-[var(--inverso-texto,#F4E5B5)]">✷</p>}</div>
       </div>
       <p className="mt-2 text-center font-revista text-[16px] italic">{suficiente && match.pontos >= 70 ? "Na mesma página." : "Histórias que nos aproximam."}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-2">{match.emComum.length > 0 && <span className="rounded-full border border-current px-3 py-1 text-xs">{match.emComum.length} {match.emComum.length === 1 ? "livro em comum" : "livros em comum"}</span>}{match.generos.length > 0 && <span className="rounded-full border border-current px-3 py-1 text-xs">{match.generos.length} {match.generos.length === 1 ? "gênero" : "gêneros"}</span>}</div>
@@ -312,7 +312,7 @@ function EscolherCitacao({ onFechar }: { onFechar: () => void }) {
         </div>
         <CitacaoManual atual={usePerfil.getState().citacaoPerfil} onSalvar={(c) => { atualizar({ citacaoPerfil: c }); onFechar(); }} />
         {!opcoes.length ? (
-          <p className="mt-4 text-[14px] text-[var(--suave)]">
+          <p className="mt-4 text-[15px] text-[var(--suave)]">
             você ainda não salvou trechos. marque um trecho na ficha de um livro (ou importe os destaques do Kindle) e ele aparece aqui.
           </p>
         ) : (
@@ -435,7 +435,7 @@ export function PerfilEditorial({
           </span>
           {proprio ? (
             <span className="flex flex-none items-center">
-              <Link href="/perfil/editar" className="flex min-h-11 items-center px-2 text-[14px] font-semibold text-[var(--acc)]">editar</Link>
+              <Link href="/perfil/editar" className="flex min-h-11 items-center px-2 text-[15px] font-semibold text-[var(--acc)]">editar</Link>
               <Link href="/configuracoes" aria-label="configurações" title="configurações" className={icone}>
                 <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4" /></svg>
               </Link>
@@ -460,7 +460,7 @@ export function PerfilEditorial({
           </div>
 
           {proprio ? (
-            <button type="button" onClick={() => setCompartilhando(true)} className="mx-auto mt-3 flex min-h-11 w-full max-w-[900px] items-center justify-center gap-2 rounded-full border border-[var(--acc)] text-[14px] font-semibold text-[var(--acc)]">
+            <button type="button" onClick={() => setCompartilhando(true)} className="mx-auto mt-3 flex min-h-11 w-full max-w-[900px] items-center justify-center gap-2 rounded-full border border-[var(--acc)] text-[15px] font-semibold text-[var(--acc)]">
               <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8" /></svg>
               compartilhar meu cartão
             </button>
@@ -495,7 +495,7 @@ export function PerfilEditorial({
             </div>}</div>
           ) : (
             <div className="mx-auto max-w-[900px] pt-5 lg:max-w-none lg:pt-6">
-              {aba === "resenhas" ? <button type="button" onClick={() => abrir("geral")} className="mb-3 min-h-10 text-[14px] font-semibold text-[var(--acc)]">‹ voltar ao perfil</button> : null}
+              {aba === "resenhas" ? <button type="button" onClick={() => abrir("geral")} className="mb-3 min-h-10 text-[15px] font-semibold text-[var(--acc)]">‹ voltar ao perfil</button> : null}
               {conteudoAba[aba]}
             </div>
           )}

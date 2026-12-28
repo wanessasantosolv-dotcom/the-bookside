@@ -64,7 +64,7 @@ const FAIXAS: Record<TipoArte, { fundo: string; arte: ReactNode }> = {
       <>
         <Brilho x="12%" y="18%" c="#75132C" /><Brilho x="86%" y="24%" n={1} c="#75132C" />
         <span className="flex items-center">
-          {[["a", "#75132C"], ["m", "#6C8FC9"], ["j", "#C07A4C"]].map(([n, c], k) => <span key={n} className="-ml-3 grid size-[58px] animate-[pop_.5s_both] place-items-center rounded-full border-[3px] border-[#F8DCC8] font-revista text-[24px] text-white first:ml-0" style={{ background: c, ...atraso(k) }}>{n}</span>)}
+          {[["a", "#75132C"], ["m", "#6C8FC9"], ["j", "#C07A4C"]].map(([n, c], k) => <span key={n} className="-ml-3 grid size-[58px] animate-[pop_.5s_both] place-items-center rounded-full border-[3px] border-[#F8DCC8] font-revista text-[22px] text-white first:ml-0" style={{ background: c, ...atraso(k) }}>{n}</span>)}
         </span>
         <span className="absolute top-[18px] right-[22%] animate-[pop_.5s_.6s_both] rounded-[12px_12px_12px_3px] bg-white px-3 py-1 text-[12px] font-bold text-bordo shadow-md">quero ler!</span>
       </>

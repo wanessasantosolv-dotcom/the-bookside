@@ -70,10 +70,10 @@ export function Roleta({ livros, sorteio, organizo, aoGirar, ocupado }: { livros
           ✦
         </span>
       </div>
-      <p aria-live="polite" className="mt-5 min-h-6 text-[14px] text-tinta">
+      <p aria-live="polite" className="mt-5 min-h-6 text-[15px] text-tinta">
         {saiu ? (
           <>
-            saiu <span className="font-revista text-[18px] text-ameixa">{tituloLimpo(saiu.livro.titulo)}</span>
+            saiu <span className="font-revista text-[17px] text-ameixa">{tituloLimpo(saiu.livro.titulo)}</span>
           </>
         ) : girando ? (
           "sorteando…"
@@ -83,7 +83,7 @@ export function Roleta({ livros, sorteio, organizo, aoGirar, ocupado }: { livros
         type="button"
         onClick={aoGirar}
         disabled={girando || ocupado || !n}
-        className={`mt-3 inline-flex min-h-11 items-center justify-center rounded-pill px-6 text-[14px] font-semibold disabled:opacity-60 ${saiu ? "border border-bordo/40 text-bordo" : "bg-bordo text-creme"}`}
+        className={`mt-3 inline-flex min-h-11 items-center justify-center rounded-pill px-6 text-[15px] font-semibold disabled:opacity-60 ${saiu ? "border border-bordo/40 text-bordo" : "bg-bordo text-creme"}`}
       >
         {girando || ocupado ? "sorteando…" : saiu ? "girar de novo" : "girar a roleta"}
       </button> : !sorteio ? <p className="text-[13px] text-cinza">aguardando quem organiza iniciar o sorteio</p> : null}

@@ -67,17 +67,17 @@ export function ListaGrande({ href, nome, info, livros, detalhes }: { href: stri
       <FundoDesfocado livros={livros} />
       <span className="relative block flex-none"><Pilha livros={livros} largura={76} /></span>
       <span className="relative mt-3 block min-w-0 lg:mt-0 lg:flex-1">
-        <span className="block font-revista text-[21px] leading-tight lg:text-[26px]">{nome}</span>
+        <span className="block font-revista text-[22px] leading-tight lg:text-[28px]">{nome}</span>
         <span className="block text-[12px] text-ameixa/80 lg:text-[13px]">{info}</span>
         {detalhes?.descricao ? <span className="mt-2 line-clamp-2 block max-w-[62ch] text-[13.5px] leading-snug text-ameixa/90">{detalhes.descricao}</span> : null}
-        {detalhes?.autores ? <span className="mt-2 block truncate text-[12.5px] text-ameixa/80">{detalhes.autores}</span> : null}
+        {detalhes?.autores ? <span className="mt-2 block truncate text-[13px] text-ameixa/80">{detalhes.autores}</span> : null}
         {detalhes?.total ? (
           <span className="mt-3 block max-w-[420px]">
             <span className="block text-[12px] font-bold text-bordo">{detalhes.lidos ? `${detalhes.lidos} de ${detalhes.total} lidos por você` : `você ainda não leu nenhum dos ${detalhes.total}`}</span>
             <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-full bg-creme/70"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.max(detalhes.lidos ? 4 : 0, Math.round(((detalhes.lidos ?? 0) / detalhes.total) * 100))}%` }} /></span>
           </span>
         ) : null}
-        {chips.length ? <span className="mt-3 flex flex-wrap gap-2">{chips.map((c) => <span key={c} className="rounded-full bg-creme/70 px-3 py-1 text-[11.5px] font-bold text-bordo">{c}</span>)}</span> : null}
+        {chips.length ? <span className="mt-3 flex flex-wrap gap-2">{chips.map((c) => <span key={c} className="rounded-full bg-creme/70 px-3 py-1 text-[12px] font-bold text-bordo">{c}</span>)}</span> : null}
       </span>
     </Link>
   );

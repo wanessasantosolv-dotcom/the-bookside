@@ -83,7 +83,7 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
       {formato === "enquete" ? (
         <div className="mt-2 space-y-2 pl-10">
           {opcoes.map((o, i) => (
-            <input key={i} value={o} maxLength={60} onChange={(e) => setOpcoes(opcoes.map((x, j) => (j === i ? e.target.value : x)))} aria-label={`opção ${i + 1}`} placeholder={`opção ${i + 1}`} className="h-10 w-full rounded-[12px] border border-linha bg-transparent px-3 text-[16px] outline-none focus:border-bordo" />
+            <input key={i} value={o} maxLength={60} onChange={(e) => setOpcoes(opcoes.map((x, j) => (j === i ? e.target.value : x)))} aria-label={`opção ${i + 1}`} placeholder={`opção ${i + 1}`} className="h-10 w-full rounded-[12px] border border-campo bg-transparent px-3 text-[16px] outline-none focus:border-bordo" />
           ))}
           {opcoes.length < 4 ? <button type="button" onClick={() => setOpcoes([...opcoes, ""])} className="min-h-9 text-[12px] font-bold text-bordo">+ opção</button> : null}
         </div>

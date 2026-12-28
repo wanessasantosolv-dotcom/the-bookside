@@ -225,8 +225,8 @@ export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journ
         </div>
         {celestial && t && !iniciada ? (
           <footer className="relative z-10 flex flex-none items-center justify-center gap-3">
-            <button type="button" onClick={() => comecar(true)} className="min-h-12 flex-1 rounded-full px-3 text-[14px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>reviver meu ano com som ♪</button>
-            <button type="button" onClick={() => comecar(false)} className="min-h-12 rounded-full border px-3 text-[14px] font-semibold" style={{ borderColor: pal.texto + "88" }}>sem som</button>
+            <button type="button" onClick={() => comecar(true)} className="min-h-12 flex-1 rounded-full px-3 text-[15px] font-semibold" style={{ background: pal.acento, color: pal.fundo }}>reviver meu ano com som ♪</button>
+            <button type="button" onClick={() => comecar(false)} className="min-h-12 rounded-full border px-3 text-[15px] font-semibold" style={{ borderColor: pal.texto + "88" }}>sem som</button>
           </footer>
         ) : t ? (
           <footer className="relative z-10 flex min-w-0 flex-none flex-wrap items-center justify-between gap-x-2 gap-y-1">

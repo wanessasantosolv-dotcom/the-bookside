@@ -26,7 +26,7 @@ const FUNDO = {
 } as const;
 const TINTA = { sugerir: "#5c4410", votar: "#26324f", resultado: "#5a1127" } as const;
 const botao = "inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#75132C] px-6 text-[15px] font-semibold text-[#FBF2E6] disabled:opacity-50";
-const botaoLeve = "inline-flex min-h-11 items-center justify-center rounded-full border border-current/40 px-5 text-[14px] font-semibold disabled:opacity-50";
+const botaoLeve = "inline-flex min-h-11 items-center justify-center rounded-full border border-current/40 px-5 text-[15px] font-semibold disabled:opacity-50";
 const link = "min-h-11 text-[13px] font-semibold underline underline-offset-4 disabled:opacity-50";
 
 type Etapa = "sugerir" | "votar" | "resultado";
@@ -144,7 +144,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
       <Moldura etapa="sugerir">
         <Passos atual="sugerir" />
         <h2 className="mt-3 font-revista text-[28px] leading-tight italic">hora de sugerir</h2>
-        <p className="mt-1 text-[14px] leading-snug opacity-80">Cada pessoa põe os livros que quer ler. Quando a lista estiver boa, quem organiza abre a votação.</p>
+        <p className="mt-1 text-[15px] leading-snug opacity-80">Cada pessoa põe os livros que quer ler. Quando a lista estiver boa, quem organiza abre a votação.</p>
 
         <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4">
           {sugeridos.map((l) => (
@@ -182,13 +182,13 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
         {buscando ? (
           <PainelContextual titulo="Sugerir um livro" aoFechar={() => setBuscando(false)}>
             {restam === 0 ? (
-              <div className="mt-4 rounded-2xl bg-creme p-4 text-[14px] text-ameixa">
+              <div className="mt-4 rounded-2xl bg-creme p-4 text-[15px] text-ameixa">
                 <p className="font-semibold">Você atingiu seu limite do mês.</p>
                 <p className="mt-2 text-cinza">Cada pessoa pode sugerir {clube.limite_sugestoes === 1 ? "1 livro" : `${clube.limite_sugestoes} livros`} por mês.</p>
               </div>
             ) : (
               <>
-                <p className="mt-2 text-[14px] leading-relaxed text-cinza">Procure um livro e toque em Sugerir para incluí-lo na lista do clube.</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-cinza">Procure um livro e toque em Sugerir para incluí-lo na lista do clube.</p>
                 <BuscarLivro
                   emPainel
                   rotulo="Buscar por título ou autor"
@@ -215,7 +215,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
       <Moldura etapa="votar">
         <Passos atual="votar" />
         <h2 className="mt-3 font-revista text-[28px] leading-tight italic">votação aberta</h2>
-        <p className="mt-1 text-[14px] leading-snug opacity-80">{votacao.ate ? `Vale até ${dia(votacao.ate)}. ` : ""}Vote em quantos quiser. O resultado só aparece quando a votação fechar.</p>
+        <p className="mt-1 text-[15px] leading-snug opacity-80">{votacao.ate ? `Vale até ${dia(votacao.ate)}. ` : ""}Vote em quantos quiser. O resultado só aparece quando a votação fechar.</p>
 
         <div className="mt-4 rounded-2xl bg-white/55 p-4">
           <div className="flex items-baseline justify-between">
@@ -250,10 +250,10 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
                   className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${votei ? "bg-[#75132C] text-[#FBF2E6] shadow-lg" : "bg-white/60"}`}>
                   <CapaAuto livro={l.livro} className="h-[84px] w-[56px] flex-none rounded-[4px] shadow-md" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-revista text-[19px] leading-tight">{tituloLimpo(l.livro.titulo)}</span>
+                    <span className="block font-revista text-[20px] leading-tight">{tituloLimpo(l.livro.titulo)}</span>
                     <span className="mt-1 block text-[12px] leading-snug opacity-75">{l.livro.autor}{l.sugerido_por ? ` · sugestão de ${quemSugeriu(l.sugerido_por)}` : ""}</span>
                   </span>
-                  <span aria-hidden className={`grid size-10 flex-none place-items-center rounded-full border-2 text-[18px] ${votei ? "border-[#FBF2E6] bg-[#FBF2E6] text-[#75132C]" : "border-current/40"}`}>{votei ? "✓" : "✦"}</span>
+                  <span aria-hidden className={`grid size-10 flex-none place-items-center rounded-full border-2 text-[17px] ${votei ? "border-[#FBF2E6] bg-[#FBF2E6] text-[#75132C]" : "border-current/40"}`}>{votei ? "✓" : "✦"}</span>
                 </button>
               </li>
             );
@@ -264,7 +264,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
           <div className="mt-5 border-t border-current/20 pt-4">
             {confirmando ? (
               <div role="alertdialog" aria-label="Fechar a votação" className="rounded-2xl bg-white/70 p-4">
-                <p className="text-[14px] font-semibold">{faltam.length ? `Ainda ${faltam.length === 1 ? "falta" : "faltam"} ${faltam.map((m) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém")).join(", ")}. Fechar assim mesmo?` : "Todo mundo votou. Fechar e revelar o livro?"}</p>
+                <p className="text-[15px] font-semibold">{faltam.length ? `Ainda ${faltam.length === 1 ? "falta" : "faltam"} ${faltam.map((m) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém")).join(", ")}. Fechar assim mesmo?` : "Todo mundo votou. Fechar e revelar o livro?"}</p>
                 <div className="mt-3 flex gap-2">
                   <button type="button" disabled={ocupado} onClick={fecharVotacao} className={`${botao} flex-1`}>{ocupado ? "Fechando…" : "Fechar e revelar"}</button>
                   <button type="button" disabled={ocupado} onClick={() => setConfirmando(false)} className={`${botaoLeve} flex-none`}>Esperar</button>
@@ -290,7 +290,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
       ) : (
         <div className="mt-4">
           <h2 className="font-revista text-[28px] leading-tight italic">{maisVotos ? "empate!" : "ninguém votou"}</h2>
-          <p className="mt-1 text-[14px] leading-snug opacity-80">{organizo ? "Escolha qual livro começa a leitura." : "Quem organiza escolhe qual livro começa."}</p>
+          <p className="mt-1 text-[15px] leading-snug opacity-80">{organizo ? "Escolha qual livro começa a leitura." : "Quem organiza escolhe qual livro começa."}</p>
           {organizo ? (
             <div className="mt-3 flex flex-wrap gap-2">
               {empatados.map((l) => <button key={l.id} type="button" aria-pressed={escolhido === l.id} onClick={() => setEscolhido(l.id)} className={`min-h-10 rounded-full border px-3 text-[13px] font-semibold ${escolhido === l.id ? "border-[#75132C] bg-[#75132C] text-[#FBF2E6]" : "border-[#75132C]/50"}`}>{tituloLimpo(l.livro.titulo)}</button>)}
@@ -310,10 +310,10 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
                 <div className="flex items-center gap-3">
                   <CapaAuto livro={l.livro} className="h-[54px] w-[36px] flex-none rounded-[4px] shadow" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-semibold">{tituloLimpo(l.livro.titulo)}{venceu ? " ✦" : ""}</p>
+                    <p className="truncate text-[15px] font-semibold">{tituloLimpo(l.livro.titulo)}{venceu ? " ✦" : ""}</p>
                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#75132C]/12"><span className="block h-full rounded-full bg-[#75132C]" style={{ width: `${maisVotos ? (l.votos.length / maisVotos) * 100 : 0}%` }} /></div>
                   </div>
-                  <span className="min-w-6 text-right font-revista text-[24px] leading-none">{l.votos.length}</span>
+                  <span className="min-w-6 text-right font-revista text-[22px] leading-none">{l.votos.length}</span>
                 </div>
                 {votantes.length ? <div className="mt-2 flex items-center gap-2 text-[12px] opacity-80"><Avatares pessoas={votantes} max={8} tamanho={22} /><span className="truncate">{votantes.map((p) => (p.id === eu ? "você" : nomeCurto(p.nome))).join(", ")}</span></div> : null}
               </li>

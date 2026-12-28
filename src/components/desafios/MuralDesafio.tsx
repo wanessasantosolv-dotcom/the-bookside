@@ -38,7 +38,7 @@ export function MuralDesafio({ id, eu, dono, aberto }: { id: string; eu: string;
               return <button key={c} type="button" aria-pressed={categoria === c} disabled={bloqueado} onClick={() => setCategoria(c)} className={`flex items-center gap-1 rounded-full border px-3 py-2 text-xs font-semibold ${categoria === c ? "border-bordo bg-bordo text-creme" : "border-linha text-cinza"}`}><Icone tipo={c} tamanho={13} />{categoriasMural[c]}</button>;
             })}
           </div>
-          <textarea aria-label="Mensagem para o mural" rows={3} maxLength={600} value={texto} onChange={e => setTexto(e.target.value)} disabled={bloqueado} placeholder={categoria === "sugestao" ? "Qual livro você recomenda?" : categoria === "conquista" ? "O que você conseguiu hoje?" : "Como anda a sua leitura?"} className="mt-3 w-full resize-y rounded-xl border border-linha bg-creme p-3 text-sm outline-bordo" />
+          <textarea aria-label="Mensagem para o mural" rows={3} maxLength={600} value={texto} onChange={e => setTexto(e.target.value)} disabled={bloqueado} placeholder={categoria === "sugestao" ? "Qual livro você recomenda?" : categoria === "conquista" ? "O que você conseguiu hoje?" : "Como anda a sua leitura?"} className="mt-3 w-full resize-y rounded-xl border border-campo bg-creme p-3 text-sm outline-bordo" />
           <div className="mt-2 flex items-center justify-between gap-3">
             <span className="text-xs text-cinza">{texto.length}/600</span>
             <button type="submit" disabled={bloqueado || !texto.trim()} className="rounded-full bg-bordo px-4 py-2 text-sm font-semibold text-creme disabled:opacity-40">publicar</button>

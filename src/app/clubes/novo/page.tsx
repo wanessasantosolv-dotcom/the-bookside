@@ -22,7 +22,7 @@ function Cabeca({ titulo, children }: { titulo: string; children: React.ReactNod
   return (
     <>
       <h1 className="mt-6 font-revista text-ameixa">{titulo}</h1>
-      <p className="mt-2 text-[14px] leading-relaxed text-cinza">{children}</p>
+      <p className="mt-2 text-[15px] leading-relaxed text-cinza">{children}</p>
     </>
   );
 }
@@ -44,7 +44,7 @@ function CapaPronta({ id, nome, foto, aoTocarFoto }: { id: Identidade; nome: str
 
 function Mais({ pequeno = false }: { pequeno?: boolean }) {
   return (
-    <span aria-hidden className={`absolute grid size-[30px] place-items-center rounded-full bg-[#fffefa] text-[18px] leading-none text-[#272725] shadow-md ${pequeno ? "-right-1 -bottom-0.5" : "right-3 bottom-3"}`}>
+    <span aria-hidden className={`absolute grid size-[30px] place-items-center rounded-full bg-[#fffefa] text-[17px] leading-none text-[#272725] shadow-md ${pequeno ? "-right-1 -bottom-0.5" : "right-3 bottom-3"}`}>
       +
     </span>
   );
@@ -90,7 +90,7 @@ function Criar() {
   return (
     <div data-sem-mais className="mx-auto w-full max-w-[520px] px-6 pt-4 pb-10 lg:pt-10">
       {passo < TOTAL ? (
-        <button type="button" disabled={ocupado} onClick={() => (passo === 1 ? router.back() : setPasso(passo - 1))} className="-ml-1 min-h-11 px-1 text-[14px] font-semibold text-bordo">
+        <button type="button" disabled={ocupado} onClick={() => (passo === 1 ? router.back() : setPasso(passo - 1))} className="-ml-1 min-h-11 px-1 text-[15px] font-semibold text-bordo">
           ‹ voltar
         </button>
       ) : null}
@@ -115,7 +115,7 @@ function Criar() {
             maxLength={60}
             onChange={(e) => setNome(e.target.value)}
             placeholder="clube das quintas"
-            className="mt-6 block w-full rounded-xl border border-linha bg-creme-quente px-4 py-4 text-[18px] outline-none placeholder:text-cinza/70 focus:border-bordo"
+            className="mt-6 block w-full rounded-xl border border-campo bg-creme-quente px-4 py-4 text-[17px] outline-none placeholder:text-cinza/70 focus:border-bordo"
           />
           <button type="submit" disabled={!nome.trim()} className={`${botao} mt-6`}>
             Continuar
@@ -137,7 +137,7 @@ function Criar() {
               </button>
             ) : null}
           </div>
-          <h2 className="mt-4 mb-3 text-[14px] font-semibold text-ameixa">o tema</h2>
+          <h2 className="mt-4 mb-3 text-[15px] font-semibold text-ameixa">o tema</h2>
           <SeletorDeTema valor={ident.tema} escuro={escuro} aoMudar={(tema) => setIdent((atual) => escolherTemaDoClube(atual, tema))} rotulo="Tema do clube" />
           <button type="button" onClick={() => setPasso(3)} className={`${botao} mt-8`}>
             Continuar
@@ -204,7 +204,7 @@ function Criar() {
           </div>
           {codigo ? (
             <>
-              <p className="mt-4 text-center font-mono text-[24px] tracking-[.3em] text-bordo" aria-label={`Código ${codigo}`}>
+              <p className="mt-4 text-center font-mono text-[22px] tracking-[.3em] text-bordo" aria-label={`Código ${codigo}`}>
                 {codigo}
               </p>
               <button type="button" onClick={() => setConvidando(true)} className={`${botao} mt-4`}>

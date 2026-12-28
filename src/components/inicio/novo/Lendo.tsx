@@ -43,7 +43,7 @@ function Registrar({ l, aoFechar, aoTerminar }: { l: LivroSalvo; aoFechar: () =>
     <PainelContextual titulo={simples ? "em que página você parou?" : "registrar leitura"} aoFechar={aoFechar}>
       <div className="mt-3 flex items-center gap-3">
         <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} tentarDiretaEmParalelo={capaLenta(l)} className={`w-12 ${capaLenta(l) ? "" : capaLisa}`} />
-        <p className="min-w-0 font-revista text-[21px] leading-tight">{tituloLimpo(l.titulo)}</p>
+        <p className="min-w-0 font-revista text-[22px] leading-tight">{tituloLimpo(l.titulo)}</p>
       </div>
       {simples ? (
         <div className="pt-5">
@@ -62,7 +62,7 @@ function Registrar({ l, aoFechar, aoTerminar }: { l: LivroSalvo; aoFechar: () =>
                 onChange={(e) => setR(atualizarValor(r, Number(e.target.value)))}
                 className="w-[170px] [appearance:textfield] rounded-xl bg-transparent text-center text-[60px]! leading-none font-medium tracking-[-.05em] text-bordo [&::-webkit-inner-spin-button]:appearance-none"
               />
-              <p className="mt-1 text-[14px] text-cinza">de {r.total}</p>
+              <p className="mt-1 text-[15px] text-cinza">de {r.total}</p>
             </div>
             <button type="button" aria-label="mais 10 páginas" disabled={fim} onClick={() => setR(atualizarValor(r, r.valor + 10))} className={passo}>+10</button>
           </div>
@@ -85,7 +85,7 @@ function Registrar({ l, aoFechar, aoTerminar }: { l: LivroSalvo; aoFechar: () =>
       >
         {fim ? "Terminei o livro" : "Guardar"}
       </button>
-      <div className="mt-1 flex justify-between text-[14px] font-semibold text-bordo">
+      <div className="mt-1 flex justify-between text-[15px] font-semibold text-bordo">
         {simples ? <button type="button" onClick={() => setSimples(false)} className="min-h-11">Capítulos ou áudio</button> : <span />}
         {fim ? null : <button type="button" onClick={aoTerminar} className="min-h-11">Já terminei</button>}
       </div>
@@ -131,10 +131,10 @@ function usePassos(l: LivroSalvo) {
     ) : passo === "opcoes" ? (
       <PainelContextual titulo="sua leitura" aoFechar={() => setPasso(null)}>
         <div className="mt-3 grid gap-2">
-          <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[14px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("retirar")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 010 12h-2"/></svg></span><span className="min-w-0"><span className="block">tirar do lendo agora</span><span className="block text-[12px] font-normal text-cinza">Escolha o que fazer com o registro.</span></span></button>
-          <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[14px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("pausado")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5v14M15 5v14"/></svg></span><span>pausar leitura</span></button>
-          <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[14px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("abandonado")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>abandonar leitura</span></button>
-          <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[14px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("terminei")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><span>finalizar leitura</span></button>
+          <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[15px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("retirar")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 010 12h-2"/></svg></span><span className="min-w-0"><span className="block">tirar do lendo agora</span><span className="block text-[12px] font-normal text-cinza">Escolha o que fazer com o registro.</span></span></button>
+          <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[15px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("pausado")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5v14M15 5v14"/></svg></span><span>pausar leitura</span></button>
+          <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[15px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("abandonado")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>abandonar leitura</span></button>
+          <button type="button" className="flex min-h-12 items-center gap-3 rounded-lg border border-linha bg-creme-quente px-3 py-2 text-left font-sans text-[15px] font-medium text-ameixa transition-colors hover:border-bordo focus-visible:outline-2 focus-visible:outline-bordo" onClick={() => setPasso("terminei")}><span className="grid size-8 shrink-0 place-items-center rounded-full bg-bordo/10 text-bordo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><span>finalizar leitura</span></button>
         </div>
       </PainelContextual>
     ) : passo === "pausado" || passo === "abandonado" ? (
@@ -156,7 +156,7 @@ function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: Context
         <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo tentarDiretaEmParalelo={capaLenta(l)} className={`w-full ${capaLenta(l) ? "" : capaLisa}`} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[26px]" : "text-[18px] lg:text-[32px]"}`}>{tituloLimpo(l.titulo)}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${tituloLimpo(l.titulo)}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+        <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[28px]" : "text-[17px] lg:text-[34px]"}`}>{tituloLimpo(l.titulo)}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${tituloLimpo(l.titulo)}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
         <p className="mt-2 truncate text-[13px] opacity-85 lg:text-[16px]">{l.autor}</p>
         {junto?.length ? <div className="mt-2 flex flex-wrap gap-2">{junto.map((c) => <Link key={c.href} href={c.href} className="max-w-full truncate rounded-full border border-current px-2 py-1 text-[11px] opacity-90">{c.nome}</Link>)}</div> : null}
         <div className="mt-auto pt-5 lg:pt-6">
@@ -232,8 +232,8 @@ export function Lendo() {
   if (!lendo.length)
     return (
       <section aria-label="lendo agora" data-tour="lendo" className="mx-4 flex items-center justify-between gap-4 rounded-[16px] p-5 lg:mx-0" style={{ background: CORES[0], color: CREME }}>
-        <p className="font-revista text-[19px] leading-tight">qual é o próximo livro?</p>
-        <Link href="/buscar" className="flex h-11 flex-none items-center rounded-full px-5 text-[14px] font-semibold" style={{ background: CREME, color: CORES[0] }}>escolher</Link>
+        <p className="font-revista text-[20px] leading-tight">qual é o próximo livro?</p>
+        <Link href="/buscar" className="flex h-11 flex-none items-center rounded-full px-5 text-[15px] font-semibold" style={{ background: CREME, color: CORES[0] }}>escolher</Link>
       </section>
     );
 

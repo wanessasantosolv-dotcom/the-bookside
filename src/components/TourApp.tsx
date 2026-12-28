@@ -235,7 +235,7 @@ export function TourApp() {
             pular
           </button>
         </div>
-        <p className="mt-2 font-display text-[21px] leading-tight font-semibold italic text-bordo">
+        <p className="mt-2 font-display text-[22px] leading-tight font-semibold italic text-bordo">
           {passo.titulo}
         </p>
         <p className="mt-2 text-[13px] leading-snug text-cinza">

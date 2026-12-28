@@ -362,7 +362,7 @@ function Detalhe() {
             </div>
             <div className="mt-5 flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <h1 className="break-words font-revista text-[32px] leading-tight lg:text-[42px]">
+                <h1 className="break-words font-revista text-[34px] leading-tight lg:text-[42px]">
                   {d.titulo}
                 </h1>
                 {d.descricao ? (

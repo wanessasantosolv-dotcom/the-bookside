@@ -10,7 +10,7 @@ export default function DesafiosPage() {
   return (
     <AppShell aba="inicio">
       <div data-topo-proprio className="largura-app flex flex-1 flex-col px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-10 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-8 lg:pt-8">
-        <Voltar padrao="/inicio" className="inline-flex min-h-11 items-center self-start text-[14px] font-semibold text-bordo" />
+        <Voltar padrao="/inicio" className="inline-flex min-h-11 items-center self-start text-[15px] font-semibold text-bordo" />
         <Titulo nivel="tela" className="mb-5">
           desafios
         </Titulo>

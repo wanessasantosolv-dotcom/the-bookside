@@ -164,7 +164,7 @@ export default function KindlePage() {
 
           {!linhas ? (
             <>
-              <ol className="mt-6 space-y-3 rounded-[12px] border border-linha bg-creme-quente p-5 text-[14px] text-ameixa lg:rounded-[8px]">
+              <ol className="mt-6 space-y-3 rounded-[12px] border border-linha bg-creme-quente p-5 text-[15px] text-ameixa lg:rounded-[8px]">
                 <li>
                   <b className="text-bordo">1.</b> ligue o kindle no computador
                   com o cabo (ele aparece como um pen drive).

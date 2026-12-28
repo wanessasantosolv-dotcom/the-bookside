@@ -17,7 +17,7 @@ export default function EstanteAbertaDoClube() {
     : null;
   if (!conteudo) notFound();
   return <div className="min-w-0 px-4 pt-4 lg:px-0">
-    <Link href={`/clubes/${clube.id}/estante`} className="mb-3 inline-flex min-h-11 items-center gap-2 text-[14px] font-medium text-bordo">
+    <Link href={`/clubes/${clube.id}/estante`} className="mb-3 inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-bordo">
       <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
       voltar à estante
     </Link>

@@ -51,11 +51,11 @@ function Cabecalho({ livro, voltar }: { livro: LivroSalvo; voltar: string }) {
       <Link href={voltar} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
         ‹ voltar
       </Link>
-      <h1 className="mt-1 mb-5 text-[26px] font-semibold tracking-tight text-ameixa">ficha de <em className="font-revista font-medium text-bordo">leitura</em></h1>
+      <h1 className="mt-1 mb-5 text-[28px] font-semibold tracking-tight text-ameixa">ficha de <em className="font-revista font-medium text-bordo">leitura</em></h1>
       <div className="flex items-center gap-4">
         <CapaAuto livro={livro} className="h-[96px] w-16 flex-none rounded-[4px] shadow-sm" />
         <div className="min-w-0">
-          <h2 className="text-[21px] font-semibold tracking-tight leading-tight break-words text-ameixa">{tituloLimpo(livro.titulo)}</h2>
+          <h2 className="text-[22px] font-semibold tracking-tight leading-tight break-words text-ameixa">{tituloLimpo(livro.titulo)}</h2>
           <p className="mt-1 text-[13px] text-cinza">{livro.autor}</p>
         </div>
       </div>
@@ -79,7 +79,7 @@ function JaLeu({ livro, salvo, aoDizerQueLeu }: { livro: LivroSalvo; salvo?: Liv
   return (
     <div className="mt-8">
       <h2 className="text-[22px] font-medium text-ameixa">{lendo ? "você já terminou?" : "você já leu este livro?"}</h2>
-      <p className="mt-1 text-[14px] text-cinza">{lendo ? "Ele está na sua estante como lendo." : salvo ? "Ele está na sua estante como quero ler." : "Ele ainda não está na sua estante."}</p>
+      <p className="mt-1 text-[15px] text-cinza">{lendo ? "Ele está na sua estante como lendo." : salvo ? "Ele está na sua estante como quero ler." : "Ele ainda não está na sua estante."}</p>
       <div className="mt-5 space-y-3">
         <button type="button" onClick={aoDizerQueLeu} className={primaria}>
           {lendo ? "Terminei, quero avaliar" : "Já li, quero avaliar"}
@@ -206,7 +206,7 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
     <div className="mt-6">
       {origem ? (
         <div className="inverso mb-6 rounded-2xl bg-manteiga px-4 py-3 text-ameixa">
-          <p className="text-[14px] font-semibold">Você tinha começado esta ficha</p>
+          <p className="text-[15px] font-semibold">Você tinha começado esta ficha</p>
           <button type="button" onClick={recomecar} className="min-h-10 text-[13px] font-semibold underline">Descartar rascunho</button>
         </div>
       ) : null}
@@ -233,21 +233,21 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
       >
         {vinculos.length > 0 ? <p className="mb-2 text-[13px] font-semibold text-cinza">Onde minha ficha aparece</p> : null}
         {vinculos.map(({l, nome, perguntas}) => <ParteDaFicha key={l.id} nome={`Clube · ${nome}`} aberta>
-          <label className="flex min-h-11 items-center justify-between gap-3 text-[14px] font-semibold text-ameixa">
+          <label className="flex min-h-11 items-center justify-between gap-3 text-[15px] font-semibold text-ameixa">
             Mostrar minha ficha no clube
             <input type="checkbox" role="switch" checked={!!noClube[l.id]} onChange={e => setNoClube(p => ({ ...p, [l.id]: e.target.checked }))} className="relative h-6 w-11 flex-none cursor-pointer appearance-none rounded-full bg-linha transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-creme before:shadow before:transition-transform checked:bg-bordo checked:before:translate-x-5" />
           </label>
           {noClube[l.id] ? <>
-          <label className="flex min-h-11 items-center gap-3 text-[14px] text-tinta">
+          <label className="flex min-h-11 items-center gap-3 text-[15px] text-tinta">
             <input type="checkbox" checked={!!preferencias[l.id]} onChange={e => setPreferencias(p => ({ ...p, [l.id]: e.target.checked }))} className="size-5 accent-bordo" />
             Compartilhar minha resenha com o clube
           </label>
-          <label className="flex min-h-11 items-center gap-3 text-[14px] text-tinta">
+          <label className="flex min-h-11 items-center gap-3 text-[15px] text-tinta">
             <input type="checkbox" checked={!!detalhes[l.id]} onChange={e => setDetalhes(p => ({ ...p, [l.id]: e.target.checked }))} className="size-5 accent-bordo" />
             Compartilhar personagem e trecho favorito com o clube
           </label>
           <p className="mb-3 text-[12px] text-cinza">As notas e respostas às perguntas são compartilhadas com o clube. A versão exibida no clube tem até 4.000 caracteres de resenha e 400 do primeiro trecho; a ficha completa permanece na estante.</p>
-          {[...new Set([...perguntas, ...(respostas[l.id] ?? []).map(r => r.pergunta)])].map(p => <label key={p} className="mb-3 block text-[14px] text-ameixa">
+          {[...new Set([...perguntas, ...(respostas[l.id] ?? []).map(r => r.pergunta)])].map(p => <label key={p} className="mb-3 block text-[15px] text-ameixa">
             {p}
             <textarea rows={2} maxLength={600} value={respostas[l.id]?.find(r => r.pergunta === p)?.resposta ?? ""} onChange={e => { const resposta = e.target.value; setRespostas(rs => ({ ...rs, [l.id]: [...(rs[l.id] ?? []).filter(r => r.pergunta !== p), { pergunta: p, resposta }] })); }} className={`${campoDaFicha} mt-2 resize-y`} />
           </label>)}

@@ -79,9 +79,9 @@ export default function GentePage() {
                 autoComplete="off"
                 spellCheck={false}
                 placeholder="ABC123"
-                className="h-12 min-w-0 flex-1 rounded-[16px] border border-linha bg-creme px-4 text-[15px] tracking-[0.2em] outline-none focus:border-bordo focus:ring-1 focus:ring-bordo"
+                className="h-12 min-w-0 flex-1 rounded-[16px] border border-campo bg-creme px-4 text-[15px] tracking-[0.2em] outline-none focus:border-bordo focus:ring-1 focus:ring-bordo"
               />
-              <button type="submit" disabled={entrando || codigo.length < 6} className="h-12 flex-none rounded-pill bg-bordo px-5 text-[14px] font-semibold text-creme disabled:opacity-50">
+              <button type="submit" disabled={entrando || codigo.length < 6} className="h-12 flex-none rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50">
                 {entrando ? "entrando…" : "entrar"}
               </button>
             </div>

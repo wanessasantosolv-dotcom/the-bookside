@@ -122,8 +122,8 @@ export default function EstantesPage() {
           {livros.length === 0 ? (
             <div className="py-16 text-center">
               <Titulo>sua biblioteca ainda está em branco</Titulo>
-              <p className="mt-2 text-[14px] text-tinta-suave">adicione o primeiro livro que você está lendo ou quer ler.</p>
-              <Link href="/buscar" className="mt-5 inline-flex h-11 items-center rounded-full bg-bordo px-6 text-[14px] font-semibold text-creme">
+              <p className="mt-2 text-[15px] text-tinta-suave">adicione o primeiro livro que você está lendo ou quer ler.</p>
+              <Link href="/buscar" className="mt-5 inline-flex h-11 items-center rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">
                 buscar um livro
               </Link>
             </div>

@@ -50,8 +50,8 @@ export function ContaShell({
         <div>
         {arteSrc || arte ? <div className="flex justify-center pt-1 lg:hidden">{arteSrc ? <Image src={arteSrc} alt="" width={arteTamanho} height={arteTamanho} unoptimized className="h-auto object-contain" style={{ width: arteTamanho }} /> : arte}</div> : null}
         <section className="flex-1 pt-5">
-          <h1 className="font-revista animate-subir !text-[32px] !leading-[1.15] text-ameixa lg:!text-[42px]">{comDestaque(titulo)}</h1>
-          <p className="mt-3 animate-subir text-[14.5px] leading-[1.55] text-cinza [animation-delay:.12s]">{descricao}</p>
+          <h1 className="font-revista animate-subir !text-[34px] !leading-[1.15] text-ameixa lg:!text-[42px]">{comDestaque(titulo)}</h1>
+          <p className="mt-3 animate-subir text-[15px] leading-[1.55] text-cinza [animation-delay:.12s]">{descricao}</p>
           <div className="animate-subir [animation-delay:.2s]">{children}</div>
         </section>
         </div>

@@ -182,7 +182,7 @@ function Leitura() {
       <div className="flex flex-col items-center py-16 text-center">
         <Envelope tamanho={70} />
         <p className="mt-4 font-revista text-[22px] text-bordo italic">essa leitura não está disponível.</p>
-        <p className="mt-1 text-[14px] text-tinta-suave">ela pode ter sido apagada, ou você não faz parte dela.</p>
+        <p className="mt-1 text-[15px] text-tinta-suave">ela pode ter sido apagada, ou você não faz parte dela.</p>
         <Link href="/juntos" className={`${botaoSecundario} mt-5`}>
           voltar à leitura compartilhada
         </Link>
@@ -360,7 +360,7 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
               ) : null}
             </div>
           </div>
-          <h1 className="line-clamp-3 font-revista text-[24px] leading-tight">{tituloLimpo(l.livro.titulo)}</h1>
+          <h1 className="line-clamp-3 font-revista text-[22px] leading-tight">{tituloLimpo(l.livro.titulo)}</h1>
           <p className="mt-1 text-[13px] opacity-70">{l.livro.autor}</p>
           {l.prazo && !fechada && prazo !== null ? <p className="mt-2 text-[12px] font-bold text-manteiga">{prazo > 0 ? `${prazo} ${prazo === 1 ? "dia" : "dias"} para terminar` : prazo === 0 ? "é hoje o prazo" : "o prazo passou"}</p> : null}
         </div>
@@ -633,7 +633,7 @@ function Conversa({
           })}
         </ul>
       ) : (
-        <p className="mt-3 rounded-2xl bg-creme px-4 py-6 text-center text-[14px] text-cinza">{paginaFiltro !== null ? "Não há recados visíveis nessa página." : paginasBloqueadas.size ? "Ainda não há mensagens liberadas. Você já pode conversar sem spoiler." : "Ninguém falou nada ainda. Puxe o assunto."}</p>
+        <p className="mt-3 rounded-2xl bg-creme px-4 py-6 text-center text-[15px] text-cinza">{paginaFiltro !== null ? "Não há recados visíveis nessa página." : paginasBloqueadas.size ? "Ainda não há mensagens liberadas. Você já pode conversar sem spoiler." : "Ninguém falou nada ainda. Puxe o assunto."}</p>
       )}
       {erroConversa ? <p role="alert" className="mt-2 text-xs text-bordo">{erroConversa}</p> : null}
       {topicos.length > limite ? <button type="button" onClick={() => setLimite(v => v+20)} className="mt-2 min-h-10 w-full text-sm font-semibold text-bordo">Ver mais conversas</button> : null}

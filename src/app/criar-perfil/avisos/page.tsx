@@ -49,8 +49,8 @@ export default function AvisosPage() {
       <ul className="space-y-2">
         {EXEMPLOS.map(([titulo, texto]) => (
           <li key={titulo} className="flex items-center gap-3 rounded-2xl border border-linha bg-creme-quente p-4">
-            <span aria-hidden className="grid size-9 flex-none place-items-center rounded-xl bg-bordo font-revista text-[18px] text-creme">b</span>
-            <span className="min-w-0"><span className="block text-[14px] font-semibold">{titulo}</span><span className="block text-[12.5px] text-cinza">{texto}</span></span>
+            <span aria-hidden className="grid size-9 flex-none place-items-center rounded-xl bg-bordo font-revista text-[17px] text-creme">b</span>
+            <span className="min-w-0"><span className="block text-[15px] font-semibold">{titulo}</span><span className="block text-[13px] text-cinza">{texto}</span></span>
           </li>
         ))}
       </ul>

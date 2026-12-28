@@ -17,7 +17,7 @@ export function RevelacaoDoLivro({ livro, legenda = "o livro do clube é", selo 
         <span aria-hidden className="absolute -right-11 bottom-6 text-[28px] text-[#75132C] opacity-70">✦</span>
         <CapaAuto livro={livro} className="w-full rotate-[-2deg] rounded-[4px] shadow-[0_16px_30px_#75132c55]" />
       </div>
-      <h2 className="mx-auto mt-5 max-w-[320px] break-words font-revista text-[30px] leading-[1.05] italic">{tituloLimpo(livro.titulo)}</h2>
+      <h2 className="mx-auto mt-5 max-w-[320px] break-words font-revista text-[28px] leading-[1.05] italic">{tituloLimpo(livro.titulo)}</h2>
       {livro.autor ? <p className="mt-1 text-[13px] opacity-75">{livro.autor}</p> : null}
       {selo ? <p className="mt-3 inline-flex rounded-full bg-[#75132C] px-4 py-2 text-[13px] font-semibold text-[#FBF2E6]">{selo}</p> : null}
     </div>

@@ -87,7 +87,7 @@ function Topo({ novo = false }: { novo?: boolean }) {
         </Link>
         <MenuConta />
       </nav>
-      <Link href="/buscar" data-tour="buscar" className="col-span-2 hidden lg:flex h-12 items-center gap-3 rounded-md bg-creme-quente px-4 text-[14px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
+      <Link href="/buscar" data-tour="buscar" className="col-span-2 hidden lg:flex h-12 items-center gap-3 rounded-md bg-creme-quente px-4 text-[15px] text-cinza shadow-[0_0_0_1px_var(--color-linha)] hover:text-ameixa lg:order-2 lg:col-span-1 lg:w-[340px]">
         <Icone d={ICONES.busca} />
         Buscar livro, autor ou ISBN
       </Link>
@@ -365,7 +365,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
         ))}
       </span>
       <span className="self-end pt-2 lg:col-start-2 lg:self-center lg:pt-1">
-        <span className="line-clamp-1 block text-[14px] font-semibold lg:text-[16px]">{d.titulo}</span>
+        <span className="line-clamp-1 block text-[15px] font-semibold lg:text-[16px]">{d.titulo}</span>
         <span className="block text-[12px] text-bordo tabular-nums">
           {prog.toLocaleString("pt-BR")} de {d.meta.toLocaleString("pt-BR")} {unidade[d.tipo][d.meta === 1 ? 0 : 1]}
         </span>
@@ -382,7 +382,7 @@ function Entrelinhas() {
     <Link href="/nas-entrelinhas" className="flex h-full flex-col items-center rounded-md border border-linha px-3 pt-4 pb-3 text-center lg:flex-row lg:gap-4 lg:py-3 lg:pr-4 lg:pl-5 lg:text-left bg-creme-quente text-bordo">
       <VersoCarta largura={36} className="flex-none rotate-[-5deg]" />
       <span className="min-w-0">
-        <span className="mt-2 block text-[13px] font-semibold lg:mt-0 lg:text-[14px]">Nas entrelinhas</span>
+        <span className="mt-2 block text-[13px] font-semibold lg:mt-0 lg:text-[15px]">Nas entrelinhas</span>
         <span className="block text-[12px]">{execucao ? "Continuar teste" : "Descobrir minha carta"}</span>
       </span>
     </Link>
@@ -456,7 +456,7 @@ function Clubes({ novo = false, somenteLeitura = false }: { novo?: boolean; some
         )}
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-[14px] font-semibold text-ameixa group-hover:text-bordo">{c.nome}</span>
+        <span className="block truncate text-[15px] font-semibold text-ameixa group-hover:text-bordo">{c.nome}</span>
         <span className="mt-1 line-clamp-2 block text-[12px] text-cinza">{somenteLeitura && c.lendo ? c.lendo.livro.titulo : info(c)}</span>
       </span>
     </Link>

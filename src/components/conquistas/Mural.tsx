@@ -127,11 +127,11 @@ function Vitrine({ lista, atual, escolher, abrir, compartilhar, proprio }: { lis
         </div>
       </div>
       <div className="px-5 text-center" aria-live="polite">
-        <p><span className="font-revista text-[26px] leading-tight text-bordo">{atual.titulo}</span></p>
+        <p><span className="font-revista text-[28px] leading-tight text-bordo">{atual.titulo}</span></p>
         <p className="mt-1 text-[13px] text-cinza">
           {atual.ganhos ? <>{atual.nome}{proprio && data ? ` · ${data}` : ""}</> : "ainda trancado"}
         </p>
-        {proprio ? <p className="mx-auto mt-1 min-h-[21px] max-w-[320px] text-[14px] leading-normal text-ameixa">
+        {proprio ? <p className="mx-auto mt-1 min-h-[21px] max-w-[320px] text-[15px] leading-normal text-ameixa">
           {prox ? (prox.falta ? <><b className="font-semibold text-bordo">{prox.falta}</b> para {atual.ganhos ? "o próximo" : "ganhar"}</> : <>como ganhar: {prox.como}</>) : "você ganhou todos deste ✦"}
         </p> : null}
       </div>
@@ -173,8 +173,8 @@ export function Mural({ grupos, abrir, compartilhar, proprio, dono }: { grupos: 
           return (
             <section key={g.categoria} aria-label={nome} className={`${css.cartao} min-w-0 rounded-[24px] pt-4 pb-3`}>
               <div className="flex items-baseline justify-between gap-3 px-[18px]">
-                <h3 className="text-[18px] font-medium tracking-[-.02em] text-bordo">{proprio && artigo ? `${artigo} ` : ""}<em className="font-accent">{nome}</em></h3>
-                <span className="flex-none text-[12.5px] font-semibold text-bordo tabular-nums">{proprio && g.categoria !== "Entre segredos" ? `${ganhos.length} de ${g.itens.length}` : ganhos.length}</span>
+                <h3 className="text-[17px] font-medium tracking-[-.02em] text-bordo">{proprio && artigo ? `${artigo} ` : ""}<em className="font-accent">{nome}</em></h3>
+                <span className="flex-none text-[13px] font-semibold text-bordo tabular-nums">{proprio && g.categoria !== "Entre segredos" ? `${ganhos.length} de ${g.itens.length}` : ganhos.length}</span>
               </div>
               <ul className={css.fileira}>
                 {[...ganhos, ...g.itens.filter((c) => !c.ganhos)].map((c) => {

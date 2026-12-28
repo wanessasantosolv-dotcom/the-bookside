@@ -76,7 +76,7 @@ export function CartaoDesafio({
           <p className="mt-2 line-clamp-2 font-revista text-[20px] leading-tight">{d.titulo}</p>
           <p className="mt-2 leading-none font-medium tracking-tight" style={{ color: pal.acento }}>
             <span className="text-[44px]">{participo ? num(valor) : num(d.meta)}</span>
-            {participo ? <span className="ml-1 text-[18px] opacity-70">/ {num(d.meta)}</span> : null}
+            {participo ? <span className="ml-1 text-[17px] opacity-70">/ {num(d.meta)}</span> : null}
           </p>
           <p className="mt-1 text-[12px] opacity-80">
             {participo ? unid : `meta · ${unid}`} · {nomesDeVisibilidade[visibilidadeDe(d)]}

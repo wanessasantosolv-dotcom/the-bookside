@@ -33,7 +33,7 @@ export default function NovaEstantePage() {
         <Titulo nivel="tela">
           crie uma lista
         </Titulo>
-        <p className="mt-2 text-[14px] text-cinza">
+        <p className="mt-2 text-[15px] text-cinza">
           pra organizar do seu jeito — &quot;favoritos de{" "}
           {new Date().getFullYear()}&quot;, &quot;pra chorar&quot;, o que
           quiser.
@@ -49,7 +49,7 @@ export default function NovaEstantePage() {
               maxLength={40}
               placeholder="ex: pra reler"
               onChange={(e) => setNome(e.target.value)}
-              className="h-[46px] w-full rounded-xl border border-linha bg-creme-quente px-4 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo"
+              className="h-[46px] w-full rounded-xl border border-campo bg-creme-quente px-4 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo"
             />
           </label>
 
@@ -61,7 +61,7 @@ export default function NovaEstantePage() {
               rows={2}
               placeholder="ex: livros tranquilos, contemplativos e acolhedores"
               onChange={(e) => setDescricao(e.target.value)}
-              className="w-full resize-none rounded-xl border border-linha bg-creme-quente px-4 py-3 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo"
+              className="w-full resize-none rounded-xl border border-campo bg-creme-quente px-4 py-3 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo"
             />
             <span className="mt-1 block text-[11px] text-cinza">ajuda a sugerir livros que combinam com a lista.</span>
           </label>

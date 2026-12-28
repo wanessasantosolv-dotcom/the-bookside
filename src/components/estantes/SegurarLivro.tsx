@@ -41,7 +41,7 @@ export function FolhaDoLivro({ livro, acoes, onFechar }: { livro: LivroSalvo; ac
   }, [onFechar]);
   const marcar = acoes.filter((a): a is Extract<AcaoDoMenu, { tipo: "botao" }> => a.tipo === "botao" && a.nome.startsWith("mover para "));
   const resto = acoes.filter((a) => !marcar.includes(a as never));
-  const item = "flex min-h-12 w-full items-center gap-3 px-4 text-left text-[14px] font-medium text-ameixa active:bg-papel";
+  const item = "flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] font-medium text-ameixa active:bg-papel";
   const icone = (nome: string) => nome.includes("exemplar") ? "M4 11l8-7 8 7v9H4z M9 20v-6h6v6" : nome.includes("favorit") ? "M12 20S3 14 3 8a5 5 0 0 1 9-2 5 5 0 0 1 9 2c0 6-9 12-9 12z" : nome.includes("remover") ? "M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7" : nome.includes("avaliar") ? "M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" : "M4 19V4h14v16H6a2 2 0 0 1 0-4h12";
   const simbolo = (nome: string) => <svg aria-hidden width="19" height="19" className="flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={icone(nome)} /></svg>;
   const rotulo = (n: string) => n.replace("mover para ", "").replace(/^lidos$/, "lido").replace(/^quero ler$/, "quero ler");
@@ -52,7 +52,7 @@ export function FolhaDoLivro({ livro, acoes, onFechar }: { livro: LivroSalvo; ac
         <div className="flex items-center gap-3 px-4 pt-3 pb-2">
           <div className="w-11 flex-none"><CapaDoLivro livro={livro} altura={64} className="!w-full" /></div>
           <div className="min-w-0">
-            <p className="font-sans font-semibold truncate text-[18px] leading-tight text-ameixa">{tituloLimpo(livro.titulo)}</p>
+            <p className="font-sans font-semibold truncate text-[17px] leading-tight text-ameixa">{tituloLimpo(livro.titulo)}</p>
             <p className="truncate text-[13px] text-cinza">{livro.autor} · {NOME_STATUS[statusDe(livro)]}</p>
           </div>
         </div>

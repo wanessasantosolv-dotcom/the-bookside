@@ -98,7 +98,7 @@ export default function EscolherLivroParaAvaliar() {
           onChange={(e) => setBusca(e.target.value)}
           placeholder="De qual livro? Título ou autoria"
           aria-label="Buscar o livro"
-          className="mt-4 h-12 w-full rounded-pill border border-linha bg-creme-quente px-5 text-[16px] outline-none placeholder:text-cinza focus:border-bordo"
+          className="mt-4 h-12 w-full rounded-pill border border-campo bg-creme-quente px-5 text-[16px] outline-none placeholder:text-cinza focus:border-bordo"
         />
         {hidratado ? (
           <>
@@ -111,7 +111,7 @@ export default function EscolherLivroParaAvaliar() {
                 {estado === "pronto" && resultados.length ? <LinkCadastrar termo={busca} volta="/avaliar" /> : null}
               </>
             ) : !doClube.length && !estante.length ? (
-              <p className="mt-6 text-[14px] text-cinza">Busque o livro que você quer avaliar.</p>
+              <p className="mt-6 text-[15px] text-cinza">Busque o livro que você quer avaliar.</p>
             ) : null}
           </>
         ) : null}

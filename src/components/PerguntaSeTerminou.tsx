@@ -24,11 +24,11 @@ export function PerguntaSeTerminou() {
 
   return (
     <Janela titulo="você chegou a terminar essa leitura?" onFechar={fechar}>
-      <p className="text-[14px] text-tinta-suave">
+      <p className="text-[15px] text-tinta-suave">
         “{duvida.titulo}” tem uma conclusão registrada em {quando}.
       </p>
       <div className="mt-5 flex flex-col gap-2">
-        <button type="button" autoFocus onClick={() => responder(true)} className="min-h-11 rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">
+        <button type="button" autoFocus onClick={() => responder(true)} className="min-h-11 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">
           sim, terminei
         </button>
         <button type="button" onClick={() => responder(false)} className="min-h-11 rounded-full px-4 text-[13px] font-semibold text-bordo">

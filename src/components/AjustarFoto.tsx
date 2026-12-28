@@ -215,7 +215,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
           ref={titulo}
           tabIndex={-1}
           style={{ outline: "none" }}
-          className="font-revista text-[24px] leading-tight text-ameixa"
+          className="font-revista text-[22px] leading-tight text-ameixa"
         >
           {textoTitulo[0].toUpperCase()+textoTitulo.slice(1)}
         </h2>

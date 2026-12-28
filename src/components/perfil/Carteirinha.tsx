@@ -107,7 +107,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
               {temAcao ? <span data-acao-seguir-na-frente className="pointer-events-auto flex flex-none self-start" style={{ ["--acc" as string]: cor.acento, ["--papel" as string]: cor.fundo }}>{acao}</span> : null}
               <div className="text-[13px] opacity-80">{sub}</div>
               <div className="mt-2" style={{ color: cor.acento }}>
-                {p.frase ? <p className="font-revista text-[15px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica && temFavoritos ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[14px] font-semibold">escreva uma frase sua</Link> : null}
+                {p.frase ? <p className="font-revista text-[15px] leading-[1.3] break-words">{p.frase}</p> : proprio && !estatica && temFavoritos ? <Link href="/perfil/editar" className="inline-flex min-h-11 items-center text-[15px] font-semibold">escreva uma frase sua</Link> : null}
               </div>
             </div>
           </div>
@@ -182,11 +182,11 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
                   {citacao ? (
                     <blockquote>
                       <span aria-hidden className="block font-revista text-[44px] leading-[.6]" style={{ color: verso.acento }}>“</span>
-                      <p className={`font-revista leading-[1.28] break-words ${citacao.texto.length > 110 ? "text-[17px]" : citacao.texto.length > 60 ? "text-[20px]" : "text-[25px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
+                      <p className={`font-revista leading-[1.28] break-words ${citacao.texto.length > 110 ? "text-[17px]" : citacao.texto.length > 60 ? "text-[20px]" : "text-[28px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
                       <footer className="mt-3 text-[12px] leading-snug" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(" · ")}</footer>
                     </blockquote>
                   ) : (
-                    <p className="font-revista text-[18px] leading-[1.3]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
+                    <p className="font-revista text-[17px] leading-[1.3]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
                   )}
                   {onCitacao ? <button type="button" onClick={onCitacao} className="min-h-9 text-[12px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
                 </div>
@@ -259,8 +259,8 @@ export function CompartilharCarteirinha({ p, usuario, historico, fechar, convite
         {convite ? (
           <div className="mt-2 rounded-2xl border border-linha bg-creme-quente p-4">
             <p className="text-[13px] leading-snug text-cinza">a sua carteirinha vai como imagem, junto com este recado:</p>
-            <p className="mt-2 text-[14px] leading-snug">vem ler comigo no bookside! me segue lá: <b className="text-bordo">@{usuario}</b> <span className="break-all text-bordo underline">{link}</span></p>
-            <button type="button" onClick={copiarConvite} className="mt-3 min-h-10 w-full rounded-full border border-linha text-[14px] font-semibold text-bordo">{copiado ? "recado copiado ✓" : "copiar só o recado com o link"}</button>
+            <p className="mt-2 text-[15px] leading-snug">vem ler comigo no bookside! me segue lá: <b className="text-bordo">@{usuario}</b> <span className="break-all text-bordo underline">{link}</span></p>
+            <button type="button" onClick={copiarConvite} className="mt-3 min-h-10 w-full rounded-full border border-linha text-[15px] font-semibold text-bordo">{copiado ? "recado copiado ✓" : "copiar só o recado com o link"}</button>
           </div>
         ) : null}
         <Painel

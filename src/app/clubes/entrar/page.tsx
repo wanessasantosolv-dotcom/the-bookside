@@ -35,7 +35,7 @@ function Codigo() {
   return (
     <form onSubmit={entrar} className="mx-auto w-full max-w-[520px] px-6 pt-8 pb-10 lg:pt-16">
       <Titulo nivel="tela">entrar num clube</Titulo>
-      <p className="mt-1 text-[14px] text-cinza">Digite o código do convite. Se você abriu o link, ele já vem preenchido.</p>
+      <p className="mt-1 text-[15px] text-cinza">Digite o código do convite. Se você abriu o link, ele já vem preenchido.</p>
       <input
         autoFocus={!codigo}
         value={codigo}
@@ -44,7 +44,7 @@ function Codigo() {
         autoCapitalize="characters"
         autoComplete="one-time-code"
         placeholder="ABC123"
-        className="mt-6 block w-full rounded-2xl border border-linha bg-creme-quente py-4 text-center font-mono text-[28px] tracking-[.35em] text-bordo uppercase outline-none placeholder:text-cinza/40 focus:border-bordo"
+        className="mt-6 block w-full rounded-2xl border border-campo bg-creme-quente py-4 text-center font-mono text-[28px] tracking-[.35em] text-bordo uppercase outline-none placeholder:text-cinza/40 focus:border-bordo"
       />
       {erro ? (
         <p role="alert" className="mt-3 text-[13px] text-erro">

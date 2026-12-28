@@ -80,7 +80,7 @@ function Menu({
 }
 
 const itemMenu =
-  "flex min-h-12 w-full items-center gap-3 px-4 text-left text-[14px] text-ameixa hover:bg-rosa-fundo";
+  "flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] text-ameixa hover:bg-rosa-fundo";
 
 function Icone({ d, cheio }: { d: string; cheio?: boolean }) {
   return (
@@ -196,7 +196,7 @@ export function AcoesDoLivro({
       {/* o status: o botão principal */}
       <Menu
         rotulo={status ? `status: ${rotuloStatus[status]}. trocar` : "adicionar à estante"}
-        classeBotao="flex min-h-10 items-center gap-2 rounded-pill bg-bordo px-3 text-[14px] font-semibold text-creme hover:bg-bordo-suave"
+        classeBotao="flex min-h-10 items-center gap-2 rounded-pill bg-bordo px-3 text-[15px] font-semibold text-creme hover:bg-bordo-suave"
         botao={
           <>
             <Icone d={ICONE.livro} />

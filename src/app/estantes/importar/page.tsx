@@ -51,7 +51,7 @@ const CONTAGEM: Record<EstanteImport, [string, string]> = { lido: ["lido", "lido
 
 const cartao = "rounded-[16px] bg-creme-quente shadow-[0_0_0_1px_var(--color-linha)]";
 const botao = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-40 sm:w-auto";
-const botaoLinha = "inline-flex h-11 items-center justify-center rounded-full border border-bege px-5 text-[14px] font-semibold text-ameixa hover:border-bordo";
+const botaoLinha = "inline-flex h-11 items-center justify-center rounded-full border border-bege px-5 text-[15px] font-semibold text-ameixa hover:border-bordo";
 
 // ───────── 1. origem e arquivo ─────────
 
@@ -104,7 +104,7 @@ function Escolher({ aoLer, naFoto }: { aoLer: (itens: ItemImport[], arquivo: str
   return (
     <div>
       <Titulo nivel="tela">importar livros</Titulo>
-      <p className="mt-1 text-[14px] text-cinza">Traga sua estante, por foto ou de outro app.</p>
+      <p className="mt-1 text-[15px] text-cinza">Traga sua estante, por foto ou de outro app.</p>
 
       <button type="button" onClick={() => { setFoto(true); setOrigem(null); setErro(null); window.scrollTo(0, 0); }} className="mt-5 flex w-full items-center gap-3 rounded-[16px] bg-bordo p-4 text-left text-creme hover:bg-bordo-suave">
         <span className="grid size-11 flex-none place-items-center rounded-[12px] bg-creme text-bordo">
@@ -154,7 +154,7 @@ function Escolher({ aoLer, naFoto }: { aoLer: (itens: ItemImport[], arquivo: str
               {ativa ? (
                 <div className="mt-2 rounded-[16px] bg-papel p-4">
                   {o.id === "lista" ? <div className="mb-3 rounded-xl bg-citacao-suave p-3 text-[13px] leading-relaxed text-citacao-tinta"><strong className="block">método menos confiável</strong> Planilhas e listas são mais propensas a erros de identificação e datas. Prefira o arquivo exportado pelo app de origem e revise os dados e as correspondências antes de finalizar.</div> : null}
-                  <ol className="space-y-2 text-[14px] leading-snug text-tinta-suave">
+                  <ol className="space-y-2 text-[15px] leading-snug text-tinta-suave">
                     {PASSOS[o.id as Origem].map((p, i) => (
                       <li key={i} className="flex gap-3">
                         <span className="grid size-6 flex-none place-items-center rounded-full bg-creme-quente text-[12px] font-semibold text-bordo">{i + 1}</span>
@@ -236,10 +236,10 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
       <p className="mt-2 truncate text-[13px] text-cinza">
         {origem} · {arquivo}
       </p>
-      <h1 className="mt-1 font-revista text-[32px] leading-none text-ameixa tabular-nums">
+      <h1 className="mt-1 font-revista text-[34px] leading-none text-ameixa tabular-nums">
         {unicos.length} {unicos.length === 1 ? "livro" : "livros"}
       </h1>
-      <p className="mt-2 text-[14px] text-cinza">
+      <p className="mt-2 text-[15px] text-cinza">
         Escolha o que entra na sua estante{comNota ? `. ${comNota} têm nota` : ""}.
       </p>
 
@@ -262,7 +262,7 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
 
       {repetidos ? (
         <fieldset className="mt-6">
-          <legend className="text-[14px] font-semibold text-ameixa">
+          <legend className="text-[15px] font-semibold text-ameixa">
             {repetidos} {repetidos === 1 ? "livro já está" : "livros já estão"} na sua estante
           </legend>
           <div role="radiogroup" className="mt-2 grid grid-cols-2 gap-1 rounded-[12px] bg-papel p-1">
@@ -281,7 +281,7 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
         </fieldset>
       ) : null}
 
-      {origem === "Planilha ou lista" ? <details className="mt-5 rounded-xl border border-linha p-3" open><summary className="cursor-pointer text-[14px] font-semibold text-bordo">conferir dados da planilha ({escolhidos.length})</summary><p className="mt-2 text-[12px] text-cinza">Confira título, datas e estrelas. Se houver algo errado, volte para corrigir o arquivo ou a lista.</p><div className="mt-2 max-h-64 overflow-y-auto divide-y divide-linha">{escolhidos.map((i,k)=><div key={k} className="py-2"><p className="text-[13px] font-semibold">{i.titulo}</p><p className="text-[11px] text-cinza">início: {i.iniciadoEm?.split("-").reverse().join("/")??"—"} · fim: {i.lidoEm?.split("-").reverse().join("/")??"—"} · estrelas: {i.nota??"—"}</p></div>)}</div></details> : null}
+      {origem === "Planilha ou lista" ? <details className="mt-5 rounded-xl border border-linha p-3" open><summary className="cursor-pointer text-[15px] font-semibold text-bordo">conferir dados da planilha ({escolhidos.length})</summary><p className="mt-2 text-[12px] text-cinza">Confira título, datas e estrelas. Se houver algo errado, volte para corrigir o arquivo ou a lista.</p><div className="mt-2 max-h-64 overflow-y-auto divide-y divide-linha">{escolhidos.map((i,k)=><div key={k} className="py-2"><p className="text-[13px] font-semibold">{i.titulo}</p><p className="text-[11px] text-cinza">início: {i.iniciadoEm?.split("-").reverse().join("/")??"—"} · fim: {i.lidoEm?.split("-").reverse().join("/")??"—"} · estrelas: {i.nota??"—"}</p></div>)}</div></details> : null}
       <button type="button" disabled={!escolhidos.length} onClick={() => { iniciar({ itens: escolhidos, arquivo, origem, duplicados }); if (origem === "Foto da estante") limparFoto(); }} className={`mt-8 ${botao}`}>
         Importar {escolhidos.length} {escolhidos.length === 1 ? "livro" : "livros"}
       </button>
@@ -369,7 +369,7 @@ function Revisar({ x }: { x: ItemFila }) {
           ))}
         </ul>
       ) : null}
-      {visiveis.length ? <p className="mt-3 text-[12.5px] font-semibold text-cinza">não é nenhuma dessas? busque pelo título, autor ou ISBN:</p> : null}
+      {visiveis.length ? <p className="mt-3 text-[13px] font-semibold text-cinza">não é nenhuma dessas? busque pelo título, autor ou ISBN:</p> : null}
       <form
         className="mt-3 flex gap-2"
         onSubmit={(e) => {
@@ -377,7 +377,7 @@ function Revisar({ x }: { x: ItemFila }) {
           void buscar();
         }}
       >
-        <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="título, autor ou ISBN" aria-label={`Buscar ${x.item.titulo}`} className="h-11 min-w-0 flex-1 rounded-[12px] border border-bege bg-creme px-3 text-[14px] text-ameixa outline-none focus:border-bordo" />
+        <input value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="título, autor ou ISBN" aria-label={`Buscar ${x.item.titulo}`} className="h-11 min-w-0 flex-1 rounded-[12px] border border-bege bg-creme px-3 text-[15px] text-ameixa outline-none focus:border-bordo" />
         <button type="submit" disabled={buscando} className={botaoLinha}>
           {buscando ? "Buscando…" : "Buscar"}
         </button>
@@ -415,7 +415,7 @@ function Andamento() {
     return (
       <div>
         <Titulo nivel="tela">importação desfeita</Titulo>
-        <p className="mt-2 text-[14px] text-cinza">Sua estante voltou a ser como era antes de importar {imp.arquivo ? `“${imp.arquivo}”` : "o arquivo"}.</p>
+        <p className="mt-2 text-[15px] text-cinza">Sua estante voltou a ser como era antes de importar {imp.arquivo ? `“${imp.arquivo}”` : "o arquivo"}.</p>
         <button type="button" onClick={descartar} className={`mt-6 ${botao}`}>
           Importar outro arquivo
         </button>
@@ -429,7 +429,7 @@ function Andamento() {
       {importando ? (
         <>
           <Titulo nivel="tela" className="mt-1">importando seus livros</Titulo>
-          <p className="mt-4 flex justify-between text-[14px] text-tinta-suave tabular-nums" aria-live="polite">
+          <p className="mt-4 flex justify-between text-[15px] text-tinta-suave tabular-nums" aria-live="polite">
             <span>
               {r.feitos} de {r.total}
             </span>
@@ -442,12 +442,12 @@ function Andamento() {
             {r.importado} na estante{r.mantido ? ` · ${r.mantido} ${r.mantido === 1 ? "já estava" : "já estavam"} lá` : ""}
             {pendentes.length ? ` · ${pendentes.length} para revisar no fim` : ""}
           </p>
-          <div className="mt-5 rounded-[16px] bg-descoberta-suave p-4 text-[14px] leading-snug text-ameixa">Pode sair desta tela. A importação continua enquanto o app estiver aberto, e uma faixa no topo mostra o andamento.</div>
+          <div className="mt-5 rounded-[16px] bg-descoberta-suave p-4 text-[15px] leading-snug text-ameixa">Pode sair desta tela. A importação continua enquanto o app estiver aberto, e uma faixa no topo mostra o andamento.</div>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <Link href="/estantes" className={botaoLinha}>
               Ir para as estantes
             </Link>
-            <button type="button" onClick={async () => { if (await confirmar("interromper a importação? o que já entrou fica na estante e você pode continuar depois.", { sim: "interromper" })) interromper(); }} className="min-h-11 px-3 text-[14px] font-semibold text-bordo hover:underline">
+            <button type="button" onClick={async () => { if (await confirmar("interromper a importação? o que já entrou fica na estante e você pode continuar depois.", { sim: "interromper" })) interromper(); }} className="min-h-11 px-3 text-[15px] font-semibold text-bordo hover:underline">
               Interromper importação
             </button>
           </div>
@@ -509,14 +509,14 @@ function Concluida({ imp, r, porEstante, revisar, naoAchados, faltam, retomar, p
   return (
     <div>
       <p className="truncate text-[13px] text-cinza">{imp.origem} · {imp.arquivo}</p>
-      <h1 className="mt-1 text-[30px] leading-[1.05] text-ameixa" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>
+      <h1 className="mt-1 text-[28px] leading-[1.05] text-ameixa" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>
         {faltam ? <>importação <i>interrompida</i></> : r.importado ? <>sua estante <i>chegou</i> ✦</> : <>importação <i>concluída</i></>}
       </h1>
       <div className="mt-4 flex items-center gap-4 rounded-[24px] border border-linha bg-creme-quente p-4">
         <div className="relative grid size-[118px] flex-none place-items-center rounded-full animate-[pop_.6s_ease-out_both]" style={{ background: anel }}>
           <span className="absolute inset-[14px] rounded-full bg-creme-quente" />
           <span className="relative text-center">
-            <b className="block text-[32px] leading-none font-extrabold tracking-tight text-ameixa tabular-nums">{r.importado + r.mantido}</b>
+            <b className="block text-[34px] leading-none font-extrabold tracking-tight text-ameixa tabular-nums">{r.importado + r.mantido}</b>
             <small className="text-[11px] font-semibold text-cinza">{r.importado + r.mantido === 1 ? "livro" : "livros"}</small>
           </span>
         </div>
@@ -552,7 +552,7 @@ function Concluida({ imp, r, porEstante, revisar, naoAchados, faltam, retomar, p
       ) : null}
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <Link href="/estantes" className={botao}>ver minha estante →</Link>
-        {desfazer ? <button type="button" onClick={desfazer} className="inline-flex h-11 items-center px-3 text-[14px] text-cinza hover:text-bordo">desfazer importação</button> : null}
+        {desfazer ? <button type="button" onClick={desfazer} className="inline-flex h-11 items-center px-3 text-[15px] text-cinza hover:text-bordo">desfazer importação</button> : null}
       </div>
     </div>
   );

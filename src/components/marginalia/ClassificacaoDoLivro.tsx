@@ -61,7 +61,7 @@ export function ClassificacaoDoLivro({ livro, editavel = true, aoAlterar }: { li
           </div>
           <label className="block text-xs font-semibold text-ameixa">
             Buscar gênero ou categoria
-            <input autoFocus maxLength={48} value={entrada} onChange={(e) => setEntrada(e.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-linha bg-creme px-3 text-sm" />
+            <input autoFocus maxLength={48} value={entrada} onChange={(e) => setEntrada(e.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-campo bg-creme px-3 text-sm" />
           </label>
           <div className="max-h-72 overflow-y-auto rounded-xl border border-linha bg-creme p-2">
             {visiveis.map(({ nome, itens }) => <fieldset key={nome} className="mb-3">

@@ -42,7 +42,7 @@ export default function DadosPage() {
           <span className="text-[13px] font-bold">data de nascimento</span>
           <input type="date" autoComplete="bday" min="1900-01-01" value={pessoa.nascimento}
             onChange={(e) => setMudados((x) => ({ ...x, nascimento: e.target.value }))}
-            aria-invalid={!!erroData} className="mt-2 block h-12 w-full min-w-0 appearance-none rounded-[16px] border border-linha bg-creme-quente px-4 text-[16px] text-ameixa focus:border-bordo focus:outline-none" />
+            aria-invalid={!!erroData} className="mt-2 block h-12 w-full min-w-0 appearance-none rounded-[16px] border border-campo bg-creme-quente px-4 text-[16px] text-ameixa focus:border-bordo focus:outline-none" />
           {erroData ? <span role="alert" className="mt-2 block text-[13px] text-erro">{erroData}</span> : null}
         </label>
         <div>

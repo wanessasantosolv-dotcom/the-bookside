@@ -248,7 +248,7 @@ export function IconeReacao({ tipo, tamanho = 22, cor }: { tipo: TipoReacao; tam
 /* ───────── comunidade: clubes · co-read ───────── */
 export function SeletorComunidade({ ativo, className = "" }: { ativo: "clubes" | "coread"; className?: string }) {
   const item = (on: boolean) =>
-    `inline-flex min-h-10 items-center border-b-2 px-1 text-[14px] font-semibold ${on ? "border-bordo text-bordo" : "border-transparent text-cinza hover:text-ameixa"}`;
+    `inline-flex min-h-10 items-center border-b-2 px-1 text-[15px] font-semibold ${on ? "border-bordo text-bordo" : "border-transparent text-cinza hover:text-ameixa"}`;
   return (
     <nav aria-label="comunidade" className={`flex items-center gap-5 ${className}`}>
       <span className="font-mono text-[11px] tracking-[.16em] text-cinza uppercase">comunidade</span>

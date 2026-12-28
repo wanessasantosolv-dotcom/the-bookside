@@ -36,15 +36,15 @@ export function CompartilharResultado({ carta, forma, dupla, aoFechar }: { carta
       {atual ? (
         // eslint-disable-next-line @next/next/no-img-element -- PNG gerado no aparelho
         <img src={atual.url} alt="Resumo da sua carta literária" className="max-h-[48dvh] max-w-full rounded-[8px] object-contain" />
-      ) : erro === chave ? <div className="space-y-2 text-center text-[14px] text-cinza"><p>Não foi possível preparar a imagem.</p><button type="button" onClick={() => setTentativa((n) => n + 1)} className="min-h-11 font-semibold text-bordo">tentar de novo</button></div> : <p role="status" className="text-[14px] text-cinza">preparando imagem…</p>}
+      ) : erro === chave ? <div className="space-y-2 text-center text-[15px] text-cinza"><p>Não foi possível preparar a imagem.</p><button type="button" onClick={() => setTentativa((n) => n + 1)} className="min-h-11 font-semibold text-bordo">tentar de novo</button></div> : <p role="status" className="text-[15px] text-cinza">preparando imagem…</p>}
     </div>
     <div className="grid grid-cols-2 gap-2">
-      <button type="button" disabled={!atual} className="min-h-11 rounded-full bg-bordo px-3 text-[14px] font-semibold text-creme disabled:opacity-50" onClick={() => {
+      <button type="button" disabled={!atual} className="min-h-11 rounded-full bg-bordo px-3 text-[15px] font-semibold text-creme disabled:opacity-50" onClick={() => {
         if (!atual) return;
         setAviso("");
         void compartilharArquivo(atual.arquivo, carta, forma).then((r) => { if (r === "baixado") setAviso("A imagem foi baixada."); }).catch(() => setAviso("Não foi possível compartilhar."));
       }}>compartilhar</button>
-      <button type="button" disabled={!atual} className="min-h-11 rounded-full border border-linha px-3 text-[14px] font-semibold text-bordo disabled:opacity-50" onClick={() => { if (atual) { salvarArquivo(atual.arquivo); setAviso("Imagem pronta para salvar."); } }}>salvar imagem</button>
+      <button type="button" disabled={!atual} className="min-h-11 rounded-full border border-linha px-3 text-[15px] font-semibold text-bordo disabled:opacity-50" onClick={() => { if (atual) { salvarArquivo(atual.arquivo); setAviso("Imagem pronta para salvar."); } }}>salvar imagem</button>
     </div>
     {aviso ? <p role="status" className="mt-2 text-center text-[13px] text-cinza">{aviso}</p> : null}
   </PainelContextual>;

@@ -90,7 +90,7 @@ export function CamposDaFicha({
         </div>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2">
           <EstrelasEscolha valor={v.nota} onMudar={(nota) => mudar({ nota })} rotulo="Sua nota" tamanho={30} />
-          <span className="font-medium text-[32px] leading-tight tracking-tight tabular-nums">{v.nota ? v.nota.toLocaleString("pt-BR") : "–"}</span>
+          <span className="font-medium text-[34px] leading-tight tracking-tight tabular-nums">{v.nota ? v.nota.toLocaleString("pt-BR") : "–"}</span>
         </div>
         {v.nota ? (
           <button type="button" onClick={() => mudar({ nota: 0 })} className="min-h-10 text-[12px] text-bordo/80 underline">limpar nota</button>
@@ -103,7 +103,7 @@ export function CamposDaFicha({
       <div ref={abasRef} role="group" aria-label="Partes da ficha" className="my-5 flex scroll-mt-6 gap-1 rounded-pill bg-linha/60 p-1">
         {(["essencial", "detalhes"] as const).map((parte) => (
           <button key={parte} type="button" aria-pressed={aba === parte} onClick={() => setAba(parte)}
-            className={`min-h-11 flex-1 rounded-pill px-3 text-[14px] ${aba === parte ? "bg-creme-quente font-semibold text-bordo" : "text-cinza"}`}>
+            className={`min-h-11 flex-1 rounded-pill px-3 text-[15px] ${aba === parte ? "bg-creme-quente font-semibold text-bordo" : "text-cinza"}`}>
             {parte === "essencial" ? "Essencial" : "Detalhes"}
           </button>
         ))}
@@ -126,7 +126,7 @@ export function CamposDaFicha({
                   agora: {v.quando === "mes" ? new Date(`${v.fim.slice(0, 7)}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) : v.fim.slice(0, 4)}
                 </p>
               ) : null}
-              <button type="button" onClick={() => { setAba("detalhes"); abasRef.current?.scrollIntoView({ block: "start" }); }} className="min-h-10 text-[12.5px] font-semibold text-bordo">
+              <button type="button" onClick={() => { setAba("detalhes"); abasRef.current?.scrollIntoView({ block: "start" }); }} className="min-h-10 text-[13px] font-semibold text-bordo">
                 só lembra o mês ou o ano? e quando começou →
               </button>
             </Secao>
@@ -153,7 +153,7 @@ export function CamposDaFicha({
             <p className="text-right text-[11px] text-cinza">{v.texto.length.toLocaleString("pt-BR")} caracteres</p>
             <textarea value={v.texto} onChange={(e) => mudar({ texto: e.target.value })} maxLength={8000} rows={5} placeholder="O que ficou com você depois da última página?" aria-label="Resenha" className={`${campoDaFicha} resize-y leading-relaxed`} />
             {v.texto.trim() ? (
-              <label className="flex min-h-11 items-center gap-3 text-[14px] text-tinta">
+              <label className="flex min-h-11 items-center gap-3 text-[15px] text-tinta">
                 <input type="checkbox" checked={v.spoiler} onChange={(e) => mudar({ spoiler: e.target.checked })} className="size-5 accent-bordo" />
                 Minha resenha contém spoilers
               </label>
@@ -169,7 +169,7 @@ export function CamposDaFicha({
           <Secao nome="aspectos da obra">
             <ul className="divide-y divide-linha rounded-xl border border-linha bg-creme-quente px-3">
               {CRITERIOS.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-2 py-1 text-[14px] text-ameixa capitalize">
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-2 py-1 text-[15px] text-ameixa capitalize">
                   {c.nome}
                   <EstrelasEscolha limpavel tamanho={22} valor={v.notas[c.id] ?? 0} onMudar={(n) => mudar({ notas: { ...v.notas, [c.id]: n } })} rotulo={`Nota para ${c.nome}`} />
                 </li>
@@ -192,7 +192,7 @@ export function CamposDaFicha({
                       <div className="mt-1 flex items-center justify-between text-[13px] text-cinza">
                         <label className="flex items-center gap-2">
                           página
-                          <input inputMode="numeric" value={t.pagina ?? ""} onChange={(e) => trocar({ pagina: Number(e.target.value.replace(/\D/g, "")) || undefined })} className="h-10 w-20 rounded-lg border border-linha bg-creme-quente px-2 text-[16px] text-ameixa" />
+                          <input inputMode="numeric" value={t.pagina ?? ""} onChange={(e) => trocar({ pagina: Number(e.target.value.replace(/\D/g, "")) || undefined })} className="h-10 w-20 rounded-lg border border-campo bg-creme-quente px-2 text-[16px] text-ameixa" />
                         </label>
                         <button type="button" onClick={() => mudar({ trechos: lista.filter((_, k) => k !== i) })} className="min-h-10 px-1">
                           Tirar

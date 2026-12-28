@@ -47,7 +47,7 @@ export function ResenhasDela({ livros, fixada }: { livros: LivroSalvo[]; fixada?
               <div className="min-w-0">
                 <h2 className="!text-[17px] !leading-tight !font-medium break-words"><Link href={`/livro/${l.id}`} className="hover:text-[var(--acc)]">{tituloLimpo(l.titulo)}</Link></h2>
                 <p className="mt-1 text-[13px] text-[var(--suave)]">{l.autor}</p>
-                {l.nota ? <p className="mt-1 text-[14px] text-[var(--acc)]" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</p> : null}
+                {l.nota ? <p className="mt-1 text-[15px] text-[var(--acc)]" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</p> : null}
               </div>
             </div>
             <div className="mt-3"><ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha!} /></ComSpoiler></div>

@@ -420,7 +420,7 @@ export function FilaDaPrateleira({
 export function LinhaDaEstante({ linha, destaque, face = "capas" }: { linha: LinhaEstante; destaque?: boolean; face?: Face }) {
   const titulo = (
     <div className="min-w-0">
-      <h2 className={`font-revista leading-[1.05] text-ameixa ${destaque ? "text-[30px] lg:text-[36px]" : "text-[26px] lg:text-[32px]"}`}>
+      <h2 className={`font-revista leading-[1.05] text-ameixa ${destaque ? "text-[28px] lg:text-[36px]" : "text-[28px] lg:text-[34px]"}`}>
         <Link href={linha.link} className="hover:underline decoration-1 underline-offset-4">
           {linha.nome}
         </Link>
@@ -607,7 +607,7 @@ export function ListaDeLivros({
       {livros.map((l) => {
         const p = progressoDe(l);
         const extras = estantesDoLivro(l);
-        if (compacta) return <li key={l.id} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-2 lg:border-fio"><Link {...segurar(l)} href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="relative flex justify-center"><MarcaLido titulo={tituloLimpo(l.titulo)} /><CapaDoLivro livro={l} altura={44} className="!min-w-0" /></Link><Link {...segurar(l)} href={`/livro/${l.id}`} className="min-w-0"><span className="block truncate text-[14px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></Link>{acoesDoLivro(l).length ? <MenuDeAcoes rotulo={`ações de ${tituloLimpo(l.titulo)}`} acoes={acoesDoLivro(l)} /> : <span />}</li>;
+        if (compacta) return <li key={l.id} className="grid grid-cols-[30px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-2 lg:border-fio"><Link {...segurar(l)} href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="relative flex justify-center"><MarcaLido titulo={tituloLimpo(l.titulo)} /><CapaDoLivro livro={l} altura={44} className="!min-w-0" /></Link><Link {...segurar(l)} href={`/livro/${l.id}`} className="min-w-0"><span className="block truncate text-[15px] font-semibold text-ameixa">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></Link>{acoesDoLivro(l).length ? <MenuDeAcoes rotulo={`ações de ${tituloLimpo(l.titulo)}`} acoes={acoesDoLivro(l)} /> : <span />}</li>;
         return (
           <li key={l.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 border-b border-linha py-3 sm:grid-cols-[48px_minmax(0,2fr)_110px_100px_120px_auto] sm:gap-4 lg:border-fio">
             <Link {...segurar(l)} href={`/livro/${l.id}`} className="relative flex justify-center" tabIndex={-1} aria-hidden>
@@ -615,7 +615,7 @@ export function ListaDeLivros({
               <CapaDoLivro livro={l} altura={68} className="!min-w-0" />
             </Link>
             <div className="min-w-0">
-              <Link {...segurar(l)} href={`/livro/${l.id}`} className="block truncate text-[14px] font-semibold text-ameixa hover:text-bordo">
+              <Link {...segurar(l)} href={`/livro/${l.id}`} className="block truncate text-[15px] font-semibold text-ameixa hover:text-bordo">
                 {tituloLimpo(l.titulo)}
               </Link>
               <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
@@ -727,7 +727,7 @@ export function BarraDaBiblioteca({
               type="button"
               aria-pressed={escopo === o.id}
               onClick={() => onEscopo(o.id)}
-              className={`h-10 rounded-full px-4 text-[14px] font-medium ${escopo === o.id ? "bg-bordo text-creme" : "text-ameixa hover:text-bordo"}`}
+              className={`h-10 rounded-full px-4 text-[15px] font-medium ${escopo === o.id ? "bg-bordo text-creme" : "text-ameixa hover:text-bordo"}`}
             >
               {o.nome}
             </button>

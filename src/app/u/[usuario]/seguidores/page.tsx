@@ -53,7 +53,7 @@ function Lista({ usuario }: { usuario: string }) {
         <div className="mb-4 flex items-center gap-2">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Buscar pessoas</span>
-            <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="buscar por nome ou @" className="h-11 w-full rounded-xl border border-linha bg-creme-quente px-3 text-base text-ameixa" />
+            <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="buscar por nome ou @" className="h-11 w-full rounded-xl border border-campo bg-creme-quente px-3 text-base text-ameixa" />
           </label>
           <div role="group" aria-label="Visualização" className="flex rounded-xl border border-linha bg-creme-quente p-1">
             {(["lista", "grade"] as const).map(m => <button key={m} type="button" aria-label={m === "lista" ? "Ver em lista" : "Ver em grade"} aria-pressed={modo === m} onClick={() => setModo(m)} className={`grid size-10 place-items-center rounded-lg ${modo === m ? "bg-bordo text-creme" : "text-cinza"}`}>

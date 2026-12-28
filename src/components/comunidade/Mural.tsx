@@ -107,7 +107,7 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
         <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="mt-2 flex items-center gap-3 rounded-[12px] border border-linha p-2">
           <CapaAuto livro={a.livro} className="w-10 flex-none [&>span:last-child]:hidden" />
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 font-revista text-[14px] leading-tight">{tituloLimpo(a.livro.titulo)}</span>
+            <span className="line-clamp-2 font-revista text-[15px] leading-tight">{tituloLimpo(a.livro.titulo)}</span>
             <span className="block truncate text-[11px] text-cinza">{a.livro.autor}</span>
             {nota ? (
               <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mt-1 flex items-center gap-1 text-bordo">
@@ -313,7 +313,7 @@ export function Mural() {
               </li>
             ))}
           </ul>
-          {dados.atividades.length > limite ? <button type="button" onClick={() => setLimite((n) => n + PORCAO)} className="flex h-12 w-full items-center justify-center gap-2 text-[14px] font-bold text-bordo"><Estrela className="size-3" />ver mais</button> : null}
+          {dados.atividades.length > limite ? <button type="button" onClick={() => setLimite((n) => n + PORCAO)} className="flex h-12 w-full items-center justify-center gap-2 text-[15px] font-bold text-bordo"><Estrela className="size-3" />ver mais</button> : null}
         </>
       )}
     </div>

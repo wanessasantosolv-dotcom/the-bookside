@@ -60,7 +60,7 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
             </>
           ) : null}
           {sempreMes ? null : (
-            <button type="button" aria-expanded={aberto} onClick={() => { setAberto(!aberto); setSalto(0); }} className="h-11 px-1 text-[14px] font-semibold text-bordo">
+            <button type="button" aria-expanded={aberto} onClick={() => { setAberto(!aberto); setSalto(0); }} className="h-11 px-1 text-[15px] font-semibold text-bordo">
               {aberto ? "ver a semana" : "ver o mês"}
             </button>
           )}
@@ -73,7 +73,7 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
           const lista = porDia.get(chave(d)) ?? [];
           const ehHoje = chave(d) === chave(hoje);
           return (
-            <span key={chave(d)} className="grid h-[54px] place-items-center text-[14px] lg:h-[42px] lg:text-[12px] tabular-nums">
+            <span key={chave(d)} className="grid h-[54px] place-items-center text-[15px] lg:h-[42px] lg:text-[12px] tabular-nums">
               {lista.length ? (
                 <span className={`relative block h-[46px] w-[31px] overflow-hidden rounded-[4px] lg:h-[36px] lg:w-[24px] ${ehHoje ? "outline-2 outline-offset-2 outline-bordo" : ""}`}>
                   {lista.length === 1 ? (

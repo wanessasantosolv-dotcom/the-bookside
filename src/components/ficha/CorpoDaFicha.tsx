@@ -58,10 +58,10 @@ export function CorpoDaFicha({
       ) : null}
       {texto?.trim() ? (
         <ComSpoiler spoiler={spoiler}>
-          <p className="text-[14px] leading-relaxed break-words whitespace-pre-line text-tinta">{texto}</p>
+          <p className="text-[15px] leading-relaxed break-words whitespace-pre-line text-tinta">{texto}</p>
         </ComSpoiler>
       ) : null}
-      {citacao ? <blockquote className="border-l-2 border-rosa-claro pl-3 text-[14px] leading-relaxed text-ameixa">“{citacao}”</blockquote> : null}
+      {citacao ? <blockquote className="border-l-2 border-rosa-claro pl-3 text-[15px] leading-relaxed text-ameixa">“{citacao}”</blockquote> : null}
       {linhas.length ? (
         <div className="space-y-1 text-[12px] text-cinza">
           {linhas.map((l) => (

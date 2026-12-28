@@ -48,13 +48,13 @@ export default function InstalarPage() {
     <main className="mx-auto min-h-dvh max-w-[480px] bg-creme px-5 pt-[calc(env(safe-area-inset-top,0px)+28px)] pb-12 text-ameixa">
       <div className="flex flex-col items-center text-center">
         <Image src="/brand/simbolo-bordo.png" alt="" width={64} height={64} className="h-16 w-16 object-contain" priority />
-        <h1 className="font-revista mt-4 text-[30px] leading-[1.08]">leve o <i className="text-bordo">bookside</i> na tela do celular</h1>
-        <p className="mt-2 text-[14.5px] text-cinza">sem loja de aplicativos: ele vira um app, abre em tela cheia e fica junto dos seus outros apps.</p>
+        <h1 className="font-revista mt-4 text-[28px] leading-[1.08]">leve o <i className="text-bordo">bookside</i> na tela do celular</h1>
+        <p className="mt-2 text-[15px] text-cinza">sem loja de aplicativos: ele vira um app, abre em tela cheia e fica junto dos seus outros apps.</p>
       </div>
 
       <div role="tablist" aria-label="seu celular" className="mt-8 grid grid-cols-2 rounded-full border border-linha bg-creme-quente p-1">
         {([["iphone", "iPhone"], ["android", "Android"]] as const).map(([id, nome]) => (
-          <button key={id} type="button" role="tab" aria-selected={sistema === id} onClick={() => setSistema(id)} className={`h-10 rounded-full text-[14px] font-bold transition-colors ${sistema === id ? "bg-bordo text-creme" : "text-bordo"}`}>{nome}</button>
+          <button key={id} type="button" role="tab" aria-selected={sistema === id} onClick={() => setSistema(id)} className={`h-10 rounded-full text-[15px] font-bold transition-colors ${sistema === id ? "bg-bordo text-creme" : "text-bordo"}`}>{nome}</button>
         ))}
       </div>
 
@@ -64,7 +64,7 @@ export default function InstalarPage() {
             <span className="font-revista grid size-9 flex-none place-items-center rounded-full bg-bordo text-[17px] text-creme">{i + 1}</span>
             <div className="min-w-0">
               <p className="flex items-center gap-2 text-[16px] font-bold">{p.titulo}<span className="text-bordo">{p.icone}</span></p>
-              <p className="mt-1 text-[14px] leading-snug text-cinza">{p.texto}</p>
+              <p className="mt-1 text-[15px] leading-snug text-cinza">{p.texto}</p>
             </div>
           </li>
         ))}

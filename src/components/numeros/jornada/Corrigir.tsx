@@ -98,7 +98,7 @@ export function Corrigir({ lidos, paises, fechar }: { lidos: LivroSalvo[]; paise
 
 function Campo({ rotulo, ajuda, children }: { rotulo: string; ajuda?: string; children: ReactNode }) {
   return (
-    <label className="block text-[14px] font-semibold">
+    <label className="block text-[15px] font-semibold">
       {rotulo}
       {children}
       {ajuda ? <span className="mt-1 block text-[12px] font-normal text-cinza">{ajuda}</span> : null}
@@ -144,7 +144,7 @@ function Formulario({ livro, genero, generos, pais, pronto }: { livro: LivroSalv
     <form onSubmit={salvar} className="space-y-4">
       <div className="flex items-center gap-3">
         <CapaLivro titulo={tituloLimpo(livro.titulo)} capa={livro.capa} cor={corDoLivro(livro.id)} className="w-12 flex-none" />
-        <p className="min-w-0"><span className="block text-[17px] leading-tight font-semibold break-words">{tituloLimpo(livro.titulo)}</span><span className="text-[14px] text-cinza">{quem}</span></p>
+        <p className="min-w-0"><span className="block text-[17px] leading-tight font-semibold break-words">{tituloLimpo(livro.titulo)}</span><span className="text-[15px] text-cinza">{quem}</span></p>
       </div>
       <Campo rotulo="Gênero principal">
         <select value={g} onChange={(e) => setG(e.target.value)} className={campo}>

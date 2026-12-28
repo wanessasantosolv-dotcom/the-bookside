@@ -147,8 +147,8 @@ function Foco({conta}:{conta:string}){
   const visiveis=controles||!correndo;
   const fase=resultado?"fim":terminando?"terminar":sessao?(sessao.desde?"lendo":"pausa"):"preparar";
   const paginasAgora=resultado?resultado.paginas:valor.trim()&&!invalido&&progresso.unidade==="pagina"&&sessao?.paginaInicial!==undefined?Math.max(0,p-sessao.paginaInicial):undefined;
-  const cheio="flex h-12 w-full flex-none items-center justify-center gap-2 rounded-full bg-[var(--fc-button)] text-[14px] font-bold text-[var(--fc-on-button)] disabled:opacity-40";
-  const texto="inline-flex min-h-11 items-center justify-center text-[14px] font-medium";
+  const cheio="flex h-12 w-full flex-none items-center justify-center gap-2 rounded-full bg-[var(--fc-button)] text-[15px] font-bold text-[var(--fc-on-button)] disabled:opacity-40";
+  const texto="inline-flex min-h-11 items-center justify-center text-[15px] font-medium";
   const redondo="grid size-12 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)] text-[color:var(--fc-texto)]";
   const titulo="font-revista !text-[clamp(27px,7vw,40px)] !leading-[1.04] !font-normal !tracking-[-.04em]";
   const suave="text-[color:var(--fc-suave)]";
@@ -184,13 +184,13 @@ function Foco({conta}:{conta:string}){
           <div className="flex w-full items-center gap-3">
             {trocando?<div role="radiogroup" aria-label="Livro da sessão" className="flex min-w-0 flex-1 gap-3 overflow-x-auto p-1">{lendo.map(l=><button key={l.id} type="button" role="radio" aria-checked={l.id===livro.id} aria-label={tituloLimpo(l.titulo)} onClick={()=>{setLivroId(l.id);setTrocando(false);}} className={`flex-none rounded-[4px] p-1 ${l.id===livro.id?"ring-2 ring-[#f1dfa0]":"opacity-60"}`}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-10"/></button>)}</div>:<>
               <CapaLivro key={livro.id} titulo={tituloLimpo(livro.titulo)} capa={livro.capa} cor={corDoLivro(livro.id)} carregarLogo className="w-11 [&>span:last-child]:!text-[6px]"/>
-              <div className="min-w-0 flex-1"><div className="mb-1 text-[11px] font-bold lowercase tracking-wide text-[var(--fc-acento)]">lendo agora</div><div className="truncate font-revista text-[18px] leading-tight">{tituloLimpo(livro.titulo)}</div><div className={`truncate text-[12px] ${suave}`}>{progresso.unidade==="pagina"&&progresso.atual?"você parou na página "+progresso.atual:livro.autor}</div></div>
+              <div className="min-w-0 flex-1"><div className="mb-1 text-[11px] font-bold lowercase tracking-wide text-[var(--fc-acento)]">lendo agora</div><div className="truncate font-revista text-[17px] leading-tight">{tituloLimpo(livro.titulo)}</div><div className={`truncate text-[12px] ${suave}`}>{progresso.unidade==="pagina"&&progresso.atual?"você parou na página "+progresso.atual:livro.autor}</div></div>
               {lendo.length>1?<button type="button" onClick={()=>setTrocando(true)} className="min-h-10 flex-none rounded-full bg-[var(--fc-vel)] px-3 text-[12px] font-semibold text-[var(--fc-acento)]">trocar</button>:null}
             </>}
           </div>
           <div className="mt-3 w-full border-t border-[var(--fc-lin)] pt-3">
             <p className="mb-2 text-[12px] font-semibold">quanto tempo vamos ler?</p>
-            <div role="radiogroup" aria-label="Tempo da sessão" className="grid grid-cols-4 gap-2">{[15,25,45,0].map(m=><button key={m} type="button" role="radio" aria-checked={meta===m} aria-label={m?m+" minutos":"sem limite"} onClick={()=>setMeta(m)} className={`flex h-[57px] min-w-0 flex-col items-center justify-center rounded-[12px] border transition-colors ${meta===m?"border-transparent bg-[var(--fc-chip)] text-[var(--fc-texto)]":"border-[var(--fc-lin)] text-[var(--fc-suave)]"}`}><span className={`text-[26px] ${numeros}`}>{m||"∞"}</span><span className="mt-1 text-[11px] font-semibold">{m?"min":"livre"}</span></button>)}</div>
+            <div role="radiogroup" aria-label="Tempo da sessão" className="grid grid-cols-4 gap-2">{[15,25,45,0].map(m=><button key={m} type="button" role="radio" aria-checked={meta===m} aria-label={m?m+" minutos":"sem limite"} onClick={()=>setMeta(m)} className={`flex h-[57px] min-w-0 flex-col items-center justify-center rounded-[12px] border transition-colors ${meta===m?"border-transparent bg-[var(--fc-chip)] text-[var(--fc-texto)]":"border-[var(--fc-lin)] text-[var(--fc-suave)]"}`}><span className={`text-[28px] ${numeros}`}>{m||"∞"}</span><span className="mt-1 text-[11px] font-semibold">{m?"min":"livre"}</span></button>)}</div>
           </div>
           <label className="relative mt-3 flex min-h-11 w-full items-center gap-3 rounded-[12px] bg-[var(--fc-vel)] px-3 text-[12px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fc-acento)]"><Icone d={SOM_ICONE}/><span className="flex-1 font-semibold">som ambiente</span><span className={suave}>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
           {meta>0?<button type="button" role="switch" aria-checked={avisar} onClick={trocarAviso} className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-[12px] bg-[var(--fc-vel)] px-3 text-left text-[12px]">
@@ -198,7 +198,7 @@ function Foco({conta}:{conta:string}){
             <span aria-hidden className={`flex h-6 w-10 flex-none items-center rounded-full p-1 transition-colors ${avisar?"justify-end bg-[var(--fc-button)]":"justify-start bg-[var(--fc-lin2)]"}`}><span className="size-5 rounded-full bg-[var(--fc-card)]"/></span>
           </button>:null}
           <button type="button" onClick={iniciar} className={cheio+" mt-3"}>começar a ler</button>
-        </div>:<div className={`relative z-10 w-full flex-none p-5 text-center ${cartao}`}><p className={`mb-4 text-[14px] ${suave}`}>marque um livro como lendo na estante e volte aqui.</p><Link href="/estantes" className={cheio}>escolher um livro</Link></div>}
+        </div>:<div className={`relative z-10 w-full flex-none p-5 text-center ${cartao}`}><p className={`mb-4 text-[15px] ${suave}`}>marque um livro como lendo na estante e volte aqui.</p><Link href="/estantes" className={cheio}>escolher um livro</Link></div>}
 
         </>:fase==="lendo"?<>
         <div className="relative z-10 mb-5 flex flex-none flex-col items-center">
@@ -216,9 +216,9 @@ function Foco({conta}:{conta:string}){
         <div className="relative z-10 mt-5 w-full flex-none text-center">{livro?<><button type="button" onClick={continuar} className={cheio}>voltar a ler</button><button type="button" onClick={finalizar} className={texto+" mt-2 font-bold"}>terminar por hoje</button></>:perdido}</div>
         </>:fase==="terminar"?<>
 
-        {curta?<p className={`mt-2 flex-none text-[14px] ${suave}`}>sessões tão curtas não são guardadas.</p>:<>
+        {curta?<p className={`mt-2 flex-none text-[15px] ${suave}`}>sessões tão curtas não são guardadas.</p>:<>
           {placar(Math.floor(ms/60000),seguidos(registros))}
-          <label className={`mt-3 flex w-full flex-none items-center justify-between gap-3 px-4 py-2 text-[13px] ${cartao}`}>{progresso.unidade==="pagina"?"parei na página":progresso.unidade==="capitulo"?"parei no capítulo":progresso.unidade==="tempo"?"minutos do áudio ouvidos":"por cento lido"}<input type="number" inputMode="numeric" min={progresso.atual} max={progresso.max||undefined} step={1} value={valor} onChange={e=>setValor(e.target.value)} placeholder={String(progresso.atual)} className="w-24 rounded-lg border border-[color:var(--fc-lin2)] bg-[var(--fc-vel)] px-2 py-1 text-right font-revista !text-[24px] !font-normal text-[color:var(--fc-acento)] !outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none placeholder:text-[color:var(--fc-suave)] focus:border-[color:var(--fc-acento)]"/></label>
+          <label className={`mt-3 flex w-full flex-none items-center justify-between gap-3 px-4 py-2 text-[13px] ${cartao}`}>{progresso.unidade==="pagina"?"parei na página":progresso.unidade==="capitulo"?"parei no capítulo":progresso.unidade==="tempo"?"minutos do áudio ouvidos":"por cento lido"}<input type="number" inputMode="numeric" min={progresso.atual} max={progresso.max||undefined} step={1} value={valor} onChange={e=>setValor(e.target.value)} placeholder={String(progresso.atual)} className="w-24 rounded-lg border border-[color:var(--fc-lin2)] bg-[var(--fc-vel)] px-2 py-1 text-right font-revista !text-[22px] !font-normal text-[color:var(--fc-acento)] !outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none placeholder:text-[color:var(--fc-suave)] focus:border-[color:var(--fc-acento)]"/></label>
           {invalido?<p role="alert" className="mt-1 flex-none text-[13px]">use um número inteiro a partir de {progresso.atual}{progresso.max?" e até "+progresso.max:""}.</p>:null}
           <button type="button" onClick={salvar} disabled={invalido||!livro} className={cheio+" mt-3"}>guardar</button>
         </>}
@@ -246,7 +246,7 @@ function Foco({conta}:{conta:string}){
       <div data-topo-proprio className="mx-auto max-w-[940px] px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(32px,env(safe-area-inset-bottom))] lg:px-10 lg:pt-8">
         <header className="mb-4 flex min-h-12 items-center justify-between gap-3">
           <button type="button" autoFocus aria-label="Voltar ao foco" onClick={()=>setSessoes(false)} className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></button>
-          <h2 className="flex-1 font-revista text-[26px] italic text-[var(--fc-acento)]">meu tempo de leitura</h2>
+          <h2 className="flex-1 font-revista text-[28px] italic text-[var(--fc-acento)]">meu tempo de leitura</h2>
         </header>
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-5">
           <div className="space-y-3">
@@ -261,8 +261,8 @@ function Foco({conta}:{conta:string}){
               </div>)}</div>
             </section>
             <div className="grid grid-cols-2 gap-3">
-              <div className={`rounded-[16px] p-4 ${dia?"bg-[#F1DFA0] text-[#75132C]":"bg-[#453729] text-[#F1DFA0]"}`}><p className={`text-[30px] ${numeros}`}>{fmt(resumo.total).trim()}</p><p className="mt-2 text-[12px] font-medium">tempo total</p></div>
-              <div className={`rounded-[16px] p-4 ${dia?"bg-[#D5DD76] text-[#383C20]":"bg-[#3B422C] text-[#D5DD76]"}`}><p className={`text-[30px] ${numeros}`}>{resumo.dias}</p><p className="mt-2 text-[12px] font-medium">{resumo.dias===1?"dia de leitura":"dias de leitura"}</p></div>
+              <div className={`rounded-[16px] p-4 ${dia?"bg-[#F1DFA0] text-[#75132C]":"bg-[#453729] text-[#F1DFA0]"}`}><p className={`text-[28px] ${numeros}`}>{fmt(resumo.total).trim()}</p><p className="mt-2 text-[12px] font-medium">tempo total</p></div>
+              <div className={`rounded-[16px] p-4 ${dia?"bg-[#D5DD76] text-[#383C20]":"bg-[#3B422C] text-[#D5DD76]"}`}><p className={`text-[28px] ${numeros}`}>{resumo.dias}</p><p className="mt-2 text-[12px] font-medium">{resumo.dias===1?"dia de leitura":"dias de leitura"}</p></div>
             </div>
           </div>
           <section className={`min-w-0 p-4 sm:p-5 lg:col-start-2 lg:row-start-1 lg:row-span-2 ${cartao}`}><SelosFoco resumo={resumo}/></section>

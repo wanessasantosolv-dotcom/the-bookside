@@ -134,7 +134,7 @@ function Check({
   disabled?: boolean;
 }) {
   return (
-    <label className="flex min-h-11 items-center gap-3 text-[14px]">
+    <label className="flex min-h-11 items-center gap-3 text-[15px]">
       <input
         type="checkbox"
         className="size-5 flex-none accent-bordo"
@@ -377,7 +377,7 @@ export function FormularioDesafio({
           />
         ))}
       </div>
-      <h1 className="font-revista text-[32px] leading-tight text-ameixa">
+      <h1 className="font-revista text-[34px] leading-tight text-ameixa">
         {original ? "editar desafio" : "novo desafio"}
       </h1>
       <h2 className="mt-1 font-revista text-xl text-bordo">{etapas[passo]}</h2>

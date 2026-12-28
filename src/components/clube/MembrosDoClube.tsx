@@ -42,13 +42,13 @@ export function MembrosDoClube({ fechar }: { fechar: () => void }) {
           <h2 className="font-revista text-[22px]">
             {membros.length} {membros.length === 1 ? "membro" : "membros"}
           </h2>
-          <button type="button" autoFocus onClick={fechar} aria-label="Fechar" className="-mr-2 grid size-11 place-items-center text-[24px] leading-none text-bordo">×</button>
+          <button type="button" autoFocus onClick={fechar} aria-label="Fechar" className="-mr-2 grid size-11 place-items-center text-[22px] leading-none text-bordo">×</button>
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {emOrdem(membros, eu).map((m) => (
             <li key={m.usuario_id} className="flex items-center gap-3 border-t border-linha py-3">
               <Avatar pessoa={m.pessoa} tamanho={36} />
-              <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-tinta">{m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "alguém"}</span>
+              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-tinta">{m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || m.pessoa.usuario || "alguém"}</span>
               {m.papel !== "membro" ? <span className="rounded-pill bg-creme-quente px-3 py-1 text-[11px] font-semibold text-bordo">{m.papel === "moderadora" ? "modera" : "organiza"}</span> : null}
             </li>
           ))}
@@ -56,7 +56,7 @@ export function MembrosDoClube({ fechar }: { fechar: () => void }) {
         <div className="mt-2 rounded-[16px] bg-creme-quente p-4">
           {vencido ? (
             organizo ? (
-              <button type="button" onClick={async () => { await novoCodigo(clube.id).catch(() => {}); recarregar(); }} className="min-h-11 w-full rounded-pill bg-bordo text-[14px] font-semibold text-creme">
+              <button type="button" onClick={async () => { await novoCodigo(clube.id).catch(() => {}); recarregar(); }} className="min-h-11 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme">
                 gerar código de convite
               </button>
             ) : (
@@ -75,10 +75,10 @@ export function MembrosDoClube({ fechar }: { fechar: () => void }) {
                 className="flex min-h-11 w-full items-center justify-between gap-3"
               >
                 <span className="text-[12px] text-cinza">código do clube</span>
-                <span className="font-mono text-[18px] tracking-[.2em] text-bordo">{clube.codigo}</span>
+                <span className="font-mono text-[17px] tracking-[.2em] text-bordo">{clube.codigo}</span>
                 <span className="text-[12px] font-semibold text-bordo">{copiado ? "copiado ✓" : "copiar"}</span>
               </button>
-              <button type="button" onClick={() => setConvidando(true)} className="mt-2 min-h-11 w-full rounded-pill bg-bordo text-[14px] font-semibold text-creme">
+              <button type="button" onClick={() => setConvidando(true)} className="mt-2 min-h-11 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme">
                 mandar convite
               </button>
             </>

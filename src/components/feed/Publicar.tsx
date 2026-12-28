@@ -17,7 +17,7 @@ export function Publicar({ onPublicado, discreto = false }: { onPublicado: () =>
   const foto = usePerfil((s) => s.foto);
   return (
     <>
-      {discreto ? <button type="button" onClick={() => setAberto(true)} className="min-h-11 text-[14px] font-semibold text-bordo">publicar</button> : <button type="button" onClick={() => setAberto(true)}
+      {discreto ? <button type="button" onClick={() => setAberto(true)} className="min-h-11 text-[15px] font-semibold text-bordo">publicar</button> : <button type="button" onClick={() => setAberto(true)}
         className="flex w-full items-center gap-3 rounded-xl border border-linha bg-creme-quente p-3 text-left transition-colors hover:border-bordo sm:gap-3">
         {foto ? (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -129,7 +129,7 @@ export function Janela({
         <div className="flex items-start justify-between gap-3">
           <h2
             id="publicar-titulo"
-            className="font-display text-[26px] leading-[1.1] font-semibold italic text-bordo"
+            className="font-display text-[28px] leading-[1.1] font-semibold italic text-bordo"
           >
             publicar
           </h2>
@@ -262,7 +262,7 @@ export function Janela({
                 ? "o que você está achando? sem spoiler, hein ✦"
                 : "copie aqui o trecho que ficou com você"
             }
-            className={`w-full resize-none rounded-[16px] border border-linha bg-creme-quente px-4 py-3 text-[15px] leading-relaxed text-tinta outline-none placeholder:text-cinza focus:border-bordo ${
+            className={`w-full resize-none rounded-[16px] border border-campo bg-creme-quente px-4 py-3 text-[15px] leading-relaxed text-tinta outline-none placeholder:text-cinza focus:border-bordo ${
               tipo === "trecho" ? "font-revista text-[17px] italic" : ""
             }`}
           />

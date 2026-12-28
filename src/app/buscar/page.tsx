@@ -132,7 +132,7 @@ function Busca() {
           autoComplete="off"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          className="h-[52px] w-full rounded-pill border border-linha bg-creme-quente pr-12 pl-[44px] text-[15px] shadow-[0_8px_20px_-14px_#3b071655] outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo [&::-webkit-search-cancel-button]:hidden"
+          className="h-[52px] w-full rounded-pill border border-campo bg-creme-quente pr-12 pl-[44px] text-[15px] shadow-[0_8px_20px_-14px_#3b071655] outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo [&::-webkit-search-cancel-button]:hidden"
         />
         {busca ? (
           <button type="button" aria-label="limpar a busca" onClick={() => setBusca("")} className="absolute top-1/2 right-2.5 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-rosa-fundo text-[13px] text-bordo">✕</button>
@@ -200,8 +200,8 @@ function Busca() {
                   <CapaAuto livro={l} cor={l.cor} className="w-[88px] flex-none -rotate-2 [&>span:last-child]:hidden" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-extrabold tracking-[.14em] uppercase opacity-70">✦ melhor resultado</span>
-                    <span className="font-revista mt-2 block text-[21px] leading-[1.08]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{tituloLimpo(l.titulo)}</span>
-                    {l.autor ? <span className="mt-1 block truncate text-[12.5px] text-[#6b4a50]">{l.autor}</span> : null}
+                    <span className="font-revista mt-2 block text-[22px] leading-[1.08]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{tituloLimpo(l.titulo)}</span>
+                    {l.autor ? <span className="mt-1 block truncate text-[13px] text-[#6b4a50]">{l.autor}</span> : null}
                     {etiquetas.length ? (
                       <span className="mt-2 flex flex-wrap gap-2">
                         {etiquetas.map((t) => <span key={t} className="rounded-full bg-white/60 px-2 py-1 text-[11px] font-bold">{t}</span>)}
@@ -219,7 +219,7 @@ function Busca() {
                 <CapaAuto livro={l} cor={l.cor} className="w-[54px] flex-none [&>span:last-child]:hidden" />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 block text-[15px] leading-[1.2] font-extrabold text-ameixa">{tituloLimpo(l.titulo)}</span>
-                  {l.autor ? <span className="mt-1 block truncate text-[12.5px] text-cinza">{l.autor}</span> : null}
+                  {l.autor ? <span className="mt-1 block truncate text-[13px] text-cinza">{l.autor}</span> : null}
                   {etiquetas.length ? (
                     <span className="mt-2 flex flex-wrap gap-2">
                       {etiquetas.map((t) => (

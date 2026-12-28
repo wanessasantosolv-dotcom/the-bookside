@@ -18,7 +18,7 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
  */
 
 const perfilDe = (p: PessoaResumo | null) => (p?.usuario ? `/u/${p.usuario}` : "/pessoas");
-const acao = "flex h-11 min-w-11 items-center gap-2 pr-4 text-[14px] font-medium tabular-nums";
+const acao = "flex h-11 min-w-11 items-center gap-2 pr-4 text-[15px] font-medium tabular-nums";
 
 function LinkLivro({ livro, href, children, className }: { livro: LivroAtividade; href?: string; children: ReactNode; className?: string }) {
   return <Link href={href ?? `/livro/${livro.id}`} onClick={() => lembrarLivros([livro])} className={className}>{children}</Link>;
@@ -117,7 +117,7 @@ function Interacoes({ a, pessoa, soComentarios = false }: { a: Atividade; pessoa
         </button>
       </div>}
       {!aberta && ultimo ? (
-        <button type="button" onClick={() => (soComentarios ? setAberta(true) : setFolha(true))} className="col-span-2 -mt-1 mb-3 block w-full text-left text-[14px] leading-5">
+        <button type="button" onClick={() => (soComentarios ? setAberta(true) : setFolha(true))} className="col-span-2 -mt-1 mb-3 block w-full text-left text-[15px] leading-5">
           <span className="line-clamp-2 break-words">{linha(ultimo)}</span>
         </button>
       ) : null}
@@ -125,7 +125,7 @@ function Interacoes({ a, pessoa, soComentarios = false }: { a: Atividade; pessoa
       {aberta ? (
         <div className="col-span-2 min-w-0 pb-3">
           <ul>
-            {lista?.map((x) => <li key={x.c.id} className="mb-2 text-[14px] leading-5 break-words whitespace-pre-line">{linha(x)} <span className="text-[12px] text-cinza">{quandoFoi(x.c.criado_em)}</span></li>)}
+            {lista?.map((x) => <li key={x.c.id} className="mb-2 text-[15px] leading-5 break-words whitespace-pre-line">{linha(x)} <span className="text-[12px] text-cinza">{quandoFoi(x.c.criado_em)}</span></li>)}
           </ul>
           <form
             onSubmit={(e) => {
@@ -137,7 +137,7 @@ function Interacoes({ a, pessoa, soComentarios = false }: { a: Atividade; pessoa
             <label htmlFor={campo} className="sr-only">escreva um comentário</label>
             {/* 16px: menor que isso, o iPhone dá zoom ao tocar */}
             <input id={campo} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={1000} autoFocus placeholder="escreva um comentário" className="min-w-0 flex-1 bg-transparent text-[16px] outline-none! placeholder:text-cinza" />
-            <button type="submit" disabled={!texto.trim() || enviando} className="h-11 px-3 text-[14px] font-semibold text-bordo disabled:opacity-40">Enviar</button>
+            <button type="submit" disabled={!texto.trim() || enviando} className="h-11 px-3 text-[15px] font-semibold text-bordo disabled:opacity-40">Enviar</button>
           </form>
           <EscolhaDeSpoiler ativo={spoiler} aoAtivar={setSpoiler} pagina={paginaDoSpoiler} aoMudarPagina={setPaginaDoSpoiler} />
           {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}

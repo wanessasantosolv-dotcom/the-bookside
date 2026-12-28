@@ -246,7 +246,7 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
     if (!aberto) setTimeout(() => irPara("minha-acao"), 60);
   }
   const botao = (
-    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={aberto && fase !== "encontro" ? "minha-acao" : undefined} onClick={abrirAcao} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-bordo px-5 text-[14px] font-bold text-creme">
+    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={aberto && fase !== "encontro" ? "minha-acao" : undefined} onClick={abrirAcao} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-bordo px-5 text-[15px] font-bold text-creme">
       <Estrela7 className="size-3.5" />{texto}
     </button>
   );
@@ -271,7 +271,7 @@ export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: b
                 <CapaAuto livro={livro.livro} className="h-[144px] w-[96px] rounded-[8px] shadow-lg lg:h-[168px] lg:w-[112px]" />
               </Link>
               <div className="min-w-0 flex-1">
-                <p style={{ fontStyle: "normal" }} className="line-clamp-3 text-[20px] leading-[1.2] font-medium tracking-[-.025em] lg:text-[24px]">{tituloLimpo(livro.livro.titulo)}</p>
+                <p style={{ fontStyle: "normal" }} className="line-clamp-3 text-[20px] leading-[1.2] font-medium tracking-[-.025em] lg:text-[22px]">{tituloLimpo(livro.livro.titulo)}</p>
                 {livro.livro.autor ? <p className="mt-1 truncate text-[13px] text-cinza">{livro.livro.autor}</p> : null}
                 {ficha ? <p className="mt-2 text-[12px] text-cinza">{ficha}</p> : null}
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">

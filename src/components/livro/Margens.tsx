@@ -16,7 +16,7 @@ const data = (iso?: string) =>
     : null;
 
 const campo =
-  "mt-2 w-full rounded-[12px] border border-linha bg-creme-quente px-4 py-3 text-[14px] text-ameixa outline-none focus:border-bordo lg:border-fio";
+  "mt-2 w-full rounded-[12px] border border-linha bg-creme-quente px-4 py-3 text-[15px] text-ameixa outline-none focus:border-bordo lg:border-fio";
 
 function Bloco({
   numero,
@@ -58,7 +58,7 @@ function Bloco({
           <path key={i} d={i ? `M${p}` : p} />
         ))}
       </svg>
-      <b className="mt-2 font-display text-[26px] leading-none font-semibold text-ameixa tabular-nums lg:font-revista lg:font-normal">
+      <b className="mt-2 font-display text-[28px] leading-none font-semibold text-ameixa tabular-nums lg:font-revista lg:font-normal">
         {numero}
       </b>
       <span className="mt-1 text-[13px] text-tinta-suave">{rotulo}</span>

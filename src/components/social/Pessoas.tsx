@@ -344,7 +344,7 @@ export function CartaoAtividade({
               </blockquote>
             ) : (
               <p
-                className={`mt-2 text-[14px] leading-[1.5] break-words whitespace-pre-line text-tinta-suave ${linkComentarios ? "line-clamp-6" : ""}`}
+                className={`mt-2 text-[15px] leading-[1.5] break-words whitespace-pre-line text-tinta-suave ${linkComentarios ? "line-clamp-6" : ""}`}
               >
                 <TextoComMencoes texto={a.texto} />
               </p>

@@ -221,7 +221,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
         <div className="flex flex-wrap items-end justify-between gap-2">
           <label className="min-w-0 flex-1 text-sm font-semibold text-ameixa">
             Filtrar por pessoa
-            <select value={autor ?? ""} onChange={(e) => setEscolha({ conta: eu, pessoa: e.target.value })} className="mt-1 block min-h-11 w-full rounded-xl border border-linha bg-creme px-3 text-sm font-normal text-ameixa sm:max-w-[340px]">
+            <select value={autor ?? ""} onChange={(e) => setEscolha({ conta: eu, pessoa: e.target.value })} className="mt-1 block min-h-11 w-full rounded-xl border border-campo bg-creme px-3 text-sm font-normal text-ameixa sm:max-w-[340px]">
               <option value="">Todas as atividades</option>
               {eu ? <option value={eu}>Minhas atividades</option> : null}
               {amigos.map((amigo) => <option key={amigo.id} value={amigo.id}>{nomeDe(amigo)}{amigo.usuario ? ` · @${amigo.usuario}` : ""}</option>)}
@@ -236,7 +236,7 @@ export function FeedCompleto({ versao = 0, compacto = false }: { versao?: number
         <>
           {!compacto ? <Destaques mesmos={mesmos} mostrarLembranca={!autor || autor === eu} /> : null}
           {amigasLendo}
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar publicações">{([["tudo","Tudo"],["seguindo","Seguindo"],["clubes","Clubes"],["meus","Minhas"]] as const).map(([id,label]) => <button key={id} type="button" aria-pressed={filtro===id} onClick={()=>setFiltro(id)} className={`rounded-full px-3 py-2 text-xs font-medium ${filtro===id ? "bg-bordo text-creme-quente" : "border border-linha text-cinza hover:text-bordo"}`}>{label}</button>)}<label className="ml-auto flex items-center gap-1 text-xs text-cinza"><span className="sr-only">Pessoa</span><select className="max-w-[140px] rounded-md border border-linha bg-creme-quente p-2" value={autor ?? ""} onChange={e=>setEscolha({conta:eu,pessoa:e.target.value})}><option value="">Todas as pessoas</option>{amigos.map(p=><option key={p.id} value={p.id}>{nomeDe(p)}</option>)}</select></label></div>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar publicações">{([["tudo","Tudo"],["seguindo","Seguindo"],["clubes","Clubes"],["meus","Minhas"]] as const).map(([id,label]) => <button key={id} type="button" aria-pressed={filtro===id} onClick={()=>setFiltro(id)} className={`rounded-full px-3 py-2 text-xs font-medium ${filtro===id ? "bg-bordo text-creme-quente" : "border border-linha text-cinza hover:text-bordo"}`}>{label}</button>)}<label className="ml-auto flex items-center gap-1 text-xs text-cinza"><span className="sr-only">Pessoa</span><select className="max-w-[140px] rounded-md border border-campo bg-creme-quente p-2" value={autor ?? ""} onChange={e=>setEscolha({conta:eu,pessoa:e.target.value})}><option value="">Todas as pessoas</option>{amigos.map(p=><option key={p.id} value={p.id}>{nomeDe(p)}</option>)}</select></label></div>
           <section aria-label="Atividades" className="rounded-[24px] bg-creme-quente px-4 pb-1">
             {!visiveis.length ? (
               <Vazio

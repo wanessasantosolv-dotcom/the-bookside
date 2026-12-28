@@ -59,7 +59,7 @@ export function EstanteQueremos({ naAbaEscolhas = false, emPrateleiras = false }
           ))}
         </ul>
       ) : <p className="mt-2 rounded-2xl border border-dashed border-linha px-4 py-5 text-[13px] text-cinza">As próximas histórias começam com uma sugestão.</p>}
-      {!naAbaEscolhas && souMembro && !(jeito === "votacao" && votacao.aberta) && !(jeito === "sorteio" && fase === "escolher" && (clube.metas as { sorteioAtual?: unknown } | null)?.sorteioAtual) ? <Link href={`/clubes/${clube.id}/escolhas#sugerir`} className="mt-3 flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 text-[14px] font-semibold text-bordo">+ sugerir livro</Link> : null}
+      {!naAbaEscolhas && souMembro && !(jeito === "votacao" && votacao.aberta) && !(jeito === "sorteio" && fase === "escolher" && (clube.metas as { sorteioAtual?: unknown } | null)?.sorteioAtual) ? <Link href={`/clubes/${clube.id}/escolhas#sugerir`} className="mt-3 flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 text-[15px] font-semibold text-bordo">+ sugerir livro</Link> : null}
     </section>
   );
 }

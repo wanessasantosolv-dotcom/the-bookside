@@ -18,8 +18,8 @@ type Props = { ed: Edicao; textos: TextosEdicao; paleta: Paleta; previa?: boolea
 function Marca({ ed, paleta }: { ed: Edicao; paleta: Paleta }) {
   return (
     <div className="flex items-end justify-between border-b pb-6" style={{ borderColor: `${paleta.texto}40` }}>
-      <p className="text-[30px] font-semibold tracking-[.22em] uppercase">retrospectiva</p>
-      <p className="font-maquina text-[26px] uppercase" style={{ color: paleta.destaque }}>
+      <p className="text-[28px] font-semibold tracking-[.22em] uppercase">retrospectiva</p>
+      <p className="font-maquina text-[28px] uppercase" style={{ color: paleta.destaque }}>
         vol. {String(ed.vol).padStart(2, "0")} · {ed.nome} {ed.ano}
       </p>
     </div>
@@ -48,14 +48,14 @@ function Story({ ed, textos, paleta }: Props) {
     >
       {/* cabeçalho da revista */}
       <div className="px-[84px] pt-[96px]">
-        <div className="flex items-center justify-between font-maquina text-[24px] tracking-[.16em]" style={{ color: `${paleta.fundo}b3` }}>
+        <div className="flex items-center justify-between font-maquina text-[22px] tracking-[.16em]" style={{ color: `${paleta.fundo}b3` }}>
           <span>vol. {String(ed.vol).padStart(2, "0")}</span>
           <span>{ed.nome} · {ed.ano}</span>
         </div>
         <p className="mt-6 text-center font-revista text-[176px] leading-[.86] italic">the bookside</p>
         <div className="mt-5 flex items-center gap-6">
           <span className="h-px flex-1" style={{ background: linha }} />
-          <span className="text-[26px] font-semibold tracking-[.42em]">journal</span>
+          <span className="text-[28px] font-semibold tracking-[.42em]">journal</span>
           <span className="h-px flex-1" style={{ background: linha }} />
         </div>
       </div>
@@ -73,14 +73,14 @@ function Story({ ed, textos, paleta }: Props) {
         ))}
         {fav ? (
           <div className="absolute top-0 left-1/2 -translate-x-1/2" style={{ transform: "translateX(-50%) rotate(-2deg)" }}>
-            <Capa l={fav} seguro className="w-[440px] shadow-[0_50px_70px_-34px_rgba(0,0,0,.65)] [&>span:last-child]:text-[30px]" />
+            <Capa l={fav} seguro className="w-[440px] shadow-[0_50px_70px_-34px_rgba(0,0,0,.65)] [&>span:last-child]:text-[28px]" />
           </div>
         ) : null}
       </div>
 
       {/* manchete */}
       <div className="mt-[64px] px-[96px] text-center">
-        <p className="font-maquina text-[24px] tracking-[.18em]" style={{ color: `${paleta.fundo}b3` }}>
+        <p className="font-maquina text-[22px] tracking-[.18em]" style={{ color: `${paleta.fundo}b3` }}>
           {fav && ed.favoritos[0] ? `favorito do mês: ${fav.titulo.toLowerCase()}` : "o mês em leituras"}
         </p>
         <p className="mx-auto mt-6 max-w-[880px] font-revista text-[76px] leading-[1.02] italic">{textos.titulo}</p>
@@ -95,7 +95,7 @@ function Story({ ed, textos, paleta }: Props) {
         ].map((x, i) => (
           <div key={x.r} className="text-center" style={{ borderLeft: i ? `1px solid ${linha}` : undefined }}>
             <p className="font-revista text-[88px] leading-none">{x.v}</p>
-            <p className="mt-3 text-[26px]" style={{ color: `${paleta.fundo}b3` }}>{x.r}</p>
+            <p className="mt-3 text-[28px]" style={{ color: `${paleta.fundo}b3` }}>{x.r}</p>
           </div>
         ))}
       </div>
@@ -116,13 +116,13 @@ function Post({ ed, textos, paleta }: Props) {
             <br />
             <i>em revista.</i>
           </h1>
-          <p className="mt-8 font-maquina text-[30px]" style={{ color: paleta.destaque }}>{linhaDaCapa(ed)}</p>
+          <p className="mt-8 font-maquina text-[28px]" style={{ color: paleta.destaque }}>{linhaDaCapa(ed)}</p>
           <p className="mt-auto font-revista text-[50px] leading-[1.1]">{textos.titulo}</p>
         </div>
         {fav ? (
           <div className="flex w-[380px] flex-none flex-col justify-end">
             <Capa l={fav} seguro className="w-full shadow-[0_40px_60px_-30px_rgba(0,0,0,.7)] [&>span:last-child]:text-[28px]" />
-            <p className="mt-5 text-[24px] tracking-[.12em] uppercase" style={{ color: paleta.destaque }}>favorito do mês</p>
+            <p className="mt-5 text-[22px] tracking-[.12em] uppercase" style={{ color: paleta.destaque }}>favorito do mês</p>
             <p className="mt-1 font-revista text-[34px] leading-tight">{tituloLimpo(fav.titulo)}</p>
           </div>
         ) : null}
@@ -148,7 +148,7 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
   const titulo = (t: string, n: string) => (
     <>
       <Marca ed={ed} paleta={paleta} />
-      <p className="mt-16 font-maquina text-[26px] tracking-[.14em] uppercase" style={{ color: paleta.destaque }}>{n}</p>
+      <p className="mt-16 font-maquina text-[28px] tracking-[.14em] uppercase" style={{ color: paleta.destaque }}>{n}</p>
       <h2 className="mt-3 font-revista text-[84px] leading-[1]">{t}</h2>
     </>
   );
@@ -168,7 +168,7 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
             ].map((x) => (
               <div key={x.r}>
                 <p className="font-revista text-[140px] leading-none">{x.v}</p>
-                <p className="mt-3 text-[30px]" style={{ color: paleta.destaque }}>{x.r}</p>
+                <p className="mt-3 text-[28px]" style={{ color: paleta.destaque }}>{x.r}</p>
               </div>
             ))}
           </div>
@@ -197,11 +197,11 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
               <Fundo paleta={paleta} w={1080} h={1350}>
                 {titulo("A história do mês", "03")}
                 <div className="mt-12 flex flex-1 items-end gap-12">
-                  <Capa l={fav} seguro className="w-[440px] flex-none shadow-[0_40px_60px_-30px_rgba(0,0,0,.7)] [&>span:last-child]:text-[30px]" />
+                  <Capa l={fav} seguro className="w-[440px] flex-none shadow-[0_40px_60px_-30px_rgba(0,0,0,.7)] [&>span:last-child]:text-[28px]" />
                   <div className="min-w-0 pb-4">
                     <p className="font-revista text-[64px] leading-[1.02]">{tituloLimpo(fav.titulo)}</p>
-                    <p className="mt-4 text-[32px] opacity-90">{fav.autor}</p>
-                    {fav.nota ? <p className="mt-6 font-maquina text-[40px]" style={{ color: paleta.destaque }}>{nota1(fav.nota)} ★</p> : null}
+                    <p className="mt-4 text-[34px] opacity-90">{fav.autor}</p>
+                    {fav.nota ? <p className="mt-6 font-maquina text-[34px]" style={{ color: paleta.destaque }}>{nota1(fav.nota)} ★</p> : null}
                   </div>
                 </div>
               </Fundo>
@@ -219,7 +219,7 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
               <div key={x.id} className="flex gap-6">
                 <Capa l={x.livros[0]} seguro className="w-[130px] flex-none [&>span:last-child]:hidden" />
                 <div>
-                  <p className="text-[24px]" style={{ color: paleta.destaque }}>{x.rotulo}</p>
+                  <p className="text-[22px]" style={{ color: paleta.destaque }}>{x.rotulo}</p>
                   <p className="mt-2 font-revista text-[50px] leading-none">{x.valor}</p>
                 </div>
               </div>
@@ -232,7 +232,7 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
                   <span key={d.chave} className="block h-[44px] flex-1 rounded-[4px]" style={{ background: d.leitura ? paleta.destaque : `${paleta.texto}22` }} />
                 ))}
               </div>
-              <p className="mt-6 text-[32px]">{plural(ed.ritmo.diasLeitura, "dia", "dias")} com livro aberto</p>
+              <p className="mt-6 text-[34px]">{plural(ed.ritmo.diasLeitura, "dia", "dias")} com livro aberto</p>
             </div>
           ) : null}
         </Fundo>
@@ -244,7 +244,7 @@ function slides(p: Props): { nome: string; el: ReactNode }[] {
         <Fundo paleta={paleta} w={1080} h={1350}>
           <Marca ed={ed} paleta={paleta} />
           <div className="my-auto text-center">
-            <p className="font-maquina text-[26px] tracking-[.16em] uppercase" style={{ color: paleta.destaque }}>seu mood de leitura</p>
+            <p className="font-maquina text-[28px] tracking-[.16em] uppercase" style={{ color: paleta.destaque }}>seu mood de leitura</p>
             <h2 className="mt-8 font-revista text-[110px] leading-[1]">{textos.titulo}</h2>
             <p className="mx-auto mt-10 max-w-[820px] text-[34px] leading-[1.45] opacity-90">{textos.encerramento}</p>
           </div>
@@ -410,7 +410,7 @@ export function Compartilhar({ onFechar, ...p }: Props & { onFechar: () => void 
           type="button"
           onClick={exportar}
           disabled={gerando}
-          className="mt-5 flex h-12 w-full items-center justify-center rounded-pill bg-bordo text-[14px] font-semibold text-creme disabled:opacity-60"
+          className="mt-5 flex h-12 w-full items-center justify-center rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-60"
         >
           {gerando ? "gerando…" : lista.length > 1 ? `compartilhar as ${lista.length} imagens` : "compartilhar imagem"}
         </button>

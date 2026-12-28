@@ -192,11 +192,11 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-linha px-4 pb-3">
-          {comentarios === null && !erro ? <p className="py-10 text-center text-[14px] text-cinza">abrindo a conversa…</p> : null}
+          {comentarios === null && !erro ? <p className="py-10 text-center text-[15px] text-cinza">abrindo a conversa…</p> : null}
           {comentarios && !comentarios.length ? (
             <div className="py-12 text-center">
               <p className="font-revista text-[22px] text-bordo">ainda não tem conversa</p>
-              <p className="mt-1 text-[14px] text-cinza">seja a primeira a comentar.</p>
+              <p className="mt-1 text-[15px] text-cinza">seja a primeira a comentar.</p>
             </div>
           ) : null}
           <ul>
@@ -233,7 +233,7 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
           {alvo ? (
             <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-2 text-[13px] text-cinza">
               <span>respondendo a <b className="text-bordo">{alvo.autor === eu ? "você" : pessoas.get(alvo.autor)?.usuario ? "@" + pessoas.get(alvo.autor)!.usuario : nomeDe(pessoas.get(alvo.autor) ?? null)}</b></span>
-              <button type="button" aria-label="cancelar a resposta" onClick={() => setRespostaA(null)} className="grid size-8 place-items-center text-[18px]">×</button>
+              <button type="button" aria-label="cancelar a resposta" onClick={() => setRespostaA(null)} className="grid size-8 place-items-center text-[17px]">×</button>
             </div>
           ) : null}
           <EscolhaDeSpoiler compacto ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
