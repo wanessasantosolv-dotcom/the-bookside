@@ -2,6 +2,8 @@
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useEffect, useRef, useState } from "react";
+import { avisar } from "@/lib/aviso";
+import { sugerirCapa, useCapasDaComunidade } from "@/lib/capas-comunidade";
 import { AjustarFoto } from "@/components/AjustarFoto";
 import { Botao } from "@/components/ui/Botao";
 import { opcoesDeCapa } from "@/lib/catalogo";
@@ -28,6 +30,9 @@ export function TrocarCapa({
   const [quebradas, setQuebradas] = useState<string[]>([]);
   const [paraAjustar, setParaAjustar] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [enviada, setEnviada] = useState<string | null>(null);
+  const [sugerir, setSugerir] = useState(false);
+  const podeSugerir = useCapasDaComunidade((s) => s.disponivel);
   const arquivo = useRef<HTMLInputElement>(null);
   const cabecalho = useRef<HTMLHeadingElement>(null);
 
@@ -61,10 +66,49 @@ export function TrocarCapa({
         formato="livro"
         onCancelar={() => setParaAjustar(null)}
         onPronto={(capa) => {
+          if (podeSugerir) {
+            setEnviada(capa);
+            setParaAjustar(null);
+            return;
+          }
           onEscolher(capa);
           onFechar();
         }}
       />
+    );
+  }
+
+  function salvarEnviada(capa: string) {
+    onEscolher(capa);
+    // a capa dela salva na hora; a sugestão segue por fora
+    if (sugerir)
+      void sugerirCapa({ titulo, autor }, capa).then(
+        () => avisar("capa enviada para aprovação ♡"),
+        () => avisar("sua capa foi salva, mas não deu para enviar a sugestão."),
+      );
+    onFechar();
+  }
+
+  if (enviada) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#38252c]/70 sm:items-center" role="dialog" aria-modal="true" aria-label="trocar a capa">
+        <div className="max-h-[90dvh] w-full max-w-[420px] animate-subir overflow-y-auto rounded-t-[24px] bg-creme px-6 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] sm:rounded-[24px]">
+          <h2 className="font-display text-2xl font-semibold italic text-bordo">trocar a capa</h2>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={enviada} alt="a capa que você escolheu" className="mx-auto mt-4 aspect-[2/3] w-36 rounded-[2px_6px_6px_2px] object-cover shadow-[2px_5px_10px_-4px_rgba(43,20,32,.45)]" />
+          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-linha bg-creme-quente p-4">
+            <input type="checkbox" checked={sugerir} onChange={(e) => setSugerir(e.target.checked)} className="mt-0.5 size-5 flex-none accent-[#711427]" />
+            <span className="text-sm text-ameixa">
+              <span className="block font-semibold">sugerir para a comunidade</span>
+              <span className="mt-0.5 block text-[13px] text-cinza">passa por aprovação antes de aparecer para todo mundo.</span>
+            </span>
+          </label>
+          <div className="mt-4 flex gap-3">
+            <Botao variante="contorno" className="flex-1" onClick={onFechar}>cancelar</Botao>
+            <Botao className="flex-1" onClick={() => salvarEnviada(enviada)}>salvar</Botao>
+          </div>
+        </div>
+      </div>
     );
   }
 

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { capaEnviada, carregarCapasDaComunidade, chaveDaCapa, useCapasDaComunidade } from "@/lib/capas-comunidade";
 import { chaveTitulo } from "@/lib/chave-titulo";
 import { capaIndisponivel } from "@/lib/validar-capa";
 import { identificadorDeBusca, reunirEdicoes } from "@/lib/catalogo-identificadores";
@@ -765,6 +766,7 @@ function capaAutomatica(l: LivroSalvo) {
   return (
     !!l.capa &&
     !l.capaEscolhida &&
+    !capaEnviada(l.capa) &&
     (!l.id.startsWith("ol-") || l.capa.includes("books.google"))
   );
 }
@@ -820,11 +822,26 @@ export async function completarCapas() {
   }
 }
 
+/** Troca, na estante, as capas automáticas (ou que faltam) pelas aprovadas pela comunidade. */
+export async function aplicarCapasDaComunidade() {
+  await carregarCapasDaComunidade();
+  const { capas } = useCapasDaComunidade.getState();
+  const nova = (l: LivroSalvo) => {
+    if (l.capaEscolhida || capaEnviada(l.capa)) return l.capa;
+    return capas[chaveDaCapa(l.titulo, l.autor)] ?? l.capa;
+  };
+  const livros = usePerfil.getState().livros;
+  if (livros.some((l) => nova(l) !== l.capa))
+    usePerfil.setState({ livros: livros.map((l) => (nova(l) !== l.capa ? { ...l, capa: nova(l) } : l)) });
+}
+
 /** Liga a busca de capas: agora e sempre que entrar um livro novo sem capa. */
 export function iniciarCapas() {
-  void completarCapas();
+  void completarCapas().then(aplicarCapasDaComunidade);
+  const pararComunidade = useCapasDaComunidade.subscribe(() => void aplicarCapasDaComunidade());
   let espera: ReturnType<typeof setTimeout> | undefined;
-  return usePerfil.subscribe((s, antes) => {
+  const parar = usePerfil.subscribe((s, antes) => {
+    if (s.livros !== antes.livros && useCapasDaComunidade.getState().disponivel) queueMicrotask(() => void aplicarCapasDaComunidade());
     if (
       s.livros === antes.livros ||
       !s.livros.some(
@@ -836,6 +853,10 @@ export function iniciarCapas() {
     clearTimeout(espera);
     espera = setTimeout(() => void completarCapas(), 800);
   });
+  return () => {
+    parar();
+    pararComunidade();
+  };
 }
 
 /**
@@ -902,6 +923,9 @@ export function useCapaDoLivro(
   const daEstanteBruta = usePerfil(
     (s) => s.livros.find((x) => x.id === l.id)?.capa,
   );
+  const escolhida = usePerfil((s) => s.livros.find((x) => x.id === l.id)?.capaEscolhida);
+  const daComunidadeBruta = useCapasDaComunidade((s) => s.capas[chaveDaCapa(l.titulo, l.autor)]);
+  useEffect(() => void carregarCapasDaComunidade(), []);
   const guardadaBruta = useCapas((s) => s.capas[l.id]);
   // uma capa que não carregou (link quebrado) conta como ausente
   const quebradas = typeof quebrada === "string" ? [quebrada] : quebrada ?? [];
@@ -936,7 +960,9 @@ export function useCapaDoLivro(
       pedidosCapa.delete(pedido);
     });
   }, [falta, pedido, l.id, l.titulo, l.autor, quebrada, temQuebrada]);
-  return propria || daEstante || guardada || undefined;
+  // a aprovada pela comunidade vale sobre a automática, nunca sobre a escolhida ou enviada
+  const daComunidade = !escolhida && !capaEnviada(propria) && daComunidadeBruta && !quebradas.includes(daComunidadeBruta) ? daComunidadeBruta : undefined;
+  return daComunidade || propria || daEstante || guardada || undefined;
 }
 
 /** Gostos do perfil → assunto do Google Books (as categorias de lá são em inglês). */

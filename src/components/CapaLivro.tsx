@@ -1,5 +1,6 @@
 "use client";
 
+import { CapaTecido } from "@/components/CapaTecido";
 import { capaIndisponivel } from "@/lib/validar-capa";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import { SEM_NOME } from "@/lib/ocultos";
@@ -33,6 +34,7 @@ export function SeloOculto() {
  */
 export function CapaLivro({
   titulo,
+  autor,
   cor,
   capa,
   className = "",
@@ -42,6 +44,7 @@ export function CapaLivro({
   oculto = false,
 }: {
   titulo: string;
+  autor?: string;
   cor: string;
   capa?: string;
   className?: string;
@@ -118,14 +121,13 @@ export function CapaLivro({
       ) : null}
       {comImagem ? (
         <span className="absolute inset-y-0 left-0 w-[4%] bg-gradient-to-r from-black/10 to-transparent" />
+      ) : null}
+      {comImagem ? (
+        // enquanto a imagem carrega, só o nome sobre a cor
+        <span className={`line-clamp-3 font-display text-[8px] leading-[1.15] font-semibold italic text-[#fffefa] ${carregada === src ? "sr-only" : ""}`}>{tituloLimpo(titulo)}</span>
       ) : (
-        <span className="absolute inset-x-1.5 top-2 h-px bg-ouro/70" />
+        <CapaTecido chave={tituloLimpo(titulo)} titulo={titulo} autor={autor} />
       )}
-      <span
-        className={`line-clamp-3 font-display text-[8px] leading-[1.15] font-semibold italic text-[#fffefa] ${comImagem && carregada === src ? "sr-only" : ""}`}
-      >
-        {tituloLimpo(titulo)}
-      </span>
       {oculto ? <SeloOculto /> : null}
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { fundoDaCapa } from "@/components/CapaTecido";
 import { progressoParaCompartilhar } from "@/lib/progresso-modelo";
 import { forwardRef, useState, type ReactNode } from "react";
 import { corDoLivro } from "@/lib/cores";
@@ -177,20 +178,11 @@ export function Capa({
             style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
           />
         ) : (
-          <div
-            style={{
-              height: "100%",
-              display: "flex",
-              alignItems: "flex-end",
-              padding: largura / 10,
-              color: "#F6F0E5",
-              fontFamily: "var(--font-playfair), Georgia, serif",
-              fontStyle: "italic",
-              fontSize: Math.max(10, largura / 9),
-              lineHeight: 1.1,
-            }}
-          >
-            {tituloLimpo(l.titulo)}
+          // sem imagem: a mesma capa de tecido do app, em medidas fixas (a imagem gerada não entende cqw)
+          <div style={{ position: "relative", height: "100%", background: fundoDaCapa(tituloLimpo(l.titulo)) }}>
+            <div style={{ position: "absolute", inset: largura * 0.08, border: `1px solid ${fundoDaCapa(tituloLimpo(l.titulo)) === "#99BFE4" ? "#711427" : "#FBDB91"}`, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: largura * 0.05, overflow: "hidden", color: fundoDaCapa(tituloLimpo(l.titulo)) === "#99BFE4" ? "#1d2b45" : "#FEE8D6", fontFamily: "var(--font-revista), Georgia, serif", fontWeight: 600, fontSize: Math.max(8, largura * 0.12), lineHeight: 1.15 }}>
+              {tituloLimpo(l.titulo)}
+            </div>
           </div>
         )}
         {sombra ? (

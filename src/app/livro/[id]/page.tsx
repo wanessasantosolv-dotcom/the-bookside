@@ -437,6 +437,7 @@ export default function LivroPage() {
                       key={livro.capa}
                       titulo={tituloLimpo(livro.titulo)}
                       capa={livro.capa}
+                      autor={livro.autor}
                       onFalha={setCapaQuebrada}
                       carregarLogo
                       cor={corDoLivro(livro.id)}
@@ -448,6 +449,7 @@ export default function LivroPage() {
                     key={livro.capa}
                     titulo={tituloLimpo(livro.titulo)}
                     capa={livro.capa}
+                    autor={livro.autor}
                     onFalha={setCapaQuebrada}
                     carregarLogo
                     cor={corDoLivro(livro.id)}

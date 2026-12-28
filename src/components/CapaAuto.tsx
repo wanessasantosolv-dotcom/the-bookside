@@ -34,6 +34,7 @@ function CapaComBusca({
       key={capa}
       oculto={livro.oculto}
       titulo={tituloLimpo(livro.titulo)}
+      autor={livro.autor}
       capa={capa}
       cor={cor ?? corDoLivro(livro.id)}
       className={className}

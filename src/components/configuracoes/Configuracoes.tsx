@@ -1,5 +1,6 @@
 "use client";
 
+import { capasPendentes, souAdminDasCapas } from "@/lib/capas-comunidade";
 import { confirmar } from "@/components/ui/Confirmacao";
 import { Avisos } from "@/components/configuracoes/Avisos";
 import { PreferenciaAnalytics } from "@/components/configuracoes/PreferenciaAnalytics";
@@ -91,6 +92,13 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
   const soEu = usePerfil((s) => s.soEu === true);
   const aparencia = usePerfil((s) => s.aparencia ?? "claro");
   const atualizar = usePerfil((s) => s.atualizar);
+  const eu = useNuvem((s) => s.usuario?.id);
+  // só quem aprova vê a fila (null = não é da administração)
+  const [capas, setCapas] = useState<number | null>(null);
+  useEffect(() => {
+    if (!eu) return;
+    void souAdminDasCapas().then(async (sou) => setCapas(sou ? (await capasPendentes()).length : null)).catch(() => {});
+  }, [eu]);
   const [avisosLigados, setAvisosLigados] = useState<string>("");
   useEffect(() => {
     void situacaoDosAvisos().then((r) => setAvisosLigados(r.situacao === "ligado" ? "ligadas" : r.situacao === "desligado" ? "desligadas" : "")).catch(() => {});
@@ -146,6 +154,8 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
       ],
     },
   ];
+
+  if (capas !== null) grupos.unshift({ nome: "Administração", itens: [{ href: "/capas-sugeridas", nome: "Capas sugeridas", valor: capas ? String(capas) : "", icone: ICONES.importar }] });
 
   const lista = (
     <nav aria-label="configurações" className="space-y-5">
