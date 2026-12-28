@@ -147,3 +147,31 @@ export function fundoEscuroSuave(cor: string) {
   const f = (t: number) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
   return hex(f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255);
 }
+
+const luminancia = (r: number, g: number, b: number) => {
+  const f = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+
+/**
+ * As cores vivas de um cartão a partir da capa: a cor dela e duas vizinhas, sempre escuras o bastante
+ * para o texto creme (contraste de 4,5 ou mais). Capa cinza, branca ou preta não tem cor viva: null.
+ */
+export function coresVivas(cor: string): { base: string; fundo: string } | null {
+  const v = parseInt(cor.slice(1), 16);
+  const [r, g, b] = [(v >> 16) & 255, (v >> 8) & 255, v & 255].map((x) => x / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  if (max < 0.12 || d / max < 0.18) return null;
+  const h = (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+  const viva = (matiz: number, luz: number) => {
+    const s = 0.72;
+    for (let l = luz; ; l -= 0.02) {
+      const a = s * Math.min(l, 1 - l);
+      const c = (n: number) => { const k = (n + (((matiz % 360) + 360) % 360) / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+      const rgb = [c(0), c(8), c(4)] as const;
+      if (luminancia(...rgb) <= 0.14 || l < 0.12) return hex(rgb[0] * 255, rgb[1] * 255, rgb[2] * 255);
+    }
+  };
+  const base = viva(h, 0.24);
+  return { base, fundo: `radial-gradient(70% 95% at 6% 8%, ${viva(h, 0.46)}, transparent 78%), radial-gradient(65% 95% at 98% 4%, ${viva(h + 38, 0.42)}, transparent 76%), radial-gradient(75% 85% at 80% 108%, ${viva(h - 34, 0.42)}, transparent 76%), ${base}` };
+}

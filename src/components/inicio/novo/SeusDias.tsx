@@ -7,12 +7,11 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
-import { leiturasConcluidas, registrosUnicos } from "@/lib/leituras";
-import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { chaveDoDia as chave, diasSeguidos, livrosPorDia } from "@/lib/dias-de-leitura";
+import { usePerfil } from "@/lib/perfil-store";
 
 /* Os dias de leitura, com a capa do livro no dia. No celular abre na semana; no computador, no mês. */
 
-const chave = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
@@ -24,21 +23,13 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
   const ref = new Date(hoje.getFullYear(), hoje.getMonth() + (mes ? salto : 0), 1);
 
   // só datas registradas: terminar num dia certo ou avançar a leitura nele
-  const porDia = useMemo(() => {
-    const m = new Map<string, LivroSalvo[]>();
-    const por = (k: string, l: LivroSalvo) => {
-      const lista = m.get(k) ?? [];
-      if (!lista.some((x) => x.id === l.id)) m.set(k, [...lista, l]);
-    };
-    for (const l of leiturasConcluidas(livros)) if (l.lidoEm && !l.lidoSoAno && !l.lidoSoMes) por(l.lidoEm.length===10?l.lidoEm:chave(new Date(l.lidoEm)), l);
-    for (const l of registrosUnicos(livros)) { for (const d of l.diasLeitura ?? []) por(d, l); for(const s of l.sessoes ?? []) if(s.minutos>=1 && Number.isFinite(Date.parse(s.em))) por(chave(new Date(s.em)),l); }
-    return m;
-  }, [livros]);
+  const porDia = useMemo(() => livrosPorDia(livros), [livros]);
 
   const doMes = Array.from({ length: new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate() }, (_, i) => new Date(ref.getFullYear(), ref.getMonth(), i + 1));
   const dias = mes ? doMes : Array.from({ length: 7 }, (_, i) => new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - hoje.getDay() + i));
   const lidos = doMes.filter((d) => porDia.has(chave(d))).length;
   const nome = ref.toLocaleDateString("pt-BR", { month: "long", ...(ref.getFullYear() !== hoje.getFullYear() ? { year: "numeric" } : {}) });
+  const seguidos = diasSeguidos(porDia, hoje);
   const seta = "grid size-11 place-items-center text-bordo disabled:opacity-30";
 
   return (
@@ -46,7 +37,7 @@ export function SeusDias({ sempreMes = false }: { sempreMes?: boolean }) {
       <div className="flex min-h-11 items-center justify-between gap-2">
         <div className="min-w-0 pl-1">
           <Titulo>{mes ? nome : "seus dias"}</Titulo>
-          {mes ? <p className="text-[13px] text-cinza">{lidos ? `${lidos} ${lidos === 1 ? "dia" : "dias"} de leitura` : "nenhum dia marcado"}</p> : null}
+          {mes ? <p className="text-[13px] text-cinza">{lidos ? `${lidos} ${lidos === 1 ? "dia" : "dias"} de leitura` : "nenhum dia marcado"}</p> : seguidos.n > 1 ? <p className="text-[13px] text-cinza">{seguidos.n} dias seguidos{seguidos.leuHoje ? "" : ", leia hoje e continue"}</p> : null}
         </div>
         <div className="flex flex-none items-center">
           {mes ? (

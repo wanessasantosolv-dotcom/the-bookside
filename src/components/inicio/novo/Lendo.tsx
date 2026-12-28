@@ -12,6 +12,7 @@ import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
 import { temReleituraAberta } from "@/lib/leituras";
 import { dadosDeVoltaAoQuero } from "@/lib/jornada-leitura";
 import { corDoLivro } from "@/lib/cores";
+import { coresVivas, useCorDaCapa } from "@/lib/corDaCapa";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { meusClubes } from "@/lib/clubes";
 import { livroNaEstante } from "@/lib/identidade-livro";
@@ -83,13 +84,16 @@ function usePassos(l: LivroSalvo) {
 
 /** um livro em andamento: cartão baixo, com a capa, um fio de progresso e as ações de compartilhar, foco e registro */
 type ContextoLeitura = { href: string; nome: string };
-function Cartao({ l, cor, junto }: { l: LivroSalvo; cor: string; junto?: ContextoLeitura[] }) {
+function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa não tem uma cor viva, ou ainda não carregou */ cor: string; junto?: ContextoLeitura[] }) {
   const { registrar, opcoes, folha } = usePassos(l);
+  const daCapa = useCorDaCapa(l.capa);
+  const vivas = useMemo(() => (daCapa ? coresVivas(daCapa) : null), [daCapa]);
+  const cor = vivas?.base ?? reserva;
   const bruto = percentualDoLivro(l);
   const p = bruto !== null && Number.isFinite(bruto) ? Math.max(0, Math.min(100, Math.round(bruto))) : null;
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());
   return (
-    <article className="flex w-full gap-4 rounded-[16px] p-4 max-[380px]:gap-3 max-[380px]:p-3 lg:gap-[26px] lg:rounded-[24px] lg:p-[26px]" style={{ background: cor, color: CREME }}>
+    <article className="flex w-full gap-4 rounded-3xl p-4 max-[380px]:gap-3 max-[380px]:p-3 lg:gap-[26px] lg:p-[26px]" style={{ background: vivas?.fundo ?? cor, color: CREME }}>
       <Link href={`/livro/${l.id}`} aria-label={`abrir ${tituloLimpo(l.titulo)}`} className="w-[72px] flex-none self-start max-[380px]:w-14 lg:w-[138px]">
         <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo tentarDiretaEmParalelo={capaLenta(l)} className={`w-full ${capaLenta(l) ? "" : capaLisa}`} />
       </Link>

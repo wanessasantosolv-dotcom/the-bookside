@@ -9,16 +9,15 @@ import { AppShell } from "@/components/AppShell";
 import { SuaEstante } from "@/components/estantes/SuaEstante";
 import { AvisoRemovido } from "@/components/AvisoRemovido";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { BlocoDaEstante, MADEIRAS } from "@/components/estantes/BlocoDaEstante";
-import { CapaDoLivro, MenuDeAcoes, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
+import { MADEIRAS } from "@/components/estantes/BlocoDaEstante";
+import { CartaoDaEstante } from "@/components/estantes/CartaoDaEstante";
+import { MenuDeAcoes, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
 import { livrosDaEstante, todasAsEstantes, ESTANTES_DO_ACERVO, type EstanteInfo } from "@/lib/estantes";
 import { livrosDuplicados, unirFichas } from "@/lib/duplicatas-livros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { Vazio } from "@/components/ui/Vazio";
 
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
-
-type Bloco = { id: string; nome: string; livros: LivroSalvo[]; info?: string; estante?: EstanteInfo };
+type Bloco = { id: string; nome: string; livros: LivroSalvo[]; estante?: EstanteInfo };
 
 type Preferencias = { madeira: number; individuais: Record<string, { madeira?: number }> };
 const PADRAO: Preferencias = { madeira: 0, individuais: {} };
@@ -51,11 +50,8 @@ export default function EstantesPage() {
   const estantes = todasAsEstantes(proprias ?? []);
   const fixa = (id: string) => estantes.find((e) => e.id === id)!;
   const favoritos = livros.filter(l => !!l.amei || (idsFavoritos ?? []).includes(l.id));
-  const ano = new Date().getFullYear();
   const lidos = livrosDaEstante(fixa("lidos"), livros);
 
-  const emPausa = livrosDaEstante(fixa("pausados"), livros).length;
-  const largados = livrosDaEstante(fixa("abandonados"), livros).length;
 
   // pausados moram em "lendo agora" e abandonados em "lidos": não têm estante própria aqui
   const blocos: Bloco[] = [
@@ -63,15 +59,13 @@ export default function EstantesPage() {
       id: "lendo",
       nome: "lendo agora",
       livros: livrosDaEstante(fixa("lendo"), livros),
-      info: emPausa ? `${emPausa} dando um tempo` : undefined,
       estante: fixa("lendo"),
     },
-    { id: "favoritos", nome: "favoritos", livros: favoritos, info: "livros que você favoritou" },
+    { id: "favoritos", nome: "favoritos", livros: favoritos },
     {
       id: "lidos",
       nome: "lidos",
       livros: lidos,
-      info: `${lidos.filter((l) => l.lidoEm?.startsWith(String(ano))).length} em ${ano}${largados ? ` · ${plural(largados, "abandonado", "abandonados")}` : ""}`,
       estante: fixa("lidos"),
     },
     { id: "quero-ler", nome: "quero ler", livros: livrosDaEstante(fixa("quero-ler"), livros), estante: fixa("quero-ler") },
@@ -94,7 +88,7 @@ export default function EstantesPage() {
       <div className="largura-app mx-auto w-full max-w-[1240px] px-5 pt-4 pb-16 text-ameixa sm:px-8 lg:px-16 lg:pt-8">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Titulo nivel="tela">estantes</Titulo>
-          <div className="-my-2 flex items-center gap-1">
+          <div className="-my-2 flex items-center rounded-full bg-creme-quente px-1 shadow-[0_6px_18px_-8px_rgba(90,15,35,.35)]">
             <button type="button" onClick={() => setEditor("geral")} aria-label="personalizar" title="personalizar" className="inline-flex size-11 items-center justify-center text-bordo">
               <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
             </button>
@@ -108,7 +102,7 @@ export default function EstantesPage() {
         {editor !== null && (
           <section aria-label="Personalizar prateleiras" className="mt-4 rounded-lg border border-linha bg-papel p-4">
             <div className="flex items-center justify-between gap-2"><h2 className="font-display text-lg">{editor === "geral" ? "minhas prateleiras" : blocos.find(b => b.id === editor)?.nome}</h2><button type="button" onClick={() => setEditor(null)} className="min-h-11 px-2 text-sm text-bordo">concluir</button></div>
-            <p className="mb-2 text-xs text-cinza">acabamento da madeira</p>
+            <p className="mb-2 text-xs text-cinza">a madeira das prateleiras, dentro de cada estante</p>
             <div className="grid grid-cols-4 gap-2">
               {MADEIRAS.map(([nome, topo, frente, sombra], i) => (
                 <button type="button" key={nome} aria-pressed={(editor === "geral" ? prefs.madeira : prefs.individuais[editor]?.madeira ?? prefs.madeira) === i} onClick={() => salvar(editor === "geral" ? { ...prefs, madeira: i } : { ...prefs, individuais: { ...prefs.individuais, [editor]: { ...prefs.individuais[editor], madeira: i } } })} className="rounded-md border border-linha p-2 text-xs aria-pressed:ring-2 aria-pressed:ring-bordo">
@@ -126,10 +120,8 @@ export default function EstantesPage() {
               <Link href="/estantes/importar?foto=1" className="inline-flex min-h-11 items-center px-3 text-[15px] font-semibold text-bordo">ou fotografe a sua estante</Link>
             </Vazio>
           ) : (
-            <ul className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-5">
-              {blocos.map((b) => (
-                <BlocoDaEstante key={b.id} b={b} href={`/estantes/${b.id}`} renderCapa={(l, altura) => <CapaDoLivro livro={l} altura={altura} />} menu={menuDe(b)} madeira={prefs.individuais[b.id]?.madeira ?? prefs.madeira} />
-              ))}
+            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+              {blocos.map((b) => <CartaoDaEstante key={b.id} id={b.id} nome={b.nome} livros={b.livros} href={`/estantes/${b.id}`} menu={menuDe(b)} />)}
             </ul>
           )}
       </div>
