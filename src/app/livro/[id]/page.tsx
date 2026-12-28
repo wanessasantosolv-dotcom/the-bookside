@@ -12,7 +12,7 @@ import Link from "next/link";
 import { ClassificacaoDoLivro } from "@/components/marginalia/ClassificacaoDoLivro";
 import { celebrar } from "@/lib/celebrar";
 import { notFound, useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { TrocarCapa } from "@/components/TrocarCapa";
@@ -28,7 +28,9 @@ import {
 import { DestinoDaLeitura } from "@/components/leituras/DestinoDaLeitura";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { AcoesDoLivro } from "@/components/livro/AcoesDoLivro";
-import { MeuCapitulo } from "@/components/livro/MeuCapitulo";
+import { DadosDaLeitura } from "@/components/livro/DadosDaLeitura";
+import { PainelDaLeitura } from "@/components/livro/PainelDaLeitura";
+import css from "@/components/livro/Livro.module.css";
 import { MeuExemplar } from "@/components/livro/MeuExemplar";
 import { LivroOculto } from "@/components/livro/LivroOculto";
 import { DesafiosDoLivro } from "@/components/desafios/DesafiosDoLivro";
@@ -37,6 +39,7 @@ import {
   EntreLeitores,
   NaSuaRede,
   notasDoApp,
+  OQueAcharam,
   OQueDisseram,
   useComunidade,
 } from "@/components/livro/Comunidade";
@@ -48,6 +51,7 @@ import {
 import { chaveTitulo, livroLembrado, useCapaDoLivro } from "@/lib/catalogo";
 import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { corDoLivro } from "@/lib/cores";
+import { coresVivas, useCores } from "@/lib/corDaCapa";
 import {
   fichaApagada,
   infoDoLivro,
@@ -136,10 +140,8 @@ function usePaisDoAutor(autor: string) {
 }
 
 /** "Sobre a obra": a sinopse sobre o papel, com "continuar lendo" e o resto numa expansão */
-function SobreAObra({
-  livro,
-}: {
-  livro: { titulo: string; autor: string; sinopse?: string; buscandoSinopse?: boolean; ano?: number; isbn?: string; idioma?: string; paginas?: number };
+function SobreAObra({ livro, pais }: { pais: Pais | null;
+livro: LivroSalvo & { sinopse?: string; buscandoSinopse?: boolean; ano?: number; isbn?: string; idioma?: string };
 }) {
   const [aberta, setAberta] = useState(false);
   const [mais, setMais] = useState(false);
@@ -152,10 +154,10 @@ function SobreAObra({
   }, [mais, critica, livro.titulo, livro.autor]);
   const longa = (livro.sinopse?.length ?? 0) > 360;
   const ficha = [
-    livro.ano ? ["publicação", String(livro.ano)] : null,
     livro.paginas ? ["páginas", String(livro.paginas)] : null,
-    livro.idioma ? ["idioma da edição", idiomas[livro.idioma] ?? livro.idioma] : null,
-    livro.isbn ? ["ISBN", livro.isbn] : null,
+    livro.ano ? ["publicação", String(livro.ano)] : null,
+    livro.idioma ? ["idioma", idiomas[livro.idioma] ?? livro.idioma] : null,
+    pais ? ["de onde vem", `${pais.nome} ${bandeira(pais.codigo)}`] : null,
   ].filter((x): x is string[] => !!x);
   return (
     <div>
@@ -183,33 +185,35 @@ function SobreAObra({
       ) : (
         livro.buscandoSinopse ? <Carregamento texto="buscando sinopse em português…"/> : <p className="mt-3 text-sm text-cinza">Ainda não encontramos uma sinopse em português.</p>
       )}
+      {/* só as páginas não valem um quadro: já estão embaixo do título */}
+      {ficha.length > 1 ? (
+        <dl className="mt-4 flex justify-around gap-2 rounded-2xl bg-papel/70 px-2 py-3 text-center">
+          {ficha.map(([r, v]) => (
+            <div key={r} className="min-w-0">
+              <dt className="text-[12px] text-cinza">{r}</dt>
+              <dd className="mt-1 text-[15px] font-semibold text-ameixa">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      <ClassificacaoDoLivro key={livro.id} livro={livro} editavel={false} />
       <div className="mt-4">
         <button
           type="button"
           aria-expanded={mais}
           onClick={() => setMais((v) => !v)}
-          className="min-h-11 text-[12px] font-semibold text-cinza hover:text-bordo"
+          className="min-h-11 text-[13px] font-semibold text-bordo"
         >
-          {mais ? "menos detalhes" : "detalhes da edição e da crítica"} {mais ? "⌃" : "⌄"}
+          {mais ? "esconder a crítica" : "o que a crítica disse"} {mais ? "⌃" : "⌄"}
         </button>
         {mais ? (
           <div className="mt-3 space-y-4 border-t border-linha pt-3 lg:border-fio">
-            {ficha.length ? (
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-[13px]">
-                {ficha.map(([r, v]) => (
-                  <div key={r}>
-                    <dt className="text-[11px] text-cinza">{r}</dt>
-                    <dd className="text-ameixa">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
+            {livro.isbn ? <p className="text-[13px] text-cinza">ISBN {livro.isbn}</p> : null}
             {critica === undefined ? (
               <Carregamento texto="buscando a crítica…"/>
             ) : critica ? (
               <div>
-                <p className="text-[11px] text-cinza">o que a crítica disse</p>
-                <p className="mt-1 text-[15px] leading-[1.6] text-tinta-suave">{critica.texto}</p>
+                                <p className="mt-1 text-[15px] leading-[1.6] text-tinta-suave">{critica.texto}</p>
                 <a href={critica.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[12px] font-semibold text-bordo underline underline-offset-2">
                   na Wikipédia{critica.idioma === "en" ? " (em inglês)" : ""} ↗
                 </a>
@@ -245,6 +249,7 @@ export default function LivroPage() {
   const [capaNoEditor, setCapaNoEditor] = useState(false);
   // saindo da página depois de tirar o livro: não mostra "não encontrado" no meio do caminho
   const [saindo, setSaindo] = useState(false);
+  const [aba, setAba] = useState<"livro" | "avaliacoes" | "leitura">("livro");
   const [perguntarTermino, setPerguntarTermino] = useState(false);
   const [destinoPessoal, setDestinoPessoal] = useState<"pausado" | "abandonado" | null>(null);
   const [perguntarReleitura, setPerguntarReleitura] = useState<"lendo" | "quero" | null>(null);
@@ -258,6 +263,7 @@ export default function LivroPage() {
   const ref = encontrado
     ? { id: encontrado.id, titulo: encontrado.titulo, autor: encontrado.autor }
     : { id, titulo: "", autor: "" };
+  const coresDaCapa = useCores(capaEncontrada);
   const comunidade = useComunidade(ref);
   const clubes = useClubesDoLivro(ref.id, ref.titulo);
   const pais = usePaisDoAutor(ref.autor);
@@ -383,15 +389,9 @@ export default function LivroPage() {
     if (!livro!.amei) celebrar({ tipo: "favorito", titulo: livro!.titulo });
   }
 
-  const biblio = [
-    livro.ano ? String(livro.ano) : null,
-    livro.paginas ? `${livro.paginas} páginas` : null,
-    livro.idioma ? (idiomas[livro.idioma] ?? livro.idioma) : null,
-    pais ? `${pais.nome} ${bandeira(pais.codigo)}` : null,
-  ].filter(Boolean);
-
-  const acoes = (
+  const acoes = (parte: "topo" | "linha") => (
     <AcoesDoLivro
+      parte={parte}
       id={livro.id}
       titulo={tituloLimpo(livro.titulo)}
       status={status}
@@ -410,96 +410,113 @@ export default function LivroPage() {
     />
   );
 
+  const temLeitura = status !== null && status !== "tenho";
+  const vivas = (coresDaCapa ? coresVivas(coresDaCapa) : null) ?? coresVivas("#75132c")!;
+  const pintura = {
+    "--fundo": vivas.fundo,
+    "--base": vivas.base,
+    "--tinta": vivas.claro ? vivas.tinta : "#f8f0e2",
+    "--realce": vivas.tinta,
+    "--sobre": vivas.sobreTinta,
+    "--pilula": vivas.claro ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.17)",
+    "--painel": vivas.claro ? `color-mix(in srgb, ${vivas.base} 34%, #fffdf8)` : `color-mix(in srgb, ${vivas.base} 88%, #000)`,
+    "--aro": vivas.claro ? "70%" : "14%",
+  } as CSSProperties;
+  const abas = ([["livro", "o livro"], ["avaliacoes", "avaliações"], ["leitura", "minha leitura"]] as const).filter(([k]) => k !== "leitura" || salvo);
+  const painelDe = (k: typeof aba) => ({ role: "tabpanel", id: `painel-${k}`, "aria-labelledby": `aba-${k}`, hidden: aba !== k });
+  // o exemplar e "só eu vejo" valem também para um livro ainda fora da estante
+  const daPessoa = (
+    <div className="divide-y divide-linha overflow-hidden rounded-3xl bg-creme-quente">
+            <MeuExemplar
+              livro={livro}
+              fora={status === null || status === "tenho"}
+              onMudar={(d) => {
+                // fora das listas, ter o exemplar guarda o livro só em "meus livros"; deixar de ter tira da biblioteca
+                if (status === null) return editarLivro(base, { ...d, status: "tenho", paginas: livro.paginas });
+                if (status === "tenho" && d.possuido === false) return void tirarDaEstante();
+                editarLivro(base, d);
+              }}
+            />
+            <LivroOculto oculto={!!livro.oculto} onMudar={(oculto) => editarLivro(base, { oculto, ...(salvo ? {} : { status: "quero" as const }) })} />
+    </div>
+  );
+
   return (
     <AppShell aba="estantes">
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-creme lg:hidden" />
-      <div data-topo-proprio className="flex min-w-0 flex-1 flex-col pt-[env(safe-area-inset-top)] lg:bg-jornal lg:pt-0">
-        <div className="largura-app mx-auto w-full min-w-0 max-w-[1180px] px-4 pb-12 sm:px-6 lg:px-12 lg:pt-6">
-          <header className="flex items-center justify-between pt-2 lg:pt-0">
+      {/* embaixo do relógio do celular: só desfoca o que passa rolando */}
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden" />
+      <div data-topo-proprio className="flex min-w-0 flex-1 flex-col">
+        {/* ───── o alto: a cor da capa, o livro e o momento da leitura ───── */}
+        <div style={pintura}>
+        <div className="relative px-4 pt-[calc(env(safe-area-inset-top)+8px)] pb-4 lg:pt-6">
+          <div aria-hidden className={css.cor} />
+          <header className="relative z-30 mx-auto flex max-w-[760px] items-center justify-between">
             {/* volta para a tela de onde a pessoa veio; aberto direto pelo link, vai para a estante */}
-            <Voltar
-              padrao={voltar.href}
-            />
+            <Voltar padrao={voltar.href} className={`!ml-0 ${css.pilula} !text-[color:var(--tinta)]`} />
+            {acoes("topo")}
           </header>
-
-          {/* ───── linha 1: capa · o livro · meu capítulo ───── */}
-          <div className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)] animate-subir gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)] lg:gap-10">
-            <div className="flex gap-4 lg:contents">
-              <div data-capa-principal className="w-[100px] flex-none sm:w-[140px] lg:w-full">
-                {salvo ? (
-                  <button
-                    type="button"
-                    onClick={() => setTrocandoCapa(true)}
-                    aria-label="trocar a capa"
-                    className="group relative block w-full"
-                  >
-                    <CapaLivro
-                      key={livro.capa}
-                      titulo={tituloLimpo(livro.titulo)}
-                      capa={livro.capa}
-                      autor={livro.autor}
-                      onFalha={setCapaQuebrada}
-                      carregarLogo
-                      cor={corDoLivro(livro.id)}
-                      className="w-full shadow-[0_22px_40px_-22px_rgba(43,20,32,.55)] [&>span:last-child]:text-sm lg:[&>span:last-child]:text-lg"
-                    />
-                  </button>
-                ) : (
-                  <CapaLivro
-                    key={livro.capa}
-                    titulo={tituloLimpo(livro.titulo)}
-                    capa={livro.capa}
-                    autor={livro.autor}
-                    onFalha={setCapaQuebrada}
-                    carregarLogo
-                    cor={corDoLivro(livro.id)}
-                    className="w-full shadow-[0_22px_40px_-22px_rgba(43,20,32,.55)] [&>span:last-child]:text-sm lg:[&>span:last-child]:text-lg"
-                  />
-                )}
-              </div>
-              <div className="min-w-0 flex-1 lg:pt-1">
-                <h1
-                  className={`mt-1 break-words font-display leading-[1.05] font-semibold text-bordo lg:font-revista lg:font-normal lg:text-tinta ${
-                    livro.titulo.length > 50 ? "text-[22px] lg:text-[34px]" : "text-[28px] lg:text-[44px]"
-                  }`}
-                >
-                  {tituloLimpo(livro.titulo)}
-                </h1>
-                <p className="mt-2 text-[15px] text-tinta-suave lg:text-[15px]">
-                  {autoriaConhecida(livro.autor) ? (
-                    <Link href={linkDaAutoria(livro.autor)} className="-my-3 inline-block py-3 hover:text-bordo hover:underline">
-                      {livro.autor} →
-                    </Link>
-                  ) : (
-                    livro.autor
-                  )}
-                </p>
-                {mediaApp !== null ? (
-                  <p className="mt-3 flex items-baseline gap-2">
-                    <span className="text-[17px] text-ouro">★</span>
-                    <b className="text-[17px] font-semibold text-ameixa tabular-nums">{nota1(mediaApp)}</b>
-                    <span className="text-[13px] text-cinza">
-                      ({notas.length} {notas.length === 1 ? "avaliação" : "avaliações"})
-                    </span>
-                  </p>
-                ) : null}
-                {biblio.length ? (
-                  <p className="mt-3 text-[13px] text-tinta-suave">{biblio.join(" · ")}</p>
-                ) : null}
-                <ClassificacaoDoLivro key={livro.id} livro={livro} editavel={false} />
-                <div className="mt-5 hidden lg:block">{acoes}</div>
-              </div>
+          <div className="relative z-20 mx-auto flex max-w-[760px] animate-subir flex-col items-center lg:flex-row lg:items-end lg:gap-8 lg:pt-4 lg:pb-2">
+            <div data-capa-principal className="w-[140px] flex-none lg:w-[180px]">
+              {(() => {
+                const capa = <CapaLivro
+                  key={livro.capa}
+                  titulo={tituloLimpo(livro.titulo)}
+                  capa={livro.capa}
+                  autor={livro.autor}
+                  onFalha={setCapaQuebrada}
+                  carregarLogo
+                  cor={corDoLivro(livro.id)}
+                  className="w-full !rounded-md shadow-[0_20px_34px_-16px_rgba(30,5,10,.65)] [&>span:last-child]:text-sm"
+                />;
+                return salvo ? <button type="button" onClick={() => setTrocandoCapa(true)} aria-label="trocar a capa" className="block w-full">{capa}</button> : capa;
+              })()}
             </div>
-            <div className="lg:hidden">{acoes}</div>
-            {status !== null && status !== "tenho" ? <MeuCapitulo
-              livro={livro}
-              status={status}
-              onMarcar={(s) => marcar(s)}
-              onFormato={(formato) => editarLivro(base, { formato })}
-              onPausar={() => marcar("pausado")}
-              onAbandonar={() => marcar("abandonado")}
-              onReler={reler}
-              onCancelarReleitura={cancelarReleitura}
+            <div className="mt-4 flex w-full min-w-0 flex-col items-center text-center lg:mt-0 lg:items-start lg:text-left" style={{ color: "var(--tinta)" }}>
+              <h1 className={`max-w-full font-sans leading-[1.12] font-semibold tracking-tight break-words !text-[color:var(--tinta)] ${livro.titulo.length > 50 ? "text-[20px] lg:text-[28px]" : "text-[28px] lg:text-[34px]"}`}>{tituloLimpo(livro.titulo)}</h1>
+              <p className="mt-1 text-[15px]">
+                {autoriaConhecida(livro.autor) ? <Link href={linkDaAutoria(livro.autor)} className="-my-2 inline-block py-2 hover:underline">{livro.autor}</Link> : livro.autor}
+              </p>
+              {livro.paginas || mediaApp !== null ? (
+                <p className="mt-1 text-[13px]">{[livro.paginas ? `${livro.paginas} páginas` : null, mediaApp !== null ? `${nota1(mediaApp)} ★` : null].filter(Boolean).join(" · ")}</p>
+              ) : null}
+              <div className="mt-3">{acoes("linha")}</div>
+            </div>
+          </div>
+        </div>
+          <div className="relative z-10 mx-auto w-full max-w-[760px] px-4 lg:px-0">
+            <PainelDaLeitura livro={livro} status={status} onMarcar={(s) => marcar(s)} onReler={reler} />
+          </div>
+        </div>
+
+        <div className="mx-auto w-full min-w-0 max-w-[760px] px-4 pb-12 lg:px-0 lg:pt-4">
+          <div role="tablist" aria-label="sobre este livro" className="mt-5 flex gap-6 px-1">
+            {abas.map(([k, nome]) => (
+              <button key={k} type="button" role="tab" id={`aba-${k}`} aria-controls={`painel-${k}`} aria-selected={aba === k} onClick={() => setAba(k)} className="min-h-11 border-b-[3px] border-transparent text-[15px] text-cinza aria-selected:border-bordo aria-selected:font-semibold aria-selected:text-ameixa">{nome}</button>
+            ))}
+          </div>
+
+          <div {...painelDe("livro")} className="mt-5 space-y-8">
+            <SobreAObra livro={livro} pais={pais} />
+            <OQueAcharam c={comunidade} livro={livro} aoVerTodas={() => setAba("avaliacoes")} />
+            <AlemDoLivro livro={livro} naEstante={tenho} />
+            {salvo ? null : daPessoa}
+          </div>
+
+          <div {...painelDe("avaliacoes")} className="mt-5 space-y-8">
+            <EntreLeitores c={comunidade} />
+            {comunidade.amigas?.length ? <NaSuaRede c={comunidade} /> : null}
+            <OQueDisseram c={comunidade} livro={livro} />
+            {clubes?.length ? <ClubesDoLivro lista={clubes} /> : null}
+          </div>
+
+          {salvo ? (
+            <div {...painelDe("leitura")} className="mt-5 space-y-8">
+              <div className="space-y-3">
+                {temLeitura ? <DadosDaLeitura
+                  livro={livro}
+                  status={status}
+                  onFormato={(formato) => editarLivro(base, { formato })}
+                  onCancelarReleitura={cancelarReleitura}
               onCorrigirDuplicata={async (indice, manterAnterior) => {
                 const salvo = usePerfil.getState().livros.find((item) => item.id === livro.id);
                 const anteriores = salvo?.releituras;
@@ -512,34 +529,9 @@ export default function LivroPage() {
                   releituras: anteriores!.filter((_, i) => i !== indice),
                 });
               }}
-            /> : null}
-            <div className="min-w-0 lg:col-span-2 lg:col-start-2 lg:-mt-6">
-            <MeuExemplar
-              livro={livro}
-              fora={status === null || status === "tenho"}
-              onMudar={(d) => {
-                // fora das listas, ter o exemplar guarda o livro só em "meus livros"; deixar de ter tira da biblioteca
-                if (status === null) return editarLivro(base, { ...d, status: "tenho", paginas: livro.paginas });
-                if (status === "tenho" && d.possuido === false) return void tirarDaEstante();
-                editarLivro(base, d);
-              }}
-            />
-            <LivroOculto oculto={!!livro.oculto} onMudar={(oculto) => editarLivro(base, { oculto, ...(salvo ? {} : { status: "quero" as const }) })} />
-            {status !== null && status !== "tenho" ? <DesafiosDoLivro id={livro.id} /> : null}
-            </div>
-          </div>
-
-          {/* ───── linha 2: sobre a obra · nas suas margens ───── */}
-          <div className="mt-10 grid gap-10 border-t border-linha pt-8 lg:mt-12 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-fio lg:border-fio lg:pt-10">
-            <div className="lg:pr-10">
-              <SobreAObra livro={livro} />
-            </div>
-            {salvo ? <div className="lg:pl-10">
-              {salvo ? (
-                <div className="mb-4 flex flex-wrap gap-3">
-                  {status === "lido" && !temFicha ? <Link href={`/livro/${livro.id}/avaliar`} className="inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme">Avaliar leitura</Link> : null}
-                </div>
-              ) : null}
+                /> : null}
+                {daPessoa}
+              </div>
               <Margens
                 key={livro.id}
                 livro={livro}
@@ -567,33 +559,9 @@ export default function LivroPage() {
                   ) : null
                 }
               />
-            </div> : null}
-          </div>
-
-          {/* ───── linhas 3 e 4: entre leitores · rede · resenhas · clubes ───── */}
-          <div className="mt-10 flex flex-col gap-10 border-t border-linha pt-8 lg:mt-12 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-12 lg:gap-y-12 lg:border-fio lg:pt-10">
-            <div className="order-1 lg:col-start-1 lg:row-start-1">
-              <EntreLeitores c={comunidade} />
+              {temLeitura ? <DesafiosDoLivro id={livro.id} /> : null}
             </div>
-            {comunidade.amigas?.length ? <div className="order-2 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-fio lg:pl-12">
-              <NaSuaRede c={comunidade} />
-            </div> : null}
-            {clubes?.length ? (
-              <div className="order-3 lg:col-start-2 lg:row-start-2 lg:border-l lg:border-fio lg:pl-12">
-                <ClubesDoLivro lista={clubes} />
-              </div>
-            ) : null}
-            <div
-              className={`order-4 lg:row-start-2 ${clubes?.length ? "lg:col-start-1" : "lg:col-span-2"}`}
-            >
-              <OQueDisseram c={comunidade} livro={livro} />
-            </div>
-          </div>
-
-          {/* ───── linha 5: para além deste livro ───── */}
-          <div className="mt-10 lg:mt-12">
-            <AlemDoLivro livro={livro} naEstante={tenho} />
-          </div>
+          ) : null}
         </div>
       </div>
       {editandoInfo && salvo ? (

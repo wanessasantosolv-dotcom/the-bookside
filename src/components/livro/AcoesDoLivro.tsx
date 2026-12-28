@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { EstanteInfo } from "@/lib/estantes";
 import type { StatusLivro } from "@/lib/perfil-store";
+import css from "./Livro.module.css";
 
 /** um menu que abre embaixo de um botão e fecha ao tocar fora ou no Esc */
 function Menu({
@@ -125,14 +126,14 @@ const rotuloStatus: Record<string, string> = {
   tenho: "só tenho",
 };
 
-const redondo =
-  "flex size-10 flex-none items-center justify-center rounded-full border border-linha text-ameixa hover:text-bordo";
+const redondo = `flex size-11 flex-none items-center justify-center rounded-full ${css.pilula}`;
 
 /**
- * A linha de ações do livro: o status (o único botão cheio), as estantes,
- * favoritar, compartilhar e um menu com o resto.
+ * As ações do livro em duas partes: no "topo", compartilhar e o menu com o resto;
+ * na "linha", embaixo do título, o status, favoritar e as listas.
  */
 export function AcoesDoLivro({
+  parte,
   id,
   titulo,
   status,
@@ -149,6 +150,7 @@ export function AcoesDoLivro({
   onTrocarCapa,
   onEditarInfo,
 }: {
+  parte: "topo" | "linha";
   id: string;
   titulo: string;
   status: StatusLivro | null;
@@ -192,21 +194,57 @@ export function AcoesDoLivro({
     }
   }
 
+  if (parte === "topo") return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={compartilhar}
+        aria-label={status === "lido" || status === "lendo" ? "compartilhar como story" : "compartilhar o livro"}
+        className={redondo}
+      >
+        <Icone d={ICONE.compartilhar} /><span className="sr-only">Compartilhar</span>
+      </button>
+
+      {/* o resto */}
+      <Menu rotulo="mais ações" classeBotao={redondo} botao={<><Icone d={ICONE.mais} /><span className="sr-only">Mais</span></>} alinhar="direita">
+        {(fechar) => (
+          <>
+            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onTrocarCapa(); }}><Icone d="M4 7h3l2-3h6l2 3h3v13H4z M12 9.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7" />trocar capa</button> : null}
+            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onEditarInfo(); }}><Icone d={ICONE.editar} />editar informações e gêneros</button> : null}
+            <Link href={`/livro/${id}/avaliar`} onClick={fechar} className={itemMenu}>
+              <Icone d={ICONE.ficha} />escrever ou editar a ficha
+            </Link>
+            {status === "lendo" || status === "quero" ? (
+              <Link href={`/co-read/novo?livro=${id}`} onClick={fechar} className={itemMenu}>
+                <Icone d={ICONE.juntos} />começar a ler junto
+              </Link>
+            ) : null}
+            {releitura ? <button type="button" className={itemMenu} onClick={() => { fechar(); onCancelarReleitura(); }}><Icone d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />cancelar releitura</button> : null}
+            {salvo ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    fechar();
+                    onTirar();
+                  }}
+                  className={`${itemMenu} border-t border-linha !text-erro`}
+                >
+                  <Icone d={ICONE.remover} />tirar da estante
+                </button>
+              </>
+            ) : null}
+          </>
+        )}
+      </Menu>
+    </div>
+  );
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-linha bg-papel p-2">
-    {fora ? (
-      // ainda sem lista de leitura: as três escolhas à mostra, um toque cada
-      <div role="group" aria-label="adicionar à estante" className="grid w-full grid-cols-3 gap-2">
-        {([["quero", "quero ler"], ["lendo", "lendo"], ["lido", "já li"]] as const).map(([s, nome], i) => (
-          <button key={s} type="button" onClick={() => { onMarcar(s); if (s !== "lido") avisar(`na estante: ${rotuloStatus[s].toLowerCase()}`); }} className={`min-h-12 rounded-[12px] px-2 text-[15px] font-semibold ${i ? "border border-bordo/30 text-bordo hover:border-bordo" : "bg-bordo text-creme hover:bg-bordo-suave"}`}>{nome}</button>
-        ))}
-      </div>
-    ) : (
-    <div className="flex flex-wrap items-center gap-2">
-      {/* o status: o botão principal */}
+    <div className="flex items-center gap-2">
+      {fora ? null : (
       <Menu
         rotulo={status ? `status: ${rotuloStatus[status]}. trocar` : "adicionar à estante"}
-        classeBotao="flex min-h-10 items-center gap-2 rounded-pill bg-bordo px-3 text-[15px] font-semibold text-creme hover:bg-bordo-suave"
+        classeBotao={`flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold ${css.pilula}`}
         botao={
           <>
             <Icone d={ICONE.livro} />
@@ -241,11 +279,7 @@ export function AcoesDoLivro({
             ))
         }
       </Menu>
-
-      {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} aria-label="ler agora" title="ler agora" className="flex size-10 flex-none items-center justify-center rounded-full bg-manteiga text-[#75132c]"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z" /></Link> : null}
-    </div>
-    )}
-    <div className={`flex flex-wrap items-center gap-1 ${fora ? "w-full justify-between px-1" : ""}`}>
+      )}
       <button
         type="button"
         aria-pressed={amei}
@@ -253,7 +287,7 @@ export function AcoesDoLivro({
         title={amei ? "favorito" : "favoritar"}
         onClick={onAmei}
         key={amei ? "amei" : "nao"}
-        className={`${redondo} ${amei ? "pulo-coracao !border-bordo bg-bordo !text-creme" : ""}`}
+        className={`${redondo} ${amei ? `pulo-coracao ${css.cheio}` : ""}`}
       >
         <Icone d={ICONE.coracao} cheio={amei} /><span className="sr-only">{amei ? "Favorito" : "Favoritar"}</span>
       </button>
@@ -300,50 +334,6 @@ export function AcoesDoLivro({
           </>
         )}
       </Menu>
-
-
-      <button
-        type="button"
-        onClick={compartilhar}
-        aria-label={status === "lido" || status === "lendo" ? "compartilhar como story" : "compartilhar o livro"}
-        className={redondo}
-      >
-        <Icone d={ICONE.compartilhar} /><span className="sr-only">Compartilhar</span>
-      </button>
-
-      {/* o resto */}
-      <Menu rotulo="mais ações" classeBotao={redondo} botao={<><Icone d={ICONE.mais} /><span className="sr-only">Mais</span></>} alinhar="direita">
-        {(fechar) => (
-          <>
-            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onTrocarCapa(); }}><Icone d="M4 7h3l2-3h6l2 3h3v13H4z M12 9.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7" />trocar capa</button> : null}
-            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onEditarInfo(); }}><Icone d={ICONE.editar} />editar informações e gêneros</button> : null}
-            <Link href={`/livro/${id}/avaliar`} onClick={fechar} className={itemMenu}>
-              <Icone d={ICONE.ficha} />escrever ou editar a ficha
-            </Link>
-            {status === "lendo" || status === "quero" ? (
-              <Link href={`/co-read/novo?livro=${id}`} onClick={fechar} className={itemMenu}>
-                <Icone d={ICONE.juntos} />começar a ler junto
-              </Link>
-            ) : null}
-            {releitura ? <button type="button" className={itemMenu} onClick={() => { fechar(); onCancelarReleitura(); }}><Icone d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />cancelar releitura</button> : null}
-            {salvo ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    fechar();
-                    onTirar();
-                  }}
-                  className={`${itemMenu} border-t border-linha !text-erro`}
-                >
-                  <Icone d={ICONE.remover} />tirar da estante
-                </button>
-              </>
-            ) : null}
-          </>
-        )}
-      </Menu>
-    </div>
     </div>
   );
 }

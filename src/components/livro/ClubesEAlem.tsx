@@ -241,7 +241,7 @@ export function AlemDoLivro({
   }, [livro.id, livro.autor, livro.genero, daqui, autorConhecido]);
   if (doAutor && !doAutor.length && parecidos && !parecidos.length) return null;
   return (
-    <section className="border-t border-linha pt-6 lg:border-fio lg:pt-8">
+    <section>
       <Titulo>
         para além deste livro
       </Titulo>

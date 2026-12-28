@@ -1,0 +1,14 @@
+/* o alto da página do livro: a cor vem da capa (--fundo, --base, --tinta…), posta na própria página */
+/* passa por trás do começo do cartão da leitura e se desfaz ali, sem alcançar o que está escrito em cima */
+.cor { position: absolute; inset: 0 0 -64px; background: var(--fundo); mask-image: linear-gradient(#000 calc(100% - 72px), transparent); pointer-events: none; }
+.pilula { background: var(--pilula); color: var(--tinta); }
+.cheio { background: var(--realce); color: var(--sobre); }
+.painel { background: var(--painel); color: var(--tinta); box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff var(--aro), transparent), 0 14px 30px -22px rgba(40, 8, 18, .7); }
+.trilho { background: color-mix(in srgb, var(--tinta) 22%, transparent); }
+.realce { color: var(--realce); }
+.fundoRealce { background: var(--realce); }
+.acharam { background: #fbeecb; color: #4a0d1c; --estrela: #c47d0a; }
+.trechos { background: #f9dcd6; color: #4a0d1c; }
+.anotacao { background: #f7e7b9; color: #4a0d1c; }
+.resenha { background: #dbe6f1; color: #4a0d1c; }
+:global(html[data-modo="escuro"]) :is(.acharam, .trechos, .anotacao, .resenha) { background: var(--color-creme-quente); color: var(--color-ameixa); --estrela: var(--color-ouro); }

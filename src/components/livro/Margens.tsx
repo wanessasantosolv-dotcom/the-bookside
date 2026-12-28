@@ -1,5 +1,6 @@
 "use client";
 
+import css from "./Livro.module.css";
 import { confirmar } from "@/components/ui/Confirmacao";
 import { CitacaoPorFoto } from "@/components/livro/CitacaoPorFoto";
 import { Titulo } from "@/components/ui/Titulo";
@@ -25,6 +26,7 @@ function Bloco({
   ativo,
   onClick,
   previa,
+  cor,
 }: {
   numero: number;
   rotulo: string;
@@ -32,15 +34,14 @@ function Bloco({
   ativo: boolean;
   onClick: () => void;
   previa?: string;
+  cor: string;
 }) {
   return (
     <button
       type="button"
       aria-expanded={ativo}
       onClick={onClick}
-      className={`flex min-h-[112px] flex-col items-start rounded-[12px] px-4 py-3 text-left transition-colors lg:px-4 ${
-        ativo ? "bg-rosa-fundo" : "bg-[color-mix(in_srgb,var(--color-bege)_28%,var(--color-creme))] hover:bg-rosa-fundo/70"
-      }`}
+      className={`flex min-h-[112px] flex-col items-start rounded-2xl px-4 py-3 text-left transition-shadow ${cor} ${ativo ? "ring-2 ring-bordo" : ""}`}
     >
       <svg
         aria-hidden
@@ -52,18 +53,18 @@ function Bloco({
         strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="text-rosa-antigo"
+        className="opacity-70"
       >
         {icone.split(" M").map((p, i) => (
           <path key={i} d={i ? `M${p}` : p} />
         ))}
       </svg>
-      <b className="mt-2 font-display text-[28px] leading-none font-semibold text-ameixa tabular-nums lg:font-revista lg:font-normal">
+      <b className="mt-2 text-[22px] leading-none font-semibold tabular-nums">
         {numero || <span className="opacity-60">+</span>}
       </b>
-      <span className="mt-1 text-[13px] text-tinta-suave">{rotulo}</span>
+      <span className="mt-1 text-[13px]">{rotulo}</span>
       {previa ? (
-        <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-cinza">{previa}</span>
+        <span className="mt-1 line-clamp-2 text-[11px] leading-snug opacity-75">{previa}</span>
       ) : null}
     </button>
   );
@@ -145,6 +146,7 @@ export function Margens({
               numero={trechos.length}
               rotulo={trechos.length === 1 ? "trecho" : "trechos"}
               icone={ICONES.aspas}
+              cor={css.trechos}
               ativo={painel === "trechos"}
               onClick={() => alternar(trechos.length || painel === "trechos" ? "trechos" : "novo-trecho")}
               previa={ultimo ? `“${ultimo.texto}”` : undefined}
@@ -153,6 +155,7 @@ export function Margens({
               numero={livro.anotacao ? 1 : 0}
               rotulo="anotação"
               icone={ICONES.nota}
+              cor={css.anotacao}
               ativo={painel === "anotacao"}
               onClick={() => alternar("anotacao")}
               previa={livro.anotacao}
@@ -161,6 +164,7 @@ export function Margens({
               numero={temResenha ? 1 : 0}
               rotulo="resenha"
               icone={ICONES.estrela}
+              cor={css.resenha}
               ativo={painel === "resenha"}
               onClick={() => alternar("resenha")}
               previa={livro.resenha}

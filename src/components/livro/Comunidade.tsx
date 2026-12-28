@@ -2,6 +2,8 @@
 
 import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { Titulo } from "@/components/ui/Titulo";
+import { pareceSpoiler } from "@/lib/spoilers";
+import css from "./Livro.module.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/social/Pessoas";
@@ -253,15 +255,8 @@ type Resenha = {
   livroId: string;
 };
 
-export function OQueDisseram({
-  c,
-  livro,
-}: {
-  c: Comunidade;
-  livro: { id: string; titulo: string; autor: string };
-}) {
-  const [todas, setTodas] = useState(false);
-  const [abertas, setAbertas] = useState<Set<string>>(new Set());
+/** todas as resenhas que dá para ver: a minha, as de quem sigo e as dos outros leitores */
+function resenhasDoLivro(c: Comunidade, livro: { id: string }): Resenha[] {
   const daRede: Resenha[] = (c.amigas ?? [])
     .filter((a) => a.livro.resenha?.trim())
     .map((a) => ({
@@ -290,7 +285,51 @@ export function OQueDisseram({
       livroId: o.livro_id ?? livro.id,
     }));
   // primeiro quem você segue
-  const lista = [...minhaResenha, ...daRede.filter((r) => !minhaResenha.some((m) => m.id === r.id)), ...outras];
+  return [...minhaResenha, ...daRede.filter((r) => !minhaResenha.some((m) => m.id === r.id)), ...outras];
+}
+
+/** a nota média e uma resenha de amostra, na aba do livro; "ver todas" abre as avaliações */
+export function OQueAcharam({ c, livro, aoVerTodas }: { c: Comunidade; livro: { id: string; titulo: string }; aoVerTodas: () => void }) {
+  const notas = notasDoApp(c);
+  const outras = resenhasDoLivro(c, livro).filter((r) => !r.eu);
+  // de preferência uma que não precise ser coberta
+  const amostra = outras.find((r) => !r.spoiler && !pareceSpoiler(r.texto)) ?? outras[0];
+  if (!notas.length && !amostra) return null;
+  const media = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
+  return (
+    <section aria-label="o que acharam">
+      <Titulo>o que acharam</Titulo>
+      <div className={`${css.acharam} mt-3 rounded-3xl p-4`}>
+        <div className="flex items-center gap-3">
+          {media !== null ? <>
+            <b className="text-[34px] leading-none font-semibold tracking-tight tabular-nums">{nota1(media)}</b>
+            <span className="min-w-0"><span aria-hidden className="block text-[15px] leading-none tracking-[1px]" style={{ color: "var(--estrela)" }}>{estrelas(media)}</span><span className="mt-1 block text-[13px]">{notas.length} {notas.length === 1 ? "avaliação" : "avaliações"}</span></span>
+          </> : null}
+          <button type="button" onClick={aoVerTodas} className="-my-2 ml-auto min-h-11 flex-none text-[13px] font-semibold">ver todas ›</button>
+        </div>
+        {amostra ? (
+          <div className={media !== null ? "mt-3 border-t border-current/15 pt-3" : ""}>
+            <ResenhaProtegida autor={amostra.id} livro={{ id: amostra.livroId, titulo: livro.titulo }} marcada={amostra.spoiler} texto={amostra.texto}>
+              <p className="line-clamp-3 text-[15px] leading-normal break-words">“{amostra.texto}”</p>
+            </ResenhaProtegida>
+            <p className="mt-2 text-[13px] opacity-75">{nomeDe(amostra.pessoa)}</p>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+export function OQueDisseram({
+  c,
+  livro,
+}: {
+  c: Comunidade;
+  livro: { id: string; titulo: string; autor: string };
+}) {
+  const [todas, setTodas] = useState(false);
+  const [abertas, setAbertas] = useState<Set<string>>(new Set());
+  const lista = resenhasDoLivro(c, livro);
   const visiveis = todas ? lista : lista.slice(0, 2);
   const carregando = c.amigas === null || c.opinioes === null;
   return (

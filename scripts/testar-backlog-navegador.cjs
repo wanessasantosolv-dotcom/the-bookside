@@ -39,7 +39,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
       await page.waitForURL("**/estantes/lidos?filtro=2025");
       await page.locator('a[href="/livro/backlog-a"]').first().click();
       await page.waitForURL("**/livro/backlog-a");
-      await page.getByRole("region",{name:"meu capítulo"}).waitFor();
+      await page.getByRole("region",{name:"sua leitura"}).waitFor();
       await page.locator("a[data-voltar]:visible").first().click();
       await page.waitForURL("**/estantes/lidos?filtro=2025");
       await filtro.waitFor();
@@ -49,6 +49,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
       console.log(`OK ${width}px — filtro anual preservado ao voltar do livro`);
 
       await page.goto(base+"/livro/backlog-a");
+      await page.getByRole("tab",{name:"minha leitura"}).click();
       await page.getByRole("button",{name:/1 trecho/}).click();
       await page.getByRole("button",{name:"editar",exact:true}).click();
       await page.getByRole("textbox",{name:"editar trecho"}).fill("Trecho revisado");
