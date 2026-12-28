@@ -55,7 +55,7 @@ function Secao({ id, titulo, children }: { id: string; titulo: string; children:
 /** o convite do que a pessoa ainda não tem: some sozinho quando ela começa um */
 function Banner({ qual }: { qual: "leitura" | "clube" | "desafio" }) {
   return (
-    <li className="min-w-0">
+    <li className="min-w-0 [&>div]:h-full">
       {qual === "leitura" ? <Convite cor="manteiga" qual="leitura" chamada="leia" destaque="junto" texto="escolha um livro, convide amigos ou abra a leitura para a comunidade" href="/co-read/novo" botao="nova leitura" />
         : qual === "clube" ? <Convite cor="rosa" qual="clube" chamada="comece um" destaque="clube" texto="junte a sua turma para ler o mesmo livro" href="/clubes/novo" botao="criar um clube" />
         : <Convite cor="bordo" qual="desafio" chamada="participe de" destaque="desafios" texto="escolha um modelo e chame seus amigos" href="/desafios/novo" botao="criar desafio" segundo={{ href: "/desafios", nome: "ver desafios" }} />}
@@ -133,7 +133,7 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
     return l && eu ? <Dupla key={l.id} l={l} eu={eu} recados={novos(l.id)} /> : null;
   };
   const cartaoDoDesafio = (x: NoDesafio) => <li key={x.d.id}><CartaoDesafio d={x.d} pessoas={desafios.dados?.participantes.filter((p) => p.desafio_id === x.d.id) ?? []} livros={livros} eu={eu ?? null} participo={x.participo} /></li>;
-  const cartoes = "grid grid-cols-1 gap-3 sm:grid-cols-2";
+  const cartoes = "grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3";
   const erros = (cs: { erro?: unknown; recarregar: () => void }[]) => cs.filter((c) => c.erro).map((c, i) => <ErroOuFalta key={i} erro={c.erro as never} onTentar={c.recarregar} />);
   const grade = (lista: typeof blocos) => <ul className={cartoes}>{lista.map((b) => cartaoDoClube(b.c))}</ul>;
 
@@ -158,10 +158,10 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
     const convites = meus.filter((x) => !x.participo && x.d.clube_id);
     return <>
       {erros([desafios])}
-      {participando.length ? <ul className="mt-4 grid gap-2">{participando.map(cartaoDoDesafio)}</ul> : desafios.erro ? null : (
+      {participando.length ? <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{participando.map(cartaoDoDesafio)}</ul> : desafios.erro ? null : (
         <Vazio gato="passeio" titulo={<>nenhum desafio <em className="font-accent">aberto</em></>} texto="escolha uma meta e chame os amigos."><Link href="/desafios/novo" className={botao}>criar um desafio</Link></Vazio>
       )}
-      {convites.length ? <Secao id="dos-clubes" titulo="dos seus clubes"><ul className="grid gap-2">{convites.map(cartaoDoDesafio)}</ul></Secao> : null}
+      {convites.length ? <Secao id="dos-clubes" titulo="dos seus clubes"><ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{convites.map(cartaoDoDesafio)}</ul></Secao> : null}
       <Link href="/desafios" className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-bordo">ver todos os desafios ›</Link>
     </>;
   }
@@ -176,7 +176,7 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
   // o que tem alguém esperando por você sobe
   const secoes = [
     { chave: "clubes", peso: semLivro.some((b) => b.chama) ? 2 : 0, no: semLivro.length ? <Secao key="clubes" id="t-clubes" titulo={vivos.some((v) => v.tipo === "clube") ? "outros clubes" : "clubes"}>{grade(semLivro)}</Secao> : null },
-    { chave: "desafios", peso: andando.some((x) => x.chama) ? 1 : 0, no: andando.length ? <Secao key="desafios" id="t-desafios" titulo="desafios"><ul className="grid gap-2">{andando.slice(0, 3).map(cartaoDoDesafio)}</ul></Secao> : null },
+    { chave: "desafios", peso: andando.some((x) => x.chama) ? 1 : 0, no: andando.length ? <Secao key="desafios" id="t-desafios" titulo="desafios"><ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{andando.slice(0, 3).map(cartaoDoDesafio)}</ul></Secao> : null },
   ].sort((a, b) => b.peso - a.peso);
   return <>
     {erros([leituras, clubes, desafios])}
@@ -188,7 +188,7 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
     ) : null}
     {secoes.map((s) => s.no)}
     {faltam.length ? (
-      <ul aria-label="para começar" className={`grid gap-3 lg:grid-cols-3 ${nada ? "mt-4" : "mt-8"}`}>
+      <ul aria-label="para começar" className={`grid items-stretch gap-3 ${faltam.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"} ${nada ? "mt-4" : "mt-8"}`}>
         {faltam.map((q) => <Banner key={q} qual={q} />)}
       </ul>
     ) : null}
@@ -218,7 +218,7 @@ export function Juntos() {
           <button type="button" onClick={() => setComecando(true)} className="min-h-11 flex-none rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">+ começar</button>
         </header>
         <ComConta>
-          <MenuSecoes rotulo="mostrar" ativa={filtro} itens={FILTROS.map((f) => ({ id: f, nome: f, onClick: () => escolher(f) }))} className="-mx-5 mt-2 lg:mx-0" />
+          <MenuSecoes rotulo="mostrar" ativa={filtro} itens={FILTROS.map((f) => ({ id: f, nome: f, onClick: () => escolher(f) }))} className="-mx-5 mt-2 lg:mx-0 lg:justify-start! lg:px-0!" />
           <ConvitesDeClube />
           <Conteudo filtro={filtro} comecar={() => setComecando(true)} />
         </ComConta>
