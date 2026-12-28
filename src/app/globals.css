@@ -689,11 +689,11 @@ html[data-abertura-ativa="1"] body { background: #701526 !important; }
 @media (min-width:1024px) { .menu-raiz { --altura-menu: 90px; } }
 .menu-posicao {
   position: fixed; left: 0; right: 0; bottom: var(--menu-baixo);
-  z-index: 30; display: flex; justify-content: center; gap: 8px;
+  z-index: 30; display: flex; justify-content: center;
   padding-inline: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   pointer-events: none;
 }
-.menu-posicao > .menu-vidro { flex: 1 1 0; min-width: 0; max-width: 430px; pointer-events: auto; }
+.menu-posicao > .menu-vidro { width: 100%; max-width: 430px; pointer-events: auto; }
 @media (min-width:1024px) { .menu-posicao { bottom: 20px; } }
 
 /* Menu inferior em vidro: a caixa fixa não recebe transform nem filter.
@@ -731,7 +731,7 @@ html[data-modo="escuro"] .menu-vidro::before {
 @keyframes leque { from { opacity: 0; transform: translateX(-47px) rotate(0); } to { opacity: 1; transform: translateX(var(--x)) rotate(var(--giro)); } }
 @media (prefers-reduced-motion: reduce) { .animate-subir, [class*="animate-["] { animation: none !important; } }
 
-/* o + some no caderno, que tem os próprios botões */
+/* o + flutuante some no caderno: ele cobria os botões de baixo */
 body:has(#caderno-raiz) [data-botao-mais]{display:none}
 
 @keyframes corre { from { left: 0; } }
