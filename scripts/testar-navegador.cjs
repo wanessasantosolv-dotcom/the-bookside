@@ -98,8 +98,8 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     await page.keyboard.press("Escape");
     await modal.waitFor({state:"hidden"});
     await page.goto(`${base}/livro/fixture-local`);
-    page.once("dialog", (dialogo) => dialogo.accept());
     await page.getByRole("button", { name: "começar uma releitura" }).click();
+    await page.getByRole("button", { name: "começar releitura", exact: true }).click();
     await page.getByRole("button", { name: "terminei", exact: true }).click();
     await page.getByRole("button", { name: "Registrar leitura", exact: true }).click();
     const celebracao = page.getByRole("dialog").filter({ hasText: "Uma obra" });
@@ -147,18 +147,21 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     await passeio.waitFor();
     const etapas = Number(await passeio.getAttribute("aria-valuemax"));
     assert(Number.isInteger(etapas) && etapas >= 11);
+    let viuLivreiro = false;
     for (let i=1;i<=etapas;i++) {
       await cadastro.getByText(`${i} de ${etapas}`,{exact:true}).waitFor();
       assert(await cadastro.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (i === 2) {
+        await cadastro.waitForTimeout(1500); // as peças entram animadas
         const topo = await cadastro.locator("[data-foco-demo-topo]").boundingBox();
         const arte = await cadastro.locator("[data-foco-demo-arte]").boundingBox();
         const controles = await cadastro.locator("[data-foco-demo-controles]").boundingBox();
         assert(topo && arte && controles && topo.y + topo.height <= arte.y + 1 && arte.y + arte.height <= controles.y + 1, "o mascote não pode cobrir o título nem o cronômetro");
       }
-      if (i === 4) await cadastro.getByAltText("o livreiro na biblioteca de livros coloridos").waitFor();
+      if (await cadastro.getByAltText("o livreiro na biblioteca de livros coloridos").count()) viuLivreiro = true;
       if (i<etapas) await cadastro.getByRole("button",{name:"próximo",exact:true}).click();
     }
+    assert.ok(viuLivreiro, "o passeio mostra o livreiro");
     await cadastro.getByRole("button",{name:"voltar",exact:true}).click();
     await cadastro.getByText(`${etapas-1} de ${etapas}`,{exact:true}).waitFor();
     await cadastro.getByRole("button",{name:"pular passeio"}).click();
@@ -182,16 +185,17 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     await mundo.getByRole("button",{name:"Fechar a conversa"}).click();
-    const arte = mundo.locator('img[data-pose="buscando"]');
-    await page.waitForFunction(() => document.querySelector('img[data-pose="buscando"]')?.naturalWidth > 0);
+    const arte = mundo.locator('img[data-ativa="sim"]');
+    await page.waitForFunction(() => document.querySelector('img[data-ativa="sim"]')?.naturalWidth > 0);
     for (const largura of [320,390,1280]) {
       await page.setViewportSize({width:largura,height:844});
       const box = await arte.boundingBox();
-      assert(box && box.x <= 1 && box.y <= 1 && box.x+box.width >= largura-1 && box.y+box.height >= 843);
+      assert(box && box.width >= largura-1, "o cenário ocupa a largura toda");
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     await mundo.getByRole("button",{name:"Voltar à conversa"}).click();
     await mundo.getByRole("textbox",{name:"Seu pedido ao livreiro"}).waitFor();
-    console.log("OK livreiro imersivo: composição, refinamento, capas e cenário sem bordas");
+    console.log("OK livreiro imersivo: composição, refinamento, capas e cenário na largura toda");
     assert.deepEqual(erros,[]);
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

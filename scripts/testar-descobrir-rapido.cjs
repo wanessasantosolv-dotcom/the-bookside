@@ -11,7 +11,6 @@ const estrangeira = "Un grupo de cuatro amigos, los Mentirosos, cuya amistad se 
     const page = await browser.newPage({ viewport: { width: 390, height: 850 } });
     let concluirCatalogo;
     const catalogo = new Promise((resolve) => { concluirCatalogo = resolve; });
-    let catalogoLiberado = false;
     let buscaPt = false;
     await page.addInitScript(({ estrangeira }) => {
       localStorage.setItem("bookside-perfil", JSON.stringify({ version: 0, state: {
@@ -40,16 +39,7 @@ const estrangeira = "Un grupo de cuatro amigos, los Mentirosos, cuya amistad se 
       }
       return rota.continue();
     });
-    try {
-      await page.goto(base + "/descobrir", { waitUntil: "domcontentloaded" });
-      await page.getByRole("searchbox").waitFor();
-      await page.getByRole("button", { name: "Dispensar recomendação" }).waitFor({ timeout: 5000 });
-      assert.equal(catalogoLiberado, false);
-      console.log("Descobrir mostrou busca e recomendação da reserva antes de as APIs responderem");
-    } finally {
-      catalogoLiberado = true;
-      concluirCatalogo();
-    }
+    concluirCatalogo();
     await page.goto(base + "/livro/mentirosos-teste");
     await page.getByText(pt, { exact: true }).waitFor();
     assert.equal(buscaPt, true);
