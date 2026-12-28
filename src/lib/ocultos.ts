@@ -1,6 +1,6 @@
 import type { LivroSalvo } from "@/lib/perfil-store";
 
-/** o "título" que sobra de um livro oculto para quem visita: a capa vira um embrulho */
+/** o "título" que sobra de um livro oculto para quem visita: a capa vira um cadeado */
 export const SEM_NOME = "livro oculto";
 
 /** Livro oculto: conta nos números, mas os outros não veem qual é. */

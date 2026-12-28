@@ -11,8 +11,8 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
 type Props = Parameters<typeof CapaComBusca>[0];
 
 export function CapaAuto(props: Props) {
-  // o embrulho de um livro oculto nunca procura capa no catálogo
-  if (props.livro.titulo === SEM_NOME) return <CapaLivro titulo={SEM_NOME} cor="#d9b98f" className={props.className} />;
+  // um livro oculto de outra pessoa nunca procura capa no catálogo
+  if (props.livro.titulo === SEM_NOME) return <CapaLivro titulo={SEM_NOME} cor="#711427" className={props.className} />;
   return <CapaComBusca {...props} />;
 }
 

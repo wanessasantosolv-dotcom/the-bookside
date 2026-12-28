@@ -78,13 +78,11 @@ export function CapaLivro({
     setFalhou(capa);
     if (capa) onFalha?.(capa);
   }
-  // livro oculto de outra pessoa: embrulhado, sem capa nem título
+  // livro oculto de outra pessoa: capa lisa com cadeado, sem imagem nem título
   if (titulo === SEM_NOME) {
     return (
-      <div aria-hidden data-capa data-embrulho className={`relative flex aspect-[2/3] flex-none items-center justify-center overflow-hidden rounded-[2px_4px_4px_2px] bg-[#d9b98f] shadow-[2px_4px_8px_-3px_rgba(43,20,32,.3)] ${className}`}>
-        <span className="absolute inset-y-0 left-1/2 w-[13%] -translate-x-1/2 bg-[#711427]" />
-        <span className="absolute inset-x-0 top-1/2 h-[9%] -translate-y-1/2 bg-[#711427]" />
-        <span className="relative text-[15px] leading-none text-[#fbdb91]">✦</span>
+      <div aria-hidden data-capa data-sem-nome className={`relative flex aspect-[2/3] flex-none items-center justify-center overflow-hidden rounded-[2px_4px_4px_2px] bg-[#711427] text-[#fbdb91] shadow-[2px_4px_8px_-3px_rgba(43,20,32,.3)] ${className}`}>
+        <svg viewBox="0 0 24 24" className="w-[42%] max-w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
       </div>
     );
   }

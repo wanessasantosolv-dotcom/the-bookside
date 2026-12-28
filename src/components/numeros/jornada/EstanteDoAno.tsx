@@ -45,7 +45,7 @@ export function EstanteDoAno({ lidos, total, meta, ano, alheia, rotulo, botao, a
                 <div className="flex h-[96px] min-w-0 items-end justify-center border-b-[7px] border-[#c98a5e]" style={{ gap: g.livros.length > 3 ? 0 : 1 }}>
                   {g.livros.map((l) => {
                     const i = k++;
-                    return <span key={`${l.id}-${i}`} className={`block min-w-0 flex-1 rounded-t-[4px] ${css.lombada}`} style={{ maxWidth: 15, height: 40 + medida(l.id + "h", 45), background: l.titulo === SEM_NOME ? "linear-gradient(#d9b98f 40%, #711427 40% 56%, #d9b98f 56%)" : corDoLivro(l.id), animationDelay: `${Math.min(i, 30) * 70}ms` }} />;
+                    return <span key={`${l.id}-${i}`} className={`block min-w-0 flex-1 rounded-t-[4px] ${css.lombada}`} style={{ maxWidth: 15, height: 40 + medida(l.id + "h", 45), background: l.titulo === SEM_NOME ? "#fbdb91" : corDoLivro(l.id), animationDelay: `${Math.min(i, 30) * 70}ms` }} />;
                   })}
                 </div>
                 <span className="mt-2 block text-center text-[11px] font-semibold leading-none text-[#f6dfe3]/85 sm:text-[11px]">{g.mes < 0 ? "?" : MESES[g.mes]}</span>
