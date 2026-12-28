@@ -58,6 +58,8 @@ export function LeiturasPublicas() {
 
   // sem nenhuma leitura aberta, só o convite: buscar no vazio e dois botões iguais não ajudam
   const vazia = !!consulta.dados && !lista.length && !busca.trim();
+  // sem nenhuma leitura aberta não mostra nada: o convite fica só na aba "tudo"
+  if (vazia) return null;
   return (
     <section id="publicas" className="min-w-0 scroll-mt-24" aria-labelledby="leituras-publicas">
       <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
