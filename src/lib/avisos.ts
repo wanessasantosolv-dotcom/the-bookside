@@ -5,8 +5,18 @@ import { supabase } from "@/lib/supabase";
 /** chave pública do envio (a privada fica só na Vercel, em VAPID_PRIVADA) */
 export const CHAVE_PUBLICA = "BAXC4XJprdXSJuIamqMjaU0PJijyoquJizGK6Z-cbIPYWBud3pXtaeKG6jSlsXW378LEXhNdRnTHJWVGwzr9ZNw";
 
-export type Preferencias = { comentario: boolean; seguidor: boolean; clube: boolean };
-export const PREFERENCIAS_PADRAO: Preferencias = { comentario: true, seguidor: true, clube: true };
+export type Preferencias = {
+  comentario: boolean; resposta: boolean; curtida: boolean; seguidor: boolean; clube: boolean;
+  conjunto: boolean; encontro: boolean; emprestimo: boolean;
+  lembrete: boolean; hora_lembrete: number; resumo: boolean;
+  silencio: boolean; silencio_ini: number; silencio_fim: number;
+};
+export const PREFERENCIAS_PADRAO: Preferencias = {
+  comentario: true, resposta: true, curtida: true, seguidor: true, clube: true,
+  conjunto: true, encontro: true, emprestimo: true,
+  lembrete: false, hora_lembrete: 20, resumo: false,
+  silencio: true, silencio_ini: 22, silencio_fim: 8,
+};
 
 export type Situacao = "ligado" | "desligado" | "bloqueado" | "instalar" | "sem-suporte";
 
@@ -25,8 +35,9 @@ export async function situacaoDosAvisos(): Promise<{ situacao: Situacao; prefs: 
   if (Notification.permission === "denied") return { situacao: "bloqueado", prefs };
   const s = await inscricaoAtual();
   if (!s || !supabase) return { situacao: "desligado", prefs };
-  const { data } = await supabase.from("avisos_inscricoes").select("comentario,seguidor,clube").eq("endpoint", s.endpoint).maybeSingle();
-  return data ? { situacao: "ligado", prefs: data as Preferencias } : { situacao: "desligado", prefs };
+  const { data } = await supabase.from("avisos_inscricoes").select("*").eq("endpoint", s.endpoint).maybeSingle();
+  // quem ainda não tem as colunas novas no banco continua com os padrões
+  return data ? { situacao: "ligado", prefs: { ...PREFERENCIAS_PADRAO, ...(data as Partial<Preferencias>) } } : { situacao: "desligado", prefs };
 }
 
 function emBytes(base64: string) {
@@ -42,7 +53,11 @@ export async function ligarAvisos(prefs: Preferencias) {
   const reg = await navigator.serviceWorker.ready;
   const s = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: emBytes(CHAVE_PUBLICA) }));
   const j = s.toJSON();
-  const { error } = await supabase.rpc("guardar_inscricao", {
+  const fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Fortaleza";
+  const { error } = await supabase.rpc("guardar_inscricao_v2", { p_endpoint: s.endpoint, p_p256dh: j.keys?.p256dh, p_auth: j.keys?.auth, p_prefs: { ...prefs, fuso } });
+  if (!error) return;
+  // banco ainda sem a atualização das notificações: usa o jeito antigo
+  const { error: antigo } = await supabase.rpc("guardar_inscricao", {
     p_endpoint: s.endpoint,
     p_p256dh: j.keys?.p256dh,
     p_auth: j.keys?.auth,
@@ -50,7 +65,7 @@ export async function ligarAvisos(prefs: Preferencias) {
     p_seguidor: prefs.seguidor,
     p_clube: prefs.clube,
   });
-  if (error) throw error;
+  if (antigo) throw antigo;
 }
 
 export async function desligarAvisos() {

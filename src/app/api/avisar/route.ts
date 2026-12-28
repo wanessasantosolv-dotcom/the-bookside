@@ -15,11 +15,11 @@ export async function POST(req: Request) {
   if (!segredo || !privada) return Response.json({ ok: false, motivo: "avisos não configurados" }, { status: 503 });
   if (req.headers.get("x-aviso-segredo") !== segredo) return Response.json({ ok: false }, { status: 401 });
 
-  const corpo = (await req.json().catch(() => null)) as { inscricoes?: Inscricao[]; titulo?: string; corpo?: string; url?: string } | null;
+  const corpo = (await req.json().catch(() => null)) as { inscricoes?: Inscricao[]; titulo?: string; corpo?: string; url?: string; tag?: string; tipo?: string } | null;
   if (!corpo?.inscricoes?.length) return Response.json({ ok: true, enviados: 0 });
 
   webpush.setVapidDetails("mailto:wanessasantosolv@gmail.com", "BAXC4XJprdXSJuIamqMjaU0PJijyoquJizGK6Z-cbIPYWBud3pXtaeKG6jSlsXW378LEXhNdRnTHJWVGwzr9ZNw", privada);
-  const mensagem = JSON.stringify({ titulo: corpo.titulo, corpo: corpo.corpo, url: corpo.url });
+  const mensagem = JSON.stringify({ titulo: corpo.titulo, corpo: corpo.corpo, url: corpo.url, tag: corpo.tag, tipo: corpo.tipo });
   const config = configuracaoSupabase();
   let enviados = 0;
   await Promise.all(
