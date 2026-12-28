@@ -102,7 +102,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
               <Link href={`/retrospectivas/${chave}`} className="group flex aspect-[3/4] min-h-[116px] max-h-[220px] flex-col justify-between overflow-hidden rounded-md p-3 pb-0 sm:p-3 sm:pb-0 lg:max-h-none lg:rounded-[12px] lg:p-4 lg:shadow-[0_6px_16px_-10px_#2b142066] lg:transition-transform lg:hover:-translate-y-1 lg:focus-visible:-translate-y-1" style={{ background: pal.fundo, color: pal.texto }}>
                 <span className="text-[11px] font-semibold">bookside</span>
                 <span className="min-w-0">
-                  <span className="block break-words font-revista text-[clamp(13px,4vw,23px)] leading-tight italic lg:text-[22px] xl:text-[28px]">{e.nome}</span>
+                  <span className="block break-words font-revista text-[clamp(13px,4vw,23px)] leading-tight italic lg:text-[22px]">{e.nome}</span>
                   <span className="block text-[11px] opacity-80">{previa ? "prévia" : contar(lidos.length)}</span>
                 </span>
                 <span aria-hidden className="flex min-h-6 items-end -mb-3 lg:mb-0 lg:justify-start">
