@@ -70,7 +70,7 @@ export function Faixas() {
         <h2 className={`${c.titulo} mt-8`} style={{ color: "#F6F0E5" }}>o próximo livro <em className="font-accent text-[#FBDB91] italic">começa aqui</em></h2>
         <Link href="/criar-conta" className="mx-auto mt-8 flex h-[54px] w-full max-w-[334px] items-center justify-center rounded-pill bg-[#FBDB91] text-[15px] font-bold text-[#3B0716]">criar minha conta</Link>
         <nav aria-label="Rodapé" className="mt-10 flex flex-wrap justify-center gap-x-1 text-[15px] text-[#F6DFE3]">
-          {[["/entrar/conta", "já tenho conta"], ["/instalar", "instalar"], ["/termos", "termos"], ["/privacidade", "privacidade"]].map(([href, nome]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center px-2">{nome}</Link>)}
+          {[["/entrar/conta", "já tenho conta"], ["/instalar", "instalar"], ["/termos", "termos"], ["/privacidade", "privacidade"]].map(([href, nome]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center px-1">{nome}</Link>)}
         </nav>
         <div aria-hidden className="mx-auto mt-6 max-w-[1052px] pb-[calc(env(safe-area-inset-bottom,0px)+20px)]"><span className={`${c.assinatura} bg-[#FBDB91]`} /></div>
       </footer>
