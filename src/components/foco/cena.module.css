@@ -1,9 +1,10 @@
 .ceu { position: fixed; inset: 0; pointer-events: none; background: #681028; }
 .ceuDia { background: #fcf0e4; }
-.palco { position: relative; flex: none; width: 100%; height: clamp(240px, calc(100dvh - 325px), 460px); display: grid; place-items: center; overflow: hidden; }
-.cena { position: relative; height: 100%; width: min(100%, 430px); overflow: hidden; }
-.cena { container-type: size; }
-.moldura { position: absolute; top: 50%; left: 50%; width: min(100cqw, calc(165cqh * 941 / 1672)); aspect-ratio: 941 / 1672; transform: translate(-50%, -50%); --vapor: rgba(255,238,228,.38); --brilho: #FBDB91; }
+/* o desenho ocupa 840 x 840 dentro da arte de 941 x 1672; --gato é a medida dele na tela */
+.palco { --gato: 200px; position: relative; flex: 1 1 0; min-width: 0; }
+.grande { --gato: 300px; }
+.cena { position: absolute; inset: 0; container-type: size; overflow: hidden; }
+.moldura { position: absolute; top: 50%; left: 50%; width: calc(min(var(--gato), 100cqw, 100cqh) * 941 / 840); aspect-ratio: 941 / 1672; transform: translate(-50%, -50.5%); --vapor: rgba(255,238,228,.38); --brilho: #FBDB91; }
 .dia { --vapor: rgba(200,110,100,.26); --brilho: #E8A237; }
 .moldura img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; mask-image: linear-gradient(to right, transparent, #000 1%, #000 99%, transparent), linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
 .cafe { transition: opacity .6s ease; }
@@ -11,5 +12,5 @@
 .pisca { opacity: 0; animation: pisco 6.4s step-end infinite; }
 @keyframes pisco { 0% { opacity: 0; } 92% { opacity: 1; } 95% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pisca { animation: none; } .cafe { transition: none; } }
-@media (min-width: 1024px) { .palco { height: min(76dvh, 730px, 55vw); } .cena { width: 100%; } }
+@media (min-width: 1024px) { .palco, .grande { --gato: 560px; flex: none; width: 100%; height: min(66dvh, 620px); } }
 

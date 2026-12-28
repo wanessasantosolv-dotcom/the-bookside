@@ -17,8 +17,15 @@ function TempoCampo({valor,onChange,label}:{valor:number;onChange:(v:number)=>vo
  </div>
 }
 
-export function CamposProgresso({livro,registro:r,onChange}:{livro:LivroSalvo;registro:RegistroProgresso;onChange:(r:RegistroProgresso)=>void}){
+/** páginas, capítulos ou audiolivro: a mesma escolha em toda tela de registrar */
+export function SeletorDeFormato({unidade,onTrocar}:{unidade:UnidadeProgresso;onTrocar:(u:UnidadeProgresso)=>void}){
  const modos=[["pagina","Páginas"],["capitulo","Capítulos"],["tempo","Audiolivro"]] as const;
+ return <div role="group" aria-label="Tipo de progresso" className="grid grid-cols-3 gap-1 rounded-full border border-[var(--color-linha)] bg-[var(--color-creme)] p-1">
+ {modos.map(([id,n])=><button key={id} type="button" onClick={()=>onTrocar(id)} aria-pressed={unidade===id} className="min-h-10 min-w-0 rounded-full px-1 text-[12px] font-semibold text-[var(--color-ameixa)] aria-pressed:bg-[var(--color-bordo)] aria-pressed:text-[var(--color-creme)] sm:text-[13px]">{n}</button>)}
+ </div>;
+}
+
+export function CamposProgresso({livro,registro:r,onChange}:{livro:LivroSalvo;registro:RegistroProgresso;onChange:(r:RegistroProgresso)=>void}){
  const rascunhos=useRef<Partial<Record<UnidadeProgresso,RegistroProgresso>>>({});
  const [editTotal,setEditTotal]=useState(false);
  const trocar=(unidade:UnidadeProgresso)=>{if(unidade===r.unidade)return;rascunhos.current[r.unidade]=r;setEditTotal(false);onChange(rascunhos.current[unidade]??registroDoLivro({...livro,unidadeProgresso:unidade}))};
@@ -28,9 +35,7 @@ export function CamposProgresso({livro,registro:r,onChange}:{livro:LivroSalvo;re
  const resumoTotal=tempo?tempoTexto(r.total):`${r.total} ${pagina?"páginas":"capítulos"}`;
  const atalhos=tempo?[[15,"+15 min"],[30,"+30 min"],[60,"+1h"]] as const:pagina?[[5,"+5"],[10,"+10"],[20,"+20"]] as const:[[1,"+1"],[2,"+2"],[5,"+5"]] as const;
  return <div className="min-w-0 space-y-4 py-3 [font-family:var(--font-manrope),sans-serif] text-[var(--color-ameixa)]">
- <div role="group" aria-label="Tipo de progresso" className="grid grid-cols-3 gap-1 rounded-full border border-[var(--color-linha)] bg-[var(--color-creme)] p-1">
- {modos.map(([id,n])=><button key={id} type="button" onClick={()=>trocar(id)} aria-pressed={r.unidade===id} className="min-h-10 min-w-0 rounded-full px-1 text-[12px] font-semibold text-[var(--color-ameixa)] aria-pressed:bg-[var(--color-bordo)] aria-pressed:text-[var(--color-creme)] sm:text-[13px]">{n}</button>)}
- </div>
+ <SeletorDeFormato unidade={r.unidade} onTrocar={trocar}/>
  <div>
  <label className="mb-2 block text-[13px] font-semibold">{label}</label>
  <div className="flex items-start gap-2">

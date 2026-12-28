@@ -157,16 +157,16 @@ function Foco({conta}:{conta:string}){
   const placar=(min:number,dias:number)=><div className={`flex w-full divide-x divide-[var(--fc-lin)] ${cartao} py-4`}>{[[min,min===1?"minuto":"minutos"],[paginasAgora??"–",paginasAgora===1?"página":"páginas"],[dias,dias===1?"dia seguido":"dias seguidos"]].map(([n,r])=><div key={r} className="flex-1 text-center"><div className={`text-[28px] text-[color:var(--fc-acento)] ${numeros}`}>{n}</div><div className={`mt-1 text-[11px] ${suave}`}>{r}</div></div>)}</div>;
   const visivel=`transition-opacity duration-700 ${visiveis?"":"pointer-events-none opacity-0 focus-within:opacity-100"}`;
   const perdido=<button type="button" onClick={async()=>{if(await confirmar("descartar a sessão?", { sim: "descartar", perigo: true }))descartar();}} className={cheio}>descartar a sessão</button>;
-  return <div style={(dia?VARS_DIA:VARS_NOITE) as React.CSSProperties} className="fixed inset-0 z-50 overflow-x-hidden overflow-y-auto font-sans text-[color:var(--fc-texto)]" onPointerDown={()=>{if(correndo&&!controles)setTimeout(()=>setControles(true),0);}}>
+  return <div style={(dia?VARS_DIA:VARS_NOITE) as React.CSSProperties} className="fixed inset-0 z-50 overflow-x-hidden overflow-y-auto overscroll-none font-sans text-[color:var(--fc-texto)]" onPointerDown={()=>{if(correndo&&!controles)setTimeout(()=>setControles(true),0);}}>
     <CeuFoco dia={dia}/>
-    <div data-topo-proprio className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:px-10 lg:py-8">
+    <div data-topo-proprio className="relative mx-auto flex min-h-full w-full max-w-[480px] flex-col px-5 pt-[max(8px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:px-10 lg:py-8">
       <header className={`relative z-10 flex h-12 w-full flex-none items-center justify-between gap-2 lg:col-span-2 lg:mb-5 ${visivel}`}>
         <Link href="/inicio" onClick={pausar} aria-label="Sair do foco" className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M15 18l-6-6 6-6"/></Link>
         <h1 className="flex flex-1 items-center gap-2 font-revista text-[23px] italic tracking-tight text-[var(--fc-acento)]">modo foco <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="currentColor"><polygon points="12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32"/></svg></h1>
         <button type="button" aria-label={dia?"Cena de noite":"Cena de dia"} onClick={()=>atualizarPerfil({aparencia:dia?"escuro":"claro"})} className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d={dia?"M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z":"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"}/></button>
         {fase==="preparar"?<button type="button" onClick={()=>setSessoes(true)} aria-label="Ver histórico e selos de foco" title="Histórico e selos" className="grid size-10 flex-none place-items-center rounded-full border border-[var(--fc-lin)] bg-[var(--fc-card)]"><Icone d="M4 19h16M7 15v-4M12 15V5M17 15V8"/></button>:null}
       </header>
-      <div className="relative flex min-w-0 flex-none flex-col lg:justify-center">
+      <div className="relative flex min-w-0 flex-auto flex-col lg:justify-center">
         <div className="relative z-10 pt-3 lg:pt-0">
           {fase==="preparar"?<h2 className={titulo}>{livro?<>um tempo <em className="font-normal text-[var(--fc-acento)]">pra ler.</em></>:"escolha sua leitura"}</h2>
           :fase==="lendo"?<p className={`truncate font-revista text-[20px] ${suave}`}>{tituloLimpo(livro?.titulo ?? "")}</p>
@@ -174,11 +174,11 @@ function Foco({conta}:{conta:string}){
           :fase==="terminar"?<h2 className={titulo}>{curta?"menos de um minuto":<>mais um capítulo <em className="text-[var(--fc-acento)]">do dia.</em></>}</h2>
           :<h2 className={titulo}>tempo bem <em className="text-[var(--fc-acento)]">guardado.</em></h2>}
         </div>
-        <div className={`relative -mx-2 flex flex-1 items-center justify-center overflow-hidden lg:mx-0 lg:[&>div]:!h-[min(66dvh,620px)] ${fase==="lendo"||fase==="pausa"?"[&>div]:!h-[clamp(280px,calc(100dvh-340px),540px)]":"[&>div]:!h-[clamp(200px,calc(100dvh-562px),380px)]"}`}>
-          <CenaFoco dia={dia} pose={fase==="fim"?"apagado":fase==="pausa"?"cafe":fase==="lendo"||fase==="terminar"?"lendo":"inicio"}/>
+        <div className="relative flex flex-1 lg:flex-none">
+          <CenaFoco dia={dia} pose={fase==="fim"?"apagado":fase==="pausa"?"cafe":fase==="lendo"||fase==="terminar"?"lendo":"inicio"} grande={fase==="lendo"||fase==="pausa"}/>
         </div>
       </div>
-      <div role={fase==="terminar"?"dialog":undefined} aria-label={fase==="terminar"?"Terminar a sessão":undefined} aria-live={fase==="fim"?"polite":undefined} className="relative z-10 flex min-w-0 flex-1 flex-col items-center justify-end lg:w-full lg:max-w-[460px] lg:justify-center lg:self-center">
+      <div role={fase==="terminar"?"dialog":undefined} aria-label={fase==="terminar"?"Terminar a sessão":undefined} aria-live={fase==="fim"?"polite":undefined} className="relative z-10 flex min-w-0 flex-none flex-col items-center justify-end lg:w-full lg:max-w-[460px] lg:justify-center lg:self-center">
         {fase==="preparar"?<>
         {livro?<div className={`relative z-10 flex w-full flex-none flex-col items-center p-4 sm:p-5 ${cartao}`}>
           <div className="flex w-full items-center gap-3">
@@ -192,11 +192,13 @@ function Foco({conta}:{conta:string}){
             <p className="mb-2 text-[12px] font-semibold">quanto tempo vamos ler?</p>
             <div role="radiogroup" aria-label="Tempo da sessão" className="grid grid-cols-4 gap-2">{[15,25,45,0].map(m=><button key={m} type="button" role="radio" aria-checked={meta===m} aria-label={m?m+" minutos":"sem limite"} onClick={()=>setMeta(m)} className={`flex h-[57px] min-w-0 flex-col items-center justify-center rounded-[12px] border transition-colors ${meta===m?"border-transparent bg-[var(--fc-chip)] text-[var(--fc-texto)]":"border-[var(--fc-lin)] text-[var(--fc-suave)]"}`}><span className={`text-[28px] ${numeros}`}>{m||"∞"}</span><span className="mt-1 text-[11px] font-semibold">{m?"min":"livre"}</span></button>)}</div>
           </div>
-          <label className="relative mt-3 flex min-h-11 w-full items-center gap-3 rounded-[12px] bg-[var(--fc-vel)] px-3 text-[12px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fc-acento)]"><Icone d={SOM_ICONE}/><span className="flex-1 font-semibold">som ambiente</span><span className={suave}>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
-          {meta>0?<button type="button" role="switch" aria-checked={avisar} onClick={trocarAviso} className="mt-2 flex min-h-11 w-full items-center gap-3 rounded-[12px] bg-[var(--fc-vel)] px-3 text-left text-[12px]">
-            <span className="flex-1 py-1"><span className="block font-semibold">avisar com som no fim</span><span className={`block text-[11px] leading-tight ${suave}`}>{avisar?"pausa a música de outros apps":"só é certo com o foco aberto"}</span></span>
+          <div className="mt-3 flex w-full gap-2">
+          <label className="relative flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-[12px] bg-[var(--fc-vel)] px-3 text-[12px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--fc-acento)]"><Icone d={SOM_ICONE}/><span className="min-w-0 flex-1"><span className="block font-semibold">som</span><span className={`block truncate text-[11px] leading-tight ${suave}`}>{som==="silencio"?"silêncio":SONS.find(x=>x.id===som)?.nome.toLowerCase()}</span></span><span aria-hidden>⌄</span><select aria-label="Som ambiente" value={som} onClick={destravar} onChange={e=>escolherSom(e.target.value as SomFoco)} className="absolute inset-0 size-full cursor-pointer text-[16px] text-[#272725] opacity-0">{SONS.map(x=><option key={x.id} value={x.id}>{x.id==="silencio"?"silêncio":x.nome.toLowerCase()}</option>)}</select></label>
+          {meta>0?<button type="button" role="switch" aria-checked={avisar} onClick={trocarAviso} aria-label="avisar com som no fim" className="flex min-h-12 min-w-0 flex-[1.25] items-center gap-2 rounded-[12px] bg-[var(--fc-vel)] px-3 text-left text-[12px]">
+            <span className="min-w-0 flex-1 py-1"><span className="block font-semibold">avisar no fim</span><span className={`block text-[11px] leading-tight ${suave}`}>{avisar?"pausa outros apps":"só com o foco aberto"}</span></span>
             <span aria-hidden className={`flex h-6 w-10 flex-none items-center rounded-full p-1 transition-colors ${avisar?"justify-end bg-[var(--fc-button)]":"justify-start bg-[var(--fc-lin2)]"}`}><span className="size-5 rounded-full bg-[var(--fc-card)]"/></span>
           </button>:null}
+          </div>
           <button type="button" onClick={iniciar} className={cheio+" mt-3"}>começar a ler</button>
         </div>:<div className={`relative z-10 w-full flex-none p-5 text-center ${cartao}`}><p className={`mb-4 text-[15px] ${suave}`}>marque um livro como lendo na estante e volte aqui.</p><Link href="/estantes" className={cheio}>escolher um livro</Link></div>}
 
