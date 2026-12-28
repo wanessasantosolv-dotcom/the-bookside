@@ -162,7 +162,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
               </li>
             ))}
           </ul>
-          <p className="flex justify-between pl-[108px] text-[10px] text-cinza"><span>0 ★</span><span>5 ★</span></p>
+          <p className="flex justify-between pl-[108px] text-[11px] text-cinza"><span>0 ★</span><span>5 ★</span></p>
         </Bloco>
       ) : null}
       {parecidos ? (

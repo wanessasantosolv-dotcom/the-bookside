@@ -31,7 +31,7 @@ export function AnelMatch({
       </svg>
       <b className="font-display text-[17px] leading-none font-semibold text-bordo">
         {pontos}
-        <span className="text-[10px]">%</span>
+        <span className="text-[11px]">%</span>
       </b>
     </span>
   );

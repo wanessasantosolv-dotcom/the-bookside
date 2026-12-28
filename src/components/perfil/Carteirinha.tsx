@@ -124,7 +124,7 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
         </div>
         {temFavoritos ? (
           <div className={estatica ? "mt-3 w-full max-w-[420px] border-t pt-3" : styles.favoritos} style={{ borderColor: `${cor.texto}1a` }}>
-            <p className="mb-2 text-[10px] tracking-[.2em] uppercase opacity-60">favoritos em destaque</p>
+            <p className="mb-2 text-[11px] tracking-[.2em] uppercase opacity-60">favoritos em destaque</p>
             <ul className={styles.capas} data-quantidade={favoritos.length}>
               {favoritos.map((l) => (
                 <li key={l.id} aria-label={estatica ? tituloLimpo(l.titulo) : undefined} className={styles.livroFavorito}>
@@ -177,7 +177,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
             <div className={`${styles.versoConteudo} ${carta ? styles.versoComCarta : ""}`}>
               <div className={styles.textosVerso}>
               <div className={styles.citacao}>
-                <span className="text-[10px] tracking-[.34em] uppercase" style={{ color: verso.acento }}>a leitora</span>
+                <span className="text-[11px] tracking-[.34em] uppercase" style={{ color: verso.acento }}>a leitora</span>
                 <div className="mt-3">
                   {citacao ? (
                     <blockquote>
@@ -195,7 +195,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
                 <dl className={`${styles.dadosVerso} border-t pt-3 text-left text-[13px] leading-snug`} style={{ borderColor: `${verso.acento}55` }}>
                   {dados.map((d) => (
                     <div key={d.rotulo} className="min-w-0">
-                      <dt className="text-[10px] tracking-wide uppercase" style={{ color: verso.acento }}>{d.rotulo}</dt>
+                      <dt className="text-[11px] tracking-wide uppercase" style={{ color: verso.acento }}>{d.rotulo}</dt>
                       <dd className="break-words">{d.valor}</dd>
                     </div>
                   ))}
@@ -204,7 +204,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
               </div>
               {carta ? (
                 <Link href={carta.href} aria-label={`ver carta literária: ${nomeDaCarta(carta.id, carta.forma)}`} className={styles.cartaLiteraria} style={{ borderColor: `${verso.acento}55` }}>
-                  <span className="text-[10px] tracking-[.2em] uppercase" style={{ color: verso.acento }}>carta literária</span>
+                  <span className="text-[11px] tracking-[.2em] uppercase" style={{ color: verso.acento }}>carta literária</span>
                   <ArteCarta carta={carta.id} forma={carta.forma} largura={200} decorativa className={styles.arteCarta} />
                   <span className="text-[12px] underline underline-offset-4">{nomeDaCarta(carta.id, carta.forma)}</span>
                 </Link>

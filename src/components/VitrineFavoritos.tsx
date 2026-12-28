@@ -53,7 +53,7 @@ export function VitrineFavoritos({
         {acao ? (
           <Link
             href={acao.href}
-            className="text-[10px] font-bold tracking-[.12em] text-bordo uppercase"
+            className="text-[11px] font-bold tracking-[.12em] text-bordo uppercase"
           >
             {acao.rotulo}
           </Link>
@@ -72,7 +72,7 @@ export function VitrineFavoritos({
                       titulo={tituloLimpo(l.titulo)}
                       capa={l.capa}
                       cor={corDoLivro(l.id)}
-                      className={`w-full shadow-[0_14px_22px_-12px_rgba(43,20,32,.55)] transition-transform group-hover:-translate-y-1.5 [&>span:last-child]:text-[10px] ${
+                      className={`w-full shadow-[0_14px_22px_-12px_rgba(43,20,32,.55)] transition-transform group-hover:-translate-y-1.5 [&>span:last-child]:text-[11px] ${
                         [
                           "-rotate-1",
                           "rotate-1",

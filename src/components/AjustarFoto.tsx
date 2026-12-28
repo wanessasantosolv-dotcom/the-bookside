@@ -265,7 +265,7 @@ export function AjustarFoto({ src, formato = "foto", posY = 50, onCancelar, onPr
               className="pointer-events-none absolute inset-x-0 border-y-2 border-dashed border-creme/90 shadow-[0_0_0_999px_rgba(43,20,32,.28)]"
               style={{ top: `${(faixa - guia / 2) * 100}%`, height: `${guia * 100}%` }}
             >
-              <span className="absolute top-1 right-1.5 rounded-pill bg-ameixa/70 px-2 py-0.5 text-[9px] font-semibold tracking-[.08em] text-creme">
+              <span className="absolute top-1 right-1.5 rounded-pill bg-ameixa/70 px-2 py-0.5 text-[11px] font-semibold tracking-[.08em] text-creme">
                 no computador
               </span>
             </span>

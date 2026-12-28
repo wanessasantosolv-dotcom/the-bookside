@@ -152,7 +152,7 @@ export function CapaDoLivro({
       <span className={`absolute inset-0 flex flex-col justify-between ${altura < 100 ? "p-1" : "p-2"} ${pronta ? "invisible" : ""}`}>
         {/* capinha pequena: só o título, inteiro, sem o autor disputando o espaço */}
         <span className={`font-display font-semibold break-words ${altura < 100 ? "line-clamp-5 text-[8px] leading-[1.15]" : "line-clamp-5 text-[clamp(10px,1.1vw,14px)] leading-tight"}`}>{tituloLimpo(livro.titulo)}</span>
-        {altura < 100 ? null : <span className="line-clamp-2 text-[9px] leading-tight opacity-80">{livro.autor}</span>}
+        {altura < 100 ? null : <span className="line-clamp-2 text-[11px] leading-tight opacity-80">{livro.autor}</span>}
       </span>
       {capa ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -191,7 +191,7 @@ function Detalhes({ l }: { l: LivroSalvo }) {
         {l.nota ? <span className="text-bordo" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</span> : null}
       </span>
       {statusDe(l) === "lendo" && p !== null ? (
-        <span className="mt-1.5 flex items-center gap-2 text-[10px] text-cinza">
+        <span className="mt-1.5 flex items-center gap-2 text-[11px] text-cinza">
           <span className="h-[3px] flex-1 rounded-full bg-linha">
             <span className="block h-full rounded-full bg-progresso" style={{ width: `${Math.round(p * 100)}%` }} />
           </span>
@@ -397,7 +397,7 @@ export function FilaDaPrateleira({
               className="flex w-[72px] flex-col items-center justify-center rounded-[2px] border border-dashed border-bege text-center text-bordo hover:bg-bordo/5"
             >
               <span className="font-display text-xl">+{resto}</span>
-              <span className="text-[10px]">ver todos</span>
+              <span className="text-[11px]">ver todos</span>
             </Link>
           </li>
         ) : null}

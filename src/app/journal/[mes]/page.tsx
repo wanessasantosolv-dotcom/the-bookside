@@ -274,7 +274,7 @@ export default function EdicaoPage() {
               rotulo="retrospectivas"
               className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
             />
-            <span className="text-[10px] font-semibold tracking-[.2em] text-ameixa uppercase">retrospectiva</span>
+            <span className="text-[11px] font-semibold tracking-[.2em] text-ameixa uppercase">retrospectiva</span>
           </header>
           {hidratado ? <Leitura key={chave} chave={chave} /> : null}
         </div>

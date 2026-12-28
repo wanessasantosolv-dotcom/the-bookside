@@ -149,7 +149,7 @@ export function PrateleiraCapas({
           {livros.map((l) => (
             <li
               key={l.id}
-              className="w-[74px] flex-none text-[10px] leading-tight text-cinza lg:w-[104px] lg:text-[11px]"
+              className="w-[74px] flex-none text-[11px] leading-tight text-cinza lg:w-[104px] lg:text-[11px]"
             >
               {l.legenda}
             </li>
@@ -255,7 +255,7 @@ function LombadaLivro({
             className="absolute inset-x-0 top-2.5 bottom-2.5 flex justify-center overflow-hidden"
           >
             <span
-              className="font-texto text-[10px] font-bold whitespace-nowrap text-white [text-shadow:0_1px_3px_rgba(0,0,0,.7)]"
+              className="font-texto text-[11px] font-bold whitespace-nowrap text-white [text-shadow:0_1px_3px_rgba(0,0,0,.7)]"
               style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
             >
               {tituloLimpo(l.titulo)}
@@ -268,7 +268,7 @@ function LombadaLivro({
           style={{ maxHeight: "85%" }}
         >
           <span
-            className="font-revista text-[10px] font-semibold whitespace-nowrap text-creme italic"
+            className="font-revista text-[11px] font-semibold whitespace-nowrap text-creme italic"
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
             {tituloLimpo(l.titulo)}

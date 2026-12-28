@@ -57,8 +57,8 @@ export function SelosFoco({resumo}:{resumo:ReturnType<typeof resumoFoco>}){
      <article key={s.id} className="grid w-28 shrink-0 snap-start grid-rows-[74px_36px_20px_16px_4px] justify-items-center items-center gap-1 text-center">
       <Figurinha id={s.id} colecao="foco" vaga={!s.conquistado} className="size-[74px] shrink-0" />
       <h3 className="flex h-9 items-center justify-center px-1 text-[12px] font-semibold leading-[15px] text-ameixa">{s.nome.toLowerCase()}</h3>
-      <p className="flex h-5 items-center text-[10px] leading-tight text-cinza">{s.unidade==="min"?(s.limite>=60?(s.limite/60===1?"1 hora":s.limite/60+" horas"):s.limite+" min"):s.limite===1?s.limite+" "+s.unidade.replace("sessões","sessão").replace("dias seguidos","dia"):s.limite+" "+s.unidade}</p>
-      <span className="flex h-4 items-center text-[10px] font-semibold text-bordo">{s.conquistado?"conquistado":s.unidade==="min"&&s.limite>=60?Math.floor(Math.min(s.valor,s.limite)/60)+" h / "+s.limite/60+" h":Math.min(s.valor,s.limite)+" / "+s.limite}</span>
+      <p className="flex h-5 items-center text-[11px] leading-tight text-cinza">{s.unidade==="min"?(s.limite>=60?(s.limite/60===1?"1 hora":s.limite/60+" horas"):s.limite+" min"):s.limite===1?s.limite+" "+s.unidade.replace("sessões","sessão").replace("dias seguidos","dia"):s.limite+" "+s.unidade}</p>
+      <span className="flex h-4 items-center text-[11px] font-semibold text-bordo">{s.conquistado?"conquistado":s.unidade==="min"&&s.limite>=60?Math.floor(Math.min(s.valor,s.limite)/60)+" h / "+s.limite/60+" h":Math.min(s.valor,s.limite)+" / "+s.limite}</span>
       <div role="progressbar" aria-label={s.nome} aria-valuemin={0} aria-valuemax={s.limite} aria-valuenow={Math.min(s.valor,s.limite)} className="h-1 w-[86px] overflow-hidden rounded-full bg-linha"><div className="h-full rounded-full bg-bordo" style={{width:Math.min(100,s.valor/s.limite*100)+"%"}}/></div>
      </article>
     ))}

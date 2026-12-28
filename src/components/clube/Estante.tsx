@@ -134,7 +134,7 @@ export function Lidos() {
                 {m !== null ? `★ ${m.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}` : "sem notas"}
                 {l.encerrado_em ? ` · ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "")}` : ""}
               </p>
-              {quem ? <p className="line-clamp-1 text-[10px] italic text-cinza">{quem}</p> : null}
+              {quem ? <p className="line-clamp-1 text-[11px] italic text-cinza">{quem}</p> : null}
               {n ? <p className="text-[11px] text-bordo">{n} {n === 1 ? "recado" : "recados"}</p> : null}
               {membros.length > 1 ? (
                 <button
@@ -151,7 +151,7 @@ export function Lidos() {
                       +{membros.length - leram.length}
                     </span>
                   ) : null}
-                  <span className="ml-1 text-[9.5px] font-semibold text-bordo">
+                  <span className="ml-1 text-[11px] font-semibold text-bordo">
                     {leram.length}/{membros.length}
                   </span>
                 </button>

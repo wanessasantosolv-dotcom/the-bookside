@@ -30,7 +30,7 @@ function Seta({ lado, aoClicar }: { lado: "esquerda" | "direita"; aoClicar: () =
   );
 }
 
-const rotulo = "mb-1 text-[10.5px] font-extrabold tracking-[.12em] text-[#a08d90] uppercase";
+const rotulo = "mb-1 text-[11px] font-extrabold tracking-[.12em] text-[#a08d90] uppercase";
 const seg = "flex flex-1 rounded-full bg-[#ebe4d9] p-[3px]";
 const segItem = (on: boolean) => `min-h-9 flex-1 rounded-full text-[12.5px] font-bold ${on ? "bg-white text-bordo shadow-[0_2px_6px_-3px_rgba(0,0,0,.3)]" : "text-cinza"}`;
 const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 underline-offset-[6px] ${on ? "text-bordo underline" : "text-cinza"}`;
@@ -245,7 +245,7 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
       <div className="shrink-0 space-y-2 border-t border-linha pt-2" aria-label="Ferramentas do estúdio">
         {varios ? <div>
           <p className={rotulo}>modelo</p>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]">{lista.map((s,i)=><button key={s.id} type="button" aria-pressed={i===idx} onClick={()=>ir(i)} className={`w-[46px] flex-none text-center text-[10.5px] leading-tight font-bold ${i===idx?"text-bordo":"text-cinza"}`}>
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]">{lista.map((s,i)=><button key={s.id} type="button" aria-pressed={i===idx} onClick={()=>ir(i)} className={`w-[46px] flex-none text-center text-[11px] leading-tight font-bold ${i===idx?"text-bordo":"text-cinza"}`}>
             <span className={`relative mb-1 block h-[82px] w-[46px] overflow-hidden rounded-lg border-[1.5px] ${i===idx?"border-bordo":"border-transparent"}`} style={s.adesivo?{background:XADREZ}:{background:"#efe9df"}}>{s.adesivo ? <span inert style={{position:"absolute",left:"50%",top:"50%",width:316,transform:"translate(-50%,-50%) scale(.13)"}}>{s.arte({ref:sobra,pal:s.semFundo?paletaDe("transparente",modo,corDaCapa):pal,formato:"story",modo})}</span> : <span inert style={{position:"absolute",left:0,top:0,width:360,transform:`scale(${46/360})`,transformOrigin:"top left"}}>{s.arte({ref:sobra,pal,formato:"story",modo})}</span>}</span>
             {s.nome}</button>)}</div>
         </div> : null}

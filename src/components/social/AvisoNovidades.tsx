@@ -111,7 +111,7 @@ export function SeloNovidades({ className = "" }: { className?: string }) {
   if (!n) return null;
   return (
     <span
-      className={`pointer-events-none absolute flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-bordo px-1 text-[10px] leading-none font-bold text-creme ring-2 ring-creme ${className}`}
+      className={`pointer-events-none absolute flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-bordo px-1 text-[11px] leading-none font-bold text-creme ring-2 ring-creme ${className}`}
     >
       {n > 99 ? "99+" : n}
       <span className="sr-only">

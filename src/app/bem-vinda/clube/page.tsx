@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Passo } from "@/components/onboarding/Passo";
 import { BotaoLink } from "@/components/ui/Botao";
 
-const pill = "inline-flex h-[22px] items-center rounded-pill px-2.5 text-[10px] font-semibold tracking-[.12em] uppercase";
+const pill = "inline-flex h-[22px] items-center rounded-pill px-2.5 text-[11px] font-semibold tracking-[.12em] uppercase";
 
 export default function ClubePage() {
   return (

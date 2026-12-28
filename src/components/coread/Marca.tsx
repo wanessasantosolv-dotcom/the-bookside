@@ -176,7 +176,7 @@ export function Carimbo({ texto, sub, cor = COR.vinho, tamanho = 96, className =
 export function Etiqueta({ children, cor = COR.vinho, fundo = COR.creme, className = "" }: { children: ReactNode; cor?: string; fundo?: string; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-[3px] font-mono text-[10px] tracking-[.12em] uppercase ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-[3px] font-mono text-[11px] tracking-[.12em] uppercase ${className}`}
       style={{ color: cor, borderColor: cor, background: fundo }}
     >
       <span aria-hidden className="size-1.5 rounded-full border" style={{ borderColor: cor }} />
@@ -251,7 +251,7 @@ export function SeletorComunidade({ ativo, className = "" }: { ativo: "clubes" |
     `inline-flex min-h-10 items-center border-b-2 px-1 text-[14px] font-semibold ${on ? "border-bordo text-bordo" : "border-transparent text-cinza hover:text-ameixa"}`;
   return (
     <nav aria-label="comunidade" className={`flex items-center gap-5 ${className}`}>
-      <span className="font-mono text-[10px] tracking-[.16em] text-cinza uppercase">comunidade</span>
+      <span className="font-mono text-[11px] tracking-[.16em] text-cinza uppercase">comunidade</span>
       <Link href="/clubes" aria-current={ativo === "clubes" ? "page" : undefined} className={item(ativo === "clubes")}>
         clubes
       </Link>

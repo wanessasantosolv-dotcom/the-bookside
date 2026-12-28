@@ -58,7 +58,7 @@ function Lamina({ cor, visual, titulo: cabeca, texto, seguir, rotulo = "próximo
 
 function LeituraDemo() {
   return <div className="flex min-w-0 flex-col gap-3">
-    <div className="flex items-center justify-between text-[#513A63]"><p className="text-[12px] font-bold">leitura do mês</p><span className="text-[10px]">exemplo</span></div>
+    <div className="flex items-center justify-between text-[#513A63]"><p className="text-[12px] font-bold">leitura do mês</p><span className="text-[11px]">exemplo</span></div>
     <div className={demoCard}>
       <div className="flex items-center gap-3"><CapaExemplo indice={0} largura={48} /><div className="min-w-0"><p className="font-revista text-[20px] leading-tight">Piranesi</p><p className={exemplo}>Susanna Clarke</p></div></div>
       <div className="mt-4 space-y-2.5">
@@ -75,7 +75,7 @@ function LeituraDemo() {
 
 function EscolhaDemo({ jeito }: { jeito: string }) {
   return <div className="flex min-w-0 flex-col gap-3">
-    <div className="flex justify-between text-[#71344B]"><p className="text-[12px] font-bold">próxima leitura</p><span className="text-[10px]">exemplo</span></div>
+    <div className="flex justify-between text-[#71344B]"><p className="text-[12px] font-bold">próxima leitura</p><span className="text-[11px]">exemplo</span></div>
     {jeito === "sorteio" ? <div className={`${demoCard} flex flex-col items-center gap-2`}><div className="relative grid size-[168px] place-items-center rounded-full border-[5px] border-[#E6D8CB]" style={{ background: "conic-gradient(#F5A5C6 0deg 180deg,#D5DF96 180deg 360deg)" }}><span className="absolute -top-1 z-10 text-[22px] text-[#711427]">▼</span><div className="flex w-full justify-around"><CapaExemplo indice={0} largura={35} /><CapaExemplo indice={1} largura={35} /></div><span className="absolute grid size-9 place-items-center rounded-full border-2 border-[#FFFCF8] bg-[#711427] font-revista italic text-[#FFFCF8]">b</span></div><p className="text-[13px] font-semibold">a roleta escolhe o livro</p></div> : <div className={demoCard}>
       <p className="mb-3 text-[13px] font-semibold">{jeito === "votacao" ? "votação aberta" : jeito === "rodizio" ? "a vez de escolher" : "sugestões para o clube"}</p>
       {[0,1].map((k) => <div key={k} className="mb-3 flex items-center gap-3 last:mb-0"><CapaExemplo indice={k} /><div className="min-w-0 flex-1"><p className="text-[14px] font-bold">{capas[k].titulo}</p>{jeito === "votacao" ? <><p className={exemplo}>{k ? "1 voto" : "3 votos"}</p><div className="mt-1 h-1.5 rounded-full bg-[#E6D8CB]"><div className="h-full origin-left rounded-full bg-[#711427] motion-safe:animate-[cresce_1s_ease-out_both]" style={{ width: k ? "25%" : "75%" }} /></div></> : <p className={exemplo}>sugestão {k + 1}</p>}</div></div>)}
@@ -86,7 +86,7 @@ function EscolhaDemo({ jeito }: { jeito: string }) {
 
 function EstanteDemo({ temEncontro }: { temEncontro: boolean }) {
   return <div className="flex min-w-0 flex-col gap-3">
-    <div className="flex justify-between text-[#35466C]"><p className="text-[12px] font-bold">a história do clube</p><span className="text-[10px]">exemplo</span></div>
+    <div className="flex justify-between text-[#35466C]"><p className="text-[12px] font-bold">a história do clube</p><span className="text-[11px]">exemplo</span></div>
     <div className={demoCard}><p className="font-revista text-[19px]">nossa estante</p><div className="mt-3 flex items-end justify-around gap-2 border-b-[6px] border-[#711427]/80 pb-1">{[0,1,2].map(i=><CapaExemplo key={i} indice={i} largura={48} />)}</div><p className="mt-2 text-center text-[12px] text-[#76565A]"><span className="text-[#9A6B13]">★</span> avaliações e resenhas</p></div>
     <div className="grid grid-cols-2 gap-2"><div className={demoCard}><p className="text-[26px] text-[#9A6B13]">✦</p><p className="text-[13px] font-bold">conquistas</p><p className={exemplo}>selos do clube</p></div><div className={demoCard}><p className="font-revista text-[26px]">1º</p><p className="text-[13px] font-bold">ranking</p><p className={exemplo}>corrida de cometas</p></div></div>
     {temEncontro ? <div className={demoCard}><p className="text-[13px] font-bold">encontros do clube</p><p className={exemplo}>combinem a conversa sobre o livro</p></div> : null}
@@ -104,23 +104,23 @@ function RankingDemo() {
   return <div className="flex min-w-0 flex-col gap-2.5">
     <div className="flex items-center justify-between gap-2">
       <div className="flex gap-1" aria-label="período do exemplo">
-        {(["semana", "mês", "ano"] as const).map(p => <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`rounded-pill px-2.5 py-1.5 text-[10px] font-semibold ${p === periodo ? "bg-[#711427] text-[#FFFCF8]" : "bg-[#FFFCF8] text-[#711427]"}`}>{p}</button>)}
+        {(["semana", "mês", "ano"] as const).map(p => <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`rounded-pill px-2.5 py-1.5 text-[11px] font-semibold ${p === periodo ? "bg-[#711427] text-[#FFFCF8]" : "bg-[#FFFCF8] text-[#711427]"}`}>{p}</button>)}
       </div>
-      <span className="text-[10px] text-[#513A63]">exemplo</span>
+      <span className="text-[11px] text-[#513A63]">exemplo</span>
     </div>
     <div className="relative overflow-hidden rounded-[19px] bg-[#28244B] p-3 text-[#FFF0DC]">
-      <div aria-hidden className="pointer-events-none absolute inset-0 text-[#FBDB91] opacity-30">{Array.from({length: 10},(_,i)=><span key={i} className="absolute text-[10px]" style={{ left: `${(i*37)%92+3}%`, top: `${(i*29)%90+3}%` }}>✦</span>)}</div>
+      <div aria-hidden className="pointer-events-none absolute inset-0 text-[#FBDB91] opacity-30">{Array.from({length: 10},(_,i)=><span key={i} className="absolute text-[11px]" style={{ left: `${(i*37)%92+3}%`, top: `${(i*29)%90+3}%` }}>✦</span>)}</div>
       <p className="relative text-center font-revista text-[20px] italic">corrida de cometas</p>
       {["Lili", "você", "Ana"].map((nome,i)=>{
         const cor = ["#D3AC5C", "#E9B8C2", "#8297D1"][i];
         const pct = pontos[i] / pontos[0];
         return <div key={nome} className="relative mt-2 flex items-center gap-2">
           <div className="relative h-[43px] min-w-0 flex-1">
-            <p className="text-[10px]">{i+1}º {nome}</p>
+            <p className="text-[11px]">{i+1}º {nome}</p>
             <span aria-hidden className="absolute top-[17px] left-1 h-[21px] origin-left transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `calc((100% - 35px) * ${pct} + 12px)`, background: `linear-gradient(90deg,transparent,${cor})`, clipPath: "polygon(0 50%,100% 0,100% 100%)" }} />
             <span className="absolute top-[9px] grid size-9 -translate-x-1/2 place-items-center transition-[left] duration-500 motion-reduce:transition-none" style={{ left: `calc(18px + (100% - 36px) * ${pct})` }}>
               <svg aria-hidden viewBox="0 0 40 40" className="absolute inset-0 size-full"><polygon points={Array.from({length:14},(_,j)=>{const a=-Math.PI/2+j*Math.PI/7;const r=j%2?12:20;return `${20+r*Math.cos(a)},${20+r*Math.sin(a)}`;}).join(" ")} fill={cor}/></svg>
-              <span className="relative grid size-[20px] place-items-center rounded-full bg-[#FFF0DC] text-[10px] font-bold text-[#711427]">{nome[0]}</span>
+              <span className="relative grid size-[20px] place-items-center rounded-full bg-[#FFF0DC] text-[11px] font-bold text-[#711427]">{nome[0]}</span>
             </span>
           </div>
           <span className="w-9 flex-none text-right font-revista text-[17px] tabular-nums" style={{color:cor}}>{pontos[i]}</span>

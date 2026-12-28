@@ -182,7 +182,7 @@ function UltimasLeituras({ lidos, href }: { lidos: LivroSalvo[]; href: string })
         {lidos.slice(0, 12).map((l, i) => (
           <li key={l.id} className={`w-[80px] flex-none snap-start lg:w-full lg:min-w-0 ${i > 8 ? "lg:hidden" : ""}`}>
             <Link href={`/livro/${l.id}`} aria-label={`${tituloLimpo(l.titulo)}${l.nota ? `, nota ${l.nota}` : ""}`} className="block">
-              <CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:text-[10px]" />
+              <CapaAuto livro={l} className="aspect-[2/3] w-full [&>span:last-child]:text-[11px]" />
               {l.nota ? <span aria-hidden className="mt-1.5 block text-[12px] whitespace-nowrap text-[var(--acc)]">{estrelas(l.nota)}</span> : null}
             </Link>
           </li>

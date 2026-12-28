@@ -13,9 +13,9 @@ export function EstanteDeCasa({ compacta = false }: { compacta?: boolean }) {
       <div className="absolute inset-x-1 bottom-2 h-[12px] rounded-[3px] bg-[#8A5A3C] shadow-[0_6px_10px_-6px_rgba(40,10,25,.6)]" />
       <span className="absolute top-1 right-1 w-[44%] rotate-[8deg] animate-[pop_.5s_.5s_both]">
         <span className="block h-[22px] rounded-[4px] bg-[#6C8FC9] shadow-md" />
-        <span className="mt-1.5 block rounded-[10px_10px_10px_3px] bg-white px-2 py-1 text-[10.5px] leading-tight font-bold text-[#3b0716] shadow-md">com a Ana<span className="block text-[9.5px] font-semibold text-[#7a6670]">emprestado · 3 dez</span></span>
+        <span className="mt-1.5 block rounded-[10px_10px_10px_3px] bg-white px-2 py-1 text-[11px] leading-tight font-bold text-[#3b0716] shadow-md">com a Ana<span className="block text-[11px] font-semibold text-[#7a6670]">emprestado · 3 dez</span></span>
       </span>
-      <span className="absolute top-2 left-1 -rotate-6 animate-[pop_.5s_.2s_both] rounded-full bg-[#75132C] px-2.5 py-1 text-[10.5px] font-bold text-[#FBF2E6] shadow-md">meu exemplar ✓</span>
+      <span className="absolute top-2 left-1 -rotate-6 animate-[pop_.5s_.2s_both] rounded-full bg-[#75132C] px-2.5 py-1 text-[11px] font-bold text-[#FBF2E6] shadow-md">meu exemplar ✓</span>
     </div>
   );
 }

@@ -122,7 +122,7 @@ export function LivrosDaLista({ livros, lidos, guardados, aoGuardar, modo, aoMud
               ) : (
                 <li key={b.id} className="flex items-center gap-3.5 border-b border-linha py-3">
                   <span aria-hidden className="w-5 flex-none text-center font-revista text-[17px] text-cinza/70">{i + 1}</span>
-                  <Link href={`/livro/${b.id}`} aria-label={b.titulo} className="relative block w-11 flex-none"><CapaAuto livro={b} className="w-full" />{selo ? <span aria-hidden className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-bordo text-[9px] font-bold text-creme">✓</span> : null}</Link>
+                  <Link href={`/livro/${b.id}`} aria-label={b.titulo} className="relative block w-11 flex-none"><CapaAuto livro={b} className="w-full" />{selo ? <span aria-hidden className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-bordo text-[11px] font-bold text-creme">✓</span> : null}</Link>
                   <Link href={`/livro/${b.id}`} className="min-w-0 flex-1">
                     <span className="line-clamp-2 block font-revista text-[17px] leading-tight">{b.titulo}</span>
                     <span className="mt-0.5 block truncate text-[12px] text-cinza">{b.autor}</span>

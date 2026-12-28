@@ -852,3 +852,23 @@ body:has([data-sem-mais]) [data-botao-mais] { display: none; }
 /* no escuro, o "bordo" do clube vira um tom claro: estes dois precisam de fundo próprio para o texto aparecer */
 html[data-modo="escuro"] .faixa-encontro { background: var(--color-creme-quente); }
 html[data-modo="escuro"] .corrida-cometas { background: color-mix(in srgb, var(--color-bordo) 26%, #000); }
+
+/*
+ * Alvo de toque de 44 (especificação de design, HIG): controles desenhados com 32 a 40 de altura
+ * ganham uma área de toque invisível de 44, sem mudar o tamanho que aparece na tela.
+ * Fica de fora o que já tem ::after próprio (classes after:), o que corta o que sobra (overflow) e o que opta por sair (.sem-alvo).
+ */
+@media (pointer: coarse) {
+  :is(button, [role="button"], summary, a):is(.h-8, .h-9, .h-10, .min-h-8, .min-h-9, .min-h-10, .size-8, .size-9, .size-10):not(.absolute, .fixed, .sticky, .relative, .sem-alvo, [class*="after:"], [class*="overflow-hidden"]) {
+    position: relative;
+  }
+  :is(button, [role="button"], summary, a):is(.h-8, .h-9, .h-10, .min-h-8, .min-h-9, .min-h-10, .size-8, .size-9, .size-10):not(.sem-alvo, [class*="after:"], [class*="overflow-hidden"])::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
