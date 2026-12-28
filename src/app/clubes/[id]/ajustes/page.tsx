@@ -9,6 +9,7 @@ import { escolhaDoJeito, modoEncontroDe, useClube, type Jeito, type ModoEncontro
 import { SeletorDeTema } from "@/components/ui/SeletorDeTema";
 import { IconeDoClube } from "@/components/clube/Topo";
 import { GerirPessoas } from "@/components/clube/GerirPessoas";
+import { ConvidarPeloApp } from "@/components/clube/ConvidarPeloApp";
 import { Titulo } from "@/components/ui/Titulo";
 import { apagarClube, editarClube, novoCodigo, tirarMembro, conviteVencido } from "@/lib/clubes";
 import { useModoEscuro } from "@/lib/modo-escuro";
@@ -211,6 +212,7 @@ function Editar() {
               </button>
             )}
           </div>
+          <ConvidarPeloApp clubeId={clube.id} nome={clube.nome} codigo={clube.codigo} />
           <Escolha<number | null>
             rotulo="limite de pessoas"
             opcoes={[null, 10, 20, 50, ...(inicial.lugares && ![10, 20, 50].includes(inicial.lugares) ? [inicial.lugares] : [])].map((n) => [n, n === null ? "livre" : String(n)])}

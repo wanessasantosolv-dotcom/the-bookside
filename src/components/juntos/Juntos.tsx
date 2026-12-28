@@ -18,6 +18,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 import { Comecar } from "./Comecar";
 import { Clube, Convite, Dupla } from "./Cartoes";
+import { ConvitesDeClube } from "./ConvitesDeClube";
 import { CartaoDesafio } from "@/components/desafios/CartaoDesafio";
 import { esperaDoClube, porAtividade, vivoDaLeitura, vivoDoClube, type Vivo } from "./ordem";
 
@@ -218,6 +219,7 @@ export function Juntos() {
         </header>
         <ComConta>
           <MenuSecoes rotulo="mostrar" ativa={filtro} itens={FILTROS.map((f) => ({ id: f, nome: f, onClick: () => escolher(f) }))} className="-mx-5 mt-2 lg:mx-0" />
+          <ConvitesDeClube />
           <Conteudo filtro={filtro} comecar={() => setComecando(true)} />
         </ComConta>
       </div>

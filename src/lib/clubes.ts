@@ -1411,3 +1411,38 @@ export async function clubesComLivro(
   );
   return saida.filter((x): x is ClubeDoLivro => x !== null);
 }
+
+/* ───────── convite pelo app ───────── */
+
+/** chama pessoas que já têm conta: elas veem o convite em Juntos e aceitam ou recusam */
+export async function convidarParaClube(clube: string, pessoas: string[]): Promise<number> {
+  const { data, error } = await db().rpc("convidar_para_clube", { p_clube: clube, p_pessoas: pessoas });
+  if (error) throw error;
+  return (data as number | null) ?? 0;
+}
+
+export type ConviteDeClube = { clube_id: string; nome: string; convidada_por: string | null; criado_em: string };
+
+/** os convites de clube que chegaram para mim (vazio se o recurso ainda não está no banco) */
+export async function meusConvitesDeClube(): Promise<ConviteDeClube[]> {
+  const { data, error } = await db().rpc("meus_convites_de_clube");
+  if (error) return [];
+  return (data as ConviteDeClube[] | null) ?? [];
+}
+
+/** aceita (entra no clube) ou recusa; devolve o id do clube quando entrou */
+export async function responderConviteDeClube(clube: string, aceitar: boolean): Promise<string | null> {
+  const { data, error } = await db().rpc("responder_convite_clube", { p_clube: clube, p_aceitar: aceitar });
+  if (error) {
+    if (/cheio/i.test(error.message)) throw new ConviteInvalido("esse clube já está com todas as vagas preenchidas.");
+    throw error;
+  }
+  if (aceitar && data) await sincronizarMinhaEstante(true, data as string);
+  return (data as string | null) ?? null;
+}
+
+/** quem já foi chamada e ainda não respondeu */
+export async function convitesPendentesDoClube(clube: string): Promise<string[]> {
+  const { data } = await db().from("clube_convites").select("convidada").eq("clube_id", clube);
+  return (data ?? []).map((x) => x.convidada as string);
+}
