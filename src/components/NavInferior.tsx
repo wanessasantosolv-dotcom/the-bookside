@@ -73,7 +73,7 @@ function Item({ a, on }: { a: (typeof ITENS_DA_BARRA)[number]; on: boolean }) {
 export function NavInferior({ ativa, menuCelular = true }: { ativa: Aba; menuCelular?: boolean }) {
   const [montado, setMontado] = useState(false);
   useEffect(() => setMontado(true), []);
-  // o + flutua por cima do conteúdo: sai do caminho quando a pessoa desce e volta quando sobe
+  // no computador o + flutua por cima do conteúdo: sai do caminho quando a pessoa desce e volta quando sobe
   const [escondido, setEscondido] = useState(false);
   useEffect(() => {
     setEscondido(false);
@@ -103,8 +103,10 @@ export function NavInferior({ ativa, menuCelular = true }: { ativa: Aba; menuCel
         <Item a={juntos} on={atual === juntos.id} />
         <Item a={voce} on={atual === voce.id} />
       </nav>
-    </div></div>
-    <div data-botao-mais inert={escondido} className={`transition-[opacity,translate] duration-200 motion-reduce:transition-none ${escondido ? "pointer-events-none translate-y-3 opacity-0" : ""} fixed bottom-[calc(var(--altura-menu)_+_16px)] right-[max(16px,calc((100vw_-_720px)/2_+_16px))] z-40 lg:bottom-24 lg:right-8`}><BotaoMais /></div>
+    </div>
+    {/* no celular fica na mesma linha do menu, sem cobrir o conteúdo; no computador flutua no canto */}
+    <div data-botao-mais className={`pointer-events-auto flex-none lg:fixed lg:right-8 lg:bottom-24 lg:z-40 lg:transition-[opacity,translate,visibility] lg:duration-200 motion-reduce:transition-none ${escondido ? "lg:invisible lg:translate-y-3 lg:opacity-0" : ""}`}><BotaoMais /></div>
+    </div>
     </div>, document.body
   );
 }

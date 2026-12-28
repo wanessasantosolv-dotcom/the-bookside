@@ -11,6 +11,7 @@ import { usePerfil } from "@/lib/perfil-store";
 import { zerarNovidades } from "@/components/social/AvisoNovidades";
 import { nomeDe, novidades, quandoFoi, useConsulta, type Novidade } from "@/lib/social";
 import { categoriaDaNovidade, grupoDaNovidade, tipoDaNovidade, type CategoriaNovidade, type TipoNovidade } from "@/lib/filtros-novidades";
+import { GatoParado } from "@/components/ui/Vazio";
 
 const filtros: { id: CategoriaNovidade; nome: string }[] = [
   { id: "todas", nome: "todas" },
@@ -118,7 +119,7 @@ function Lista() {
     {convites.length ? <section className="mt-6"><Titulo>convites pendentes</Titulo><ul className="mt-2 space-y-2">{convites.map(n => <Convite key={n.id} n={n}/>)}</ul></section> : null}
     {grupos.map(({g,itens}) => <section key={g} className="mt-6"><h2 className="mb-2 font-revista text-[17px] font-semibold text-bordo">{g}</h2><ul className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">{itens.map(n => <Item key={n.id} n={n} nova={ehNova(n)}/>)}</ul></section>)}
     {!visiveis.length ? <div className="mt-6 flex flex-col items-center rounded-3xl border border-linha bg-creme-quente px-5 py-10 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-rosa-fundo text-bordo"><Icone tipo="sino" className="size-7"/></span>
+      <GatoParado gato="dormindo" largura={160} />
       <p className="mt-4 font-revista text-xl italic text-bordo">{itens.length ? "nenhuma novidade aqui" : "tudo quietinho por aqui"}</p>
       <p className="mt-2 max-w-[280px] text-[15px] leading-relaxed text-cinza">{itens.length ? "Você pode ver os demais avisos em todas as novidades." : "Quando alguém interagir com você ou te convidar para uma leitura, aparece aqui."}</p>
       {itens.length ? <button type="button" onClick={() => setFiltro("todas")} className="mt-4 min-h-10 rounded-full bg-bordo px-5 text-sm font-semibold text-creme">ver todas</button> : <Link href="/comunidade" className="mt-4 flex min-h-10 items-center rounded-full bg-bordo px-5 text-sm font-semibold text-creme">ir para a comunidade</Link>}

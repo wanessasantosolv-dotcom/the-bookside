@@ -70,7 +70,7 @@ const numero = (n: number) => n.toLocaleString("pt-BR");
 const estrelas = (n: number) => {
   const cheias = Math.floor(n);
   const meia = n - cheias >= 0.5;
-  return "★".repeat(cheias) + (meia ? "½" : "") + "☆".repeat(5 - cheias - (meia ? 1 : 0));
+  return "★".repeat(cheias) + (meia ? "⯪" : "") + "☆".repeat(5 - cheias - (meia ? 1 : 0));
 };
 
 /** as notas do the bookside (sem repetir quem você segue) */

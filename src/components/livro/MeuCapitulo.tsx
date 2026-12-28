@@ -23,7 +23,7 @@ const data = (iso?: string) =>
 const nota1 = (n: number) =>
   n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const estrelas = (n: number) =>
-  "★".repeat(Math.floor(n)) + (n % 1 >= 0.5 ? "½" : "");
+  "★".repeat(Math.floor(n)) + (n % 1 >= 0.5 ? "⯪" : "");
 
 /** um dado pequeno do bloco: rótulo em cima, valor embaixo */
 function Dado({ r, v }: { r: string; v: string | null | undefined }) {

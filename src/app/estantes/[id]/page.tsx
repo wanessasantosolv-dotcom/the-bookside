@@ -11,7 +11,7 @@ import { Voltar } from "@/components/Voltar";
 import { registrarTela } from "@/lib/navegacao";
 import Link from "next/link";
 import { notFound, useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   GradeDeLivros,
   useFaceSalva,
@@ -40,6 +40,7 @@ import {
 import { excluirLista, adicionarNaLista, tirarDaLista } from "@/lib/listas";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { Vazio, type Gato } from "@/components/ui/Vazio";
 
 /** "todos", um ano ("2025"), "sem-data", "4mais" ou "amei" */
 type Filtro = string;
@@ -92,6 +93,17 @@ function usePorAndar(face: "capas" | "lombadas") {
 /** A composição da estante mista do protótipo, sem trazer de volta o móvel experimental.
  * A largura de cada livro/pilha determina a quebra de prateleira; nenhum livro é omitido.
  */
+/** o que cada estante diz quando ainda não tem livros */
+const VAZIAS: Record<string, { gato: Gato; titulo: ReactNode; texto: string }> = {
+  "quero-ler": { gato: "poltrona", titulo: <>qual vai ser o <em className="font-accent">próximo?</em></>, texto: "guarde aqui os livros que você não quer esquecer." },
+  lendo: { gato: "lendo", titulo: <>nenhuma leitura <em className="font-accent">aberta</em></>, texto: "quando você começar um livro, ele aparece aqui." },
+  lidos: { gato: "dormindo", titulo: <>sua história começa <em className="font-accent">aqui</em></>, texto: "os livros que você terminar ficam guardados nesta estante." },
+  favoritos: { gato: "poltrona", titulo: <>seus livros do <em className="font-accent">coração</em></>, texto: "toque no coração de um livro para ele vir para cá." },
+  "meus-livros": { gato: "espiando", titulo: <>o que tem na sua <em className="font-accent">casa?</em></>, texto: "marque “tenho este livro” na página de um livro para montar esta estante." },
+  emprestados: { gato: "passeio", titulo: <>todo mundo em <em className="font-accent">casa</em></>, texto: "quando você emprestar um livro, anote com quem ele está." },
+};
+const VAZIA_COMUM = { gato: "espiando" as Gato, titulo: <>uma estante novinha em <em className="font-accent">folha</em></>, texto: "coloque o primeiro livro nela." };
+
 export default function EstanteAbertaPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -383,24 +395,19 @@ export default function EstanteAbertaPage() {
           ) : lista.length === 0 && emPausa.length ? (
             <p className="pt-2 text-[15px] text-cinza">nada em andamento agora.</p>
           ) : lista.length === 0 ? (
-            <div className="pt-8 text-center">
-              <p aria-hidden className="text-xl text-ouro">
-                ✦
-              </p>
-              <h2 className="mt-2 font-display text-[22px] text-ameixa">
-                {todos.length
-                  ? "nenhum livro com esse filtro"
-                   : estante.id === "favoritos" ? "toque no coração de um livro para favoritar" : estante.propria ? "essa lista ainda está vazia" : "essa estante ainda está vazia"}
-              </h2>
-              {!todos.length ? (
+            todos.length ? (
+              <Vazio gato="passeio" titulo={<>nenhum livro com esse <em className="font-accent">filtro</em></>} texto="tire um filtro para ver mais." />
+            ) : (
+              <Vazio {...(VAZIAS[estante.id] ?? VAZIA_COMUM)}>
                 <BotaoLink
                   href={estante.propria ? `/estantes/${estante.id}/adicionar` : `/buscar?estante=${estante.id}`}
-                  className="mx-auto mt-5 !h-11 max-w-[220px] !text-sm"
+                  className="mx-auto !h-11 min-w-[220px] !text-sm"
                 >
                   buscar um livro
                 </BotaoLink>
-              ) : null}
-            </div>
+                {estante.id === "quero-ler" || estante.id === "meus-livros" ? <Link href="/estantes/importar?foto=1" className="inline-flex min-h-11 items-center px-3 text-[14px] font-semibold text-bordo">ou fotografe a sua estante</Link> : null}
+              </Vazio>
+            )
           ) : vista === "estante" || vista === "leque" ? (
             <div className={interior.movel?"border-[7px] rounded-sm pt-3":""} style={interior.movel?{borderColor:material[2],background:material[3],boxShadow:"inset 0 4px 16px #00000035"}:undefined}>
               <PrateleirasArrumadas aoSegurar={setSegurado} livros={lista} altura={alturaCapa} acabamento={[material[1],material[2],material[3]]} composicao={composicao} movel={interior.movel}/>

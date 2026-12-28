@@ -25,6 +25,7 @@ import {
   type PessoaResumo,
 } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { Vazio } from "@/components/ui/Vazio";
 
 type Curtida = { comentario_id: string; autor: string };
 
@@ -194,10 +195,7 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-linha px-4 pb-3">
           {comentarios === null && !erro ? <p className="py-10 text-center text-[15px] text-cinza">abrindo a conversa…</p> : null}
           {comentarios && !comentarios.length ? (
-            <div className="py-12 text-center">
-              <p className="font-revista text-[22px] text-bordo">ainda não tem conversa</p>
-              <p className="mt-1 text-[15px] text-cinza">seja a primeira a comentar.</p>
-            </div>
+            <Vazio gato="espiando" largura={130} titulo={<>ainda não tem <em className="font-accent">conversa</em></>} texto="comente primeiro." />
           ) : null}
           <ul>
             {ordem.map(({ c, resposta }) => {

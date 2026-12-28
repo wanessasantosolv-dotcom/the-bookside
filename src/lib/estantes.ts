@@ -133,7 +133,7 @@ export function estrelas(nota?: number) {
   const meia = segura - cheias >= 0.5;
   return (
     "★".repeat(cheias) +
-    (meia ? "½" : "") +
+    (meia ? "⯪" : "") +
     "☆".repeat(5 - cheias - (meia ? 1 : 0))
   );
 }

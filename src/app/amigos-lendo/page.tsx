@@ -11,6 +11,7 @@ import { lembrarLivros } from "@/lib/catalogo";
 import { percentualDoLivro } from "@/lib/progresso-pessoal";
 import { nomeDe, todasLeiturasDasAmigas, useConsulta, useMeuId } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { Vazio } from "@/components/ui/Vazio";
 
 /** quando a leitura mexeu por último, em palavras curtas */
 function quando(l: { atualizadoEm?: string; iniciadoEm?: string; adicionadoEm?: string }) {
@@ -43,10 +44,9 @@ export default function AmigosLendoPage() {
           ) : consulta.erro ? (
             <p className="mt-8 text-[15px] text-cinza">não deu para carregar agora. tente de novo daqui a pouco.</p>
           ) : !lista.length ? (
-            <div className="mt-8 rounded-[16px] border border-linha bg-creme-quente p-5 text-center">
-              <p className="text-[15px] font-semibold">ninguém que você segue está lendo agora</p>
-              <Link href="/buscar?ver=pessoas" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">encontrar pessoas</Link>
-            </div>
+            <Vazio gato="lendo" className="mt-4" titulo={<>ninguém lendo <em className="font-accent">agora</em></>} texto="siga mais gente para ver o que estão lendo.">
+              <Link href="/buscar?ver=pessoas" className="inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[14px] font-semibold text-creme">encontrar pessoas</Link>
+            </Vazio>
           ) : (
             <ul className="mt-5 divide-y divide-linha">
               {lista.map(({ pessoa, livro }) => {

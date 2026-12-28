@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Carregamento } from "@/components/ui/EstadoVisual";
+import { GatoParado } from "@/components/ui/Vazio";
 
 /** Linha de status da busca: procurando, sem conexão ou nada encontrado. */
 export function EstadoBusca({
@@ -27,7 +28,8 @@ export function EstadoBusca({
   if (estado === "pronto" && vazio)
     return (
       <div role="status" className="py-6 text-center">
-        <p className="text-[13px] text-cinza">
+        <GatoParado gato="passeio" largura={130} />
+        <p className="mt-3 text-[14px] text-cinza">
           nenhum livro encontrado. tente o título ou o nome do autor.
         </p>
         {termo !== undefined ? <LinkCadastrar termo={termo} volta={volta} destaque /> : null}

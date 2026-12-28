@@ -112,7 +112,7 @@ export const capaSegura = (url?: string) =>
       : `/api/imagem?url=${encodeURIComponent(url)}`;
 
 export const estrelasTexto = (n?: number) =>
-  n ? "★".repeat(Math.floor(n)) + (n % 1 ? "½" : "") : "";
+  n ? "★".repeat(Math.floor(n)) + (n % 1 ? "⯪" : "") : "";
 
 export function Capa({
   l,

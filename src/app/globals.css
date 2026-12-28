@@ -4,6 +4,14 @@
  * The Bookside — tokens do design system.
  * Valores de tokens.css (design system "The Bookside").
  */
+/* A estrela de sete pontas da marca no lugar da comum: ★ cheia, ☆ vazia e ⯪ meia saem com o desenho do bookside em qualquer texto do app. */
+@font-face {
+  font-family: "Estrela Bookside";
+  src: url("data:font/woff2;base64,d09GMgABAAAAAAHYAAoAAAAAA4wAAAGOAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAqBeIF5ATYCJAMKCwoABCAFewc7G84CAC4HbGMR2lO3pCmrcDwjpN4k8/yi4ha3CL7Gfvvu7huikr3hKVEiyVLyROmExpDNGs3m/1xLsbXwtPG3LaJPT3nPT/waZIWNXkJqUnflpTa3NAJur5tKA26mDYzG8oCiOLVrTMziLIrG+gX2z6+LMPzJk3iLvbZLKXzUtdsOD954djmfBBVFEzcnkBu/4cxVfMv8r5Mn3HDpoRMgIaNHFuhRLKCqCGmu6tv/v9mA//Lu50EuAFBAHRVs4pyoNUKS2nKufoApwlYhiJI5fBEsZYRFFKcUkYx3h/h9WJm2qtfXryXhNwsEDwxYKEtxi7vyYDXjbC7kpDqb5q4OGwsEDwxYKFuuqrfBM9dY9P4HXAwCwWnH9zpqt7/rOb/AM61/+LyB//ucaCFLINgO/YkBAzmOp4WhRipjQC1GJAcZaYtVAXQHKUlqDJF7pSFM6C+FpM3a3rdX4z55cNo6e+5VWA/jHJvdqtBLGLZNJp1NI1cACpUjYoWVwOxSiBQ5SmW/LppEPpMPyqShaBIAAA==") format("woff2");
+  unicode-range: U+2605-2606, U+2BEA;
+  font-weight: 100 900;
+}
+
 @theme {
   /*
    * Essência — a identidade institucional (fixa) do app.
@@ -77,15 +85,15 @@
   --color-grafico-5: #9aa33a;
   --color-grafico-6: #c9a13b;
 
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-accent: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
-  --font-maquina: var(--font-special-elite), "Courier New", monospace;
+  --font-display: "Estrela Bookside", var(--font-fraunces), Georgia, serif;
+  --font-accent: "Estrela Bookside", var(--font-fraunces), Georgia, serif;
+  --font-sans: "Estrela Bookside", var(--font-manrope), system-ui, sans-serif;
+  --font-maquina: "Estrela Bookside", var(--font-special-elite), "Courier New", monospace;
 
   /* estilo "revista": teste e versão web */
-  --font-revista: var(--font-fraunces), Georgia, serif;
-  --font-texto: var(--font-manrope), system-ui, sans-serif;
-  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+  --font-revista: "Estrela Bookside", var(--font-fraunces), Georgia, serif;
+  --font-texto: "Estrela Bookside", var(--font-manrope), system-ui, sans-serif;
+  --font-mono: "Estrela Bookside", var(--font-space-mono), ui-monospace, monospace;
   --color-tinta: #711427;
   --color-tinta-suave: #70454D;
   --color-jornal: #F7F4ED;
@@ -571,7 +579,7 @@ html[data-modo="escuro"] .tokens-app {
   --color-linha: #3B362C; --color-fio: #3B362C; --color-bege: #9C9275; --color-rosa-fundo: #262218;
   --color-rosa-claro: #3B362C; --color-rosa-antigo: #FBDB91;
 }
-.tokens-app :is(.font-display, .font-revista) { font-family: var(--font-fraunces), Georgia, serif; }
+.tokens-app :is(.font-display, .font-revista) { font-family: "Estrela Bookside", var(--font-fraunces), Georgia, serif; }
 
 /* ───────── caderno de leitura ───────── */
 .caderno-impressao { display: none; }
@@ -681,11 +689,11 @@ html[data-abertura-ativa="1"] body { background: #701526 !important; }
 @media (min-width:1024px) { .menu-raiz { --altura-menu: 90px; } }
 .menu-posicao {
   position: fixed; left: 0; right: 0; bottom: var(--menu-baixo);
-  z-index: 30; display: flex; justify-content: center;
+  z-index: 30; display: flex; justify-content: center; gap: 8px;
   padding-inline: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   pointer-events: none;
 }
-.menu-posicao > .menu-vidro { width: 100%; max-width: 430px; pointer-events: auto; }
+.menu-posicao > .menu-vidro { flex: 1 1 0; min-width: 0; max-width: 430px; pointer-events: auto; }
 @media (min-width:1024px) { .menu-posicao { bottom: 20px; } }
 
 /* Menu inferior em vidro: a caixa fixa não recebe transform nem filter.
@@ -723,7 +731,7 @@ html[data-modo="escuro"] .menu-vidro::before {
 @keyframes leque { from { opacity: 0; transform: translateX(-47px) rotate(0); } to { opacity: 1; transform: translateX(var(--x)) rotate(var(--giro)); } }
 @media (prefers-reduced-motion: reduce) { .animate-subir, [class*="animate-["] { animation: none !important; } }
 
-/* o + flutuante some no caderno: ele cobria os botões de baixo */
+/* o + some no caderno, que tem os próprios botões */
 body:has(#caderno-raiz) [data-botao-mais]{display:none}
 
 @keyframes corre { from { left: 0; } }
