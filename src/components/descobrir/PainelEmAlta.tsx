@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { ListasEmAlta } from "@/components/descobrir/ListasEmAlta";
 import { Avatar } from "@/components/social/Pessoas";
@@ -9,6 +9,7 @@ import { Titulo } from "@/components/ui/Titulo";
 import { chaveTitulo, lembrarLivros } from "@/lib/catalogo";
 import { painelEmAlta } from "@/lib/em-alta";
 import { chaveDeTitulo, livrosDe } from "@/lib/estantes-publicas";
+import { useProtecao } from "@/lib/spoilers";
 import { feedDeTodos, nomeDe, pessoasPorId, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
 import { pareceSpoiler } from "@/lib/spoilers";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -25,6 +26,12 @@ async function semSpoiler(candidatas: Atividade[]) {
     // sem o livro na estante não dá para saber se tem spoiler: fica de fora
     return !!meu && !meu.resenhaSpoiler && !pareceSpoiler(a.texto);
   });
+}
+
+/** não mostra a resenha quando o app a cobriria (marca, aviso de leitor ou texto que conta a história) */
+function SemEntregar({ resenha, children }: { resenha: Atividade; children: ReactNode }) {
+  const { coberta } = useProtecao({ autor: resenha.autor, livro: resenha.livro, marcada: resenha.livro.spoiler, texto: resenha.texto });
+  return coberta ? null : children;
 }
 
 async function montar() {
@@ -95,10 +102,12 @@ export function PainelEmAlta() {
                 </div>
               </div>
               {frase ? (
+                <SemEntregar resenha={frase}>
                 <Link href={`/atividade/${frase.id}`} className="mt-4 block border-t border-current/20 pt-3">
                   <p className="line-clamp-3 font-revista text-[16px] leading-snug italic">“{frase.texto}”</p>
                   <p className="mt-1 text-[12px] opacity-75">{nomeDe(pessoa(frase.autor))}</p>
                 </Link>
+                </SemEntregar>
               ) : null}
             </section>
 
@@ -118,6 +127,7 @@ export function PainelEmAlta() {
               </section>
 
               {curtida ? (
+                <SemEntregar resenha={curtida}>
                 <section aria-labelledby="resenha-curtida" className="min-w-0">
                   <Titulo id="resenha-curtida">{curtida.curtidas.length ? "resenha que o povo curtiu" : "resenha recente"}</Titulo>
                   <Link href={`/atividade/${curtida.id}`} className="mt-2 flex items-start gap-3 rounded-2xl border border-linha bg-creme-quente p-3">
@@ -133,6 +143,7 @@ export function PainelEmAlta() {
                     </span>
                   </Link>
                 </section>
+                </SemEntregar>
               ) : null}
             </div>
           </div>
