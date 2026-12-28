@@ -13,6 +13,7 @@ import { temReleituraAberta } from "@/lib/leituras";
 import { dadosDeVoltaAoQuero } from "@/lib/jornada-leitura";
 import { corDoLivro } from "@/lib/cores";
 import { coresVivas, useCores } from "@/lib/corDaCapa";
+import { useModoEscuro } from "@/lib/modo-escuro";
 import { minhasLeiturasJuntas } from "@/lib/lerjunto";
 import { meusClubes } from "@/lib/clubes";
 import { livroNaEstante } from "@/lib/identidade-livro";
@@ -88,10 +89,11 @@ function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa n
   const { registrar, opcoes, folha } = usePassos(l);
   const daCapa = useCores(l.capa);
   // sem cor da capa, o fundo desfocado sai da cor de reserva: nenhum cartão fica liso
-  const vivas = useMemo(() => (daCapa ? coresVivas(daCapa) : null) ?? coresVivas(reserva), [daCapa, reserva]);
+  const suave = !useModoEscuro();
+  const vivas = useMemo(() => (daCapa ? coresVivas(daCapa, suave) : null) ?? coresVivas(reserva, suave), [daCapa, reserva, suave]);
   const claro = !!vivas?.claro;
   const realce = vivas?.tinta ?? MANTEIGA;
-  const pilula = claro ? "bg-white/40 group-hover:bg-white/60 group-active:bg-white/70" : "bg-white/15 group-hover:bg-white/25 group-active:bg-white/30";
+  const pilula = claro ? "bg-white/60 group-hover:bg-white/80 group-active:bg-white/90" : "bg-white/15 group-hover:bg-white/25 group-active:bg-white/30";
   const bruto = percentualDoLivro(l);
   const p = bruto !== null && Number.isFinite(bruto) ? Math.max(0, Math.min(100, Math.round(bruto))) : null;
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());

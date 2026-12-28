@@ -208,13 +208,14 @@ export type CoresVivas = { claro: boolean; base: string; fundo: string; /** text
 /**
  * O fundo vivo de um cartão com as cores da própria capa. Capa clara, amarela ou laranja dá um cartão claro
  * com texto escuro (escurecidas, elas viram todas o mesmo marrom); as outras, um cartão fundo com texto creme.
- * Nos dois o contraste do texto passa de 4,5. Capa cinza, branca ou preta não tem cor viva: null.
+ * Com `suave`, qualquer capa dá um cartão claro, lavado no creme do app como os cartões de Juntos.
+ * Em todos o contraste do texto passa de 4,5. Capa cinza, branca ou preta não tem cor viva: null.
  */
-export function coresVivas(cores: string): CoresVivas | null {
+export function coresVivas(cores: string, suave = false): CoresVivas | null {
   const lista = cores.split(",").filter((c) => croma(c) >= 0.12).map(hslDe);
   if (!lista.length) return null;
   const [a, b = { ...a, h: a.h + 28 }, c = { ...a, h: a.h - 26 }] = lista;
-  const claro = a.luz > 0.32 || (a.h >= 22 && a.h <= 85);
+  const claro = suave || a.luz > 0.32 || (a.h >= 22 && a.h <= 85);
   const cor = ({ h, s, l }: { h: number; s: number; l: number }, extra = 0) => {
     const sat = claro ? Math.min(0.82, Math.max(0.42, s)) : Math.min(0.88, Math.max(0.7, s));
     let luz = claro ? Math.max(0.5, l) : 0.46 - extra;
@@ -228,6 +229,6 @@ export function coresVivas(cores: string): CoresVivas | null {
     base,
     tinta: claro ? corHsl(a.h > 22 && a.h < 200 ? 345 : a.h, 0.6, 0.13).rgb : "#f1dfa0",
     sobreTinta: claro ? "#fffaf0" : base,
-    fundo: `radial-gradient(70% 95% at 6% 8%, ${cor(a)}, transparent 78%), radial-gradient(65% 95% at 98% 4%, ${cor(b)}, transparent 76%), radial-gradient(75% 85% at 80% 108%, ${cor(c)}, transparent 76%), ${base}`,
+    fundo: `${suave ? "linear-gradient(160deg, rgba(252,249,242,.42), rgba(252,249,242,.7)), " : ""}radial-gradient(70% 95% at 6% 8%, ${cor(a)}, transparent 78%), radial-gradient(65% 95% at 98% 4%, ${cor(b)}, transparent 76%), radial-gradient(75% 85% at 80% 108%, ${cor(c)}, transparent 76%), ${base}`,
   };
 }
