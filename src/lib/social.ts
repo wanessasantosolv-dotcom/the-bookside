@@ -1,6 +1,7 @@
 "use client";
 
 import { ocultos as bloqueados } from "@/lib/bloqueios";
+import { anonimizar } from "@/lib/ocultos";
 import { tituloLimpo } from "./titulo-limpo";
 import { atendeFiltro, TIPOS_DO_FILTRO, type FiltroComunidade } from "@/lib/filtros-comunidade";
 
@@ -136,7 +137,10 @@ export async function perfilPorUsuario(
     .eq("usuario", usuario)
     .maybeSingle();
   if (error) throw error;
-  return data as PerfilPublico | null;
+  const perfil = data as PerfilPublico | null;
+  // o banco já manda os ocultos sem identificação; aqui vale mesmo antes do SQL
+  if (perfil?.dados?.livros) perfil.dados = { ...perfil.dados, livros: anonimizar(perfil.dados.livros) };
+  return perfil;
 }
 
 /** Limpa o termo para usar no filtro do PostgREST. */
@@ -661,6 +665,8 @@ export async function publicarAtividade(a: {
     usePerfil.getState().publicarNoFeed === false
   )
     return null;
+  // livro oculto não vai sozinho para o feed
+  if (!a.explicito && !a.clube_id && usePerfil.getState().livros.some((l) => l.oculto && l.id === a.livro.id)) return null;
   // capas enviadas pela pessoa (data URL) ficam só no perfil, não no feed
   const capa = a.livro.capa?.startsWith("data:") ? undefined : a.livro.capa;
   const base = {
@@ -820,6 +826,8 @@ export function iniciarAtividades() {
     }
     for (const l of s.livros) {
       const a = antes.livros.find((x) => x.id === l.id);
+      // acabou de ocultar: o que já estava no feed sai
+      if (l.oculto && a && !a.oculto) void apagarAtividadesDoLivro(l.id).catch(() => {});
       // andou no livro (de pelo menos 5% ou 20 páginas desde a última vez)
       if (
         a &&

@@ -1,5 +1,6 @@
 "use client";
 
+import { visiveis } from "@/lib/ocultos";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useRef, useState, type ChangeEvent } from "react";
@@ -41,7 +42,9 @@ async function prepararFoto(arquivo: File) {
 
 function Compartilhar() {
   const params = useSearchParams();
-  const livros = usePerfil((s) => s.livros);
+  const todos = usePerfil((s) => s.livros);
+  // o que é oculto não vira cartão para compartilhar
+  const livros = useMemo(() => visiveis(todos), [todos]);
   const pedido = params.get("tipo") as Tipo | null;
   const [tipo, setTipo] = useState<Tipo>(TIPOS.some(([t]) => t === pedido) ? pedido! : "mes");
   const [livroId, setLivroId] = useState(params.get("livro") ?? "");

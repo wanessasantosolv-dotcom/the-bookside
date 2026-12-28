@@ -1,5 +1,6 @@
 "use client";
 
+import { visiveis } from "@/lib/ocultos";
 import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import { useParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
@@ -22,7 +23,7 @@ export default function CadernoDelaPage() {
     <AppShell aba="perfil" className="casca-caderno">
       <div className="flex-1 bg-creme">
         {(!pessoa || consulta.carregando || consulta.erro || !cadernoPublico(caderno)) && <div className="px-4 pt-2"><Voltar padrao={`/u/${usuario}`} rotulo="Perfil" /></div>}
-        {consulta.carregando ? <Carregamento painel texto="abrindo o caderninho…" forma="conversa" /> : consulta.erro ? <div className="p-6 text-[15px] text-cinza">Não foi possível abrir o caderninho. <button type="button" className="font-semibold text-bordo underline" onClick={consulta.recarregar}>Tentar de novo</button></div> : !pessoa ? <p className="p-6 text-[15px] text-cinza">Não encontrei essa pessoa.</p> : !cadernoPublico(caderno) ? <p className="p-6 text-[15px] text-cinza">{nome} não mostra o caderninho no perfil.</p> : <CadernoVisita livros={(pessoa.dados.livros ?? []) as LivroSalvo[]} prefs={caderno} nome={nome} usuario={usuario} meta={pessoa.dados.meta ?? undefined} />}
+        {consulta.carregando ? <Carregamento painel texto="abrindo o caderninho…" forma="conversa" /> : consulta.erro ? <div className="p-6 text-[15px] text-cinza">Não foi possível abrir o caderninho. <button type="button" className="font-semibold text-bordo underline" onClick={consulta.recarregar}>Tentar de novo</button></div> : !pessoa ? <p className="p-6 text-[15px] text-cinza">Não encontrei essa pessoa.</p> : !cadernoPublico(caderno) ? <p className="p-6 text-[15px] text-cinza">{nome} não mostra o caderninho no perfil.</p> : <CadernoVisita livros={visiveis((pessoa.dados.livros ?? []) as LivroSalvo[])} prefs={caderno} nome={nome} usuario={usuario} meta={pessoa.dados.meta ?? undefined} />}
       </div>
     </AppShell>
   );

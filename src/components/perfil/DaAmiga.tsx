@@ -1,5 +1,6 @@
 "use client";
 
+import { visiveis } from "@/lib/ocultos";
 import Link from "next/link";
 import { CapaDoLivro, PrateleiraMadeira } from "@/components/estantes/Biblioteca";
 import { porDataDeLeitura } from "@/lib/estantes";
@@ -99,19 +100,20 @@ export function JornadaResumida({ p, nome }: { p: Perfil; nome: string }) {
 type EstanteDela = { id: string; nome: string; livros: LivroSalvo[] };
 
 export function estantesDela(p: Perfil, incluirPrivadas = false): EstanteDela[] {
-  const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l);
-  const de = (s: string) => p.livros.filter((l) => (l.status ?? "lendo") === s);
+  const livros = visiveis(p.livros);
+  const favoritos = (p.favoritos ?? []).map((id) => livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l);
+  const de = (s: string) => livros.filter((l) => (l.status ?? "lendo") === s);
   return [
     { id: "favoritos", nome: "favoritos", livros: favoritos },
     { id: "lendo", nome: "lendo agora", livros: de("lendo") },
     { id: "lidos", nome: "lidos", livros: de("lido").sort(porDataDeLeitura) },
     { id: "quero-ler", nome: "quero ler", livros: de("quero") },
     // os que ela marcou como "meu exemplar" e estão em casa (o emprestado fica de fora, como em "meus livros")
-    { id: "exemplares", nome: "exemplares", livros: p.livros.filter((l) => l.possuido && !l.emprestado).sort((a, b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? "")) },
+    { id: "exemplares", nome: "exemplares", livros: livros.filter((l) => l.possuido && !l.emprestado).sort((a, b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? "")) },
     // só as estantes que ela deixou públicas
     ...(p.estantesProprias ?? [])
       .filter((e) => incluirPrivadas || e.publica)
-      .map((e) => ({ id: e.id, nome: e.nome, livros: livrosDaLista(e, p.livros) })),
+      .map((e) => ({ id: e.id, nome: e.nome, livros: livrosDaLista(e, livros) })),
   ].filter((e) => e.livros.length);
 }
 

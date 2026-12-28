@@ -1,6 +1,7 @@
 "use client";
 
 import { ResumoProtegido } from "@/components/marginalia/ResenhaProtegida";
+import { visiveis } from "@/lib/ocultos";
 import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -67,7 +68,7 @@ function Estante({ usuario }: { usuario: string }) {
 
   const { pessoa, seguindo } = consulta.dados;
   if (ehSoEu(pessoa.dados)) return <PerfilPrivado usuario={pessoa.usuario ?? usuario} />;
-  const todos: LivroSalvo[] = pessoa.dados.livros ?? [];
+  const todos: LivroSalvo[] = visiveis(pessoa.dados.livros ?? []);
   const daEstante = todos.filter((l) => (estante === "lendo" ? !l.status || l.status === "lendo" : l.status === estante));
   const anos = [
     ...new Set(

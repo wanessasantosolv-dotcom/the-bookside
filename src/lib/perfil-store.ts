@@ -91,6 +91,8 @@ export type LivroSalvo = {
   paradoEm?: string;
   /** Mudanças de status registradas a partir desta versão; não inventa datas antigas. */
   historicoStatus?: { de?: StatusLivro; para: StatusLivro; em: string }[];
+  /** só a dona vê qual é: conta nos números, fica fora do perfil, do feed e da retrospectiva */
+  oculto?: boolean;
   /** a pessoa tem este livro (físico ou e-book) */
   possuido?: boolean;
   /** emprestado a alguém: nome e dia do empréstimo (AAAA-MM-DD) */

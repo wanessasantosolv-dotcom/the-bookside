@@ -1,5 +1,7 @@
 "use client";
 
+import { montarEdicao } from "@/lib/journal";
+import { visiveis } from "@/lib/ocultos";
 import { metaDoAno } from "@/lib/meta-anual";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -20,7 +22,13 @@ import { supabase } from "@/lib/supabase";
 function DoMes({ chave }: { chave: string }) {
   const livros = usePerfil((s) => s.livros);
   const { edicao, estado } = useEdicao(chave);
-  const telas = useMemo(() => (estado === "futura" ? [] : telasDoMes(edicao, livros)), [edicao, estado, livros]);
+  // a mesma edição sem os ocultos: é dela que saem capas, títulos e nomes
+  const semOcultos = useMemo(() => {
+    const ocultos = new Set(livros.filter((l) => l.oculto).map((l) => l.id));
+    if (!ocultos.size || estado === "futura") return edicao;
+    return montarEdicao(chave, [...edicao.concluidos, ...edicao.andamento].filter((l) => !ocultos.has(l.id)), { todos: visiveis(livros) });
+  }, [chave, edicao, estado, livros]);
+  const telas = useMemo(() => (estado === "futura" ? [] : telasDoMes(edicao, livros, semOcultos)), [edicao, estado, livros, semOcultos]);
   const mes = edicao.nome.toLowerCase();
   return <Historia editorial telas={telas} nome={chave} periodo={`${mes} de ${edicao.ano}${estado === "previa" ? ", prévia" : ""}`} edicao={`/journal/${chave}`} fechar={`/journal?ano=${edicao.ano}`} vazio={estado === "futura" ? `a retrospectiva de ${mes} abre quando o mês começar.` : `nenhuma leitura registrada em ${mes}.`} />;
 }
@@ -82,7 +90,7 @@ function DoAno({ ano }: { ano: number }) {
   const autoriaPronta = !aberto || !autoresDoAno || autoria?.autores === autoresDoAno;
   const livrosComAutoria = useMemo(() => livros.map((l) => ({ ...l, autoriaPais: l.autoriaPais ?? autoria?.paises[l.autor?.toLowerCase()] ?? undefined, autoriaGenero: l.autoriaGenero ?? autoria?.generos[l.autor?.toLowerCase()] ?? undefined })), [livros, autoria]);
   // a meta guardada é a do ano corrente
-  const telas = useMemo(() => (aberto && anosProntos && autoriaPronta ? telasDoAno(calcularNumeros(livrosComAutoria, ano === new Date().getFullYear() ? meta : metaDoAno({ meta, metasPorAno }, ano), ano), { ...foco, selos, desafios, autoriasAnteriores, favoritosPerfil }) : []), [aberto, anosProntos, autoriaPronta, livrosComAutoria, meta, metasPorAno, ano, foco, selos, desafios, autoriasAnteriores, favoritosPerfil]);
+  const telas = useMemo(() => (aberto && anosProntos && autoriaPronta ? telasDoAno(calcularNumeros(livrosComAutoria, ano === new Date().getFullYear() ? meta : metaDoAno({ meta, metasPorAno }, ano), ano), { ...foco, selos, desafios, autoriasAnteriores, favoritosPerfil }, calcularNumeros(visiveis(livrosComAutoria), meta, ano)) : []), [aberto, anosProntos, autoriaPronta, livrosComAutoria, meta, metasPorAno, ano, foco, selos, desafios, autoriasAnteriores, favoritosPerfil]);
   if (aberto && !(anosProntos && autoriaPronta)) return <Preparando fechar={`/journal?ano=${ano}`} feitos={preparo.feitos} total={preparo.total} abrirAssimMesmo={preparo.abrirAssimMesmo} />;
   return <Historia celestial telas={telas} nome={String(ano)} periodo={`seu ${ano}${ano === atual ? " · até agora" : ""}`} fechar={`/journal?ano=${ano}`} vazio={aberto && !anosProntos ? "preparando o seu ano…" : aberto ? `nenhuma leitura concluída em ${ano}.` : `a retrospectiva de ${ano} ainda não abriu.`} />;
 }

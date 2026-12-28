@@ -1,5 +1,6 @@
 "use client";
 
+import { visiveis } from "@/lib/ocultos";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { supabase } from "@/lib/supabase";
 
@@ -79,7 +80,8 @@ export async function livrosDe(ids: string[], { campos, status, livros }: Filtro
       Array.from({ length: Math.ceil(unicos.length / 200) }, (_, i) =>
         db.rpc("livros_de", {
           p_ids: unicos.slice(i * 200, (i + 1) * 200),
-          p_campos: campos ?? null,
+          // "oculto" sempre vem junto: é o que deixa o app esconder o livro
+          p_campos: campos ? [...campos, "oculto"] : null,
           p_status: status ?? null,
           p_livros: livros?.map((l) => l.id) ?? null,
           p_chaves: chaves?.length ? chaves : null,
@@ -87,7 +89,7 @@ export async function livrosDe(ids: string[], { campos, status, livros }: Filtro
       ),
     );
     const erro = partes.find((p) => p.error)?.error;
-    if (!erro) return new Map(partes.flatMap((p) => (p.data ?? []) as { id: string; livros: LivroSalvo[] }[]).map((p) => [p.id, p.livros ?? []]));
+    if (!erro) return new Map(partes.flatMap((p) => (p.data ?? []) as { id: string; livros: LivroSalvo[] }[]).map((p) => [p.id, visiveis(p.livros ?? [])]));
     if (erro.code !== "PGRST202" && erro.code !== "42883") throw erro;
     semFuncao = true;
   }
@@ -99,7 +101,7 @@ export async function livrosDe(ids: string[], { campos, status, livros }: Filtro
   return new Map(
     linhas.map((p) => [
       p.id,
-      (Array.isArray(p.livros) ? p.livros : []).filter(
+      visiveis(Array.isArray(p.livros) ? p.livros : []).filter(
         (l) =>
           (!status || (l.status && status.includes(l.status))) &&
           (!livros || livros.some((x) => x.id === l.id) || !!chaves?.includes(chaveDeTitulo(l.titulo ?? ""))),

@@ -75,14 +75,14 @@ export default function EstantesPage() {
       estante: fixa("lidos"),
     },
     { id: "quero-ler", nome: "quero ler", livros: livrosDaEstante(fixa("quero-ler"), livros), estante: fixa("quero-ler") },
-    ...ESTANTES_DO_ACERVO.map((e) => ({ id: e.id, nome: e.nome, livros: livrosDaEstante(e, livros), estante: e, info: e.acervo === "emprestados" ? "com outras pessoas" : "na sua casa" })).filter((b) => b.id === "meus-livros" || b.livros.length),
+    ...ESTANTES_DO_ACERVO.map((e) => ({ id: e.id, nome: e.nome, livros: livrosDaEstante(e, livros), estante: e, info: e.acervo === "ocultos" ? "só você vê" : e.acervo === "emprestados" ? "com outras pessoas" : "na sua casa" })).filter((b) => b.id === "meus-livros" || b.livros.length),
   ];
 
   const menuDe = (b: Bloco) => {
     const acoes: AcaoDoMenu[] =
       b.id === "favoritos"
         ? [{ tipo: "link", nome: "escolher destaques do perfil", href: "/perfil/favoritos" }]
-        : [{ tipo: "link", nome: "adicionar livro", href: b.id === "todos" || b.estante?.acervo ? "/buscar" : `/buscar?estante=${b.id}` }];
+        : b.id === "ocultos" ? [] : [{ tipo: "link", nome: "adicionar livro", href: b.id === "todos" || b.estante?.acervo ? "/buscar" : `/buscar?estante=${b.id}` }];
     acoes.push({ tipo: "botao", nome: "personalizar", onClick: () => setEditor(b.id) });
     return <MenuDeAcoes semTexto rotulo={`gerenciar ${b.nome}`} acoes={acoes} />;
   };

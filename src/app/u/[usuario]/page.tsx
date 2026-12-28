@@ -1,5 +1,6 @@
 "use client";
 
+import { visiveis } from "@/lib/ocultos";
 import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -232,11 +233,12 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
     // a foto é uma coluna à parte, não vem dentro de `dados`
     foto: pessoa.foto ?? (pessoa.dados as { foto?: string | null } | null)?.foto ?? null,
   } as Perfil;
-  const lidos = p.livros
+  const aMostra = visiveis(p.livros);
+  const lidos = aMostra
     .filter((l) => l.status === "lido")
     .sort(porDataDeLeitura);
-  const lendo = p.livros.filter((l) => !l.status || l.status === "lendo");
-  const quero = p.livros.filter((l) => l.status === "quero");
+  const lendo = aMostra.filter((l) => !l.status || l.status === "lendo");
+  const quero = aMostra.filter((l) => l.status === "quero");
   const favoritos = (p.favoritos ?? [])
     .map((id) => p.livros.find((l) => l.id === id))
     .filter((l) => l !== undefined)
@@ -292,7 +294,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
           // a jornada já traz as próprias margens
           jornada: <div className="-mx-5 lg:-mx-10"><JornadaEmFaixas naAba de={{ livros: p.livros, meta: p.meta || null }} /></div>,
           conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio={false} nome={nomeCurto} />,
-          resenhas: <ResenhasDela dono={pessoa.id} livros={p.livros} fixada={p.resenhaFixada} />,
+          resenhas: <ResenhasDela dono={pessoa.id} livros={aMostra} fixada={p.resenhaFixada} />,
           estantes: <EstantesDela p={p} base={base} nome={nomeCurto} />,
         }}
       />

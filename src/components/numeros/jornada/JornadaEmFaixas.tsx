@@ -20,7 +20,8 @@ import { chaveDoMes, estadoDaEdicao, lerChave, livrosDoMes, mesesComLeitura } fr
 import { leiturasConcluidas } from "@/lib/leituras";
 import { paisesDasAutoras, type Pais } from "@/lib/nacionalidade";
 import { useClassificacoes } from "@/lib/generos";
-import { calcularNumeros, generoDoLivro, numero } from "@/lib/numeros";
+import { calcularNumeros, generoDoLivro, numero, type Numeros } from "@/lib/numeros";
+import { visiveis } from "@/lib/ocultos";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useConsulta, useMeuId } from "@/lib/social";
 import { Titulo } from "@/components/ui/Titulo";
@@ -240,6 +241,16 @@ const PAIS_DE_HOJE: [RegExp, Pais][] = [
 const paisDeHoje = (p: Pais) => PAIS_DE_HOJE.find(([r]) => r.test(p.nome))?.[1] ?? p;
 
 /** sem `de`, a sua jornada; com `de`, a de outra pessoa, dentro do perfil dela e só para ver */
+/** a imagem para compartilhar: números com tudo, capas e nomes sem os livros ocultos */
+function semOcultos<G extends { livros: LivroSalvo[] }, P extends { livros: LivroSalvo[] }>(n: Numeros, v: Numeros, generos: G[], paises: P[]) {
+  const limpar = <T extends { livros: LivroSalvo[] }>(grupos: T[]) => grupos.map((g) => ({ ...g, livros: visiveis(g.livros) })).filter((g) => g.livros.length);
+  return {
+    n: { ...v, total: n.total, paginas: n.paginas, paginasConhecidas: n.paginasConhecidas, media: n.media },
+    generos: limpar(generos),
+    paises: limpar(paises),
+  };
+}
+
 export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSalvo[]; meta: number | null }; naAba?: boolean } = {}) {
   const hidratado = useHidratado();
   const meusLivros = usePerfil((s) => s.livros);
@@ -621,7 +632,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
               </button>
             ) : null}
             {painel === "corrigir" && !fechando ? <Corrigir lidos={n.lidos} paises={paises ?? []} fechar={fecharPainel} /> : null}
-            {painel === "compartilhar" && !fechando ? <Compartilhar id={faixaAberta.id} n={n} generos={generos} paises={paises ?? []} favoritos={[...new Map(n.lidos.filter(l=>l.amei || (!alheia && meusFavoritos?.includes(l.id))).map(l=>[l.id,l])).values()]} fechar={fecharPainel} /> : null}
+            {painel === "compartilhar" && !fechando ? <Compartilhar id={faixaAberta.id} {...semOcultos(n, calcularNumeros(visiveis(livros), n.meta, visivel), generos, paises ?? [])} favoritos={[...new Map(visiveis(n.lidos).filter(l=>l.amei || (!alheia && meusFavoritos?.includes(l.id))).map(l=>[l.id,l])).values()]} fechar={fecharPainel} /> : null}
           </section>
         </div>
       ) : null}

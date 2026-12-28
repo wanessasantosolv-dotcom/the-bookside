@@ -100,6 +100,7 @@ const VAZIAS: Record<string, { gato: Gato; titulo: ReactNode; texto: string }> =
   lidos: { gato: "dormindo", titulo: <>sua história começa <em className="font-accent">aqui</em></>, texto: "os livros que você terminar ficam guardados nesta estante." },
   favoritos: { gato: "poltrona", titulo: <>seus livros do <em className="font-accent">coração</em></>, texto: "toque no coração de um livro para ele vir para cá." },
   "meus-livros": { gato: "espiando", titulo: <>o que tem na sua <em className="font-accent">casa?</em></>, texto: "marque “tenho este livro” na página de um livro para montar esta estante." },
+  ocultos: { gato: "dormindo", titulo: <>nada <em className="font-accent">escondido</em></>, texto: "marque “só eu vejo” na página de um livro para ele vir para cá." },
   emprestados: { gato: "passeio", titulo: <>todo mundo em <em className="font-accent">casa</em></>, texto: "quando você emprestar um livro, anote com quem ele está." },
 };
 const VAZIA_COMUM = { gato: "espiando" as Gato, titulo: <>uma estante novinha em <em className="font-accent">folha</em></>, texto: "coloque o primeiro livro nela." };
@@ -307,6 +308,7 @@ export default function EstanteAbertaPage() {
               {todos.length} {todos.length === 1 ? "livro" : "livros"}
             </span>
           </div>
+          {estante.id === "ocultos" ? null : (
           <Link
             href={estante.id === "favoritos" ? "/perfil/favoritos" : estante.id === "todos" ? "/buscar" : estante.propria ? `/estantes/${estante.id}/adicionar` : `/buscar?estante=${estante.id}`}
             aria-label={estante.id === "favoritos" ? "escolher destaques do perfil" : `adicionar livro em ${estante.nome}`}
@@ -316,6 +318,7 @@ export default function EstanteAbertaPage() {
             <span className="sm:hidden">{estante.id === "favoritos" ? "destaques" : "livro"}</span>
             <span className="hidden sm:inline">{estante.id === "favoritos" ? "destaques do perfil" : "adicionar livro"}</span>
           </Link>
+          )}
           {estante.propria ? (
             <button type="button" aria-label="editar lista" title="editar lista" onClick={() => { setNomeEd(estante.nome); setEditandoLista(true); }} className="grid size-9 flex-none place-items-center rounded-full border border-bordo/30 text-bordo">
               <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
@@ -394,12 +397,12 @@ export default function EstanteAbertaPage() {
               <Vazio gato="passeio" titulo={<>nenhum livro com esse <em className="font-accent">filtro</em></>} texto="tire um filtro para ver mais." />
             ) : (
               <Vazio {...(VAZIAS[estante.id] ?? VAZIA_COMUM)}>
-                <BotaoLink
+                {estante.id === "ocultos" ? null : <BotaoLink
                   href={estante.propria ? `/estantes/${estante.id}/adicionar` : `/buscar?estante=${estante.id}`}
                   className="mx-auto !h-11 min-w-[220px] !text-sm"
                 >
                   buscar um livro
-                </BotaoLink>
+                </BotaoLink>}
                 {estante.id === "quero-ler" || estante.id === "meus-livros" ? <Link href="/estantes/importar?foto=1" className="inline-flex min-h-11 items-center px-3 text-[15px] font-semibold text-bordo">ou fotografe a sua estante</Link> : null}
               </Vazio>
             )

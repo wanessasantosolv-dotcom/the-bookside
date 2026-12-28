@@ -30,6 +30,7 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { AcoesDoLivro } from "@/components/livro/AcoesDoLivro";
 import { MeuCapitulo } from "@/components/livro/MeuCapitulo";
 import { MeuExemplar } from "@/components/livro/MeuExemplar";
+import { LivroOculto } from "@/components/livro/LivroOculto";
 import { DesafiosDoLivro } from "@/components/desafios/DesafiosDoLivro";
 import { Margens } from "@/components/livro/Margens";
 import {
@@ -521,6 +522,7 @@ export default function LivroPage() {
                 editarLivro(base, d);
               }}
             />
+            <LivroOculto oculto={!!livro.oculto} onMudar={(oculto) => editarLivro(base, { oculto, ...(salvo ? {} : { status: "quero" as const }) })} />
             {status !== null && status !== "tenho" ? <DesafiosDoLivro id={livro.id} /> : null}
             </div>
           </div>

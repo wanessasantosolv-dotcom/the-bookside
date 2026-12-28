@@ -1,6 +1,7 @@
 "use client";
 
 import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
+import { visiveis } from "@/lib/ocultos";
 import { Titulo } from "@/components/ui/Titulo";
 import { Conta } from "@/components/Conta";
 import Link from "next/link";
@@ -229,7 +230,7 @@ function MetaDoAno({ livros, meta }: { livros: LivroSalvo[]; meta: number | null
 
 /** a resenha fixada primeiro, depois as mais recentes; no perfil de outra pessoa, spoiler vem coberto */
 function Resenhas({ p, dono, proprio, onTodas }: { p: Perfil; dono?: string; proprio: boolean; onTodas: () => void }) {
-  const comTexto = p.livros.filter((l) => l.resenha?.trim());
+  const comTexto = visiveis(p.livros).filter((l) => l.resenha?.trim());
   if (!comTexto.length) return null;
   const ordem = [...comTexto].sort((a, b) => Number(b.id === p.resenhaFixada) - Number(a.id === p.resenhaFixada) || (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""));
   return (
@@ -402,8 +403,10 @@ export function PerfilEditorial({
   const base = `/u/${p.usuario}`;
   const nome = p.nome || p.usuario || "leitor";
   const favoritos = (p.favoritos ?? []).map((id) => p.livros.find((l) => l.id === id)).filter((l): l is LivroSalvo => !!l).slice(0, 4);
-  const lendo = p.livros.filter((l) => !l.status || l.status === "lendo");
-  const lidos = livrosComConclusao(p.livros).sort(porDataDeLeitura);
+  // para quem visita, o livro oculto conta nos números mas não aparece
+  const aMostra = proprio ? p.livros : visiveis(p.livros);
+  const lendo = aMostra.filter((l) => !l.status || l.status === "lendo");
+  const lidos = livrosComConclusao(aMostra).sort(porDataDeLeitura);
   const menu = useRef<HTMLElement>(null);
   const abrir = (a: AbaDoPerfil) => {
     if (a === aba) return;
@@ -416,7 +419,7 @@ export function PerfilEditorial({
   const historico = {
     livros: concluidas.length,
     paginas: concluidas.reduce((n, l) => n + (paginasDoLivro(l) ?? 0), 0),
-    resenhas: p.livros.filter((l) => l.resenha?.trim()).length,
+    resenhas: aMostra.filter((l) => l.resenha?.trim()).length,
   };
 
   const gostos = gostosDe(p);
@@ -440,7 +443,7 @@ export function PerfilEditorial({
     ? { carta: resultadoLocal.carta, forma: p.tratamento ?? undefined }
     : proprio && eu && resultadoPrivado?.dono === eu
       ? { carta: resultadoPrivado.carta, forma: p.tratamento ?? undefined } : null);
-  const pessoa = { nome, foto: p.foto, frase: p.frase, tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos };
+  const pessoa = { nome, foto: p.foto, frase: p.frase, tema: p.tema, capaImagem: p.capaImagem, capaPosY: p.capaPosY, favoritos: visiveis(favoritos) };
   const cartaDoPerfil = ehCarta(carta?.carta) ? {
     id: carta.carta, forma: carta.forma,
     href: proprio ? "/nas-entrelinhas?ver=carta" : `/nas-entrelinhas?carta=${carta.carta}${carta.forma ? `&forma=${carta.forma}` : ""}`,

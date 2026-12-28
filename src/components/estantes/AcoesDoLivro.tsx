@@ -119,6 +119,7 @@ export function useAcoesDoLivro() {
         onClick: () => (statusDe(l) === "tenho" ? setRemovendo(l) : editarLivro(base(l), l.soNaLista ? { status: "tenho", paginas: l.paginas } : { possuido: !l.possuido })),
       }] : []),
       ...(podeSoTer(l) ? [{ tipo: "botao" as const, nome: "deixar só como meu exemplar", onClick: () => editarLivro(base(l), { status: "tenho" }) }] : []),
+      ...(!l.soNaLista ? [{ tipo: "botao" as const, nome: l.oculto ? "mostrar este livro para os outros" : "ocultar dos outros", onClick: () => editarLivro(base(l), { oculto: !l.oculto }) }] : []),
       { tipo: "botao", nome: "remover da biblioteca", perigo: true, onClick: () => setRemovendo(l) },
     ];
   };
