@@ -152,7 +152,7 @@ export function BotaoSeguir({
       className={`flex flex-none items-center rounded-pill ${mini ? "" : "px-4"} font-semibold transition-colors ${largo ? "min-h-[46px] w-full justify-center text-[15px]" : mini ? "h-6 px-3 text-[11px]" : "min-h-9 text-xs"} ${
         sim
           ? `border ${escuro ? "border-white/60 text-white" : "border-linha text-cinza"}`
-          : `${escuro ? "bg-white text-bordo" : "bg-bordo text-creme"}`
+          : `${escuro ? "bg-white text-bordo" : mini ? "border border-bordo/35 text-bordo" : "bg-bordo text-creme"}`
       }`}
     >
       {sim ? <span className="inline-flex items-center gap-1"><svg aria-hidden width={mini ? 9 : 11} height={mini ? 9 : 11} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8 3 3 7-7" /></svg>seguindo</span> : largo ? "seguir" : "+ seguir"}

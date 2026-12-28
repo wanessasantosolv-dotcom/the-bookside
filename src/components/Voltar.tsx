@@ -46,7 +46,7 @@ export function Voltar({
   const v = useVoltar(padrao);
   const texto = rotulo && (sempre || v.mesmaQueOPadrao) ? rotulo : "voltar";
   return (
-    <Link href={v.href} className={className}>
+    <Link href={v.href} data-voltar className={className}>
       {children ?? `‹ ${texto}`}
     </Link>
   );

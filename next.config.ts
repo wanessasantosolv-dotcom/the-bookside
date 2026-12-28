@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // as telas são montadas no aparelho: a casca de uma tela já aberta pode ser reaproveitada ao voltar
+  experimental: { staleTimes: { dynamic: 300, static: 600 } },
   // "ler junto" virou co-read: links, favoritos e convites antigos continuam funcionando
   // (o ?codigo= do convite segue junto no redirecionamento)
   async redirects() {

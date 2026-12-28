@@ -90,7 +90,7 @@ const linkPequeno =
 
 /**
  * "Meu capítulo": tudo o que é pessoal sobre a leitura, num bloco só, que
- * muda conforme o status (não está na estante, quero ler, lendo, lido,
+ * muda conforme o status (quero ler, lendo, lido,
  * pausado ou abandonado).
  */
 export function MeuCapitulo({
@@ -105,7 +105,7 @@ export function MeuCapitulo({
   onCorrigirDuplicata,
 }: {
   livro: LivroSalvo & { paginas?: number };
-  status: StatusLivro | null;
+  status: StatusLivro;
   onMarcar: (s: StatusLivro) => void;
   onFormato: (f: FormatoLivro | undefined) => void;
   onPausar: () => void;
@@ -118,15 +118,14 @@ export function MeuCapitulo({
   const progresso = percentualDoLivro(livro);
   const formato = formatos.find((f) => f.id === livro.formato)?.nome;
   const releituras = livro.releituras ?? [];
-  const relendo = status !== null && status !== "lido" && releituras.length > 0;
+  const relendo = status !== "lido" && releituras.length > 0;
 
   const titulo: Record<string, string> = {
-    nenhum: "Esta história ainda não começou.",
-    quero: "Uma história à sua espera.",
-    lendo: "Entre páginas.",
-    lido: "Última página virada.",
-    pausado: "Uma pausa entre capítulos.",
-    abandonado: "Nem toda história é para agora.",
+    quero: "na sua lista",
+    lendo: "lendo agora",
+    lido: "leitura concluída",
+    pausado: "leitura pausada",
+    abandonado: "leitura abandonada",
   };
 
   return (
@@ -137,8 +136,8 @@ export function MeuCapitulo({
       <p className="font-display text-[17px] font-semibold lg:font-revista lg:text-[20px] lg:font-normal">
         meu capítulo
       </p>
-      <h2 className="mt-1 font-display text-[22px] leading-tight font-semibold italic lg:font-revista lg:text-[28px] lg:font-normal">
-        {relendo ? status === "quero" ? "Uma releitura à sua espera." : status === "lendo" ? "De volta a esta história." : titulo[status] : titulo[status ?? "nenhum"]}
+      <h2 className="mt-1 font-display text-[22px] leading-tight font-semibold italic lg:font-revista lg:text-[30px] lg:font-normal">
+        {relendo ? status === "quero" ? "releitura na sua lista" : status === "lendo" ? "relendo agora" : titulo[status] : titulo[status]}
       </h2>
 
       {/* lendo, pausado e abandonado: o progresso */}
@@ -184,12 +183,6 @@ export function MeuCapitulo({
 
       {/* os dados de cada status */}
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-manteiga/25 pt-4">
-        {status === null ? (
-          <div className="col-span-2 text-[13px] text-manteiga">
-            guarde na estante para acompanhar a leitura, registrar trechos e
-            escrever a sua ficha.
-          </div>
-        ) : null}
         {status === "quero" ? (
           <Dado r="na sua lista desde" v={data(livro.adicionadoEm) ?? "—"} />
         ) : null}
@@ -215,7 +208,6 @@ export function MeuCapitulo({
         ) : null}
         {status === "pausado" || status === "abandonado" ? (
           <>
-            <Dado r="status" v={status === "pausado" ? "pausado" : "abandonado"} />
             <Dado r="desde" v={data(livro.paradoEm ?? livro.atualizadoEm) ?? "—"} />
           </>
         ) : null}
@@ -229,20 +221,7 @@ export function MeuCapitulo({
 
       {/* a ação principal de cada status */}
       <div className="mt-5 space-y-3">
-        {status === null ? (
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => onMarcar("quero")} className={botaoClaro}>
-              quero ler
-            </button>
-            <button
-              type="button"
-              onClick={() => onMarcar("lendo")}
-              className="flex h-12 items-center justify-center rounded-[12px] border border-creme/40 text-[15px] font-semibold hover:border-creme"
-            >
-              começar a ler
-            </button>
-          </div>
-        ) : status === "quero" ? (
+        {status === "quero" ? (
           <button type="button" onClick={() => onMarcar("lendo")} className={botaoClaro}>
             {relendo ? "começar a releitura" : "começar a leitura"}
           </button>

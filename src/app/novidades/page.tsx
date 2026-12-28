@@ -120,8 +120,8 @@ function Lista() {
     {grupos.map(({g,itens}) => <section key={g} className="mt-6"><h2 className="mb-2 font-revista text-[17px] font-semibold text-bordo">{g}</h2><ul className="overflow-hidden rounded-2xl border border-linha bg-creme-quente">{itens.map(n => <Item key={n.id} n={n} nova={ehNova(n)}/>)}</ul></section>)}
     {!visiveis.length ? <div className="mt-6 flex flex-col items-center rounded-3xl border border-linha bg-creme-quente px-5 py-10 text-center">
       <GatoParado gato="dormindo" largura={160} />
-      <p className="mt-4 font-revista text-xl italic text-bordo">{itens.length ? "nenhuma novidade aqui" : "tudo quietinho por aqui"}</p>
-      <p className="mt-2 max-w-[280px] text-[15px] leading-relaxed text-cinza">{itens.length ? "Você pode ver os demais avisos em todas as novidades." : "Quando alguém interagir com você ou te convidar para uma leitura, aparece aqui."}</p>
+      <h2 className="mt-4 font-revista text-xl italic text-bordo">{itens.length ? "nenhuma novidade aqui" : "tudo quietinho por aqui"}</h2>
+      <p className="mt-2 max-w-[280px] text-[14px] leading-relaxed text-cinza">{itens.length ? "Você pode ver os demais avisos em todas as novidades." : "Quando alguém interagir com você ou te convidar para uma leitura, aparece aqui."}</p>
       {itens.length ? <button type="button" onClick={() => setFiltro("todas")} className="mt-4 min-h-10 rounded-full bg-bordo px-5 text-sm font-semibold text-creme">ver todas</button> : <Link href="/comunidade" className="mt-4 flex min-h-10 items-center rounded-full bg-bordo px-5 text-sm font-semibold text-creme">ir para a comunidade</Link>}
     </div> : null}
     {demais.length > limite ? <button type="button" onClick={() => setLimite(v => v+30)} className="mt-5 min-h-11 w-full rounded-full border border-linha bg-creme-quente text-sm font-semibold text-bordo">ver mais novidades</button> : null}

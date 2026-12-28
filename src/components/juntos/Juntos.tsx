@@ -174,6 +174,7 @@ function MinhasLeituras() {
   };
   return (
     <section aria-label="suas leituras" className="min-w-0">
+      <div className="mb-4 flex min-h-9 items-center justify-between gap-3"><Titulo nivel="bloco">ler com amigos</Titulo>{consulta.dados?.abertas.length ? <Link href="/co-read/novo" className={acao}>nova leitura</Link> : null}</div>
       <ConvitesDoInicio className="mb-2" horizontal />
       {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !consulta.dados || !eu ? (
         <div aria-busy className="h-[76px] animate-pulse rounded-[16px] bg-creme-quente" />
@@ -308,7 +309,7 @@ export function Juntos() {
         <ComConta>
           <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:space-y-0">
             <div className="min-w-0 space-y-5 lg:space-y-8">
-              <div className="space-y-4"><div className="flex min-h-9 items-center justify-between gap-3"><Titulo nivel="bloco">ler com amigos</Titulo><Link href="/co-read/novo" className={acao}>nova leitura</Link></div><MinhasLeituras /><LeiturasPublicas /></div>
+              <div className="space-y-4"><MinhasLeituras /><LeiturasPublicas /></div>
               <Clubes />
             </div>
             <Desafios />

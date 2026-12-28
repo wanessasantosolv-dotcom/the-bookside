@@ -146,6 +146,7 @@ export function AcoesDoLivro({
   onTirar,
   releitura,
   onCancelarReleitura,
+  onTrocarCapa,
   onEditarInfo,
 }: {
   id: string;
@@ -167,6 +168,7 @@ export function AcoesDoLivro({
   onCancelarReleitura: () => void;
 }) {
   const router = useRouter();
+  const fora = status === null || status === "tenho";
   async function compartilhar() {
     // lendo ou lido: compartilhar é criar o story deste livro (lendo agora / terminei)
     if (status === "lido" || status === "lendo") {
@@ -191,7 +193,15 @@ export function AcoesDoLivro({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-linha bg-papel p-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-linha bg-papel p-2">
+    {fora ? (
+      // ainda sem lista de leitura: as três escolhas à mostra, um toque cada
+      <div role="group" aria-label="adicionar à estante" className="grid w-full grid-cols-3 gap-1.5">
+        {([["quero", "quero ler"], ["lendo", "lendo"], ["lido", "já li"]] as const).map(([s, nome], i) => (
+          <button key={s} type="button" onClick={() => { onMarcar(s); if (s !== "lido") avisar(`na estante: ${rotuloStatus[s].toLowerCase()}`); }} className={`min-h-12 rounded-[13px] px-2 text-[14px] font-semibold ${i ? "border border-bordo/30 text-bordo hover:border-bordo" : "bg-bordo text-creme hover:bg-bordo-suave"}`}>{nome}</button>
+        ))}
+      </div>
+    ) : (
     <div className="flex flex-wrap items-center gap-2">
       {/* o status: o botão principal */}
       <Menu
@@ -208,7 +218,7 @@ export function AcoesDoLivro({
         {(fechar) =>
           (["quero", "lendo", "lido", "pausado", "abandonado", "tenho"] as StatusLivro[])
             // "só tenho" vale para quem ainda não começou o livro
-            .filter((s) => (s === "tenho" ? status === null || status === "tenho" || (status === "quero" && !releitura) : (salvo && status !== "tenho") || s === "quero" || s === "lendo" || s === "lido"))
+            .filter((s) => s !== "tenho" || (status === "quero" && !releitura))
             .map((s) => (
               <button
                 key={s}
@@ -234,7 +244,8 @@ export function AcoesDoLivro({
 
       {status === "lendo" ? <Link href={`/foco?livro=${encodeURIComponent(id)}`} aria-label="ler agora" title="ler agora" className="flex size-10 flex-none items-center justify-center rounded-full bg-manteiga text-[#75132c]"><Icone d="M12 9v4l3 2 M9 2h6 M12 2v3 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z" /></Link> : null}
     </div>
-    <div className="flex flex-wrap items-center gap-1">
+    )}
+    <div className={`flex flex-wrap items-center gap-1 ${fora ? "w-full justify-between px-1" : ""}`}>
       <button
         type="button"
         aria-pressed={amei}
@@ -304,6 +315,7 @@ export function AcoesDoLivro({
       <Menu rotulo="mais ações" classeBotao={redondo} botao={<><Icone d={ICONE.mais} /><span className="sr-only">Mais</span></>} alinhar="direita">
         {(fechar) => (
           <>
+            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onTrocarCapa(); }}><Icone d="M4 7h3l2-3h6l2 3h3v13H4z M12 9.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7" />trocar capa</button> : null}
             {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onEditarInfo(); }}><Icone d={ICONE.editar} />editar informações e gêneros</button> : null}
             <Link href={`/livro/${id}/avaliar`} onClick={fechar} className={itemMenu}>
               <Icone d={ICONE.ficha} />escrever ou editar a ficha

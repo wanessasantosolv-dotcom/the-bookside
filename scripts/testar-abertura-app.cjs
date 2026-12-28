@@ -6,7 +6,7 @@ const ler = p => fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 test("a abertura pertence ao layout raiz, não às páginas internas",()=>{
  const layout=ler("src/app/layout.tsx");
  assert.equal((layout.match(/<AberturaApp\s*\/>/g)||[]).length,1);
- assert.doesNotMatch(ler("src/app/loading.tsx"),/AberturaApp/);
+ assert.ok(!require("node:fs").existsSync("src/app/loading.tsx"),"sem tela vazia entre uma tela e outra");
 });
 test("a saída depende da disponibilidade inicial e tem limite de espera",()=>{
  const s=ler("src/components/AberturaApp.tsx");

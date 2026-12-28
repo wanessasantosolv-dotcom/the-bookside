@@ -120,7 +120,8 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
               {notas.length} {notas.length === 1 ? "avaliação" : "avaliações"} no the bookside
             </p>
           </div>
-          <ul className="space-y-2" aria-label="distribuição das notas">
+          {/* com uma ou duas notas, a distribuição não diz nada */}
+          {notas.length > 2 ? <ul className="space-y-1.5" aria-label="distribuição das notas">
             {faixas.map((x) => (
               <li key={x.f} className="flex items-center gap-3 text-[12px]">
                 <span className="w-7 flex-none text-tinta-suave tabular-nums">
@@ -134,11 +135,11 @@ export function EntreLeitores({ c }: { c: Comunidade }) {
                 </span>
               </li>
             ))}
-          </ul>
+          </ul> : null}
         </div>
       ) : (
         <p className="mt-3 font-accent text-sm italic text-cinza">
-          ninguém do the bookside avaliou este livro ainda. seja o primeiro.
+          ninguém avaliou este livro ainda.
         </p>
       )}
       {!carregando && notas.length > 0 && <details className="mt-4 rounded-xl border border-linha px-3">
@@ -177,8 +178,8 @@ export function NaSuaRede({ c }: { c: Comunidade }) {
   const lendo = (lista ?? []).filter((a) => !a.livro.status || a.livro.status === "lendo").length;
   return (
     <div>
-      <h3 className="font-display text-[20px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[22px] lg:font-normal lg:text-tinta">
-        Na sua rede
+      <h3 className="font-display text-[20px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[24px] lg:font-normal lg:text-tinta">
+        na sua rede
       </h3>
       {lista === null ? (
         <div aria-hidden className="mt-4 h-[60px] animate-pulse rounded-[12px] bg-linha/50" />
@@ -287,7 +288,7 @@ export function OQueDisseram({
   const carregando = c.amigas === null || c.opinioes === null;
   return (
     <div>
-      <Titulo>o que disseram sobre ele</Titulo>
+      {carregando || lista.length ? <Titulo>o que disseram sobre ele</Titulo> : null}
       {carregando ? (
         <div aria-hidden className="mt-4 h-[130px] animate-pulse rounded-[12px] bg-linha/50" />
       ) : lista.length ? (
@@ -362,13 +363,9 @@ export function OQueDisseram({
             </button>
           ) : null}
         </>
-      ) : (
-        <p className="mt-3 font-accent text-sm italic text-cinza">
-          ninguém do the bookside escreveu sobre ele ainda.
-        </p>
-      )}
+      ) : null}
       <p className="mt-4 flex flex-wrap gap-x-3 text-[12px] text-cinza">
-        mais resenhas:
+        {carregando || lista.length ? "mais resenhas:" : "resenhas em outros sites:"}
         {linksDeResenhas(livro.titulo, livro.autor).map((l) => (
           <a
             key={l.nome}

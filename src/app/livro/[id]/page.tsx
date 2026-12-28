@@ -383,6 +383,7 @@ export default function LivroPage() {
   }
 
   const biblio = [
+    livro.ano ? String(livro.ano) : null,
     livro.paginas ? `${livro.paginas} páginas` : null,
     livro.idioma ? (idiomas[livro.idioma] ?? livro.idioma) : null,
     pais ? `${pais.nome} ${bandeira(pais.codigo)}` : null,
@@ -424,7 +425,7 @@ export default function LivroPage() {
           {/* ───── linha 1: capa · o livro · meu capítulo ───── */}
           <div className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)] animate-subir gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)] lg:gap-10">
             <div className="flex gap-4 lg:contents">
-              <div className="w-[100px] flex-none sm:w-[140px] lg:w-full">
+              <div data-capa-principal className="w-[100px] flex-none sm:w-[140px] lg:w-full">
                 {salvo ? (
                   <button
                     type="button"
@@ -453,19 +454,6 @@ export default function LivroPage() {
                     className="w-full shadow-[0_22px_40px_-22px_rgba(43,20,32,.55)] [&>span:last-child]:text-sm lg:[&>span:last-child]:text-lg"
                   />
                 )}
-                {salvo ? (
-                  <button
-                    type="button"
-                    onClick={() => setTrocandoCapa(true)}
-                    className="mt-2 flex min-h-9 w-full items-center justify-center gap-1 rounded-pill border border-bege text-[11px] font-semibold text-bordo hover:border-bordo"
-                  >
-                    <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M4 7h3l2-3h6l2 3h3v13H4z" />
-                      <circle cx="12" cy="13" r="3.5" />
-                    </svg>
-                    trocar capa
-                  </button>
-                ) : null}
               </div>
               <div className="min-w-0 flex-1 lg:pt-1">
                 <h1
@@ -484,7 +472,6 @@ export default function LivroPage() {
                     livro.autor
                   )}
                 </p>
-                {livro.ano ? <p className="mt-1 text-xs text-tinta-suave">{livro.ano}</p> : null}
                 {mediaApp !== null ? (
                   <p className="mt-3 flex items-baseline gap-2">
                     <span className="text-[17px] text-ouro">★</span>
@@ -502,9 +489,9 @@ export default function LivroPage() {
               </div>
             </div>
             <div className="lg:hidden">{acoes}</div>
-            <MeuCapitulo
+            {status !== null && status !== "tenho" ? <MeuCapitulo
               livro={livro}
-              status={status === "tenho" ? null : status}
+              status={status}
               onMarcar={(s) => marcar(s)}
               onFormato={(formato) => editarLivro(base, { formato })}
               onPausar={() => marcar("pausado")}
@@ -523,7 +510,7 @@ export default function LivroPage() {
                   releituras: anteriores!.filter((_, i) => i !== indice),
                 });
               }}
-            />
+            /> : null}
             <MeuExemplar
               livro={livro}
               fora={status === null || status === "tenho"}
@@ -542,7 +529,7 @@ export default function LivroPage() {
             <div className="lg:pr-10">
               <SobreAObra livro={livro} />
             </div>
-            <div className="lg:pl-10">
+            {salvo ? <div className="lg:pl-10">
               {salvo ? (
                 <div className="mb-4 flex flex-wrap gap-3">
                   {status === "lido" && !temFicha ? <Link href={`/livro/${livro.id}/avaliar`} className="inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme">Avaliar leitura</Link> : null}
@@ -551,7 +538,6 @@ export default function LivroPage() {
               <Margens
                 key={livro.id}
                 livro={livro}
-                salvo={salvo}
                 onTrechos={(trechos) => editarLivro(base, { status: status ?? "lendo", trechos })}
                 onAnotacao={(anotacao) => editarLivro(base, { status: status ?? "lendo", anotacao })}
                 ficha={
@@ -576,7 +562,7 @@ export default function LivroPage() {
                   ) : null
                 }
               />
-            </div>
+            </div> : null}
           </div>
 
           {/* ───── linhas 3 e 4: entre leitores · rede · resenhas · clubes ───── */}
@@ -584,9 +570,9 @@ export default function LivroPage() {
             <div className="order-1 lg:col-start-1 lg:row-start-1">
               <EntreLeitores c={comunidade} />
             </div>
-            <div className="order-2 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-fio lg:pl-12">
+            {comunidade.amigas?.length ? <div className="order-2 lg:col-start-2 lg:row-start-1 lg:border-l lg:border-fio lg:pl-12">
               <NaSuaRede c={comunidade} />
-            </div>
+            </div> : null}
             {clubes?.length ? (
               <div className="order-3 lg:col-start-2 lg:row-start-2 lg:border-l lg:border-fio lg:pl-12">
                 <ClubesDoLivro lista={clubes} />

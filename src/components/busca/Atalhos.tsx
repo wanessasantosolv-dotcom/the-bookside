@@ -72,7 +72,7 @@ export function AtalhosDaBusca({ buscar }: { buscar: (t: string) => void }) {
           </span>
           <span aria-hidden className="text-[20px] text-[#FBDB91]">→</span>
         </Link>
-        <Link href="/descobrir#em-alta" className="flex min-h-[132px] flex-col justify-between rounded-[16px] bg-[#F6E3B2] p-4 text-[#3b2a2f]">
+        <Link data-atalho="mel" href="/descobrir#em-alta" className="flex min-h-[132px] flex-col justify-between rounded-[20px] bg-[#F6E3B2] p-3.5 text-[#3b2a2f]">
           <b className="text-[15px] leading-tight font-extrabold">em alta<br /><i className="font-normal text-[#711427]" style={fraunces}>no bookside</i></b>
           {capas.length ? (
             <span className="flex">
@@ -82,11 +82,11 @@ export function AtalhosDaBusca({ buscar }: { buscar: (t: string) => void }) {
             </span>
           ) : <span className="text-[12px] opacity-75">o que a comunidade anda lendo</span>}
         </Link>
-        <Link href="/descobrir#d-clima" className="flex min-h-[132px] flex-col justify-between rounded-[16px] bg-[#CDDCF1] p-4 text-[#3b2a2f]">
+        <Link data-atalho="noite" href="/descobrir#d-clima" className="flex min-h-[132px] flex-col justify-between rounded-[20px] bg-[#CDDCF1] p-3.5 text-[#3b2a2f]">
           <b className="text-[15px] leading-tight font-extrabold">por <i className="font-normal text-[#711427]" style={fraunces}>clima</i></b>
           <span className="text-[12px] opacity-75">aconchegante, pra chorar, não dá pra largar…</span>
         </Link>
-        <Link href="/listas" className="col-span-2 flex min-h-[64px] items-center justify-between rounded-[16px] bg-[#F6CBD8] px-4 text-[#3b2a2f]">
+        <Link data-atalho="ameixa" href="/listas" className="col-span-2 flex min-h-[64px] items-center justify-between rounded-[20px] bg-[#F6CBD8] px-4 text-[#3b2a2f]">
           <b className="text-[15px] font-extrabold">listas <i className="font-normal text-[#711427]" style={fraunces}>da comunidade</i></b>
           <span aria-hidden className="text-[#711427]">→</span>
         </Link>

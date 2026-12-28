@@ -75,7 +75,7 @@ export function CamposDaFicha({
   const fora = anotacoes.filter((t) => !v.trechos.some((x) => x.texto.trim() === t.texto.trim())).slice(0, 12);
   return (
     <div>
-      <div className="inverso rounded-2xl bg-manteiga px-4 py-4 text-bordo sm:px-5">
+      <div data-nota-ficha className="inverso rounded-2xl bg-manteiga px-4 py-4 text-bordo sm:px-5">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[15px] font-semibold">sua nota</p>
           {naEstante ? (

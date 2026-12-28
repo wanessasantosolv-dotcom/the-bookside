@@ -58,8 +58,8 @@ function Bloco({
           <path key={i} d={i ? `M${p}` : p} />
         ))}
       </svg>
-      <b className="mt-2 font-display text-[28px] leading-none font-semibold text-ameixa tabular-nums lg:font-revista lg:font-normal">
-        {numero}
+      <b className="mt-2 font-display text-[26px] leading-none font-semibold text-ameixa tabular-nums lg:font-revista lg:font-normal">
+        {numero || <span className="opacity-60">+</span>}
       </b>
       <span className="mt-1 text-[13px] text-tinta-suave">{rotulo}</span>
       {previa ? (
@@ -81,13 +81,11 @@ const ICONES = {
  */
 export function Margens({
   livro,
-  salvo,
   onTrechos,
   onAnotacao,
   ficha,
 }: {
   livro: LivroSalvo;
-  salvo: boolean;
   onTrechos: (t: Trecho[]) => void;
   onAnotacao: (texto: string | undefined) => void;
   /** a ficha já preenchida (nota, critérios, personagem, resenha), mostrada ao abrir a resenha */
@@ -128,23 +126,19 @@ export function Margens({
           </Titulo>
           <p className="mt-1 text-[13px] text-cinza">seus registros desta leitura.</p>
         </div>
-        {salvo ? (
+        {trechos.length ? (
           <button
             type="button"
             onClick={() => alternar("novo-trecho")}
             aria-expanded={painel === "novo-trecho"}
             className="min-h-11 flex-none text-[13px] font-semibold text-bordo hover:underline"
           >
-            + adicionar registro
+            + novo trecho
           </button>
         ) : null}
       </div>
 
-      {!salvo ? (
-        <p className="mt-4 font-accent text-sm italic text-cinza">
-          guarde o livro na estante para marcar trechos, anotar e escrever a sua resenha.
-        </p>
-      ) : (
+      {(
         <>
           <div className="mt-4 grid grid-cols-3 gap-3">
             <Bloco
@@ -152,7 +146,7 @@ export function Margens({
               rotulo={trechos.length === 1 ? "trecho" : "trechos"}
               icone={ICONES.aspas}
               ativo={painel === "trechos"}
-              onClick={() => alternar("trechos")}
+              onClick={() => alternar(trechos.length || painel === "trechos" ? "trechos" : "novo-trecho")}
               previa={ultimo ? `“${ultimo.texto}”` : undefined}
             />
             <Bloco

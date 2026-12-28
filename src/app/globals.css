@@ -190,8 +190,8 @@ html[data-modo="escuro"] {
   --color-grafico-6: #C17F41;
 }
 
-/* Títulos institucionais em rosé; as estrelas e avaliações mantêm o dourado. */
-html[data-modo="escuro"] :is(h1, h2, h3, h4).text-ameixa:not(.inverso, .inverso *) { color: var(--color-bordo); }
+/* No escuro o amarelo é só da ação e do destaque em itálico: títulos e "voltar" ficam claros. */
+html[data-modo="escuro"] :is(h1, h2, h3, h4).text-bordo:not(.inverso, .inverso *, [class*="[&"]), html[data-modo="escuro"] a[data-voltar] { color: var(--color-ameixa); }
 html[data-modo="escuro"] .text-manteiga { color: var(--color-ouro); }
 html[data-modo="escuro"] .fill-manteiga { fill: var(--color-ouro); }
 html[data-modo="escuro"] .stroke-manteiga { stroke: var(--color-ouro); }
@@ -826,6 +826,21 @@ body:has([data-sem-mais]) [data-botao-mais] { display: none; }
   animation: enche-barra .8s cubic-bezier(.2,.8,.2,1) backwards;
 }
 @keyframes enche-barra { from { scale: 0 1; } }
+/* no escuro, os blocos em tom pastel viram a versão funda da mesma cor: nada de painel claro aceso na tela */
+html[data-modo="escuro"] [data-atalho] { color: #F5F0E6; }
+html[data-modo="escuro"] [data-atalho] :is(i, i + span, b + span[aria-hidden]) { color: #FBDB91; }
+html[data-modo="escuro"] [data-atalho="mel"] { background: #3A2F16; }
+html[data-modo="escuro"] [data-atalho="noite"] { background: #1E2A40; }
+html[data-modo="escuro"] [data-atalho="ameixa"] { background: #41202B; }
+html[data-modo="escuro"] [data-nota-ficha] { --color-bordo: #FBDB91; --color-ouro: #1B1915; background: #1B1915; }
+
+/* abrindo uma tela que demorou: uma linha fina no topo, sem apagar a tela atual */
+html[data-abrindo] body::before { content: ""; position: fixed; z-index: 100; top: env(safe-area-inset-top, 0px); left: 0; height: 2.5px; width: 100%; background: var(--color-bordo); transform-origin: left; animation: abrindo 8s cubic-bezier(.1,.8,.2,1) both; }
+@keyframes abrindo { from { transform: scaleX(0); } to { transform: scaleX(.94); } }
+
+/* a capa viaja da estante para a página do livro (TransicaoDaCapa): o resto chega em volta dela */
+html[data-viajando] [data-conteudo-app] .animate-subir { animation: none; }
+
 /* listas: os primeiros itens entram um atrás do outro */
 @keyframes cascata { from { opacity: 0; translate: 0 10px; } }
 [data-conteudo-app] :is(ul, ol) > li:nth-child(-n+10) { animation: cascata .4s cubic-bezier(.2,.8,.2,1) backwards; }

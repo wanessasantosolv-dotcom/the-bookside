@@ -146,6 +146,7 @@ export function CapaDoLivro({
   const pronta = !!capa && carregada === capa && !falhou.includes(capa);
   return (
     <span
+      data-capa
       style={{ height: altura, width: altura * 2 / 3, background: pronta ? "transparent" : corDoLivro(livro.id) }}
       className={`relative inline-flex aspect-[2/3] w-auto min-w-0 max-w-full flex-none flex-col justify-between overflow-hidden rounded-[4px] text-left text-[#fffefa] shadow-[2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
     >
