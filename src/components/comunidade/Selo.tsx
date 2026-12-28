@@ -1,9 +1,10 @@
+import { tagDe, type TagComunidade } from "@/lib/filtros-comunidade";
 import { ehSolto, type Atividade } from "@/lib/social";
 
 /* o que a publicação é, em destaque no canto do cartão: um desenho pequeno e o nome.
    tons claros, iguais no claro e no escuro. */
 
-type Tipo = Atividade["tipo"] | "enquete" | "indicacao";
+type Tipo = TagComunidade;
 
 const traco = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const DESENHOS: Record<Tipo, React.ReactNode> = {
@@ -45,14 +46,21 @@ const SELOS: Record<Tipo, { nome: string; cor: string }> = {
   indicacao: { nome: "quer indicação", cor: "bg-[#f7e8ae] text-[#5f4508]" },
 };
 
-export function Selo({ a }: { a: Atividade }) {
-  const tipo: Tipo = a.livro.pedido ?? a.tipo;
-  // publicação sem livro e sem formato é só uma conversa
-  const { nome, cor } = ehSolto(a.livro) && !a.livro.pedido ? { ...SELOS.post, nome: "papo" } : SELOS[tipo];
+/** a tag com desenho e nome; também é o botão do filtro (grande) e a legenda da fileira (pequena) */
+export function EtiquetaDe({ tipo, nome, tamanho = "normal" }: { tipo: Tipo; nome?: string; tamanho?: "pequena" | "normal" | "grande" }) {
+  const medida = tamanho === "grande" ? "min-h-11 px-4 text-[15px]" : tamanho === "pequena" ? "py-1 pr-2 pl-1 text-[11px]" : "py-1 pr-3 pl-2 text-[11px]";
   return (
-    <span className={`flex flex-none items-center gap-2 rounded-full py-1 pr-3 pl-2 text-[11px] font-bold ${cor}`}>
-      <svg aria-hidden width="15" height="15" viewBox="0 0 24 24">{DESENHOS[tipo]}</svg>
-      {nome}
+    <span className={`flex flex-none items-center whitespace-nowrap rounded-full font-bold ${tamanho === "pequena" ? "gap-1" : "gap-2"} ${medida} ${SELOS[tipo].cor}`}>
+      <svg aria-hidden className={tamanho === "grande" ? "size-5" : tamanho === "pequena" ? "size-3" : "size-4"} viewBox="0 0 24 24">{DESENHOS[tipo]}</svg>
+      {nome ?? SELOS[tipo].nome}
     </span>
   );
+}
+
+export const nomeDaTag = (tipo: Tipo) => SELOS[tipo].nome;
+
+export function Etiqueta({ a, nome, pequena }: { a: Atividade; nome?: string; pequena?: boolean }) {
+  // publicação sem livro e sem formato é só uma conversa
+  const papo = ehSolto(a.livro) && !a.livro.pedido;
+  return <EtiquetaDe tipo={papo ? "post" : tagDe(a)} nome={nome ?? (papo ? "papo" : undefined)} tamanho={pequena ? "pequena" : "normal"} />;
 }

@@ -38,16 +38,16 @@ export function Enquete({ id, opcoes }: { id: string; opcoes: string[] }) {
           const pct = total ? Math.round(((votos?.filter((v) => v.opcao === i).length ?? 0) / total) * 100) : 0;
           return (
             <li key={i}>
-              <button type="button" disabled={!votos || !eu} aria-pressed={meu === i} onClick={() => void escolher(i)} className={`relative flex min-h-10 w-full items-center justify-between gap-2 overflow-hidden rounded-[12px] border px-3 text-left text-[13px] ${meu === i ? "border-bordo font-bold" : "border-linha"}`}>
-                {meu !== undefined ? <span aria-hidden className="absolute inset-y-0 left-0 bg-rosa-claro/35" style={{ width: `${pct}%` }} /> : null}
+              <button type="button" disabled={!votos || !eu} aria-pressed={meu === i} onClick={() => void escolher(i)} className={`relative flex min-h-11 w-full items-center justify-between gap-2 overflow-hidden rounded-2xl border bg-creme-quente px-4 text-left text-[15px] ${meu === i ? "border-bordo font-semibold" : "border-linha"}`}>
+                {meu !== undefined ? <span aria-hidden className="absolute inset-y-0 left-0 bg-rosa-claro/35 transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} /> : null}
                 <span className="relative min-w-0 break-words">{nome}</span>
-                {meu !== undefined ? <span className="relative flex-none text-[12px] tabular-nums">{pct}%</span> : null}
+                {meu !== undefined ? <span className="relative flex-none text-[13px] tabular-nums">{pct}%</span> : null}
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="mt-1 text-[11px] text-cinza">{total} {total === 1 ? "voto" : "votos"}</p>
+      <p className="mt-2 text-[13px] text-cinza">{total} {total === 1 ? "voto" : "votos"}</p>
       {erro ? <p role="alert" className="text-[12px] text-erro">não deu para votar agora.</p> : null}
     </div>
   );

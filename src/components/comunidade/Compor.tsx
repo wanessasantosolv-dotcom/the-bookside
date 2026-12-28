@@ -15,7 +15,7 @@ const CONVITE: Record<Formato, string> = {
   indicacao: "que tipo de livro você procura?",
 };
 
-/** o campo do topo do feed: escrever sem precisar de um livro, fazer enquete ou pedir indicação */
+/** o campo da folha de publicar: escrever sem precisar de um livro, fazer enquete ou pedir indicação */
 export function Compor({ onPublicado }: { onPublicado: () => void }) {
   const foto = usePerfil((s) => s.foto);
   const nome = usePerfil((s) => s.nome);
@@ -28,12 +28,10 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
   const preenchidas = opcoes.map((o) => o.trim()).filter(Boolean);
   const pode = !!texto.trim() && (formato !== "enquete" || preenchidas.length >= 2) && !enviando;
   const caixa = useRef<HTMLDivElement>(null);
-  // vindo do card "pergunte à comunidade" (?postar=enquete|indicacao): já abre no formato e rola até aqui
+  // vindo do card "pergunte à comunidade" (?postar=enquete|indicacao): já abre no formato
   useEffect(() => {
     const pedido = new URLSearchParams(location.search).get("postar");
-    if (pedido === null) return;
     if (pedido === "enquete" || pedido === "indicacao") void escolher(pedido);
-    caixa.current?.scrollIntoView({ block: "center", behavior: "smooth" });
     caixa.current?.querySelector("textarea")?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -72,10 +70,9 @@ export function Compor({ onPublicado }: { onPublicado: () => void }) {
   }
 
   const icone = (ativa: boolean) => `grid size-9 place-items-center rounded-full border ${ativa ? "border-bordo bg-bordo text-creme" : "border-linha text-cinza hover:text-ameixa"}`;
-  const ficha = (ativa: boolean) => `flex min-h-9 items-center rounded-full border px-3 text-[12px] font-bold ${ativa ? "border-bordo bg-bordo text-creme" : "border-linha text-cinza"}`;
 
   return (
-    <div ref={caixa} className="rounded-[16px] bg-creme-quente p-3">
+    <div ref={caixa} className="pt-3">
       <div className="flex gap-3">
         <span className="flex-none"><Avatar pessoa={{ id: "", usuario: "", nome, foto: foto ?? null }} tamanho={30} /></span>
         <CampoComMencoes value={texto} onChange={setTexto} maxLength={600} rows={texto.length > 40 ? 3 : 1} placeholder={CONVITE[formato]} className="min-w-0 flex-1 resize-none bg-transparent pt-1 text-[16px] leading-[22px] outline-none placeholder:text-cinza" />

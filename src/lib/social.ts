@@ -3,7 +3,7 @@
 import { ocultos as bloqueados } from "@/lib/bloqueios";
 import { anonimizar } from "@/lib/ocultos";
 import { tituloLimpo } from "./titulo-limpo";
-import { atendeFiltro, TIPOS_DO_FILTRO, type FiltroComunidade } from "@/lib/filtros-comunidade";
+import { atendeFiltro, tipoDoFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
 
 import { chaveDeTitulo, guardado, livrosDe, resumoDe } from "@/lib/estantes-publicas";
 import { useCallback, useEffect, useState } from "react";
@@ -290,7 +290,11 @@ export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroCo
     .select(CAMPOS_ATIVIDADE)
     .or(filtros.join(","));
   if (autor) consulta.eq("autor", autor);
-  if (filtro !== "todas") consulta.in("tipo", TIPOS_DO_FILTRO[filtro]);
+  if (filtro !== "todas") {
+    consulta.eq("tipo", tipoDoFiltro(filtro));
+    if (filtro === "enquete" || filtro === "indicacao") consulta.eq("livro->>pedido", filtro);
+    if (filtro === "post") consulta.is("livro->>pedido", null);
+  }
   const { data, error } = await consulta.order("criado_em", { ascending: false })
     .limit(limite);
   if (error) throw error;
@@ -305,7 +309,11 @@ export async function feedDeTodos(limite = 40, filtro: FiltroComunidade = "todas
     .from("atividades")
     .select(CAMPOS_ATIVIDADE)
     .is("clube_id", null);
-  if (filtro !== "todas") consulta.in("tipo", TIPOS_DO_FILTRO[filtro]);
+  if (filtro !== "todas") {
+    consulta.eq("tipo", tipoDoFiltro(filtro));
+    if (filtro === "enquete" || filtro === "indicacao") consulta.eq("livro->>pedido", filtro);
+    if (filtro === "post") consulta.is("livro->>pedido", null);
+  }
   const { data, error } = await consulta.order("criado_em", { ascending: false }).limit(limite);
   if (error) throw error;
   const bl = await bloqueados();

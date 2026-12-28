@@ -1,34 +1,37 @@
 import type { TipoAtividade } from "./social";
 
-export const FILTROS_COMUNIDADE = [
-  { id: "todas", nome: "todas" },
-  { id: "publicacoes", nome: "publicações" },
-  { id: "leituras", nome: "leituras" },
-  { id: "resenhas", nome: "resenhas" },
-  { id: "trechos", nome: "trechos" },
-] as const;
+/** cada filtro é uma das tags das publicações; enquete e pedido de indicação são posts com `livro.pedido` */
+export type TagComunidade = TipoAtividade | "enquete" | "indicacao";
+export type FiltroComunidade = "todas" | TagComunidade;
 
-export type FiltroComunidade = (typeof FILTROS_COMUNIDADE)[number]["id"];
+export const GRUPOS_DE_TAGS: { nome: string; tags: TagComunidade[] }[] = [
+  { nome: "leituras", tags: ["comecou", "progresso", "terminou", "quer", "clube"] },
+  { nome: "opiniões", tags: ["avaliou", "ficha", "trecho"] },
+  { nome: "conversas", tags: ["post", "enquete", "indicacao"] },
+];
+const TAGS = GRUPOS_DE_TAGS.flatMap((g) => g.tags);
 
 export function filtroValido(v: unknown): v is FiltroComunidade {
-  return FILTROS_COMUNIDADE.some(f => f.id === v);
+  return v === "todas" || TAGS.some((t) => t === v);
 }
 
-/** As mesmas regras são aplicadas na consulta e na lista, inclusive aos posts antigos
- * que voltam ao feed por receber comentários novos. */
-export const TIPOS_DO_FILTRO: Record<Exclude<FiltroComunidade, "todas">, TipoAtividade[]> = {
-  publicacoes: ["post"],
-  leituras: ["comecou", "progresso", "terminou", "quer", "clube"],
-  resenhas: ["avaliou", "ficha"],
-  trechos: ["trecho"],
-};
+/** o tipo guardado no banco para cada tag */
+export function tipoDoFiltro(filtro: TagComunidade): TipoAtividade {
+  return filtro === "enquete" || filtro === "indicacao" ? "post" : filtro;
+}
 
-/** Compatibilidade com o retorno de publicações salvo antes da simplificação. */
+/** a tag que a publicação mostra */
+export function tagDe(a: { tipo: TipoAtividade; livro: { pedido?: string | null } }): TagComunidade {
+  return a.livro.pedido === "enquete" || a.livro.pedido === "indicacao" ? a.livro.pedido : a.tipo;
+}
+
+/** nomes dos filtros antigos, guardados no aparelho antes das tags */
+const ANTIGOS: Record<string, FiltroComunidade> = { publicacoes: "post", resenhas: "avaliou", trechos: "trecho", enquetes: "enquete", indicacoes: "indicacao" };
 export function normalizarFiltro(v: unknown): FiltroComunidade {
-  if (v === "indicacoes" || v === "enquetes") return "publicacoes";
-  return filtroValido(v) ? v : "todas";
+  if (filtroValido(v)) return v;
+  return (typeof v === "string" && ANTIGOS[v]) || "todas";
 }
 
 export function atendeFiltro(a: { tipo: TipoAtividade; livro: { pedido?: string | null } }, filtro: FiltroComunidade) {
-  return filtro === "todas" || TIPOS_DO_FILTRO[filtro].includes(a.tipo);
+  return filtro === "todas" || tagDe(a) === filtro;
 }

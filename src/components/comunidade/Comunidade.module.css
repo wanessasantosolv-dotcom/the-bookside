@@ -1,0 +1,8 @@
+/* publicação sobre um livro: a cor vem da capa (--fundo, --tinta, --pilula), posta no próprio cartão */
+.vivo { background: var(--fundo); color: var(--tinta); }
+.vivo .pilula { background: var(--pilula); color: var(--tinta); }
+.vivo .estrelas { color: var(--realce); }
+/* o spoiler coberto usa a tinta do cartão, não a do tema */
+.vivo .coberta { background: var(--pilula); color: inherit; }
+.vivo .coberta * { color: inherit; }
+.vivo .quem button { border-color: color-mix(in srgb, currentColor 45%, transparent); color: inherit; }

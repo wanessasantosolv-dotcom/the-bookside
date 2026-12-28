@@ -1,33 +1,24 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
-const {atendeFiltro,normalizarFiltro,filtroValido,FILTROS_COMUNIDADE}=require("../src/lib/filtros-comunidade.ts");
+const {atendeFiltro,normalizarFiltro,filtroValido,tipoDoFiltro,tagDe,GRUPOS_DE_TAGS}=require("../src/lib/filtros-comunidade.ts");
 const a=(tipo,pedido)=>({tipo,livro:{pedido}});
-test("publicações reúne posts livres, enquetes e indicações",()=>{
- for(const pedido of [undefined,null,"enquete","indicacao"]) {
-   assert.equal(atendeFiltro(a("post",pedido),"publicacoes"),true);
-   for(const filtro of ["leituras","resenhas","trechos"]) assert.equal(atendeFiltro(a("post",pedido),filtro),false);
+const tags=GRUPOS_DE_TAGS.flatMap(g=>g.tags);
+test("cada publicação atende só à sua tag",()=>{
+ for(const tag of tags) {
+   const pub=tag==="enquete"||tag==="indicacao"?a("post",tag):a(tag);
+   assert.equal(tagDe(pub),tag);
+   for(const filtro of tags) assert.equal(atendeFiltro(pub,filtro),filtro===tag);
+   assert.equal(atendeFiltro(pub,"todas"),true);
  }
- assert.equal(atendeFiltro(a("trecho"),"publicacoes"),false);
- assert.equal(atendeFiltro(a("ficha"),"publicacoes"),false);
 });
-test("leituras, resenhas e trechos são separados",()=>{
- for(const t of ["comecou","terminou","progresso","quer","clube"]) assert.equal(atendeFiltro(a(t),"leituras"),true);
- for(const t of ["avaliou","ficha"]) assert.equal(atendeFiltro(a(t),"resenhas"),true);
- assert.equal(atendeFiltro(a("trecho"),"trechos"),true);
- assert.equal(atendeFiltro(a("ficha"),"leituras"),false);
- assert.equal(atendeFiltro(a("progresso"),"resenhas"),false);
+test("enquete e indicação são posts no banco",()=>{
+ assert.equal(tipoDoFiltro("enquete"),"post");
+ assert.equal(tipoDoFiltro("indicacao"),"post");
+ assert.equal(tipoDoFiltro("quer"),"quer");
 });
-test("quatro categorias mais todas; restaura filtros antigos na categoria agrupada",()=>{
- assert.deepEqual(FILTROS_COMUNIDADE.map(f=>f.id),["todas","publicacoes","leituras","resenhas","trechos"]);
- for(const f of FILTROS_COMUNIDADE) {
-   assert.equal(filtroValido(f.id),true);
-   assert.equal(normalizarFiltro(f.id),f.id);
- }
- for(const f of ["indicacoes","enquetes"]) {
-   assert.equal(filtroValido(f),false);
-   assert.equal(normalizarFiltro(f),"publicacoes");
- }
+test("todas as tags valem como filtro; nomes antigos viram a tag mais próxima",()=>{
+ for(const f of ["todas",...tags]) {assert.equal(filtroValido(f),true);assert.equal(normalizarFiltro(f),f);}
+ for(const [antigo,novo] of [["publicacoes","post"],["resenhas","avaliou"],["trechos","trecho"],["enquetes","enquete"],["indicacoes","indicacao"],["leituras","todas"]]) {assert.equal(filtroValido(antigo),false);assert.equal(normalizarFiltro(antigo),novo);}
  assert.equal(normalizarFiltro("invalido"),"todas");
  assert.equal(normalizarFiltro(undefined),"todas");
- assert.equal(atendeFiltro(a("post","enquete"),"todas"),true);
 });
