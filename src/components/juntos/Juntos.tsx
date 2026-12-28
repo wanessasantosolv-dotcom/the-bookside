@@ -53,10 +53,11 @@ function Secao({ id, titulo, children }: { id: string; titulo: string; children:
   return <section aria-labelledby={id} className="mt-8"><Titulo id={id} className="mb-3">{titulo}</Titulo>{children}</section>;
 }
 /** o convite do que a pessoa ainda não tem: some sozinho quando ela começa um */
-function Banner({ qual }: { qual: "leitura" | "clube" | "desafio" }) {
+function Banner({ qual }: { qual: "leitura" | "publica" | "clube" | "desafio" }) {
   return (
     <li className="min-w-0 [&>div]:h-full">
       {qual === "leitura" ? <Convite cor="manteiga" qual="leitura" chamada="leia" destaque="junto" texto="escolha um livro, convide amigos ou abra a leitura para a comunidade" href="/co-read/novo" botao="nova leitura" />
+        : qual === "publica" ? <Convite cor="azul" qual="publica" chamada="abra uma leitura" destaque="pública" texto="escolha um livro e convide outros leitores da comunidade para ler com você" href="/co-read/novo?publica=1" botao="abrir leitura" />
         : qual === "clube" ? <Convite cor="rosa" qual="clube" chamada="comece um" destaque="clube" texto="junte a sua turma para ler o mesmo livro" href="/clubes/novo" botao="criar um clube" />
         : <Convite cor="bordo" qual="desafio" chamada="participe de" destaque="desafios" texto="escolha um modelo e chame seus amigos" href="/desafios/novo" botao="criar desafio" segundo={{ href: "/desafios", nome: "ver desafios" }} />}
     </li>
@@ -170,6 +171,7 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
   // lista que falhou ao carregar não é lista vazia: sem convite nesse caso
   const faltam = ([
     ["leitura", !leituras.erro && !vivos.some((v) => v.tipo === "leitura")],
+    ["publica", !leituras.erro && !vivos.some((v) => v.tipo === "leitura")],
     ["clube", !clubes.erro && !blocos.length],
     ["desafio", !desafios.erro && !participando.length],
   ] as const).filter(([, falta]) => falta).map(([q]) => q);

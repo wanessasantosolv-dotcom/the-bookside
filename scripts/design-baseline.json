@@ -1,9 +1,9 @@
 {
-  "espaçamento fora da escala (classes numéricas)": 132,
-  "espaçamento solto entre colchetes fora de múltiplos de 4": 67,
+  "espaçamento fora da escala (classes numéricas)": 142,
+  "espaçamento solto entre colchetes fora de múltiplos de 4": 66,
   "texto abaixo de 11px": 64,
-  "tamanho de texto fora da escala": 126,
+  "tamanho de texto fora da escala": 129,
   "raio solto entre colchetes": 576,
   "breakpoint md:/xl:/2xl:": 0,
-  "controle com altura de 32 a 40 (h/min-h/size 8, 9, 10)": 518
+  "controle com altura de 32 a 40 (h/min-h/size 8, 9, 10)": 519
 }

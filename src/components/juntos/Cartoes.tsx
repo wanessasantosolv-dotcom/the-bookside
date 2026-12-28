@@ -210,11 +210,12 @@ export function ArteDoBanner({ qual }: { qual: "leitura" | "publica" | "clube" |
 }
 
 /** o cartão de quem ainda não tem nada naquela seção (e o dos desafios) */
-export function Convite({ cor, qual, chamada, destaque, texto, href, botao, segundo }: { cor: "bordo" | "manteiga" | "rosa"; qual: "leitura" | "clube" | "desafio"; chamada: string; destaque: string; texto: string; href: string; botao: string; segundo?: { href: string; nome: string } }) {
+export function Convite({ cor, qual, chamada, destaque, texto, href, botao, segundo }: { cor: "bordo" | "manteiga" | "rosa" | "azul"; qual: "leitura" | "publica" | "clube" | "desafio"; chamada: string; destaque: string; texto: string; href: string; botao: string; segundo?: { href: string; nome: string } }) {
   const escuro = useModoEscuro();
   const tons = {
     bordo: { fundo: "inverso bg-bordo text-creme", botao: "bg-manteiga text-[#3b0716]", destaque: "text-manteiga" },
     manteiga: { fundo: "bg-manteiga text-[#3b0716]", botao: "bg-bordo text-creme", destaque: "text-bordo" },
+    azul: { fundo: "bg-[#DFE6F5] text-[#283A67]", botao: "bg-bordo text-creme", destaque: "text-[#283A67]" },
     rosa: { fundo: "bg-rosa-claro text-[#3b0716]", botao: "bg-bordo text-creme", destaque: "text-bordo" },
     escuro: { fundo: "bg-creme-quente text-tinta", botao: "bg-bordo text-creme", destaque: "text-bordo" },
   } as Record<string, { fundo: string; botao: string; destaque: string }>;
