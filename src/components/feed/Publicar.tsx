@@ -6,7 +6,7 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { useBuscaLivros } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { usePerfil } from "@/lib/perfil-store";
-import { publicarAtividade, type LivroAtividade } from "@/lib/social";
+import { LIMITE_DO_TRECHO, publicarAtividade, type LivroAtividade } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 type Tipo = "post" | "trecho";
@@ -66,6 +66,8 @@ export function Janela({
   const [termo, setTermo] = useState("");
   const [tipo, setTipo] = useState<Tipo>("post");
   const [texto, setTexto] = useState("");
+  const limite = tipo === "trecho" ? LIMITE_DO_TRECHO : 600;
+  const passou = texto.length - limite;
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const busca = useBuscaLivros(termo, { sugerir: false });
@@ -91,7 +93,7 @@ export function Janela({
       : [];
 
   async function publicar() {
-    if (!livro || !texto.trim()) return;
+    if (!livro || !texto.trim() || passou > 0) return;
     setEnviando(true);
     setErro(null);
     try {
@@ -255,7 +257,8 @@ export function Janela({
           <textarea
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            maxLength={600}
+            maxLength={tipo === "trecho" ? undefined : 600}
+            aria-describedby="limite-texto"
             rows={4}
             placeholder={
               tipo === "post"
@@ -266,10 +269,10 @@ export function Janela({
               tipo === "trecho" ? "font-revista text-[17px] italic" : ""
             }`}
           />
-          <span className="block text-right text-[11px] text-cinza">
-            {texto.length}/600
-          </span>
         </label>
+        <p id="limite-texto" className={`text-right text-[12px] ${passou > 0 ? "font-semibold text-erro" : "text-cinza"}`}>
+          {passou > 0 ? `passou ${passou} ${passou === 1 ? "letra" : "letras"} do limite · ` : ""}{texto.length}/{limite}
+        </p>
         {erro ? (
           <p role="alert" className="mt-2 text-[13px] text-bordo">
             {erro}
@@ -278,7 +281,7 @@ export function Janela({
         <button
           type="button"
           onClick={publicar}
-          disabled={!livro || trocando || !texto.trim() || enviando}
+          disabled={!livro || trocando || !texto.trim() || passou > 0 || enviando}
           className="mt-4 h-12 w-full rounded-pill bg-bordo text-sm font-semibold text-creme hover:bg-bordo-suave disabled:opacity-45"
         >
           {enviando ? "publicando…" : "publicar no feed"}

@@ -651,6 +651,15 @@ export async function apagarComentario(id: string) {
 }
 
 /** Publica uma atividade no feed (usado pela estante e pelo clube). */
+/** o trecho publicado é curto, para a comunidade não virar página inteira; a citação guardada no livro continua completa */
+export const LIMITE_DO_TRECHO = 280;
+export function trechoCurto(texto: string) {
+  const t = texto.trim();
+  if (t.length <= LIMITE_DO_TRECHO) return t;
+  const corte = t.slice(0, LIMITE_DO_TRECHO - 1);
+  return `${corte.slice(0, Math.max(corte.lastIndexOf(" "), LIMITE_DO_TRECHO - 60)).replace(/[\s,;:.–—-]+$/, "")}…`;
+}
+
 export async function publicarAtividade(a: {
   tipo: TipoAtividade;
   livro: LivroAtividade;
@@ -690,7 +699,7 @@ export async function publicarAtividade(a: {
       ...(a.livro.spoiler ? { spoiler: true } : {}),
     },
     nota: a.nota ?? null,
-    texto: a.texto?.trim() || null,
+    texto: (a.tipo === "trecho" && a.texto ? trechoCurto(a.texto) : a.texto?.trim()) || null,
     clube_id: a.clube_id ?? null,
   };
   const extras = { ...(a.pagina ? { pagina: Math.round(a.pagina) } : {}), ...(a.sorteio ? { sorteio: a.sorteio } : {}) };
