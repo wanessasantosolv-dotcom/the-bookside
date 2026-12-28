@@ -1,5 +1,6 @@
 "use client";
 
+import { bloqueados } from "@/lib/bloqueios";
 import { tituloLimpo } from "./titulo-limpo";
 import { atendeFiltro, TIPOS_DO_FILTRO, type FiltroComunidade } from "@/lib/filtros-comunidade";
 
@@ -154,8 +155,9 @@ export async function buscarPessoas(termo: string): Promise<PessoaResumo[]> {
     .neq("id", meuId() ?? "")
     .limit(30);
   if (error) throw error;
-  // quem escolheu "só eu" não aparece na busca
-  return (data ?? []).filter((p) => (p as { so?: unknown }).so !== true).slice(0, 20).map(({ id, usuario, nome, foto }) => ({ id, usuario, nome, foto }));
+  const bl = await bloqueados();
+  // quem escolheu "só eu" não aparece na busca, nem quem eu bloqueei
+  return (data ?? []).filter((p) => (p as { so?: unknown }).so !== true && !bl.has(p.id)).slice(0, 20).map(({ id, usuario, nome, foto }) => ({ id, usuario, nome, foto }));
 }
 
 /** Sugestões: quem segue você e você ainda não segue, depois perfis recentes. */
@@ -187,7 +189,8 @@ export async function sugestoesDePessoas(): Promise<
     if (!sigo.has(p.id) && !lista.some((x) => x.id === p.id))
       lista.push({ ...p, motivo: "chegou há pouco" });
   }
-  return lista.slice(0, 12);
+  const bl = await bloqueados();
+  return lista.filter((p) => !bl.has(p.id)).slice(0, 12);
 }
 
 // ───────── seguir ─────────
@@ -286,7 +289,8 @@ export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroCo
     .limit(limite);
   if (error) throw error;
   const lista = (data ?? []) as unknown as Atividade[];
-  return semLivrosTirados((await comConversaRecente(lista, !autor || autor === eu)).filter(a => atendeFiltro(a, filtro)));
+  const bl = await bloqueados();
+  return semLivrosTirados((await comConversaRecente(lista, !autor || autor === eu)).filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor)));
 }
 
 /** o feed de todo mundo: o que é público no app (nada de dentro dos clubes), do mais novo ao mais antigo */
@@ -298,7 +302,8 @@ export async function feedDeTodos(limite = 40, filtro: FiltroComunidade = "todas
   if (filtro !== "todas") consulta.in("tipo", TIPOS_DO_FILTRO[filtro]);
   const { data, error } = await consulta.order("criado_em", { ascending: false }).limit(limite);
   if (error) throw error;
-  return semLivrosTirados(((data ?? []) as unknown as Atividade[]).filter(a => atendeFiltro(a, filtro)));
+  const bl = await bloqueados();
+  return semLivrosTirados(((data ?? []) as unknown as Atividade[]).filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor)));
 }
 
 /**
@@ -572,7 +577,8 @@ export async function comentariosDe(
     .eq("atividade_id", atividadeId)
     .order("criado_em");
   if (error) throw error;
-  return data ?? [];
+  const bl = await bloqueados();
+  return (data ?? []).filter((c) => !bl.has(c.autor));
 }
 
 /** corações e respostas de várias mensagens de uma vez (a conversa do clube) */
@@ -880,6 +886,7 @@ export async function convitesPendentes(): Promise<{ leitura_id: string; convida
 export async function novidades(): Promise<Novidade[]> {
   const eu = meuId();
   if (!eu) return [];
+  const bl = await bloqueados();
   const convites = await convitesPendentes();
   const curtidasEmMim = (campos: string) =>
     db()
@@ -1024,7 +1031,8 @@ export async function novidades(): Promise<Novidade[]> {
         href: n.href || (pessoa?.usuario ? `/u/${pessoa.usuario}` : ""),
       };
     })
-    .sort((a, b) => b.quando.localeCompare(a.quando));
+    .sort((a, b) => b.quando.localeCompare(a.quando))
+    .filter((n) => !(n.pessoa && bl.has(n.pessoa.id)));
 }
 
 /**

@@ -18,6 +18,7 @@ import {
   Vazio,
 } from "@/components/social/Estados";
 import { BotaoSeguir, CartaoAtividade } from "@/components/social/Pessoas";
+import { BotaoBloquear } from "@/components/social/BotaoBloquear";
 import { lembrarLivros } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { estiloDoPerfil } from "@/lib/tema";
@@ -293,6 +294,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
           estantes: <EstantesDela p={p} base={base} nome={nomeCurto} />,
         }}
       />
+      <BotaoBloquear id={pessoa.id} nome={(p.nome || p.usuario).split(" ")[0].toLowerCase()} />
     </div>
   );
 }

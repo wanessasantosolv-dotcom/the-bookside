@@ -12,6 +12,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { InstalarApp } from "@/components/InstalarApp";
 import { situacaoDosAvisos } from "@/lib/avisos";
+import { bloqueados, desbloquearPessoa, useBloqueios } from "@/lib/bloqueios";
+import { pessoasPorId, nomeDe, type PessoaResumo } from "@/lib/social";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { sairDaConta, useNuvem } from "@/lib/nuvem";
 import { usePerfil } from "@/lib/perfil-store";
@@ -20,7 +22,7 @@ import { supabase } from "@/lib/supabase";
 import { useTeste } from "@/lib/teste-store";
 import { Topo } from "@/components/ui/Topo";
 
-export type Secao = "conta" | "privacidade" | "notificacoes" | "aparencia" | "app" | "dados";
+export type Secao = "conta" | "privacidade" | "bloqueios" | "notificacoes" | "aparencia" | "app" | "dados" | "ajuda";
 
 const ICONES = {
   usuario: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c.8-4 4-6 8-6s7.2 2 8 6",
@@ -32,12 +34,16 @@ const ICONES = {
   baixar: "M12 4v11 M7 10l5 5 5-5 M5 20h14",
   bussola: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M15.5 8.5l-2 5-5 2 2-5z",
   arquivo: "M7 3h7l4 4v14H7z M14 3v4h4 M9.5 13h5 M9.5 16.5h5",
+  bloquear: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8",
+  ajuda: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5 M12 17h.01",
   sair: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3 M10 8l-4 4 4 4 M6 12h10",
 };
 
 const NOMES: Record<Secao, string> = {
   conta: "E-mail, usuário e senha",
   privacidade: "Privacidade",
+  bloqueios: "Contas bloqueadas",
+  ajuda: "Fale com a gente",
   notificacoes: "Notificações",
   aparencia: "Aparência",
   app: "Instalar o app",
@@ -113,6 +119,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
       itens: [
         { id: "conta", nome: NOMES.conta, sub: "e-mail, senha e excluir conta", icone: ICONES.usuario },
         { id: "privacidade", nome: NOMES.privacidade, valor: soEu ? "só eu" : "aberto", icone: ICONES.escudo },
+        { id: "bloqueios", nome: NOMES.bloqueios, icone: ICONES.bloquear },
       ],
     },
     {
@@ -133,6 +140,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
     {
       nome: "Ajuda",
       itens: [
+        { id: "ajuda", nome: NOMES.ajuda, sub: "dúvidas, problemas e sugestões", icone: ICONES.ajuda },
         { acao: "passeio", nome: "Rever o passeio pelo app", icone: ICONES.bussola },
         { href: "/privacidade", nome: "Política de privacidade", icone: ICONES.arquivo },
       ],
@@ -190,6 +198,8 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
           <div className={`max-w-[640px] ${secao ? "" : "hidden lg:block"}`}>
             {aberta === "conta" ? <Conta /> : null}
             {aberta === "privacidade" ? <Privacidade /> : null}
+            {aberta === "bloqueios" ? <Bloqueios /> : null}
+            {aberta === "ajuda" ? <Ajuda /> : null}
             {aberta === "notificacoes" ? <Notificacoes /> : null}
             {aberta === "aparencia" ? <Aparencia /> : null}
             {aberta === "app" ? <AppCelular /> : null}
@@ -316,8 +326,51 @@ function Conta() {
           {aviso ? <p className="w-full text-[12px] text-cinza">{aviso}</p> : null}
         </div>
       </section>
+      <Sessoes />
       <ExcluirConta />
     </div>
+  );
+}
+
+/** sair em outros aparelhos (perdeu o celular, usou um computador emprestado…) */
+function Sessoes() {
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  async function sairDosOutros(escopo: "others" | "global") {
+    if (!supabase) return;
+    const msg = escopo === "others" ? "sair da conta em todos os outros aparelhos? aqui você continua conectada." : "sair da conta em todos os aparelhos, inclusive este?";
+    if (!(await confirmar(msg, { sim: "sair", perigo: true }))) return;
+    setOcupado(true);
+    setAviso(null);
+    if (escopo === "global") {
+      await sairDaConta("global");
+      useTeste.getState().recomecar();
+      window.location.href = "/entrar";
+      return;
+    }
+    const { error } = await supabase.auth.signOut({ scope: "others" });
+    setOcupado(false);
+    setAviso(error ? "não deu para sair agora. tente de novo em alguns minutos." : "pronto: os outros aparelhos foram desconectados.");
+  }
+  return (
+    <section>
+      <Titulo>aparelhos conectados</Titulo>
+      <div className={linha}>
+        <span>
+          <span className="block text-[15px] font-semibold">Sair dos outros aparelhos</span>
+          <span className="block text-[13px] text-cinza">use se perdeu o celular ou entrou num computador que não é seu.</span>
+        </span>
+        <button type="button" disabled={ocupado} onClick={() => void sairDosOutros("others")} className="min-h-11 text-[13px] font-semibold text-bordo disabled:opacity-60">sair dos outros</button>
+      </div>
+      <div className={linha}>
+        <span>
+          <span className="block text-[15px] font-semibold">Sair de todos os aparelhos</span>
+          <span className="block text-[13px] text-cinza">inclui este.</span>
+        </span>
+        <button type="button" disabled={ocupado} onClick={() => void sairDosOutros("global")} className="min-h-11 text-[13px] font-semibold text-bordo disabled:opacity-60">sair de todos</button>
+      </div>
+      {aviso ? <p role="status" className="mt-2 text-[13px] text-cinza">{aviso}</p> : null}
+    </section>
   );
 }
 
@@ -392,6 +445,98 @@ function Linha({ t, d }: { t: string; d: ReactNode }) {
     <div className={linha}>
       <dt className="text-[15px] font-semibold">{t}</dt>
       <dd className="text-[13px] text-tinta-suave">{d}</dd>
+    </div>
+  );
+}
+
+/* ───────── contas bloqueadas ───────── */
+function Bloqueios() {
+  const ids = useBloqueios((s) => s.ids);
+  const [pessoas, setPessoas] = useState<PessoaResumo[] | null>(null);
+  const [erro, setErro] = useState("");
+  useEffect(() => {
+    let vivo = true;
+    void bloqueados().then(async (b) => {
+      const mapa = await pessoasPorId([...b]).catch(() => new Map<string, PessoaResumo>());
+      if (vivo) setPessoas([...b].map((id) => mapa.get(id)!).filter(Boolean));
+    });
+    return () => { vivo = false; };
+  }, []);
+  async function desbloquear(id: string) {
+    setErro("");
+    try {
+      await desbloquearPessoa(id);
+      setPessoas((l) => (l ?? []).filter((p) => p.id !== id));
+    } catch {
+      setErro("não deu para desbloquear agora. tente de novo.");
+    }
+  }
+  const lista = (pessoas ?? []).filter((p) => ids.has(p.id));
+  return (
+    <section>
+      <Titulo>contas bloqueadas</Titulo>
+      <p className="mt-2 text-[13px] text-cinza">quem você bloqueia deixa de aparecer no seu feed, nos comentários e na busca, e vocês deixam de se seguir. a pessoa não é avisada. para bloquear, abra o perfil dela e use o botão no fim da página.</p>
+      {pessoas === null ? null : lista.length ? (
+        <ul className="mt-3 divide-y divide-linha rounded-xl border border-linha bg-creme-quente">
+          {lista.map((p) => (
+            <li key={p.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+              <span className="min-w-0">
+                <span className="block truncate text-[15px] font-semibold">{nomeDe(p)}</span>
+                {p.usuario ? <span className="block truncate text-[13px] text-cinza">@{p.usuario}</span> : null}
+              </span>
+              <button type="button" onClick={() => void desbloquear(p.id)} className="min-h-11 flex-none text-[13px] font-semibold text-bordo">desbloquear</button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 text-[15px] text-cinza">você não bloqueou ninguém.</p>
+      )}
+      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
+    </section>
+  );
+}
+
+/* ───────── fale com a gente ───────── */
+const DUVIDAS: { p: string; r: string }[] = [
+  { p: "Meus livros sumiram ou não aparecem em outro aparelho", r: "entre com o mesmo e-mail nos dois aparelhos e espere o aviso “salvos ✓” em Conta. se o livro foi adicionado sem internet, ele sobe quando o sinal voltar." },
+  { p: "Como importo meus livros do Goodreads ou StoryGraph?", r: "em Seus livros e dados, toque em Importar de outro app e escolha o arquivo exportado (.csv)." },
+  { p: "Como deixo meu perfil privado?", r: "em Privacidade, escolha “só eu” para ninguém te encontrar, ou escolha quais estantes aparecem." },
+  { p: "As notificações não chegam", r: "veja em Notificações se estão ligadas neste aparelho e se o horário de silêncio não está cobrindo o momento. no iPhone, o app precisa estar na tela de início." },
+  { p: "Como apago minha conta?", r: "em E-mail, usuário e senha, no fim da página, toque em excluir minha conta." },
+];
+const EMAIL_AJUDA = "thebooksideapp@gmail.com";
+
+function Ajuda() {
+  const email = usePerfil((s) => s.email);
+  const usuario = usePerfil((s) => s.usuario);
+  function escrever(assunto: string) {
+    const corpo = `\n\n---\nconta: ${usuario ? `@${usuario}` : email ?? "—"}\naparelho: ${navigator.userAgent}`;
+    window.location.href = `mailto:${EMAIL_AJUDA}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+  }
+  return (
+    <div className="space-y-8">
+      <section>
+        <Titulo>dúvidas comuns</Titulo>
+        <div className="mt-2 divide-y divide-linha border-y border-linha">
+          {DUVIDAS.map((d) => (
+            <details key={d.p} className="group py-1">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold">
+                {d.p}
+                <span aria-hidden className="text-cinza transition-transform group-open:rotate-90">›</span>
+              </summary>
+              <p className="pb-3 text-[13px] leading-relaxed text-cinza">{d.r}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <section>
+        <Titulo>falar com a gente</Titulo>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => escrever("the bookside: encontrei um problema")} className="min-h-11 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">reportar um problema</button>
+          <button type="button" onClick={() => escrever("the bookside: tenho uma sugestão")} className="min-h-11 rounded-full border border-campo px-5 text-[15px] font-semibold text-ameixa">mandar uma sugestão</button>
+        </div>
+        <p className="mt-2 text-[13px] text-cinza">abre o seu e-mail já com o nome da conta e o aparelho, para ajudar a achar o problema.</p>
+      </section>
     </div>
   );
 }
