@@ -12,6 +12,7 @@ import { acaoPrincipal, acaoTexto, TelaFesta } from "@/components/TelaFesta";
 import { Figurinha } from "@/components/conquistas/Figurinha";
 import { imagemDoMural, imagemDosSelos, Mural } from "@/components/conquistas/Mural";
 import css from "@/components/conquistas/mural.module.css";
+import { ResumoConquistas } from "@/components/conquistas/Resumo";
 import { metasComemoradas, useCelebracao } from "@/lib/celebrar";
 import { agruparSeries, atualizarRegistro, calcularSelosLiterarios, montarSeries, SERIES_NO_PERFIL_ALHEIO, type SeloGuardado, type Serie, type LivroDoSelo } from "@/lib/conquistas";
 import { paisesDasAutoras, generosDasAutoras, type Pais, type GeneroAutoria } from "@/lib/nacionalidade";
@@ -214,7 +215,7 @@ function Detalhe({ c, fechar, proprio }: { c: Serie; fechar: () => void; proprio
 // ───────── a coleção (aba do perfil e /conquistas) ─────────
 
 /** os selos de quem é o perfil: no seu, com o que falta; no de outra pessoa, só os já ganhos */
-export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSalvo[]; meta: number | null; proprio: boolean; nome?: string }) {
+export function AbaConquistas({ livros, meta, proprio, nome, resumo = false }: { livros: LivroSalvo[]; meta: number | null; proprio: boolean; nome?: string; resumo?: boolean }) {
   const email = usePerfil((s) => s.email);
   useEffect(() => { if (proprio && email) void consultarSocial(email); }, [proprio, email]);
   const lista = useColecao(proprio, livros, meta);
@@ -233,7 +234,7 @@ export function AbaConquistas({ livros, meta, proprio, nome }: { livros: LivroSa
   );
   return (
     <div className="space-y-4 text-ameixa">
-      <ColecaoMural itens={visiveis} abrir={setAberta} />
+      {resumo ? <ResumoConquistas itens={visiveis} abrir={setAberta} /> : <ColecaoMural itens={visiveis} abrir={setAberta} />}
       {c ? <Detalhe c={c} proprio={proprio} fechar={() => setAberta(null)} /> : null}
     </div>
   );

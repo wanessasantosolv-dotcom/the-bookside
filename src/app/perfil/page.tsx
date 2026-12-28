@@ -80,7 +80,7 @@ export default function PerfilPage() {
         onAba={mudarAba}
         conteudoAba={{
           resenhas: <ResenhasLista />,
-          conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio />,
+          conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio resumo />,
         }}
       />
       </div>
