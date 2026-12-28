@@ -10,6 +10,7 @@ import { ConvitesDoInicio } from "@/components/coread/LerJunto";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
+import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { Titulo } from "@/components/ui/Titulo";
 import { Vazio } from "@/components/ui/Vazio";
 import { meusClubes, progressoDoClube, type ResumoClube } from "@/lib/clubes";
@@ -268,9 +269,7 @@ export function Juntos() {
           <button type="button" onClick={() => setComecando(true)} className="min-h-11 flex-none rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">+ começar</button>
         </header>
         <ComConta>
-          <div role="group" aria-label="mostrar" className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
-            {FILTROS.map((f) => <button key={f} type="button" aria-pressed={filtro === f} onClick={() => escolher(f)} className={`min-h-11 flex-none rounded-full px-4 text-[15px] ${filtro === f ? "bg-ameixa font-semibold text-creme" : "border border-linha text-ameixa"}`}>{f}</button>)}
-          </div>
+          <MenuSecoes rotulo="mostrar" ativa={filtro} itens={FILTROS.map((f) => ({ id: f, nome: f, onClick: () => escolher(f) }))} className="-mx-5 mt-2 lg:mx-0" />
           <Conteudo filtro={filtro} comecar={() => setComecando(true)} />
         </ComConta>
       </div>
