@@ -32,7 +32,6 @@ export function PaginaRevista({
             <Voltar
               padrao={voltar.href}
               rotulo={voltar.rotulo}
-              className={classeVoltar}
             />
           ) : (
             <button

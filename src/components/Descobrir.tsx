@@ -108,7 +108,6 @@ export function Descobrir({
         <Voltar
           padrao={voltar.href}
           rotulo={voltar.r}
-          className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
         />
         <span className="eyebrow !text-[11px] text-cinza">pra você ✦</span>
       </header>

@@ -20,7 +20,7 @@ function Publicacao() {
           <header className="flex items-center justify-between px-6 pt-2 lg:px-0 lg:pt-0">
             {daComunidade ? (
               <Link href={`/comunidade#publicacao-${id}`} scroll={false} className={classeVoltar}>‹ comunidade</Link>
-            ) : <Voltar padrao="/comunidade" className={classeVoltar} />}
+            ) : <Voltar padrao="/comunidade" />}
             <span className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase">publicação</span>
           </header>
           <ComConta>

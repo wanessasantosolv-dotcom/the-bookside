@@ -285,7 +285,7 @@ export default function EstanteAbertaPage() {
         {estante.propria ? (
           <CabecaDaLista
             livros={todos.length ? todos : null}
-            esquerda={<Voltar padrao="/listas?ver=suas" className="flex min-h-11 items-center px-2 text-[15px] font-bold text-bordo" />}
+            esquerda={<Voltar padrao="/listas?ver=suas" />}
             direita={<button type="button" onClick={() => { setNomeEd(estante.nome); setEditandoLista(true); }} className="min-h-11 px-3 text-[15px] font-bold text-bordo">editar</button>}
           >
             {todos.length ? <TitulosDaLista nome={estante.nome} criador={meuNome || "você"} total={todos.length} /> : <div className="px-6 text-center"><h1 className="font-revista text-[29px] leading-[1.08]">{estante.nome}</h1></div>}
@@ -300,12 +300,7 @@ export default function EstanteAbertaPage() {
         ) : null}
         {estante.propria ? null : (<>
         <header className="flex items-center gap-2 px-4 pt-3 lg:px-0 lg:pt-0">
-          <Voltar padrao={estante.propria ? "/listas?ver=suas" : "/estantes"} className="-ml-2 grid size-11 flex-none place-items-center text-bordo">
-            <span className="sr-only">voltar</span>
-            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </Voltar>
+          <Voltar padrao={estante.propria ? "/listas?ver=suas" : "/estantes"} />
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-medium text-[28px] -my-1 py-1 leading-tight text-ameixa lg:text-[28px]">{estante.nome}</h1>
             <span className="block text-[13px] text-cinza">

@@ -1,12 +1,11 @@
 "use client";
 
-import { Titulo } from "@/components/ui/Titulo";
-import { Voltar } from "@/components/Voltar";
 import { TelaApp } from "@/components/AppShell";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Botao } from "@/components/ui/Botao";
 import { usePerfil } from "@/lib/perfil-store";
+import { Topo } from "@/components/ui/Topo";
 
 const COR_PADRAO = "#692536";
 const rotulo =
@@ -21,17 +20,8 @@ export default function NovaEstantePage() {
 
   return (
     <TelaApp aba="listas">
-      <header className="flex items-center justify-between px-6 pt-2">
-        <Voltar
-          padrao="/listas?ver=suas"
-          rotulo="listas"
-          className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
-        />
-      </header>
-      <div className="animate-subir px-6 pt-4">
-        <Titulo nivel="tela">
-          crie uma lista
-        </Titulo>
+      <div className="animate-subir px-6 pt-2">
+        <Topo padrao="/listas?ver=suas" rotulo="listas">crie uma lista</Topo>
       </div>
 
       <div className="flex-1 px-6 pt-8">

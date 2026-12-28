@@ -1,19 +1,18 @@
 "use client";
 
-import { Titulo } from "@/components/ui/Titulo";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { EstadoBusca, LinkCadastrar } from "@/components/EstadoBusca";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { Voltar } from "@/components/Voltar";
 import { chaveTitulo, lembrarLivros, useBuscaLivros } from "@/lib/catalogo";
 import { mesmaObra } from "@/lib/mesma-obra";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
 import { minhasReviewsDoClube, reviewDoLivro, reviewsParaTrazer, semFichaNaEstante, type ReviewDoClube } from "@/lib/review-clube";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { Topo } from "@/components/ui/Topo";
 
 type Item = { id: string; titulo: string; autor: string; capa?: string; paginas?: number; genero?: string };
 const NOMES: Record<NonNullable<LivroSalvo["status"]>, string> = { lido: "lido", lendo: "lendo", quero: "quero ler", pausado: "pausado", abandonado: "abandonado", tenho: "em meus livros" };
@@ -90,8 +89,7 @@ export default function EscolherLivroParaAvaliar() {
   return (
     <AppShell aba="estantes">
       <div data-sem-mais className="mx-auto w-full max-w-lg px-6 pt-2 pb-28 lg:pt-8">
-        <Voltar padrao="/perfil/resenhas" rotulo="voltar" className="-ml-2 inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo" />
-        <Titulo nivel="tela" className="mt-2">escrever uma resenha</Titulo>
+        <Topo padrao="/perfil/resenhas">escrever uma resenha</Topo>
         <input
           type="search"
           value={busca}

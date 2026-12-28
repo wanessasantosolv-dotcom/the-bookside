@@ -831,3 +831,18 @@
   .painel footer { flex-wrap: wrap; }
   .painel :is(input, textarea, select) { max-width: 100%; font-size: 16px; }
 }
+
+/* a folha sobe ao abrir e desce ao fechar; no computador, só aparece de leve */
+@media (prefers-reduced-motion: no-preference) {
+  .painel[open] { animation: painelSobe .34s cubic-bezier(.22,.9,.25,1); }
+  .painel[open]::backdrop { animation: painelFundo .24s ease-out; }
+  .painel[data-saindo] { animation: painelDesce .2s ease-in forwards; }
+  .painel[data-saindo]::backdrop { opacity: 0; transition: opacity .19s; }
+  @keyframes painelSobe { from { transform: translateY(100%); } }
+  @keyframes painelDesce { to { transform: translateY(100%); } }
+  @keyframes painelFundo { from { opacity: 0; } }
+  @media (min-width: 640px) {
+    @keyframes painelSobe { from { transform: translateY(16px); opacity: 0; } }
+    @keyframes painelDesce { to { transform: translateY(16px); opacity: 0; } }
+  }
+}

@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
-import { Voltar } from "@/components/Voltar";
 import { usePerfil } from "@/lib/perfil-store";
 import { zerarNovidades } from "@/components/social/AvisoNovidades";
 import { nomeDe, novidades, quandoFoi, useConsulta, type Novidade } from "@/lib/social";
 import { categoriaDaNovidade, grupoDaNovidade, tipoDaNovidade, type CategoriaNovidade, type TipoNovidade } from "@/lib/filtros-novidades";
 import { GatoParado } from "@/components/ui/Vazio";
+import { Topo } from "@/components/ui/Topo";
 
 const filtros: { id: CategoriaNovidade; nome: string }[] = [
   { id: "todas", nome: "todas" },
@@ -131,8 +131,7 @@ function Lista() {
 export default function NovidadesPage() {
   return <AppShell aba="inicio">
     <div className="largura-app mx-auto w-full max-w-[680px] flex-1 px-5 pb-8 pt-2 lg:px-8 lg:pt-6">
-      <Voltar padrao="/inicio" rotulo="início" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo"/>
-      <Titulo nivel="tela" className="mt-2">novidades</Titulo>
+      <Topo padrao="/inicio" rotulo="início">novidades</Topo>
       <ComConta carregando={<Esqueleto/>}><Lista/></ComConta>
     </div>
   </AppShell>;

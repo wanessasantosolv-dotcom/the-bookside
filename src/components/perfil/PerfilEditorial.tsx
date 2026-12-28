@@ -431,7 +431,7 @@ export function PerfilEditorial({
       <div className="largura-app mx-auto w-full max-w-[1120px] lg:px-10">
         <header data-topo-proprio className="box-content flex h-[61px] items-center justify-between gap-2 pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-24 lg:px-0 lg:pt-0">
           <span className="flex min-w-0 flex-1 items-center gap-3">
-            {!proprio ? <Voltar padrao="/comunidade" className="-ml-2 flex min-h-11 flex-none items-center px-2 text-[15px] font-semibold text-[var(--acc)]" /> : <Titulo nivel="tela" herdarCor>perfil</Titulo>}
+            {!proprio ? <Voltar padrao="/comunidade" className="text-[var(--acc)]" /> : <Titulo nivel="tela" herdarCor>perfil</Titulo>}
           </span>
           {proprio ? (
             <span className="flex flex-none items-center">

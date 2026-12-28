@@ -53,7 +53,7 @@ function Colecao() {
   return (
     <>
       <header className="mb-3 flex h-12 items-center justify-between gap-3">
-        <Titulo nivel="tela">retrospectivas</Titulo>
+        <span className="flex min-w-0 items-center gap-1"><Voltar padrao="/numeros" rotulo="jornada" /><Titulo nivel="tela">retrospectivas</Titulo></span>
         {anos.length > 1 ? (
           <select aria-label="Ano das retrospectivas" value={ano} onChange={(e) => setAno(Number(e.target.value))} className="h-11 bg-creme text-[16px] font-semibold text-bordo lg:bg-jornal">
             {anos.map((a) => <option key={a} value={a}>{a}</option>)}
@@ -104,7 +104,6 @@ export default function RetrospectivasPage() {
     <AppShell aba="jornada">
       <div className="flex flex-1 flex-col font-sans lg:bg-jornal">
         <div className="largura-app mx-auto w-full max-w-[1180px] px-5 pt-1 pb-24 lg:px-12 lg:pt-6 lg:pb-16">
-          <Voltar padrao="/numeros" rotulo="jornada" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
           {hidratado ? <Colecao /> : null}
         </div>
       </div>

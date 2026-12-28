@@ -24,7 +24,7 @@ export default function CalendarioPage() {
         <FundoDaTela cor={String((estiloDoPerfil(tema, modoEscuro) as Record<string, unknown>)["--color-creme"])} />
         <div style={estiloDoPerfil(tema, modoEscuro)} className="largura-app mb-[calc(-1*var(--altura-menu))] flex flex-1 flex-col bg-creme text-ameixa px-4 pt-2 pb-[calc(var(--altura-menu)+2.5rem)] sm:px-6 lg:px-12 lg:pt-8">
           <div className="mx-auto w-full max-w-[760px] lg:max-w-[560px]">
-            <Voltar padrao="/numeros" rotulo="Jornada" className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
+            <Voltar padrao="/numeros" rotulo="Jornada" />
             <CalendarioDeLeitura key={ano??"atual"} livros={livros} anoSelecionado={ano} />
           </div>
         </div>

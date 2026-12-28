@@ -53,22 +53,11 @@ export function TopoForm({
 }) {
   return (
     <>
-      <header className="flex items-center justify-between px-6 pt-2 lg:px-0 lg:pt-0">
-        <Voltar
-          padrao={voltar.href}
-          rotulo={voltar.r}
-          sempre={voltar.r === "cancelar"}
-          className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
-        />
-        <span className="text-xs font-medium text-cinza">
-          {rotulo}
-        </span>
+      <header className="flex min-h-12 items-center gap-1 px-6 pt-2 lg:px-0 lg:pt-0">
+        <Voltar padrao={voltar.href} rotulo={voltar.r} sempre={voltar.r === "cancelar"} />
+        {titulo ? <Titulo nivel="tela" className="min-w-0 flex-1">{titulo}</Titulo> : <span className="flex-1" />}
+        <span className="flex-none text-xs font-medium text-cinza">{rotulo}</span>
       </header>
-      {titulo ? (
-        <Titulo nivel="tela" className="mt-3 px-6 lg:px-0">
-          {titulo}
-        </Titulo>
-      ) : null}
       {frase ? (
         <p className="mt-2 px-6 text-sm leading-relaxed text-cinza lg:px-0">
           {frase}

@@ -1,18 +1,17 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
-import { Titulo } from "@/components/ui/Titulo";
 import { notFound, useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Busca, type BuscaControle } from "@/components/descoberta/Busca";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { Voltar } from "@/components/Voltar";
 import { chaveTitulo, type LivroBusca } from "@/lib/catalogo";
 import { SUGESTOES_INICIAIS } from "@/lib/descoberta";
 import { adicionarNaLista, chavesDaLista } from "@/lib/listas";
 import { usePerfil } from "@/lib/perfil-store";
 import { interpretarBusca } from "@/lib/taxonomia";
+import { Topo } from "@/components/ui/Topo";
 
 /**
  * Adicionar livros a uma lista: pesquisa dentro da própria lista, seleção de
@@ -83,10 +82,7 @@ export default function AdicionarNaListaPage() {
   return (
     <AppShell aba="estantes" menuCelular={false}>
       <div className="largura-app mx-auto w-full max-w-[760px] px-5 pt-2 pb-32 lg:px-10 lg:pt-8">
-        <header className="flex items-center justify-between gap-3">
-          <Voltar padrao={`/estantes/${lista.id}`} rotulo={lista.nome} className="-ml-2 flex min-h-11 max-w-[70%] items-center truncate px-2 text-[13px] font-semibold text-bordo" />
-        </header>
-        <Titulo nivel="tela" className="mt-2">adicionar à lista</Titulo>
+        <Topo padrao={`/estantes/${lista.id}`} rotulo={lista.nome}>adicionar à lista</Topo>
         <p className="mt-1 text-[13px] text-cinza">Explore histórias por atmosferas, lugares, temas e experiências de leitura.</p>
         <div className="mt-4">
           {sugerindo ? <p className="mb-2 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">Mais histórias para esta coleção</p> : null}

@@ -58,7 +58,7 @@ export default function ExemplaresPage() {
     <AppShell aba="estantes">
       <div className="flex-1 bg-creme">
         <div className="mx-auto max-w-[560px] px-5 pt-2 pb-16 text-ameixa">
-          <Voltar padrao="/estantes" rotulo="Estantes" className="inline-flex items-center" />
+          <Voltar padrao="/estantes" rotulo="Estantes" />
 
           <div className="mt-3 overflow-hidden rounded-[24px] bg-[linear-gradient(160deg,#D6DCF2,#B7C2EA)] p-5">
             <EstanteDeCasa />

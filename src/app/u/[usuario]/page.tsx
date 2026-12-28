@@ -1,7 +1,6 @@
 "use client";
 
 import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
-import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useState, type CSSProperties } from "react";

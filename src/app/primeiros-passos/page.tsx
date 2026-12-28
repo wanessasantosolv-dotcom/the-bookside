@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { TelaApp } from "@/components/AppShell";
-import { Voltar } from "@/components/Voltar";
 import { usePassos } from "@/lib/primeiros-passos";
+import { Topo } from "@/components/ui/Topo";
 
 const ICONES: Record<string, string> = {
   perfil: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
@@ -17,8 +17,7 @@ export default function PrimeirosPassosPage() {
   return (
     <TelaApp aba="inicio">
       <div data-topo-proprio className="px-5 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-10 lg:px-0">
-        <Voltar padrao="/" className="text-[15px] font-semibold text-bordo" />
-        <h1 className="font-revista mt-3 text-[34px] leading-tight text-bordo">primeiros <i>passos</i></h1>
+        <Topo padrao="/">primeiros passos</Topo>
         <p className="mt-2 text-[15px] text-cinza">{feitos} de {passos.length} feitos. Leva poucos minutos.</p>
         <ul className="mt-5 border-t border-linha">
           {passos.map((p) => (

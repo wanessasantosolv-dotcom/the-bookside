@@ -12,12 +12,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { InstalarApp } from "@/components/InstalarApp";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { Voltar } from "@/components/Voltar";
 import { sairDaConta, useNuvem } from "@/lib/nuvem";
 import { usePerfil } from "@/lib/perfil-store";
 import { apagarMinhasAtividades } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
 import { useTeste } from "@/lib/teste-store";
+import { Topo } from "@/components/ui/Topo";
 
 export type Secao = "app" | "conta" | "privacidade" | "dados";
 
@@ -119,15 +119,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
     <AppShell aba="perfil">
       <div className="largura-app mx-auto w-full max-w-[1000px] px-4 pt-2 pb-16 sm:px-6 lg:px-10 lg:pt-8">
         <header className="flex items-center gap-2">
-          <Voltar padrao={secao ? "/configuracoes" : "/perfil"} className="-ml-2 grid size-11 place-items-center text-bordo">
-            <span className="sr-only">voltar</span>
-            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </Voltar>
-          <Titulo nivel="tela">
-            {secao ? GRUPOS.flatMap((g) => g.itens).find((i) => i.id === secao)?.nome : "configurações"}
-          </Titulo>
+          <Topo padrao={secao ? "/configuracoes" : "/perfil"}>{secao ? GRUPOS.flatMap((g) => g.itens).find((i) => i.id === secao)?.nome : "configurações"}</Topo>
         </header>
 
         <div className="mt-6 max-w-[640px] lg:max-w-none">

@@ -2,18 +2,14 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { ListaDeDesafios } from "@/components/desafios/Lista";
 import { ComConta } from "@/components/social/Estados";
-import { Titulo } from "@/components/ui/Titulo";
-import { Voltar } from "@/components/Voltar";
+import { Topo } from "@/components/ui/Topo";
 
 /* A página dos desafios: para onde levam o card do início, a jornada e os convites (?codigo=). */
 export default function DesafiosPage() {
   return (
     <AppShell aba="inicio">
       <div data-topo-proprio className="largura-app flex flex-1 flex-col px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-10 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-8 lg:pt-8">
-        <Voltar padrao="/inicio" className="inline-flex min-h-11 items-center self-start text-[15px] font-semibold text-bordo" />
-        <Titulo nivel="tela" className="mb-5">
-          desafios
-        </Titulo>
+        <Topo padrao="/inicio" className="mb-5">desafios</Topo>
         <ComConta>
           <ListaDeDesafios />
         </ComConta>

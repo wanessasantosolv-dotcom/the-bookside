@@ -1,9 +1,7 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
-import { Titulo } from "@/components/ui/Titulo";
 
-import { Voltar } from "@/components/Voltar";
 import { TelaApp } from "@/components/AppShell";
 import { useMemo, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -13,6 +11,7 @@ import { useVoltar } from "@/lib/navegacao";
 import { usePerfil, livroFavoritado, type LivroSalvo } from "@/lib/perfil-store";
 import Link from "next/link";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { Topo } from "@/components/ui/Topo";
 
 const MAXIMO = 4;
 
@@ -72,18 +71,8 @@ function Escolha({ inicial }: { inicial: string[] }) {
   return (
     <TelaApp aba="perfil">
       <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col lg:mx-0 lg:max-w-[720px]">
-        <header data-topo-proprio className="flex items-center justify-between px-6 pt-[calc(env(safe-area-inset-top,0px)+8px)] lg:px-0 lg:pt-2">
-          <Voltar
-            padrao="/perfil"
-            rotulo="perfil"
-            className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
-          />
-        </header>
-
-        <div className="animate-subir px-6 pt-4 lg:px-0">
-          <Titulo nivel="tela">
-            destaques do perfil
-          </Titulo>
+        <div data-topo-proprio className="animate-subir px-6 pt-[calc(env(safe-area-inset-top,0px)+8px)] lg:px-0">
+          <Topo padrao="/perfil" rotulo="perfil">destaques do perfil</Topo>
           <p className="mt-2 text-[14px] text-cinza">escolha até 4 para a carteirinha.</p>
 
           {/* os 4 lugares */}

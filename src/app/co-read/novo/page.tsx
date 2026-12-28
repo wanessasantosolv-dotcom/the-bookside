@@ -293,7 +293,7 @@ export default function NovoCoreadPage() {
     <AppShell aba="clubes">
       <div className="largura-app flex flex-1 flex-col px-5 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
         <div className="mx-auto w-full max-w-[560px] lg:max-w-[1080px] lg:max-w-none lg:mx-0">
-          <Voltar padrao="/co-read" rotulo="ler junto" className="mb-3 -ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo" />
+          <Voltar padrao="/co-read" rotulo="ler junto" />
           <ComConta>
             <Suspense fallback={<Carregamento painel texto="abrindo nova leitura…" forma="ficha"/>}>
               <Criador />

@@ -16,6 +16,7 @@ import { ESTANTES, estanteDe, resolverItem, resumo, useImportacao, type ItemFila
 import { normalizar, type EstanteImport, type ItemImport } from "@/lib/importar";
 import { usePerfil } from "@/lib/perfil-store";
 import { lerComoTexto, lerCsv, lerTextoQualquer, lerXlsx, planilhaParaItens, planilhaPessoal, listaPessoal } from "@/lib/planilha";
+import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
 
 /*
  * Importar livros, no estilo dos apps que já fazem isso bem:
@@ -583,10 +584,10 @@ export default function ImportarPage() {
       <div data-topo-proprio className="flex flex-1 flex-col px-5 pt-[calc(env(safe-area-inset-top,0px)+8px)] pb-10 lg:px-0 lg:pt-0">
         {doCadastro ? (
           <div className="flex items-center justify-between">
-            <Link href="/criar-perfil/estante" className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo">‹ voltar</Link>
+            <Link href="/criar-perfil/estante" aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}><SetaVoltar /></Link>
             <Link href="/criar-perfil/privacidade" className="flex min-h-11 items-center px-2 text-[13px] font-bold text-bordo">continuar o cadastro ›</Link>
           </div>
-        ) : <Voltar padrao="/estantes" rotulo="estantes" className="-ml-2 flex min-h-11 items-center self-start px-2 text-[13px] font-semibold text-bordo" />}
+        ) : <Voltar padrao="/estantes" rotulo="estantes" />}
         <div className="mt-3 max-w-[560px]">
           {!hidratado ? null : minha ? (
             <Andamento />

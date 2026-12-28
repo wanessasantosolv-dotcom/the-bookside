@@ -1,12 +1,10 @@
 "use client";
 
 import { confirmar } from "@/components/ui/Confirmacao";
-import { Titulo } from "@/components/ui/Titulo";
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { dadosBibliograficos } from "@/lib/dados-bibliograficos";
 import { isbnCanonico } from "@/lib/catalogo-identificadores";
 import { livroNaEstante } from "@/lib/identidade-livro";
-import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -23,6 +21,7 @@ import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
 import { todasAsEstantes } from "@/lib/estantes";
 import { usePerfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { Topo } from "@/components/ui/Topo";
 
 const FILTROS = ["tudo", "livros", "pessoas"] as const;
 type Filtro = (typeof FILTROS)[number];
@@ -93,16 +92,7 @@ function Busca() {
 
   return (
     <div data-sem-mais className="largura-app flex flex-1 flex-col px-6 pb-8 lg:max-w-[760px] lg:px-16 lg:pt-8">
-      <header className="flex items-center pt-2">
-        <Voltar
-          padrao={naEstante ? `/estantes/${estante.id}` : "/inicio"}
-          rotulo={naEstante ? estante.nome : "início"}
-          className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
-        />
-      </header>
-      <Titulo nivel="tela" className="mt-3 animate-subir">
-        {naEstante ? "buscar livro" : "o que você procura?"}
-      </Titulo>
+      <Topo padrao={naEstante ? `/estantes/${estante.id}` : "/inicio"} rotulo={naEstante ? estante.nome : "início"} className="animate-subir">{naEstante ? "buscar livro" : "o que você procura?"}</Topo>
       {naEstante ? (
         <p className="mt-2 text-[13px] text-cinza">
           adicionando em <b className="text-bordo">{estante.nome}</b>

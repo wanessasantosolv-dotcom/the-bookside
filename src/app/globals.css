@@ -838,9 +838,6 @@ html[data-modo="escuro"] [data-nota-ficha] { --color-bordo: #FBDB91; --color-our
 html[data-abrindo] body::before { content: ""; position: fixed; z-index: 100; top: env(safe-area-inset-top, 0px); left: 0; height: 2.5px; width: 100%; background: var(--color-bordo); transform-origin: left; animation: abrindo 8s cubic-bezier(.1,.8,.2,1) both; }
 @keyframes abrindo { from { transform: scaleX(0); } to { transform: scaleX(.94); } }
 
-/* a capa viaja da estante para a página do livro (TransicaoDaCapa): o resto chega em volta dela */
-html[data-viajando] [data-conteudo-app] .animate-subir { animation: none; }
-
 /* listas: os primeiros itens entram um atrás do outro */
 @keyframes cascata { from { opacity: 0; translate: 0 10px; } }
 [data-conteudo-app] :is(ul, ol) > li:nth-child(-n+10) { animation: cascata .4s cubic-bezier(.2,.8,.2,1) backwards; }

@@ -1,13 +1,11 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
-import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { Voltar } from "@/components/Voltar";
 import { formasDoTitulo } from "@/lib/catalogo";
 import { acharLivro } from "@/lib/importar";
 import { lerClippings, type LivroKindle } from "@/lib/kindle";
@@ -18,6 +16,7 @@ import {
 } from "@/lib/perfil-store";
 import { semPublicar } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { Topo } from "@/components/ui/Topo";
 
 type Destino = StatusLivro | "nao";
 type Linha = {
@@ -149,14 +148,7 @@ export default function KindlePage() {
     <AppShell aba="estantes">
       <div className="largura-app flex flex-1 flex-col px-6 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
         <div className="lg:max-w-[760px]">
-          <Voltar
-            padrao="/estantes"
-            rotulo="estantes"
-            className="-ml-2 flex min-h-11 w-fit items-center px-2 text-[13px] font-semibold text-bordo"
-          />
-          <Titulo nivel="tela" className="mt-1">
-            trazer do kindle
-          </Titulo>
+          <Topo padrao="/estantes" rotulo="estantes">trazer do kindle</Topo>
           <p className="mt-2 font-accent text-sm italic text-cinza">
             os livros e os trechos que você marcou no kindle, direto na sua
             estante ✦

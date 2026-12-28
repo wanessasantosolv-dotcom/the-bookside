@@ -168,7 +168,6 @@ export function PerfilWeb({
         {outra ? (
           <Voltar
             padrao="/inicio"
-            className="absolute top-5 left-14 z-10 flex min-h-10 items-center rounded-pill bg-creme/90 px-4 text-[13px] font-semibold text-bordo hover:bg-creme"
           />
         ) : null}
         <div className="relative flex w-full translate-y-14 items-end gap-8">

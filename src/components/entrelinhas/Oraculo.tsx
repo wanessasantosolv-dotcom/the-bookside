@@ -14,6 +14,7 @@ import { useHidratado } from "@/components/PerfilHidratacao";
 import { usePerfil } from "@/lib/perfil-store";
 import { afinidade, cartaEmExibicao, DESEMPATE, ehCarta, PERGUNTAS, respondidas, resultadoDaCarta, type Alternativa, type CartaId } from "@/lib/entrelinhas";
 import { retomarDaNuvem, useEntrelinhas } from "@/lib/entrelinhas-store";
+import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
 
 /** o store só vale depois de ler o aparelho (o HTML do servidor não sabe da execução) */
 function useProntoEntrelinhas() {
@@ -243,8 +244,8 @@ function Fluxo() {
     <main className="flex min-h-dvh flex-col bg-creme font-sans text-ameixa">
       <header className="mx-auto box-content flex h-14 w-[calc(100%-1.5rem)] max-w-[600px] flex-none items-center justify-between gap-3 px-3 pt-[env(safe-area-inset-top)]">
         {desempate || e.indice > 0 ? (
-          <button type="button" onClick={() => !ocupado.current && (desempate ? voltarDoDesempate() : irPara(e.indice - 1))} className="min-h-11 flex-none px-2 text-[15px] font-semibold text-bordo">
-            ‹ voltar
+          <button type="button" onClick={() => !ocupado.current && (desempate ? voltarDoDesempate() : irPara(e.indice - 1))} aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}>
+            <SetaVoltar />
           </button>
         ) : (
           <Link href="/descobrir" className="flex min-h-11 flex-none items-center px-2 text-[15px] font-semibold text-bordo">

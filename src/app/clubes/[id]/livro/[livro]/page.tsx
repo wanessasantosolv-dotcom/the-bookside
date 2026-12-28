@@ -16,6 +16,7 @@ import { ehAviso } from "@/lib/conversa";
 import { apagarLivroDoClube, fichasComAntigas, fichasDe, pessoaDaFicha, type Ficha } from "@/lib/clubes";
 import { atividadesDoClube, useConsulta } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
 
 const num = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
@@ -156,8 +157,8 @@ export default function LivroDoClubePage() {
     .map((f) => ({ texto: f.citacao!.trim(), quem: nomeCurto(pessoaDaFicha(f.autor, membros)?.nome) || "alguém" }));
   return (
     <div className="px-6 pt-5 lg:px-0">
-      <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
-        ‹ voltar
+      <Link href={`/clubes/${clube.id}`} aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}>
+        <SetaVoltar />
       </Link>
       <div className="mt-1 flex items-center gap-4">
         <CapaDoClube l={l} className="h-[120px] w-[80px] flex-none rounded-[4px] shadow-sm" />

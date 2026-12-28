@@ -5,13 +5,12 @@ import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Avatar } from "@/components/social/Pessoas";
 import { Carregamento } from "@/components/ui/EstadoVisual";
-import { Titulo } from "@/components/ui/Titulo";
-import { Voltar } from "@/components/Voltar";
 import { lembrarLivros } from "@/lib/catalogo";
 import { percentualDoLivro } from "@/lib/progresso-pessoal";
 import { nomeDe, todasLeiturasDasAmigas, useConsulta, useMeuId } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import { Vazio } from "@/components/ui/Vazio";
+import { Topo } from "@/components/ui/Topo";
 
 /** quando a leitura mexeu por último, em palavras curtas */
 function quando(l: { atualizadoEm?: string; iniciadoEm?: string; adicionadoEm?: string }) {
@@ -35,8 +34,7 @@ export default function AmigosLendoPage() {
     <AppShell aba="inicio">
       <div className="flex-1 bg-creme">
         <div className="mx-auto max-w-[640px] px-5 pt-2 pb-16 text-ameixa">
-          <Voltar padrao="/inicio" rotulo="início" className="inline-flex items-center" />
-          <Titulo nivel="tela" className="mt-3">amigos lendo</Titulo>
+          <Topo padrao="/inicio" rotulo="início">amigos lendo</Topo>
 
           {consulta.carregando && !lista.length ? (
             <Carregamento texto="buscando leituras…" className="mt-8 h-[160px]" />

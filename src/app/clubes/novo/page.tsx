@@ -14,6 +14,7 @@ import { ComConta } from "@/components/social/Estados";
 import { clube as buscarClube, criarClube, editarClube } from "@/lib/clubes";
 import { escolherTemaDoClube, estiloDaIdentidade, type Identidade } from "@/lib/identidade";
 import { useModoEscuro } from "@/lib/modo-escuro";
+import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
 
 const botao = "min-h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-50";
 const TOTAL = 5;
@@ -90,8 +91,8 @@ function Criar() {
   return (
     <div data-sem-mais className="mx-auto w-full max-w-[520px] px-6 pt-4 pb-10 lg:pt-10">
       {passo < TOTAL ? (
-        <button type="button" disabled={ocupado} onClick={() => (passo === 1 ? router.back() : setPasso(passo - 1))} className="-ml-1 min-h-11 px-1 text-[15px] font-semibold text-bordo">
-          ‹ voltar
+        <button type="button" disabled={ocupado} onClick={() => (passo === 1 ? router.back() : setPasso(passo - 1))} aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}>
+          <SetaVoltar />
         </button>
       ) : null}
       <div role="img" className="mt-2 flex items-center gap-2" aria-label={`Passo ${passo} de ${TOTAL}`}>

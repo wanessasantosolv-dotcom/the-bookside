@@ -23,6 +23,7 @@ import { completarFicha, conflitosFicha, usarFichaDoClube, mostrarNoClube, sincr
 import { type RespostaDaFicha } from "@/lib/clubes";
 import { useNuvem } from "@/lib/nuvem";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
 
 const primaria = "flex min-h-12 w-full items-center justify-center rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50";
 const secundaria = "flex min-h-12 w-full items-center justify-center rounded-pill border border-bordo/40 px-5 text-[15px] font-semibold text-bordo";
@@ -48,10 +49,9 @@ function guardarRespostas(id: string, r?: Record<string, RespostaDaFicha[]>) {
 function Cabecalho({ livro, voltar }: { livro: LivroSalvo; voltar: string }) {
   return (
     <>
-      <Link href={voltar} data-voltar className="-ml-1 inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-bordo">
-        ‹ voltar
-      </Link>
-      <h1 className="mt-1 mb-5 text-[28px] font-semibold tracking-tight text-ameixa">ficha de <em className="font-revista font-medium text-bordo">leitura</em></h1>
+      <header className="mb-4 flex min-h-12 items-center gap-1"><Link href={voltar} data-voltar aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}>
+        <SetaVoltar />
+      </Link><h1 className="text-[28px] font-semibold tracking-tight text-ameixa">ficha de <em className="font-revista font-medium text-bordo">leitura</em></h1></header>
       <div className="flex items-center gap-4">
         <CapaAuto livro={livro} className="h-[96px] w-16 flex-none rounded-[4px] shadow-sm" />
         <div className="min-w-0">

@@ -267,7 +267,6 @@ export default function AutorPage() {
           <header className="flex items-center justify-between px-6 pt-2 lg:px-0 lg:pt-0">
             <Voltar
               padrao="/descobrir"
-              className="-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo"
             />
             <span className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase">
               autoria

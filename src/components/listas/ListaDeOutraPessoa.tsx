@@ -99,7 +99,7 @@ export function ListaDeOutraPessoa() {
     <AppShell aba="listas">
       <CabecaDaLista
         livros={lista ? lista.livros : null}
-        esquerda={<Voltar padrao="/listas?ver=comunidade" className="flex min-h-11 items-center px-2 text-[15px] font-bold text-bordo" />}
+        esquerda={<Voltar padrao="/listas?ver=comunidade" />}
         direita={lista ? <button type="button" onClick={() => void compartilhar()} className="min-h-11 px-3 text-[15px] font-bold text-bordo">compartilhar</button> : null}
       >
         {lista ? (

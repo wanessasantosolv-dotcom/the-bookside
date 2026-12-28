@@ -13,6 +13,7 @@ import { Titulo } from "@/components/ui/Titulo";
 import { apagarClube, editarClube, novoCodigo, tirarMembro, conviteVencido } from "@/lib/clubes";
 import { useModoEscuro } from "@/lib/modo-escuro";
 import { escolherTemaDoClube, estiloDaIdentidade, lerIdentidade, type Identidade } from "@/lib/identidade";
+import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
 
 /*
  * Ajustes do clube numa tela só: no topo, o clube como ele vai ficar (o nome e
@@ -291,10 +292,9 @@ export default function AjustesPage() {
   const { clube, organizo } = useClube();
   return (
     <div className="mx-auto w-full max-w-[720px] px-6 pt-4 lg:mx-0 lg:px-0 lg:pt-8">
-      <Link href={`/clubes/${clube.id}`} className="-ml-1 inline-flex min-h-11 items-center px-1 text-[15px] font-semibold text-bordo">
-        ‹ {clube.nome}
-      </Link>
-      <Titulo nivel="tela" className="mt-1">ajustes do clube</Titulo>
+      <header className="flex min-h-12 items-center gap-1"><Link href={`/clubes/${clube.id}`} aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}>
+        <SetaVoltar />
+      </Link><Titulo nivel="tela">ajustes do clube</Titulo></header>
       {organizo ? <Editar /> : <p className="mt-4 text-[15px] text-cinza">Quem organiza o clube cuida do nome, do visual e de como escolhem os livros.</p>}
       <Sair />
     </div>

@@ -506,7 +506,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
     <div id="caderno-raiz" data-interface="caderno" data-editando={colando ? "sim" : "nao"} data-selecao={colando && elemento ? (elemento.tipo === "texto" || elemento.tipo === "bilhete" ? "alto" : "baixo") : "nao"} ref={raiz} className={`${css.raiz} ${FONTE_MAO} ${colando ? css.colando : ""}`}>
       <h1 className="sr-only">Caderno de leitura de {ano}</h1>
       <header className={css.topo}>
-        <Voltar padrao={visita ? `/u/${visita.usuario}` : "/perfil"} rotulo="Perfil" className="inline-flex items-center" />
+        <Voltar padrao={visita ? `/u/${visita.usuario}` : "/perfil"} rotulo="Perfil" />
         <div className={css.tituloCaderno}><span>{visita ? `caderninho de ${nome.split(" ")[0]}` : "meu caderninho"}</span><small>{ano}</small></div>
         <span className={css.espacoTopo} aria-hidden />
       </header>

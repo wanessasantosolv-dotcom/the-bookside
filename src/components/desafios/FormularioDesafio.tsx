@@ -30,6 +30,7 @@ import {
   type EntradaDesafio,
   type CasaPersonalizada,
 } from "@/lib/desafios";
+import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
 
 const TIPOS: {
   id: string;
@@ -354,9 +355,9 @@ export function FormularioDesafio({
                 ? `/clubes/${clubePedido}`
                 : "/desafios"
           }
-          className="min-h-10 text-sm font-semibold text-bordo"
+          aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}
         >
-          ‹ voltar
+          <SetaVoltar />
         </Link>
         <span className="text-xs text-cinza">
           {passo + 1} de {etapas.length}

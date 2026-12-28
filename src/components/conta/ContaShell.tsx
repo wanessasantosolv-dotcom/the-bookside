@@ -34,12 +34,7 @@ export function ContaShell({
     <div className="min-h-dvh bg-mesa lg:bg-creme">
       <main className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme px-6 pb-[max(28px,env(safe-area-inset-bottom))] lg:max-w-[1080px] lg:px-16 lg:pb-12">
         <header className="pt-[max(12px,env(safe-area-inset-top))] lg:pt-8">
-          <Voltar padrao={voltar.href} rotulo={voltar.rotulo} className="-ml-2 flex size-11 items-center justify-center text-ameixa">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-            <span className="sr-only">voltar para {voltar.rotulo}</span>
-          </Voltar>
+          <Voltar padrao={voltar.href} rotulo={voltar.rotulo} />
         </header>
         <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:items-center lg:gap-16">
         <div className="hidden lg:flex lg:flex-col lg:items-center lg:gap-10">

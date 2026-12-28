@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import estilos from "./inicio/EditorialContemporaneo.module.css";
 
-export function PainelContextual({ titulo, children, aoFechar }: { titulo: string; children: ReactNode; aoFechar: () => void }) {
+export function PainelContextual({ titulo, children, aoFechar, fecharFora }: { titulo: string; children: ReactNode; aoFechar: () => void; /** tocar fora da folha também fecha */ fecharFora?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -32,11 +32,19 @@ export function PainelContextual({ titulo, children, aoFechar }: { titulo: strin
     };
   }, []);
 
+  // desce antes de sair; sem movimento, fecha na hora
+  function sair() {
+    const d = ref.current;
+    if (!d || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return aoFechar();
+    d.dataset.saindo = "";
+    setTimeout(aoFechar, 190);
+  }
+
   return (
-    <dialog ref={ref} aria-labelledby={id} className={estilos.painel} onCancel={(e) => { e.preventDefault(); aoFechar(); }}>
+    <dialog ref={ref} aria-labelledby={id} className={estilos.painel} onCancel={(e) => { e.preventDefault(); sair(); }} onClick={fecharFora ? (e) => { if (e.target === e.currentTarget) sair(); } : undefined}>
       <header>
         <h2 id={id}>{titulo}</h2>
-        <button type="button" onClick={aoFechar} aria-label="Fechar painel">✕</button>
+        <button type="button" onClick={sair} aria-label="Fechar painel">✕</button>
       </header>
       {children}
     </dialog>

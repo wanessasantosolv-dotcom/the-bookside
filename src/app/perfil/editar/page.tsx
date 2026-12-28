@@ -9,7 +9,6 @@ import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
 import { ehCarta, nomeDaCarta } from "@/lib/entrelinhas";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
-import { Voltar } from "@/components/Voltar";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useRouter } from "next/navigation";
@@ -28,6 +27,7 @@ import { ehTemaLegado, temaApp, type EstiloEstante } from "@/lib/temas";
 import { SeletorDeTema } from "@/components/ui/SeletorDeTema";
 import { usePerfil, type Perfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
+import { Topo } from "@/components/ui/Topo";
 
 const LIMITE_FRASE = 120;
 const rotulo = "mb-2 block text-[11px] leading-[14px] font-semibold tracking-[.12em] text-bordo uppercase";
@@ -212,8 +212,7 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
     <AppShell aba="perfil" menuCelular={false}>
       <div className="largura-app">
       <div className="mx-auto w-full max-w-[720px] px-6 pt-4 pb-10 lg:mx-0 lg:max-w-[1000px] lg:px-0 lg:pt-8">
-        <Voltar padrao="/perfil" rotulo="perfil" className="-ml-1 inline-flex min-h-11 items-center px-1 text-[15px] font-semibold text-bordo" />
-        <Titulo nivel="tela" className="mt-1">editar perfil</Titulo>
+        <Topo padrao="/perfil" rotulo="perfil">editar perfil</Topo>
         {recuperado && mudou ? (
           <p role="status" className="mt-3 flex flex-wrap items-center justify-between gap-x-3 rounded-2xl border border-linha bg-creme-quente px-4 pt-3 pb-1 text-[13px] text-ameixa">
             recuperamos o que você não tinha salvado.
