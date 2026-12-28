@@ -1,5 +1,6 @@
 "use client";
 
+import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -9,7 +10,7 @@ import { Avatar } from "@/components/social/Pessoas";
 import { FolhaComentarios } from "@/components/feed/FolhaComentarios";
 import { lembrarLivros } from "@/lib/catalogo";
 import { comPagina, semMarca } from "@/lib/conversa";
-import { comentar, comentariosDe, curtir, nomeDe, pessoasPorId, quandoFoi, useMeuId, verbo, type Atividade, type Comentario, type LivroAtividade, type PessoaResumo } from "@/lib/social";
+import { comentar, comentariosDe, curtir, ehSolto, nomeDe, pessoasPorId, quandoFoi, useMeuId, verbo, type Atividade, type Comentario, type LivroAtividade, type PessoaResumo } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
@@ -196,7 +197,7 @@ export function ItemFeed({ a, pessoa }: { a: Atividade; pessoa: PessoaResumo | n
         a.tipo === "trecho" ? (
           <blockquote className="mt-2 line-clamp-4 font-revista text-[17px] leading-6 break-words text-bordo">{texto}</blockquote>
         ) : (
-          <Link href={`/atividade/${a.id}`} className="mt-2 line-clamp-3 text-[15px] leading-[22px] break-words">{texto}</Link>
+          <ResenhaProtegida autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={ehSolto(a.livro) ? null : texto}><Link href={`/atividade/${a.id}`} className="mt-2 line-clamp-3 text-[15px] leading-[22px] break-words">{texto}</Link></ResenhaProtegida>
         )
       ) : null}
     </Moldura>

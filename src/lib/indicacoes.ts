@@ -1,6 +1,7 @@
 "use client";
 
 /** Curadoria pessoal: afinidade literária, autores, leitores parecidos e descobertas, com catálogo de reserva. */
+import { pareceSpoiler } from "@/lib/spoilers";
 import { perfilAfinidade, ordenarAfinidade, gosto, temas, chaveTema, generico, normal, mesmaObra, type Grupo } from "@/lib/afinidade-literaria";
 import { naoLiterario } from "@/lib/descoberta-qualidade";
 import { useEffect, useMemo, useState } from "react";
@@ -230,7 +231,7 @@ async function emAltaNoApp(): Promise<Indicacao[]> {
         notaApp: x.media ? Number(x.media) || undefined : undefined,
         avaliacoesApp: x.avaliacoes ? Number(x.avaliacoes) : undefined,
         resenhaApp:
-          x.resenha && x.resenha_de
+          x.resenha && x.resenha_de && !pareceSpoiler(x.resenha)
             ? { texto: x.resenha, de: x.resenha_de }
             : undefined,
       }))

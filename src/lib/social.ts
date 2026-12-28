@@ -30,6 +30,8 @@ export type LivroAtividade = Pick<
   /** publicação sem livro (id "solto-…"): enquete ou pedido de indicação */
   pedido?: "enquete" | "indicacao";
   opcoes?: string[];
+  /** a resenha publicada junto foi marcada com spoiler */
+  spoiler?: boolean;
 };
 /** publicação que não é sobre um livro */
 export const ehSolto = (l?: { id?: string } | null) => !!l?.id?.startsWith("solto-");
@@ -671,6 +673,7 @@ export async function publicarAtividade(a: {
       capa,
       ...(a.livro.pedido ? { pedido: a.livro.pedido } : {}),
       ...(a.livro.opcoes ? { opcoes: a.livro.opcoes } : {}),
+      ...(a.livro.spoiler ? { spoiler: true } : {}),
     },
     nota: a.nota ?? null,
     texto: a.texto?.trim() || null,
@@ -782,7 +785,7 @@ export function iniciarAtividades() {
       try {
         await publicarAtividade({
           tipo,
-          livro: l,
+          livro: tipo === "avaliou" && l.resenha && l.resenhaSpoiler ? { ...l, spoiler: true } : l,
           nota: tipo === "avaliou" ? (l.nota ?? null) : null,
           texto: tipo === "avaliou" ? (l.resenha ?? l.anotacao ?? null) : null,
         });

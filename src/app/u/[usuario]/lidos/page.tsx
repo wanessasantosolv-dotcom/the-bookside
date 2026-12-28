@@ -1,5 +1,6 @@
 "use client";
 
+import { ResumoProtegido } from "@/components/marginalia/ResenhaProtegida";
 import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -190,7 +191,7 @@ function Estante({ usuario }: { usuario: string }) {
                       ) : null}
                     </span>
                     {l.resenha || l.anotacao ? (
-                      <span className="mt-2 line-clamp-3 block text-[13px] leading-[1.5] text-tinta-suave">{l.resenha ?? l.anotacao}</span>
+                      <ResumoProtegido livro={l} marcada={!!l.resenha && l.resenhaSpoiler} texto={l.resenha ?? l.anotacao}><span className="mt-2 line-clamp-3 block text-[13px] leading-[1.5] text-tinta-suave">{l.resenha ?? l.anotacao}</span></ResumoProtegido>
                     ) : null}
                   </span>
                 </Link>

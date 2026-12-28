@@ -281,6 +281,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
       <PerfilEditorial
         p={p}
         proprio={false}
+        dono={pessoa.id}
         numeros={numeros}
         acoesDela={<BotaoSeguir key={pessoa.id} id={pessoa.id} seguindo={seguindo} compactoPerfil={{ fundo: "var(--papel)", acento: "var(--acc)" }} onMudar={consulta.recarregar} />}
         match={match}
@@ -290,7 +291,7 @@ function PerfilDela({ usuario, onPapel }: { usuario: string; onPapel: (papel?: s
           // a jornada já traz as próprias margens
           jornada: <div className="-mx-5 lg:-mx-10"><JornadaEmFaixas naAba de={{ livros: p.livros, meta: p.meta || null }} /></div>,
           conquistas: <AbaConquistas livros={p.livros} meta={p.meta} proprio={false} nome={nomeCurto} />,
-          resenhas: <ResenhasDela livros={p.livros} fixada={p.resenhaFixada} />,
+          resenhas: <ResenhasDela dono={pessoa.id} livros={p.livros} fixada={p.resenhaFixada} />,
           estantes: <EstantesDela p={p} base={base} nome={nomeCurto} />,
         }}
       />

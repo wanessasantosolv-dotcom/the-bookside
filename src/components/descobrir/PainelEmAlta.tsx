@@ -10,6 +10,7 @@ import { chaveTitulo, lembrarLivros } from "@/lib/catalogo";
 import { painelEmAlta } from "@/lib/em-alta";
 import { chaveDeTitulo, livrosDe } from "@/lib/estantes-publicas";
 import { feedDeTodos, nomeDe, pessoasPorId, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
+import { pareceSpoiler } from "@/lib/spoilers";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** as resenhas mais curtidas que não foram marcadas como spoiler na estante de quem escreveu */
@@ -22,7 +23,7 @@ async function semSpoiler(candidatas: Atividade[]) {
   return candidatas.filter((a) => {
     const meu = estantes.get(a.autor)?.find((l) => l.id === a.livro.id || chaveDeTitulo(l.titulo ?? "") === chaveDeTitulo(a.livro.titulo));
     // sem o livro na estante não dá para saber se tem spoiler: fica de fora
-    return !!meu && !meu.resenhaSpoiler;
+    return !!meu && !meu.resenhaSpoiler && !pareceSpoiler(a.texto);
   });
 }
 

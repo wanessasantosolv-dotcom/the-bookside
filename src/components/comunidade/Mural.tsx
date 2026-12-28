@@ -1,5 +1,6 @@
 "use client";
 
+import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { FILTROS_COMUNIDADE, normalizarFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
 import { TextoComSpoiler } from "@/components/Spoiler";
 import Link from "next/link";
@@ -98,9 +99,15 @@ function Cartao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciais
         <Selo a={a} />
       </div>
       {texto ? (
+        a.tipo === "trecho" || a.tipo === "clube" || ehSolto(a.livro) ? (
         <Link href={post} onClick={aoAbrir} className={`mt-2 line-clamp-4 text-[13px] leading-5 break-words whitespace-pre-line ${a.tipo === "trecho" ? "font-revista italic" : ""}`}>
           {a.tipo === "trecho" ? `“${texto}”` : texto}
         </Link>
+        ) : (
+          <ResenhaProtegida autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={texto}>
+            <Link href={post} onClick={aoAbrir} className="mt-2 line-clamp-4 text-[13px] leading-5 break-words whitespace-pre-line">{texto}</Link>
+          </ResenhaProtegida>
+        )
       ) : null}
       {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}
       {a.livro.pedido === "indicacao" ? <Link href={post} onClick={aoAbrir} className="mt-2 inline-flex min-h-9 items-center rounded-full border border-bordo px-4 text-[12px] font-bold text-bordo">indicar um livro</Link> : null}

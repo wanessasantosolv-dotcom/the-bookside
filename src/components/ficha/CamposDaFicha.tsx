@@ -1,5 +1,6 @@
 "use client";
 
+import { pareceSpoiler } from "@/lib/spoilers";
 import { useRef, useState, type ReactNode } from "react";
 import { type Quando, type Trecho, type ValoresDaFicha } from "@/components/ficha/valores";
 import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
@@ -157,6 +158,12 @@ export function CamposDaFicha({
                 <input type="checkbox" checked={v.spoiler} onChange={(e) => mudar({ spoiler: e.target.checked })} className="size-5 accent-bordo" />
                 Minha resenha contém spoilers
               </label>
+            ) : null}
+            {!v.spoiler && pareceSpoiler(v.texto) ? (
+              <div role="status" className="flex items-center gap-3 rounded-2xl bg-rosa-fundo/60 px-4 py-3 text-[13px] text-ameixa">
+                <span className="min-w-0 flex-1">parece que você conta algo da história. quer cobrir para quem ainda não leu?</span>
+                <button type="button" onClick={() => mudar({ spoiler: true })} className="min-h-11 flex-none rounded-full bg-bordo px-4 text-[13px] font-semibold text-creme">marcar</button>
+              </div>
             ) : null}
             {v.texto.trim() ? depoisDoTexto : null}
           </Secao>

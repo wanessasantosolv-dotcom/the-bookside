@@ -1,5 +1,6 @@
 "use client";
 
+import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { Titulo } from "@/components/ui/Titulo";
 import { Conta } from "@/components/Conta";
 import Link from "next/link";
@@ -208,8 +209,8 @@ function MetaDoAno({ livros, meta }: { livros: LivroSalvo[]; meta: number | null
   );
 }
 
-/** a resenha fixada primeiro, depois as mais recentes; spoiler só aparece na página do livro */
-function Resenhas({ p, onTodas }: { p: Perfil; onTodas: () => void }) {
+/** a resenha fixada primeiro, depois as mais recentes; no perfil de outra pessoa, spoiler vem coberto */
+function Resenhas({ p, dono, proprio, onTodas }: { p: Perfil; dono?: string; proprio: boolean; onTodas: () => void }) {
   const comTexto = p.livros.filter((l) => l.resenha?.trim());
   if (!comTexto.length) return null;
   const ordem = [...comTexto].sort((a, b) => Number(b.id === p.resenhaFixada) - Number(a.id === p.resenhaFixada) || (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""));
@@ -224,7 +225,7 @@ function Resenhas({ p, onTodas }: { p: Perfil; onTodas: () => void }) {
             <div className="min-w-0 flex-1">
               <h3 className="!text-[16px] !leading-tight !font-medium"><Link href={`/livro/${l.id}`} className="hover:text-[var(--acc)]">{tituloLimpo(l.titulo)}</Link></h3>
               <p className="mt-1 text-[13px] text-[var(--suave)]">{l.autor}{l.nota ? <span className="ml-2 text-[var(--acc)]" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</span> : null}</p>
-              <p className="mt-2 line-clamp-3 text-[15px] leading-[1.5] whitespace-pre-line [overflow-wrap:anywhere]">{l.resenhaSpoiler ? <Link href={`/livro/${l.id}`} className="text-[var(--suave)] underline underline-offset-4">contém spoiler, ver no livro</Link> : l.resenha}</p>
+              {proprio ? <p className="mt-2 line-clamp-3 text-[15px] leading-[1.5] whitespace-pre-line [overflow-wrap:anywhere]">{l.resenha}</p> : <ResenhaProtegida autor={dono} livro={l} marcada={l.resenhaSpoiler} texto={l.resenha}><p className="mt-2 line-clamp-3 text-[15px] leading-[1.5] whitespace-pre-line [overflow-wrap:anywhere]">{l.resenha}</p></ResenhaProtegida>}
             </div>
           </article>
         ))}
@@ -351,6 +352,7 @@ const icone = "grid size-11 place-items-center text-[var(--tinta)]";
 export function PerfilEditorial({
   p,
   proprio,
+  dono,
   numeros,
   acoesDela,
   match,
@@ -360,6 +362,8 @@ export function PerfilEditorial({
 }: {
   p: Perfil;
   proprio: boolean;
+  /** de quem é o perfil visitado */
+  dono?: string;
   numeros: { seguidores: number; seguindo: number } | null;
   /** no perfil de outra pessoa: seguir */
   acoesDela?: ReactNode;
@@ -478,7 +482,7 @@ export function PerfilEditorial({
                 <div className="empty:hidden"><LendoAgora lendo={lendo} proprio={proprio} /></div>
                 <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
                 {proprio || cadernoPublico(p.caderno) ? <div className="lg:col-span-2"><ProtegeCardCaderno href={proprio ? "/caderno" : `${base}/caderno`}><CardCaderninho p={p} proprio={proprio} base={base} /></ProtegeCardCaderno></div> : null}
-                <div className="empty:hidden"><Resenhas p={p} onTodas={() => abrir("resenhas")} /></div>
+                <div className="empty:hidden"><Resenhas p={p} dono={dono} proprio={proprio} onTodas={() => abrir("resenhas")} /></div>
               </div>
             </div>
           ) : aba === "jornada" ? (
@@ -490,7 +494,7 @@ export function PerfilEditorial({
               </Secao>
               <Favoritos favoritos={favoritos} proprio={false} base={base} />
               <UltimasLeituras lidos={lidos.slice(0, 5)} href={`${base}/estantes/lidos`} />
-              <Resenhas p={p} onTodas={() => abrir("resenhas")} />
+              <Resenhas p={p} dono={dono} proprio={proprio} onTodas={() => abrir("resenhas")} />
               <button type="button" onClick={() => abrir("conquistas")} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-[var(--linha)] px-4 text-sm font-semibold text-[var(--acc)]">Ver conquistas <span aria-hidden>→</span></button>
             </div>}</div>
           ) : (

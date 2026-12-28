@@ -1,5 +1,6 @@
 "use client";
 
+import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -248,6 +249,8 @@ type Resenha = {
   quando?: string;
   segue: boolean;
   eu?: boolean;
+  spoiler?: boolean;
+  livroId: string;
 };
 
 export function OQueDisseram({
@@ -255,7 +258,7 @@ export function OQueDisseram({
   livro,
 }: {
   c: Comunidade;
-  livro: { titulo: string; autor: string };
+  livro: { id: string; titulo: string; autor: string };
 }) {
   const [todas, setTodas] = useState(false);
   const [abertas, setAbertas] = useState<Set<string>>(new Set());
@@ -268,9 +271,11 @@ export function OQueDisseram({
       texto: a.livro.resenha!.trim(),
       quando: a.livro.lidoEm,
       segue: true,
+      spoiler: a.livro.resenhaSpoiler,
+      livroId: a.livro.id,
     }));
   const minhaResenha: Resenha[] = c.minha?.livro.resenha?.trim()
-    ? [{ id: c.minha.pessoa.id, pessoa: c.minha.pessoa, nota: c.minha.livro.nota ?? null, texto: c.minha.livro.resenha.trim(), quando: c.minha.livro.lidoEm, segue: false, eu: true }]
+    ? [{ id: c.minha.pessoa.id, pessoa: c.minha.pessoa, nota: c.minha.livro.nota ?? null, texto: c.minha.livro.resenha.trim(), quando: c.minha.livro.lidoEm, segue: false, eu: true, spoiler: c.minha.livro.resenhaSpoiler, livroId: c.minha.livro.id }]
     : [];
   const ids = new Set([...daRede.map((r) => r.id), ...minhaResenha.map((r) => r.id)]);
   const outras: Resenha[] = (c.opinioes ?? [])
@@ -281,6 +286,8 @@ export function OQueDisseram({
       nota: o.nota ? Number(o.nota) : null,
       texto: o.resenha!,
       segue: false,
+      spoiler: o.spoiler,
+      livroId: o.livro_id ?? livro.id,
     }));
   // primeiro quem você segue
   const lista = [...minhaResenha, ...daRede.filter((r) => !minhaResenha.some((m) => m.id === r.id)), ...outras];
@@ -326,6 +333,7 @@ export function OQueDisseram({
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
+                      <ResenhaProtegida avisar autor={r.id} livro={{ id: r.livroId, titulo: livro.titulo }} marcada={r.spoiler} texto={r.texto}>
                       <p
                         className={`mt-2 text-[15px] leading-[1.6] break-words whitespace-pre-line text-tinta-suave ${aberta ? "" : "line-clamp-4"}`}
                       >
@@ -347,6 +355,7 @@ export function OQueDisseram({
                           {aberta ? "mostrar menos" : "ler tudo"}
                         </button>
                       ) : null}
+                      </ResenhaProtegida>
                     </div>
                   </div>
                 </li>

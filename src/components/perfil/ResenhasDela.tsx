@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
+import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { estrelas } from "@/lib/estantes";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -30,7 +30,7 @@ function Texto({ texto }: { texto: string }) {
 }
 
 /** as resenhas no perfil de outra pessoa: a fixada primeiro, depois as mais recentes */
-export function ResenhasDela({ livros, fixada }: { livros: LivroSalvo[]; fixada?: string | null }) {
+export function ResenhasDela({ dono, livros, fixada }: { dono?: string; livros: LivroSalvo[]; fixada?: string | null }) {
   const lista = livros
     .filter((l) => l.resenha?.trim())
     .sort((a, b) => Number(b.id === fixada) - Number(a.id === fixada) || (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""));
@@ -50,7 +50,7 @@ export function ResenhasDela({ livros, fixada }: { livros: LivroSalvo[]; fixada?
                 {l.nota ? <p className="mt-1 text-[15px] text-[var(--acc)]" aria-label={`nota ${l.nota}`}>{estrelas(l.nota)}</p> : null}
               </div>
             </div>
-            <div className="mt-3"><ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha!} /></ComSpoiler></div>
+            <div className="mt-3"><ResenhaProtegida avisar autor={dono} livro={l} marcada={l.resenhaSpoiler} texto={l.resenha}><Texto texto={l.resenha!} /></ResenhaProtegida></div>
           </article>
         </li>
       ))}

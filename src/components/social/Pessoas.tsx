@@ -1,5 +1,6 @@
 "use client";
 
+import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { FolhaComentarios } from "@/components/feed/FolhaComentarios";
 import { TextoComMencoes } from "@/components/comunidade/Mencoes";
 
@@ -342,11 +343,13 @@ export function CartaoAtividade({
                 “{a.texto}”
               </blockquote>
             ) : (
+              <ResenhaProtegida avisar={a.tipo === "avaliou"} autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={ehSolto(a.livro) ? null : a.texto}>
               <p
                 className={`mt-2 text-[15px] leading-[1.5] break-words whitespace-pre-line text-tinta-suave ${linkComentarios ? "line-clamp-6" : ""}`}
               >
                 <TextoComMencoes texto={a.texto} />
               </p>
+              </ResenhaProtegida>
             )
           ) : null}
           <div className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-cinza">

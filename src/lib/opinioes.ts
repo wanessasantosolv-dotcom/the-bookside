@@ -217,6 +217,9 @@ export type OpiniaoNoApp = {
   nota: number | null;
   resenha: string | null;
   status: string | null;
+  /** só com o banco atualizado (avisos-spoiler-2026-12-28.sql) */
+  spoiler?: boolean;
+  livro_id?: string;
 };
 
 /** Notas e resenhas de quem usa o The Bookside e tem este livro na estante (mesmo id ou mesmo título). */

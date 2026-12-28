@@ -1,5 +1,6 @@
 "use client";
 
+import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { Titulo } from "@/components/ui/Titulo";
 import { semMarca } from "@/lib/conversa";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
@@ -369,7 +370,9 @@ function Atividade1({ a, pessoa, eu, comCapa }: { a: Atividade; pessoa: PessoaRe
           ) : null}
         </p>
         {mostraTexto ? (
-          <p className={`mt-1 line-clamp-2 text-[13px] leading-snug text-cinza ${a.tipo === "trecho" ? "font-accent italic" : ""}`}>{semMarca(a.texto)}</p>
+          <ResenhaProtegida autor={a.autor} livro={a.livro} texto={a.tipo === "post" || a.tipo === "ficha" ? a.texto : null}>
+            <p className={`mt-1 line-clamp-2 text-[13px] leading-snug text-cinza ${a.tipo === "trecho" ? "font-accent italic" : ""}`}>{semMarca(a.texto)}</p>
+          </ResenhaProtegida>
         ) : null}
         <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] text-cinza">
           <span>{quandoFoi(a.criado_em)}</span>
