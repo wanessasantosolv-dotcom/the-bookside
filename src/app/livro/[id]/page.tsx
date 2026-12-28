@@ -511,6 +511,7 @@ export default function LivroPage() {
                 });
               }}
             /> : null}
+            <div className="min-w-0 lg:col-span-2 lg:col-start-2 lg:-mt-6">
             <MeuExemplar
               livro={livro}
               fora={status === null || status === "tenho"}
@@ -522,6 +523,7 @@ export default function LivroPage() {
               }}
             />
             {status !== null && status !== "tenho" ? <DesafiosDoLivro id={livro.id} /> : null}
+            </div>
           </div>
 
           {/* ───── linha 2: sobre a obra · nas suas margens ───── */}
