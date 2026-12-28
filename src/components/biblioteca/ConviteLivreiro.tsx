@@ -4,9 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const ATALHOS = [
-  { nome: "chorar", pedido: "um livro para chorar", classe: "bg-[#F5A5C6] text-[#711427]" },
-  { nome: "rir", pedido: "um livro para rir", classe: "bg-[#FBDB91] text-[#711427]" },
-  { nome: "suspense", pedido: "um suspense", classe: "bg-[#711427] text-[#fbf8f2]" },
+  { nome: "chorar", pedido: "um livro para chorar" },
+  { nome: "rir", pedido: "um livro para rir" },
+  { nome: "romance", pedido: "um romance" },
+  { nome: "suspense", pedido: "um suspense" },
+  { nome: "fantasia", pedido: "uma fantasia" },
+  { nome: "terror", pedido: "um livro de terror" },
+  { nome: "curtinho", pedido: "um livro curtinho" },
 ];
 
 /** O livreiro no explorar: escrever o pedido, ou tocar num atalho. */
@@ -27,7 +31,7 @@ export function ConviteLivreiro() {
       </form>
       <div className="mt-2.5 flex flex-wrap gap-2">
         {ATALHOS.map((a) => (
-          <button key={a.nome} type="button" onClick={() => pedir(a.pedido)} className={`min-h-9 rounded-full px-3.5 text-[13px] font-semibold ${a.classe}`}>{a.nome}</button>
+          <button key={a.nome} type="button" onClick={() => pedir(a.pedido)} className="min-h-9 rounded-full border border-linha bg-creme px-3.5 text-[13px] font-semibold text-bordo transition-transform active:scale-95">{a.nome}</button>
         ))}
       </div>
     </section>
