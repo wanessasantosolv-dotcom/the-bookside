@@ -1,0 +1,42 @@
+/* as faixas têm cor fixa: a página de entrada é igual no modo claro e no escuro */
+.faixa { padding: 72px 28px; }
+.dentro { margin: 0 auto; max-width: 430px; }
+.titulo { font-size: 38px !important; line-height: 1.06 !important; letter-spacing: -.035em; text-wrap: balance; }
+.texto { margin-top: 14px; max-width: 34ch; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.cena { margin-top: 40px; }
+
+/* estante */
+.prateleira { position: relative; display: flex; align-items: flex-end; gap: 4px; padding: 0 14px; }
+.prateleira::after { content: ""; position: absolute; inset: 100% 0 auto; height: 12px; border-radius: 3px; background: linear-gradient(#a8683f, #7d4726); box-shadow: 0 10px 18px #4a1f0e2e; }
+.lombada { position: relative; flex: 0 1 auto; border-radius: 3px 3px 1px 1px; box-shadow: inset 2px 0 0 #ffffff26, inset -2px 0 0 #0000001f; }
+.lombada::before, .lombada::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: currentColor; opacity: .75; }
+.lombada::before { top: 14px; } .lombada::after { bottom: 14px; }
+.lombada > span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; }
+
+.prateleira > :global(.ml-auto) { flex: none; }
+@media (max-width: 359px) { .faixa { padding: 60px 22px; } .prateleira > :global(.ml-auto) img { width: 104px !important; } }
+
+/* selos */
+.selos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.selos img { width: 100%; height: auto; filter: drop-shadow(0 6px 8px #1c2f4d2e); }
+.selos img:nth-child(3n + 1) { rotate: -4deg; } .selos img:nth-child(3n + 2) { rotate: 2deg; translate: 0 10px; } .selos img:nth-child(3n) { rotate: 5deg; }
+
+.rodape { overflow: hidden; }
+.assinatura { display: block; width: calc(100% + 8px); margin: 0 -4px; aspect-ratio: 190 / 44; mask: url(/brand/wordmark-creme.png) center / contain no-repeat; -webkit-mask: url(/brand/wordmark-creme.png) center / contain no-repeat; }
+
+@media (min-width: 1024px) {
+  .faixa { padding: 112px 64px; }
+  .dentro { display: grid; max-width: 1052px; grid-template-columns: 1fr 1fr; align-items: center; gap: 72px; }
+  .invertida > :first-child { order: 2; }
+  .titulo { font-size: 60px !important; }
+  .texto { font-size: 19px; margin-top: 20px; }
+  .cena { margin-top: 0; }
+}
+
+/* cada cena chega de leve quando entra na tela, só onde o navegador faz isso sozinho */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .cena { animation: chegar linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    @keyframes chegar { from { opacity: 0; transform: translateY(36px); } }
+  }
+}
