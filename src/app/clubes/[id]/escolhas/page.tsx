@@ -1,41 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { useClube } from "@/components/clube/Contexto";
+import { nomeCurto, useClube } from "@/components/clube/Contexto";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { Avatar } from "@/components/social/Pessoas";
+import lavado from "@/components/ui/Lavado.module.css";
+import { Titulo } from "@/components/ui/Titulo";
 import { FaseEscolher, OrdemDoRodizio } from "@/components/clube/Fases";
 import { EstanteQueremos } from "@/components/clube/Escolhas";
 import { SugerirLivro, SugestoesPorPessoa } from "@/components/clube/Sugestoes";
 
 export default function EscolhasPage() {
-  const { clube, fase, jeito, votacao, souMembro } = useClube();
+  const { clube, fase, jeito, votacao, souMembro, rodizio, eu } = useClube();
   const votando = jeito === "votacao" && votacao.aberta;
-  const metodo = { rodizio: "rodízio", votacao: "votação", sorteio: "sorteio", moderacao: "curadoria" }[jeito];
+  // quem escolhe, no rodízio; nos outros jeitos, como a escolha acontece
+  const vez = jeito === "rodizio" ? rodizio.vez : null;
+  const quem = vez ? (vez.usuario_id === eu ? "você" : nomeCurto(vez.pessoa.nome) || vez.pessoa.usuario || "alguém") : "";
+  const titulo = vez ? (quem === "você" ? "a próxima vez é sua" : `a próxima vez é de ${quem}`) : "qual vai ser o próximo?";
+  const como = { rodizio: quem === "você" ? "você escolhe o próximo livro" : "é quem escolhe o próximo livro", votacao: votando ? "a votação está aberta" : "o clube decide no voto", sorteio: "a roleta escolhe por vocês", moderacao: "quem organiza escolhe entre as ideias" }[jeito];
   return (
-    <div className="mx-auto w-full min-w-0 max-w-[720px] space-y-4 px-4 pt-4 pb-6 lg:max-w-none lg:px-0">
-      <header>
-        <p className="text-[12px] font-semibold text-bordo">{metodo}</p>
-        <h2 className="mt-1 text-[28px] font-medium tracking-tight text-ameixa">qual vai ser o próximo?</h2>
+    <div className="mx-auto w-full min-w-0 max-w-[720px] space-y-6 px-4 pt-4 pb-6 lg:max-w-none lg:px-0">
+      <header className={`${lavado.amarelo} flex items-center gap-4 rounded-3xl p-5`}>
+        {vez ? <Avatar pessoa={vez.pessoa} tamanho={60} /> : <Estrela className="size-10 flex-none" />}
+        <span className="min-w-0"><h2 className="!text-[20px] leading-tight !font-semibold">{titulo}</h2><p className="mt-1 text-[13px]">{como}</p></span>
       </header>
       {fase === "escolher" ? (
         <div id={jeito !== "rodizio" ? "sugerir" : undefined} className="scroll-mt-24"><FaseEscolher /></div>
       ) : (
-        <section className="space-y-3 rounded-[24px] border border-linha bg-creme-quente p-4">
-          <p className="text-[15px] text-tinta">A leitura atual ainda está em andamento. Guardem ideias para a próxima.</p>
-          {jeito === "rodizio" ? <OrdemDoRodizio titulo="a ordem do clube" /> : null}
-          <Link href={`/clubes/${clube.id}`} className="inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo">acompanhar leitura atual ›</Link>
+        <>
+          <EstanteQueremos naAbaEscolhas />
           {souMembro && !votando && jeito !== "rodizio" ? <div id="sugerir" className="scroll-mt-24"><SugerirLivro cheio /></div> : null}
-        </section>
+          {jeito === "rodizio" ? <OrdemDoRodizio titulo="a ordem do clube" /> : null}
+        </>
       )}
       {jeito === "rodizio" ? (
-        <section id="minhas-sugestoes" className="scroll-mt-24 space-y-3 rounded-[24px] border border-linha bg-creme-quente p-4">
-          <h3 className="text-[17px] font-semibold text-ameixa">sugestões por pessoa</h3>
-          <p className="text-[13px] text-cinza">A primeira sugestão de cada pessoa tem prioridade na sua vez. As outras continuam na estante.</p>
+        <section id="minhas-sugestoes" className="scroll-mt-24 space-y-3">
+          <Titulo>de cada pessoa</Titulo>
+          <p className="text-[13px] text-cinza">a primeira ideia de cada pessoa é a que vale na vez dela.</p>
           <SugestoesPorPessoa />
           <div id="sugerir" className="scroll-mt-24"><SugerirLivro cheio /></div>
         </section>
       ) : null}
-      {fase !== "escolher" ? <EstanteQueremos naAbaEscolhas /> : null}
-      <Link href={`/clubes/${clube.id}/estante/queremos-ler`} className="flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 text-[13px] font-semibold text-bordo">abrir estante queremos ler ›</Link>
+      <Link href={`/clubes/${clube.id}/estante/queremos-ler`} className="flex min-h-11 items-center justify-center text-[13px] font-semibold text-bordo">abrir estante queremos ler ›</Link>
     </div>
   );
 }

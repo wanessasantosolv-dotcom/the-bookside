@@ -1,5 +1,6 @@
 "use client";
 
+import lavado from "@/components/ui/Lavado.module.css";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -110,9 +111,6 @@ export function DetalheAno({ n, semData, atual }: { n: Numeros; semData: number;
 
 // ───────── mês a mês: um calendário de capas ─────────
 
-/** um tom suave da paleta do app para cada mês */
-const TONS_PASTA = ["#F6CBD8", "#FBE3A6", "#CDDCF1", "#E8E7A6", "#EBCDAE", "#E7C7C6", "#F7C6B8", "#DCD5AE", "#D9CFEA", "#F3D7C2", "#C9E0D5", "#F2D2E0"];
-
 export function DetalheMeses({ n }: { n: Numeros }) {
   const meses = MESES.map((_, m) => ({ m, livros: n.lidos.filter((l) => mesDe(l) === m).sort(porData) }));
   const cheio = Math.max(...meses.map((x) => x.livros.length));
@@ -131,28 +129,22 @@ export function DetalheMeses({ n }: { n: Numeros }) {
           <i className="text-[17px] text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{doCheio.length > 2 ? `${doCheio.length} meses` : doCheio.join(" e ")}</i> {doCheio.length === 1 ? "foi o seu mês mais cheio" : "empataram como os mais cheios"}. em média, <b className="font-extrabold">{nota(comMes / passados)} {comMes / passados === 1 ? "livro" : "livros"}</b> por mês.
         </p>
       ) : null}
-      {/* as pastinhas: quanto mais livros, mais rosada a pasta; as capas saem de dentro */}
-      <ol className="mt-1 grid grid-cols-3 gap-x-3 gap-y-1 lg:grid-cols-6 lg:gap-x-4">
-        {meses.map((x) => {
+      {/* cada mês é uma fileira: o tamanho dela já mostra o quanto se leu */}
+      <ol className="-mx-2 mt-3">
+        {meses.filter((x) => x.livros.length || x.m < passados).map((x) => {
           const q = x.livros.length;
           const maior = !!cheio && q === cheio;
-          const tom = TONS_PASTA[x.m % TONS_PASTA.length];
+          const cabem = q > 9 ? 8 : 9;
           return (
             <li key={x.m}>
               <button type="button" disabled={!q} aria-pressed={aberto === x.m} aria-label={`${MESES[x.m]}: ${contar(q)}${maior ? ", mês mais cheio" : ""}`} onClick={() => setAberto(aberto === x.m ? null : x.m)}
-                className="relative block h-[118px] w-full text-left transition-transform active:scale-[.97] disabled:cursor-default">
-                <span aria-hidden className="absolute top-[36px] left-0 h-[14px] w-[44%] rounded-[7px_10px_0_0]" style={q ? { background: tom, filter: "brightness(.96)" } : { border: "1px dashed color-mix(in srgb, currentColor 22%, transparent)", borderBottom: 0 }} />
-                {x.livros.slice(0, 3).map((l, k) => (
-                  <span key={`${l.id}-${k}`} aria-hidden className="absolute bottom-[50px] w-[30px] lg:w-[34px]" style={{ left: 14 + k * 17, transform: `rotate(${-6 + k * 6}deg)`, zIndex: k }}>
-                    <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
-                  </span>
-                ))}
-                <span className={`absolute inset-x-0 bottom-0 z-[5] flex h-[66px] flex-col justify-end rounded-[4px_12px_12px_12px] px-3 py-2 ${aberto === x.m ? "outline-[1.5px] outline-offset-2 outline-[var(--acento)]" : ""}`}
-                  style={q ? { background: tom, boxShadow: "0 8px 14px -12px rgba(59,7,22,.5)" } : { border: "1px dashed color-mix(in srgb, currentColor 22%, transparent)" }}>
-                  <b className={`text-[13px] font-extrabold ${q ? "text-[#3b2a2f]" : "opacity-40"}`}>{MES_CURTO[x.m]}</b>
-                  <small className={`text-[12px] font-semibold ${q ? "text-[#3b2a2f]/65" : "opacity-60"}`}>{q || "—"}</small>
-                  {maior ? <Estrela className="absolute top-2 right-2.5 size-3" cor="#711427" /> : null}
+                className={`flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left ${maior ? lavado.amarelo : aberto === x.m ? "bg-current/5" : ""} ${q ? "min-h-14" : "min-h-10 opacity-45"}`}>
+                <b className="w-8 flex-none text-[13px] font-semibold">{MES_CURTO[x.m]}</b>
+                <span className="flex min-w-0 flex-1 items-center">
+                  {x.livros.slice(0, cabem).map((l, k) => <span key={`${l.id}-${k}`} aria-hidden className={`w-8 flex-none lg:w-10 ${k ? "-ml-2 lg:-ml-1" : ""}`}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full !rounded-[4px] [&>span:last-child]:hidden" /></span>)}
+                  {q > cabem ? <small className="ml-2 text-[12px] font-semibold">+{q - cabem}</small> : null}
                 </span>
+                <b className="flex-none text-[15px] font-semibold tabular-nums">{q || "–"}</b>
               </button>
             </li>
           );
@@ -160,7 +152,7 @@ export function DetalheMeses({ n }: { n: Numeros }) {
       </ol>
       {mes?.livros.length ? (
         <section aria-live="polite" className="mt-5">
-          <p className="text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{MESES[mes.m].toLowerCase()} · {contar(mes.livros.length)}</p>
+          <p className="flex items-baseline justify-between gap-3"><span className="text-[20px] font-semibold">em <em className="font-revista font-normal text-[var(--acento)] italic">{MESES[mes.m].toLowerCase()}</em></span><span className="text-[13px] opacity-70">{contar(mes.livros.length)}</span></p>
           <div className="mt-3"><Capas livros={mes.livros} largura="w-[56px] lg:w-[72px]" /></div>
           <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
             {([{ rotulo: "maior nota", valor: extremos.maior, livros: extremos.melhores }, { rotulo: "menor nota", valor: extremos.menor, livros: extremos.menores }]).filter(x => x.livros.length).map(x => <section key={x.rotulo} aria-label={x.rotulo} className="min-w-0 rounded-2xl border border-current/15 p-4">

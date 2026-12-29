@@ -13,15 +13,6 @@ import { Avatar } from "@/components/social/Pessoas";
 /** Ranking do clube: a corrida de cometas, por semana, mês ou ano. */
 
 const PERIODOS: [Periodo, string][] = [["semana", "semana"], ["mes", "mês"], ["ano", "ano"]];
-const CORES = ["#d3ac5c", "#e9b8c2", "#b98a98", "#8297d1", "#c9785a", "#9db08a"];
-
-/** a estrela de sete pontas, do mesmo tipo das do app */
-const estrela = (cx: number, cy: number, r: number) =>
-  Array.from({ length: 14 }, (_, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI) / 7;
-    const k = i % 2 ? r * 0.62 : r;
-    return `${i ? "L" : "M"}${(cx + k * Math.cos(a)).toFixed(1)} ${(cy + k * Math.sin(a)).toFixed(1)}`;
-  }).join("") + "Z";
 
 function quandoZera(p: Periodo) {
   const hoje = new Date();
@@ -45,52 +36,24 @@ export function RankingDoClube() {
   const lider = placar?.[0]?.pontos ?? 0;
 
   return (
-    <section id="ranking" aria-labelledby="titulo-ranking" className="mx-auto w-full max-w-[760px] scroll-mt-16 px-4 pt-2 pb-8 lg:max-w-none lg:px-0">
-      <Titulo id="titulo-ranking" nivel="tela" className="mb-3 px-1">ranking do clube</Titulo>
+    <section id="ranking" aria-labelledby="titulo-ranking" className="mx-auto w-full max-w-[720px] scroll-mt-16 px-4 pt-2 pb-8 lg:max-w-none lg:px-0 lg:pt-4">
+      <Titulo id="titulo-ranking" destaque="na frente" className="mb-3">quem tá na frente</Titulo>
       <div className="flex items-center gap-2">
         {PERIODOS.map(([p, rotulo]) => (
-          <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`min-h-9 rounded-pill px-4 text-[13px] ${periodo === p ? "bg-bordo font-semibold text-creme" : "bg-creme-quente text-cinza"}`}>
+          <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`min-h-10 rounded-full px-4 text-[13px] font-semibold ${periodo === p ? "bg-bordo text-creme" : "bg-papel text-ameixa"}`}>
             {rotulo}
           </button>
         ))}
         <span className="ml-auto text-[12px] text-cinza">{quandoZera(periodo)}</span>
       </div>
 
-      <section aria-label="corrida de cometas" className="corrida-cometas relative mt-3 overflow-hidden rounded-[24px] bg-[color-mix(in_srgb,var(--color-bordo)_65%,#000)] pt-4 pb-3 text-[#fffefa]">
-        <svg aria-hidden className="absolute inset-0 size-full" viewBox="0 0 360 330" preserveAspectRatio="xMidYMid slice">
-          {Array.from({ length: 28 }, (_, i) => <path key={i} d={estrela((i * 89) % 350 + 5, (i * 53) % 270 + 58, 2 + (i % 3))} fill="#fffefa" opacity={0.15 + (i % 4) * 0.08} />)}
-        </svg>
-        <p className="relative text-center font-revista text-[22px] italic">corrida de cometas</p>
-        {!placar ? <Carregamento herdarCor texto="preparando a largada…" className="relative py-16"/> : null}
-        <ul className="relative mt-1">
-          {placar?.map((p, i) => {
-            const cor = CORES[i % CORES.length];
-            // onde está a cabeça do cometa: de 31px (largada) até o fim da pista (a líder)
-            const pct = lider ? p.pontos / lider : 0;
-            const x = `calc(31px + (100% - 62px) * ${pct.toFixed(3)})`;
-            return (
-              <li key={p.id} className="flex h-[84px] items-end pr-3">
-                <div className="relative h-[66px] min-w-0 flex-1">
-                  <span className="absolute -top-[14px] left-3.5 text-[12px] opacity-85">{p.posicao}º {nome(p.id)}</span>
-                  <span aria-hidden className="absolute left-3 h-[38px] top-[14px]" style={{ width: `calc((100% - 62px) * ${pct.toFixed(3)} + 19px)`, background: `linear-gradient(90deg, transparent, ${cor})`, clipPath: "polygon(0 50%, 100% 0, 100% 100%)" }} />
-                  <span className="absolute top-[2px] size-[62px] -translate-x-1/2" style={{ left: x }}>
-                    <svg aria-hidden viewBox="0 0 62 62" className="size-full"><path d={estrela(31, 31, 29)} fill={cor} stroke={cor} strokeWidth="3.5" strokeLinejoin="round" /></svg>
-                    <span className="absolute inset-0 grid place-items-center"><Avatar pessoa={pessoa(p.id)} tamanho={32} /></span>
-                  </span>
-                </div>
-                <p className="mb-[20px] w-[52px] flex-none text-right font-revista text-[23px] leading-none text-rosa-claro">{p.pontos}<span className="sr-only"> pontos</span></p>
-              </li>
-            );
-          })}
-        </ul>
-        {placar && !lider ? <p className="relative px-4 pt-1 text-center text-[13px] opacity-80">ninguém pontuou ainda. um recado já tira você da largada.</p> : null}
-      </section>
+      {!placar ? <Carregamento texto="contando os pontos…" className="py-8" /> : null}
+      {placar && !lider ? <p className="mt-4 text-[13px] text-cinza">ninguém pontuou ainda. um recado já tira você da largada.</p> : null}
 
       {/* os pontos de cada uma, de onde vieram */}
       {placar?.length ? (
-        <section aria-label="pontos de cada uma" className="mt-4 rounded-[16px] border border-linha bg-creme-quente p-4">
-          <h2 className="font-revista text-[17px] text-ameixa">quem pontuou</h2>
-          <ol className="mt-3 divide-y divide-linha">
+        <section aria-label="pontos de cada pessoa" className="mt-4">
+          <ol className="space-y-4">
             {placar.map((p) => {
               const origens: [string, number][] = [
                 ["dias lendo", p.dias],
@@ -106,20 +69,16 @@ export function RankingDoClube() {
                 ["calhamaços", p.calhamacos],
               ];
               return (
-                <li key={p.id} className="flex gap-3 py-3">
-                  <span className="w-5 flex-none pt-1 text-right font-revista text-[15px] text-cinza">{p.posicao}</span>
-                  <Avatar pessoa={pessoa(p.id)} tamanho={34} />
+                <li key={p.id} className="flex items-start gap-3">
+                  <Avatar pessoa={pessoa(p.id)} tamanho={40} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
-                      <p className="truncate text-[15px] font-semibold text-tinta">{nome(p.id)}</p>
-                      <p className="flex-none font-revista text-[20px] text-bordo tabular-nums">{p.pontos}<span className="ml-1 text-[11px] text-cinza">pts</span></p>
+                      <p className="truncate text-[15px] font-semibold">{nome(p.id)}</p>
+                      <p className="flex-none text-[15px] font-semibold tabular-nums">{p.pontos}<span className="sr-only"> pontos</span></p>
                     </div>
+                    <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-bordo/10"><span className={`block h-full rounded-full ${p.posicao === 1 ? "bg-bordo" : "bg-manteiga"}`} style={{ width: `${lider ? (p.pontos / lider) * 100 : 0}%` }} /></span>
                     {origens.some(([, n]) => n > 0) ? (
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {origens.filter(([, n]) => n > 0).map(([rotulo, n]) => (
-                          <span key={rotulo} className="rounded-pill bg-creme px-3 py-1 text-[12px] text-cinza">{n} {n === 1 ? UM[rotulo] ?? rotulo : rotulo}</span>
-                        ))}
-                      </div>
+                      <p className="mt-2 text-[12px] leading-snug text-cinza">{origens.filter(([, n]) => n > 0).map(([rotulo, n]) => `${n} ${n === 1 ? UM[rotulo] ?? rotulo : rotulo}`).join(" · ")}</p>
                     ) : (
                       <p className="mt-1 text-[12px] text-cinza">ainda sem pontos neste período</p>
                     )}

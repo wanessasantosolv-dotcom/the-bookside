@@ -1,0 +1,9 @@
+.lugar { position: fixed; z-index: 90; top: max(12px, env(safe-area-inset-top)); left: 0; right: 0; margin: auto; width: min(420px, calc(100% - 32px)); height: fit-content; }
+.aviso { box-shadow: 0 24px 40px -18px rgb(30 5 15 / 60%); animation: desce .45s cubic-bezier(.2, .9, .3, 1.15) backwards; }
+.avanco { transform-origin: left; animation: anda .9s .35s cubic-bezier(.3, .8, .3, 1) backwards; }
+.gira { animation: gira .8s .2s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+@keyframes desce { from { transform: translateY(-120%); opacity: 0; } }
+@keyframes anda { from { transform: scaleX(var(--de)); } }
+@keyframes gira { from { transform: rotate(-180deg) scale(.2); } }
+@media (min-width: 1024px) { .lugar { top: 20px; } }
+@media (prefers-reduced-motion: reduce) { .aviso, .avanco, .gira { animation: none; } }

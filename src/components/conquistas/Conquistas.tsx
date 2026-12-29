@@ -331,8 +331,8 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
     <TelaFesta
       caixa={caixa}
       rotulo={`você ganhou ${titulo}`}
-      antes="você ganhou"
-      destaque={titulo}
+      titulo={titulo}
+      fechar={fechar}
       cena={
         <div className="flex items-center justify-center" style={{ height: lado + 40 }}>
           {leque.map((x, i) => {
@@ -349,12 +349,12 @@ function NovaConquista({ c, fechar }: { c: Festa; fechar: () => void }) {
       }
       acoes={
         <>
-          <button type="button" data-foco onClick={fechar} className={acaoPrincipal}>continuar</button>
-          <button type="button" onClick={() => void compartilhar()} disabled={enviando} className={`${acaoTexto} mt-1`}>{enviando ? "preparando…" : "compartilhar"}</button>
+          <button type="button" data-foco onClick={() => void compartilhar()} disabled={enviando} className={acaoPrincipal}>{enviando ? "preparando…" : "compartilhar"}</button>
+          <Link href="/conquistas" onClick={fechar} className={acaoTexto}>ver meus selos</Link>
         </>
       }
     >
-      <p className="mx-auto mt-4 max-w-[320px] text-[15px] leading-snug text-cinza">{detalhe}</p>
+      <p className="mt-2 max-w-[320px] text-[15px] leading-snug">{varios ? "" : "selo novo · "}{detalhe}</p>
     </TelaFesta>, document.body,
   );
 }

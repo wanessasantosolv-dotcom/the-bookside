@@ -1,16 +1,14 @@
 "use client";
 
 import { pontosDaEstrela } from "@/components/cadastro/Arte";
-import { MascoteCelebracao } from "@/components/MascoteCelebracao";
 import Link from "next/link";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useCelebracao } from "@/lib/celebrar";
+import { Aviso } from "@/components/termino/Aviso";
 import { Comemoracao } from "@/components/termino/Comemoracao";
 import { TelaViva } from "@/components/termino/TelaViva";
 import { useFocoFesta } from "@/components/termino/useFocoFesta";
-import { arteDaCelebracao } from "@/lib/artes-celebracao";
-import festa from "@/components/conquistas/mural.module.css";
 import { acaoPrincipal, acaoTexto, TelaFesta } from "@/components/TelaFesta";
 import css from "./Celebracao.module.css";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -40,81 +38,47 @@ export function Celebracao() {
   const cortina = useCelebracao((s) => s.cortina);
   useFocoFesta(grande ? atual!.id : false, fechar, caixa);
   useEffect(() => {
-    if (!atual || (!pequeno && !breve)) return;
-    const t = setTimeout(fechar, breve ? 4500 : 1500);
+    if (!atual || !pequeno) return;
+    const t = setTimeout(fechar, 1500);
     return () => clearTimeout(t);
-  }, [atual, fechar, pequeno, breve]);
+  }, [atual, fechar, pequeno]);
 
   // entre dar a nota e a comemoração abrir, a tela continua viva em vez de piscar
   if (!atual) return cortina ? <TelaViva livro={cortina} rotulo="guardando sua leitura" /> : null;
   if (viva) return <Comemoracao key={atual.id} c={atual} fechar={fechar} />;
   if (pequeno) return createPortal(<div className={`${css.mini} celebra-cartao`} role="status" key={atual.id}><EstrelaFesta className="size-4 shrink-0" />livro favoritado!</div>, document.body);
 
-  if (breve) {
-    const pct = atual.percentual;
-    return createPortal(<aside className={`${css.toast} celebra-cartao`} key={atual.id}>
-      <MascoteCelebracao momento={atual.tipo === "inicio" ? "inicio" : "progresso"} variante={atual.variante} compacto />
-      <div className="min-w-0 flex-1" role="status">
-        <div className="flex flex-wrap items-center gap-1"><p className={css.chamada}>{atual.chamada}</p>{atual.marco ? <span className={css.marco}><EstrelaFesta className="size-3" />{atual.marco}%</span> : null}</div>
-        <p className={css.livroNome}>{tituloLimpo(atual.titulo)}</p>
-        {atual.texto ? <div className={css.medidor}><div className={css.info}><span>{atual.texto}</span>{pct !== undefined && atual.tipo === "progresso" ? <b>{Math.round(pct)}%</b> : null}</div>
-        {pct !== undefined && atual.tipo === "progresso" ? <div className={css.trilho} role="progressbar" aria-label="Progresso da leitura" aria-valuenow={pct}><span className="celebra-avanco" style={{ width: `${pct}%`, "--de": String(Math.min(1, (atual.percentualAnterior ?? 0) / Math.max(1, pct))) } as CSSProperties} /></div> : null}</div> : null}
-      </div>
-      <FecharFesta fechar={fechar} />
-    </aside>,document.body);
-  }
+  if (breve) return <Aviso key={atual.id} c={atual} fechar={fechar} />;
 
   const meta = atual.meta;
-  const pct = meta ? Math.min(100, Math.round((meta.lidos / meta.meta) * 100)) : 0;
-  const momento = atual.momento ?? (atual.tipo === "meta" ? "meta" : atual.tipo === "desafio" ? "desafio" : atual.tipo === "lote" ? "lote" : "livro");
   const titulo = tituloLimpo(atual.titulo);
-  const [antes, destaque] =
-    atual.tipo === "meta" ? [`meta de ${meta?.ano ?? new Date().getFullYear()}`, "batida!"]
-      : atual.tipo === "desafio" ? ["desafio concluído:", titulo]
-        : atual.tipo === "lote" ? ["sua estante ganhou", atual.quantos ? `${atual.quantos} ${atual.quantos === 1 ? "livro" : "livros"}` : "livros novos"]
-          : [atual.chamada === "Releitura concluída" ? "você releu" : atual.chamada === "Primeira leitura concluída" ? "sua primeira leitura:" : "você terminou", titulo];
+  const frase = atual.tipo === "meta" ? "meta do ano batida!" : atual.tipo === "desafio" ? "desafio cumprido!" : atual.tipo === "lote" ? "sua estante cresceu!" : titulo;
+  // o número é a cena: quantos livros, páginas ou dias
+  const grandeNumero = atual.tipo === "meta" ? meta?.lidos : atual.tipo === "desafio" ? atual.desafioMeta : atual.quantos;
   const feito = atual.tipo === "desafio" && atual.desafioMeta ? `${atual.desafioMeta.toLocaleString("pt-BR")} ${atual.desafioUnidade ?? ""}`.trim() : "";
-  const detalhe = atual.tipo === "meta" && meta ? `${meta.lidos} livros lidos, de ${meta.meta} que você queria`
-    : atual.tipo === "desafio" ? feito && `você chegou a ${feito}`
+  const detalhe = atual.tipo === "meta" && meta ? `${meta.lidos} livros em ${meta.ano}, do jeito que você queria`
+    : atual.tipo === "desafio" ? [titulo, feito].filter(Boolean).join(" · ")
       : atual.tipo === "lote" ? atual.texto : [atual.autor, atual.texto].filter(Boolean).join(" · ");
   return createPortal(
     <TelaFesta
       key={atual.id}
       caixa={caixa}
-      rotulo={`${antes} ${destaque}`}
-      antes={antes}
-      destaque={destaque}
-      cena={
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={arteDaCelebracao(momento, atual.variante)} alt="" className={`${festa.leque} mx-auto h-[230px] w-auto max-w-full object-contain`} />
-      }
+      rotulo={`${frase} ${detalhe ?? ""}`.trim()}
+      titulo={frase}
+      fechar={fechar}
+      cena={grandeNumero
+        ? <span className={`block leading-[.85] font-semibold tracking-[-.06em] tabular-nums ${grandeNumero > 999 ? "text-[84px]" : "text-[144px]"}`}>{grandeNumero.toLocaleString("pt-BR")}</span>
+        : <EstrelaFesta className="size-32" />}
       acoes={
         <>
           {atual.tipo === "meta" ? <Link href="/numeros" onClick={fechar} className={acaoPrincipal} data-foco>ver minha jornada</Link>
             : atual.tipo === "desafio" && atual.desafioId ? <Link href={`/desafios/${encodeURIComponent(atual.desafioId)}`} className={acaoPrincipal} data-foco onClick={fechar}>ver meu desafio</Link>
               : atual.tipo === "lote" ? <Link href="/estantes" onClick={fechar} className={acaoPrincipal} data-foco>ver minha estante</Link>
                 : null}
-          <div className="mt-1 flex flex-wrap justify-center">
-            <button type="button" className={acaoTexto} onClick={fechar}>continuar</button>
-          </div>
+          <button type="button" className={acaoTexto} onClick={fechar}>continuar</button>
         </>
       }
     >
-      {detalhe ? <p className="mx-auto mt-3 max-w-[320px] text-[15px] leading-snug text-cinza">{detalhe}</p> : null}
-      {meta && atual.tipo !== "meta" && atual.tipo !== "desafio" ? (
-        <div className="mx-auto mt-6 max-w-[280px]">
-          <span role="progressbar" aria-label="Meta anual" aria-valuenow={pct} className="block h-2 overflow-hidden rounded-full bg-linha"><span className="celebra-barra block h-full rounded-full bg-bordo" style={{ width: `${pct}%` }} /></span>
-          <p className="mt-2 text-[13px] text-cinza">{meta.lidos >= meta.meta ? `${meta.lidos} livros em ${meta.ano}, meta batida ✦` : `${meta.lidos} de ${meta.meta} livros da meta de ${meta.ano}`}</p>
-        </div>
-      ) : null}
-      {atual.conquistas?.length ? (
-        <ul className="mx-auto mt-5 grid max-w-[300px] gap-2">
-          {atual.conquistas.map((c) => (
-            <li key={c.titulo} className="flex items-center gap-3 rounded-2xl bg-papel px-4 py-3 text-left text-[13px] leading-snug">
-              <EstrelaFesta className="size-5 shrink-0 text-bordo" /><span><b className="block text-ameixa">{c.titulo}</b>{c.detalhe ? <span className="text-cinza">{c.detalhe}</span> : null}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {detalhe ? <p className="mt-2 max-w-[320px] text-[15px] leading-snug [overflow-wrap:anywhere]">{detalhe}</p> : null}
     </TelaFesta>, document.body);
 }

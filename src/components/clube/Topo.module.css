@@ -1,0 +1,9 @@
+/* o alto do clube: a cor da capa (ou do clube) que desmancha no fundo da tela */
+.alto { position: relative; isolation: isolate; color: var(--tinta, var(--color-ameixa)); }
+.alto::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--fundo, var(--club-claro, var(--color-rosa-claro))); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.baixo::before { -webkit-mask-image: linear-gradient(#000 10%, transparent); mask-image: linear-gradient(#000 10%, transparent); }
+.vidro { background: rgb(255 255 255 / 55%); color: var(--color-ameixa); }
+:global(html[data-modo="escuro"]) .vidro { background: rgb(255 255 255 / 16%); color: #fff8f0; }
+@media (min-width: 1024px) {
+  .alto::before { border-radius: 28px; -webkit-mask-image: linear-gradient(#000 60%, rgb(0 0 0 / 25%)); mask-image: linear-gradient(#000 60%, rgb(0 0 0 / 25%)); }
+}

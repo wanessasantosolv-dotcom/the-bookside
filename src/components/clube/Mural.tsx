@@ -2,7 +2,8 @@
 
 import { CampoComMencoes } from "@/components/comunidade/Mencoes";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
+import { useMarcos } from "@/components/clube/marcos";
+import { Titulo } from "@/components/ui/Titulo";
 import { AtalhoEscolhas } from "@/components/clube/Escolhas";
 import { useClube } from "@/components/clube/Contexto";
 import { EncontroEmDestaque } from "@/components/clube/Fases";
@@ -12,7 +13,7 @@ import { EscolhaDeSpoiler } from "@/components/Spoiler";
 import { useAtualizarConversa } from "@/components/leituras/ConversaLeitura";
 import { Avatar } from "@/components/social/Pessoas";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
-import { ehAviso, type MarcoSpoiler, type AlvoSpoiler } from "@/lib/conversa";
+import { ehAviso, type MarcoSpoiler } from "@/lib/conversa";
 import { atividadesDoClube, publicarAtividade, useConsulta } from "@/lib/social";
 
 /** o campo de escrever: recado para todo mundo, ou spoiler que só abre para quem chegou na página */
@@ -53,10 +54,10 @@ function Escrever({ aoPublicar }: { aoPublicar: () => void }) {
         e.preventDefault();
         void publicar();
       }}
-      className="rounded-[24px] border border-linha bg-creme-quente p-2 focus-within:border-bordo"
+      className="rounded-[28px] border border-transparent bg-creme-quente p-2 focus-within:border-bordo"
     >
       <div className="flex items-center gap-3">
-        {eus ? <span className="flex-none pl-1"><Avatar pessoa={eus} tamanho={30} /></span> : null}
+        {eus ? <span className="flex-none pl-1 max-[359px]:hidden"><Avatar pessoa={eus} tamanho={30} /></span> : null}
         <CampoComMencoes participantes={participantes} value={texto} onChange={setTexto} rows={texto.length > 40 || texto.includes("\n") ? 3 : 1} maxLength={2000} placeholder="o que você achou?" className="min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] sm:text-[15px] leading-relaxed outline-none placeholder:text-cinza focus-visible:outline-none!" />
         <button type="submit" disabled={ocupado || !texto.trim() || faltaPagina} aria-label="Publicar recado" className="grid size-11 flex-none place-items-center self-end rounded-full bg-bordo text-creme disabled:opacity-60">
           <Estrela className="size-4" />
@@ -73,44 +74,34 @@ export function Mural({ children }: { children?: ReactNode }) {
   const { clube, lendo, livros, progresso, eu, fase, encontro } = useClube();
   const destaque = fase === "lendo" || fase === "encontro" ? encontro : null;
   const lista = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
-  const [marcos, setMarcos] = useState<{ livro: string; itens: MarcoSpoiler[] } | null>(null);
-  const [alvo, setAlvo] = useState<AlvoSpoiler | null>(null);
+  const alvo = useMarcos((s) => s.alvo);
   const livroAtual = lendo?.livro.id;
-  useEffect(() => setAlvo(null), [livroAtual]);
+  useEffect(() => useMarcos.setState({ alvo: null, itens: [], livro: livroAtual ?? null }), [livroAtual]);
   const atualizarMarcos = useCallback((itens: MarcoSpoiler[]) => {
-    if (livroAtual) setMarcos(v => v?.livro === livroAtual && JSON.stringify(v.itens) === JSON.stringify(itens) ? v : { livro: livroAtual, itens });
+    const v = useMarcos.getState();
+    if (livroAtual && !(v.livro === livroAtual && JSON.stringify(v.itens) === JSON.stringify(itens))) useMarcos.setState({ livro: livroAtual, itens });
   }, [livroAtual]);
-  function escolherMarco(m: MarcoSpoiler) {
-    setAlvo(v => ({ pagina: m.pagina, bloqueado: m.bloqueado, vez: (v?.vez ?? 0) + 1 }));
-    requestAnimationFrame(() => document.getElementById("conversa-leitura")?.scrollIntoView({ block: "start", behavior: "smooth" }));
-  }
   useAtualizarConversa(lista.recarregar);
   // a conversa de um livro já lido fica guardada na página dele
   const guardadas = new Set(livros.filter((l) => l.estado === "lido" && l.livro.id !== lendo?.livro.id).map((l) => l.livro.id));
   const mensagens = lista.dados?.filter((a) => !ehAviso(a) && !guardadas.has(a.livro.id));
   return (
-    // um cartão só: no computador o livro fica de um lado e a conversa do outro; no celular, um embaixo do outro
-    <div className="mx-auto mt-3 w-full min-w-0 space-y-3 lg:mt-5">
+    <div className="mx-auto mt-4 w-full min-w-0 max-w-[720px] space-y-6">
       {destaque ? <EncontroEmDestaque e={destaque} /> : null}
-      <div className="overflow-hidden rounded-[24px] border border-linha bg-creme-quente lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 lg:flex lg:flex-col lg:border-r lg:border-linha lg:[&>section]:flex-1 lg:[&>section]:border-b-0">
-          <BlocoDaFase junto marcos={mensagens?.length && marcos && marcos.livro === livroAtual ? marcos.itens : []} aoMarco={escolherMarco} />
-          {fase !== "escolher" ? <AtalhoEscolhas /> : null}
-        </div>
-        <section id="conversa-leitura" aria-label="recados" className="scroll-mt-24 min-w-0 px-4 pt-4 pb-4 lg:flex lg:flex-col lg:px-5">
-          <h2 className="font-revista text-ameixa">{lendo ? "a conversa dessa leitura" : "nossa conversa"}</h2>
+      {fase !== "escolher" ? <AtalhoEscolhas /> : null}
+        <section id="conversa-leitura" aria-label="recados" className="min-w-0 scroll-mt-24">
+          <Titulo>{lendo ? "a conversa dessa leitura" : "nossa conversa"}</Titulo>
           {mensagens?.length ? (
-            <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} livroAtual={livroAtual} aoMarcos={atualizarMarcos} alvo={alvo} limparAlvo={() => setAlvo(null)} />
+            <ListaDeMensagens corrido mensagens={mensagens} meu={progresso.find((p) => p.usuario_id === eu)} livroAtual={livroAtual} aoMarcos={atualizarMarcos} alvo={alvo} limparAlvo={() => useMarcos.setState({ alvo: null })} />
           ) : mensagens ? (
-            <p className="py-6 text-center text-[15px] text-cinza lg:py-16">o primeiro recado é seu.</p>
+            <p className="py-6 text-center text-[15px] text-cinza">o primeiro recado é seu.</p>
           ) : lista.erro ? (
             <p className="py-6 text-center text-[15px] text-cinza">Não deu para carregar os recados.</p>
           ) : null}
-          <div className="mt-3 lg:mt-auto lg:pt-3">
+          <div className="mt-3">
             <Escrever aoPublicar={() => lista.recarregar()} />
           </div>
         </section>
-      </div>
       {children}
       {destaque ? null : <ResumoDoClube />}
     </div>

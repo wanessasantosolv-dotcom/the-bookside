@@ -1,13 +1,11 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Carimbo } from "@/components/clube/Carimbo";
-import { anoDe } from "@/components/clube/Conquistas";
 import { useClube } from "@/components/clube/Contexto";
-import { MosaicoDoClube } from "@/components/clube/MosaicoDoClube";
-import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
+import { tempoJuntos } from "@/components/clube/Topo";
+import lavado from "@/components/ui/Lavado.module.css";
 import { emOrdemDeSelos, type Grupo, type SeloDoClube } from "@/components/clube/selos";
 import { useSelosDoClube } from "@/components/clube/useSelosDoClube";
 import { Titulo } from "@/components/ui/Titulo";
@@ -20,64 +18,52 @@ const mes = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { month: 
 const falta = (s: SeloDoClube) => (s.meta > 1 ? `${num(Math.min(s.valor, s.meta))} de ${num(s.meta)}` : s.como);
 
 export function JornadaDoClube() {
-  const { clube, livros, encontros } = useClube();
-  const { lista, lidos, notas, paises, conversa } = useSelosDoClube();
+  const { clube } = useClube();
+  const { lista, lidos, notas } = useSelosDoClube();
   const { ganhos, faltam } = emOrdemDeSelos(lista);
-  const novo = ganhos[0];
   const proximo = faltam[0];
 
   const [grupo, setGrupo] = useState<Grupo>("leituras");
-  const [vendoAno, setVendoAno] = useState(false);
-
-  const anos = useAnosDoClube(livros);
-  const [ano, setAno] = useState<number | null>(() => new Date().getFullYear());
-  const doPeriodo = useMemo(() => lidos.filter((l) => ano === null || anoDe(l) === ano).sort((a, b) => (a.encerrado_em ?? a.criado_em).localeCompare(b.encerrado_em ?? b.criado_em)), [lidos, ano]);
-  const nEncontros = encontros.filter((e) => Date.parse(e.quando) <= Date.now() && (ano === null || new Date(e.quando).getFullYear() === ano)).length;
-  const paginas = doPeriodo.reduce((t, l) => t + (l.livro.paginas ?? 0), 0);
+  const todas = [...notas.values()].flatMap((m) => [...m.values()]);
+  const media = todas.length ? todas.reduce((t, n) => t + n, 0) / todas.length : null;
+  const numeros = [
+    tempoJuntos(clube.criado_em),
+    { v: num(lidos.length), r: lidos.length === 1 ? "livro" : "livros" },
+    ...(media ? [{ v: media.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), r: "nossa média" }] : []),
+  ];
 
   return (
-    <div className="mx-auto w-full max-w-[760px] px-4 pt-4 pb-8 lg:max-w-none lg:px-0">
-      <header className="flex items-baseline justify-between gap-3 px-1">
-        <Titulo nivel="tela">conquistas do clube</Titulo>
-        {lista.length ? <p className="flex-none text-[13px] text-cinza">{ganhos.length} de {lista.length}</p> : null}
-      </header>
-
-      {/* o mais novo e o próximo, lado a lado */}
-      {novo || proximo ? (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {novo ? (
-            <section aria-label="a conquista mais nova" className="flex min-w-0 items-center gap-3 rounded-[16px] bg-rosa-fundo p-3">
-              <span className="flex-none"><Carimbo selo={novo} tamanho={48} /></span>
-              <div className="min-w-0">
-                <p className="text-[11px] text-cinza">o mais novo</p>
-                <p className="line-clamp-2 text-[13px] leading-tight font-semibold text-ameixa">{novo.nome}</p>
-              </div>
-            </section>
-          ) : null}
-          {proximo ? (
-            <section aria-label="o próximo selo" className="flex min-w-0 items-center gap-3 rounded-[16px] bg-creme-quente p-3">
-              <span className="flex-none"><Carimbo selo={proximo} tamanho={48} /></span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] text-cinza">o próximo</p>
-                <p className="line-clamp-2 text-[13px] leading-tight font-semibold text-ameixa">{proximo.nome}</p>
-                <p className="truncate text-[11px] text-bordo">{falta(proximo)}</p>
-              </div>
-            </section>
-          ) : null}
-        </div>
-      ) : null}
+    <div className="mx-auto w-full max-w-[720px] space-y-6 px-4 pt-4 pb-6 lg:max-w-none lg:px-0">
+      <section aria-label="o clube em números" className={`${lavado.rosa} rounded-3xl px-3 py-5 text-center`}>
+        {clube.descricao?.trim() ? <p className="mb-4 px-3 font-accent text-[17px] leading-snug italic [overflow-wrap:anywhere]">{clube.descricao.trim()}</p> : null}
+        <dl className="flex justify-around">
+          {numeros.map((n) => <div key={n.r} className="flex min-w-0 flex-1 flex-col-reverse"><dt className="mt-1 text-[12px]">{n.r}</dt><dd className="text-[28px] leading-none font-semibold tracking-tight">{n.v}</dd></div>)}
+        </dl>
+      </section>
 
       {/* os selos: um tema por vez */}
       {lista.length ? (
-        <section aria-label="os selos do clube" className="mt-2 rounded-[16px] bg-creme-quente px-3 pt-3 pb-3">
-          <div role="group" aria-label="Tema dos selos" className="flex gap-2">
+        <section aria-label="os selos do clube">
+          <div className="flex items-baseline justify-between gap-3"><Titulo>nossos selos</Titulo><span className="text-[13px] text-cinza">{ganhos.length} de {lista.length}</span></div>
+          {proximo ? (
+            <div className="mt-3 flex items-center gap-4">
+              <Carimbo selo={proximo} tamanho={64} />
+              <div className="min-w-0 flex-1">
+                <p className="text-[12px] text-cinza">o próximo</p>
+                <p className="text-[15px] leading-tight font-semibold">{proximo.nome}</p>
+                <p className="mt-1 text-[12px] text-cinza">{falta(proximo)}</p>
+                {proximo.meta > 1 ? <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-bordo/15"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.min(100, (proximo.valor / proximo.meta) * 100)}%` }} /></span> : null}
+              </div>
+            </div>
+          ) : null}
+          <div role="group" aria-label="Tema dos selos" className="mt-4 flex flex-wrap gap-2">
             {GRUPOS.map((g) => (
-              <button key={g} type="button" aria-pressed={grupo === g} onClick={() => setGrupo(g)} className={`min-h-9 min-w-0 flex-1 truncate rounded-pill px-2 text-[12px] ${grupo === g ? "bg-bordo font-semibold text-creme" : "text-cinza"}`}>
+              <button key={g} type="button" aria-pressed={grupo === g} onClick={() => setGrupo(g)} className={`min-h-10 rounded-full px-4 text-[13px] font-semibold ${grupo === g ? "bg-bordo text-creme" : "bg-papel text-ameixa"}`}>
                 {g}
               </button>
             ))}
           </div>
-          <ul className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6">
+          <ul className="mt-4 grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-6">
             {lista.filter((s) => s.grupo === grupo).map((s) => (
               <li key={s.id} title={s.como} className="flex flex-col items-center text-center">
                 <Carimbo selo={s} tamanho={60} />

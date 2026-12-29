@@ -1,14 +1,14 @@
 "use client";
 import { retirarResenhaDosClubes } from "@/lib/ficha-unificada";
-import { Titulo } from "@/components/ui/Titulo";
+import { FimDaLista } from "@/components/ui/FimDaLista";
 import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CapaLivro } from "@/components/CapaLivro";
+import { CapaAuto } from "@/components/CapaAuto";
+import { FaixaDoLivro } from "@/components/comunidade/Publicacao";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { Icone, MenuDeAcoes, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
-import { corDoLivro } from "@/lib/cores";
 import { traduzirGenero } from "@/lib/generos";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -20,7 +20,6 @@ const temResenha = (l: LivroSalvo) => !!l.resenha?.trim();
 
 type Ordem = "recentes" | "antigas" | "maior" | "menor";
 type FiltroNota = "todas" | "5" | "4" | "3" | "2" | "sem";
-type Modo = "editorial" | "compacto";
 
 const ORDENS: { id: Ordem; nome: string }[] = [
   { id: "recentes", nome: "Mais recentes" },
@@ -56,193 +55,45 @@ function passaNota(l: LivroSalvo, f: FiltroNota) {
 
 // ───────── peças ─────────
 
-/** estrelas discretas com meia estrela + valor numérico */
-function Nota({ nota, grande }: { nota?: number; grande?: boolean }) {
-  if (!nota) return <span className="text-[12px] text-cinza">sem nota</span>;
-  return (
-    <span className="inline-flex items-center gap-2" aria-label={`nota ${numero(nota)} de 5`}>
-      <span aria-hidden className={`flex gap-[2px] ${grande ? "text-[15px]" : "text-[13px]"}`}>
-        {[1, 2, 3, 4, 5].map((i) => {
-          const parte = Math.max(0, Math.min(1, nota - (i - 1)));
-          return (
-            <span key={i} className="relative inline-block leading-none text-linha">
-              ★
-              <span className="absolute inset-0 overflow-hidden text-bordo" style={{ width: `${parte * 100}%` }}>
-                ★
-              </span>
-            </span>
-          );
-        })}
-      </span>
-      <span className={`font-semibold text-ameixa tabular-nums ${grande ? "text-[15px]" : "text-[12px]"}`}>{numero(nota)}</span>
-    </span>
-  );
-}
-
-function Capa({ l, largura }: { l: LivroSalvo; largura: string }) {
-  return (
-    <Link href={`/livro/${l.id}`} aria-label={`abrir ${tituloLimpo(l.titulo)}`} className={`block flex-none ${largura}`}>
-      <CapaLivro
-        titulo={tituloLimpo(l.titulo)}
-        capa={l.capa}
-        cor={corDoLivro(l.id)}
-        className="w-full !rounded-[4px] !shadow-[1px_2px_5px_-2px_rgba(43,20,32,.3)] [&>span:last-child]:hidden"
-      />
-    </Link>
-  );
-}
-
 /** o texto com parágrafos preservados; resenhas longas abrem e fecham ali mesmo */
-function Texto({ texto, linhas }: { texto: string; linhas: 3 | 5 }) {
+function Texto({ texto }: { texto: string }) {
   const [aberto, setAberto] = useState(false);
   const [longo, setLongo] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (el && !aberto) setLongo(el.scrollHeight > el.clientHeight + 4);
-  }, [texto, linhas, aberto]);
-  const paragrafos = texto.trim().split(/\n{2,}/);
+  }, [texto, aberto]);
   return (
-    <div>
-      <div
-        ref={ref}
-        className={`space-y-3 text-[15px] leading-[1.7] text-ameixa ${aberto ? "" : linhas === 3 ? "line-clamp-3" : "line-clamp-5"}`}
-      >
-        {paragrafos.map((p, i) => (
-          <p key={i} className="whitespace-pre-line">
-            {p}
-          </p>
-        ))}
-      </div>
-      {longo || aberto ? (
-        <button
-          type="button"
-          aria-expanded={aberto}
-          onClick={() => setAberto((v) => !v)}
-          className="mt-2 text-[13px] font-semibold text-bordo hover:underline"
-        >
-          {aberto ? "Recolher" : "Continuar lendo"}
-        </button>
-      ) : null}
-    </div>
+    <>
+      <p ref={ref} className={`text-[15px] leading-normal break-words whitespace-pre-line ${aberto ? "" : "line-clamp-5"}`}>{texto.trim()}</p>
+      {longo || aberto ? <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-10 text-[13px] font-semibold text-bordo">{aberto ? "recolher" : "continuar lendo"}</button> : null}
+    </>
   );
 }
 
-function Rodape({ l }: { l: LivroSalvo }) {
+// ───────── uma resenha: a mesma faixa do livro da comunidade e, embaixo, o texto ─────────
+
+function Resenha({ l, fixada, acoes }: { l: LivroSalvo; fixada?: boolean; acoes: AcaoDoMenu[] }) {
   const g = generoDe(l);
+  const quando = l.lidoEm ? (l.lidoSoAno ? String(new Date(l.lidoEm).getFullYear()) : dataLonga(l.lidoEm)) : "sem data";
   return (
-    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-cinza [&>span[aria-hidden]]:select-none">
-      {l.lidoEm ? <span>{l.lidoSoAno ? `lido em ${new Date(l.lidoEm).getFullYear()}` : `lido em ${dataLonga(l.lidoEm)}`}</span> : <span>sem data de leitura</span>}
-      {g ? (
-        <>
-          <span aria-hidden>·</span>
-          <span>{maiuscula(g)}</span>
-        </>
-      ) : null}
-      {l.amei ? (
-        <>
-          <span aria-hidden>·</span>
-          <span className="text-bordo">♥ favorito</span>
-        </>
-      ) : null}
-    </p>
-  );
-}
-
-// ───────── uma resenha ─────────
-
-function Resenha({ l, modo, acoes }: { l: LivroSalvo; modo: Modo; acoes: AcaoDoMenu[] }) {
-  if (modo === "compacto") {
-    return (
-      <li className="grid grid-cols-[44px_minmax(0,1fr)_auto] gap-x-4 border-b border-linha py-4 lg:border-fio">
-        <Capa l={l} largura="w-[44px]" />
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <Link href={`/livro/${l.id}`} className="font-revista text-[17px] leading-tight text-bordo hover:underline">
-              {tituloLimpo(l.titulo)}
-            </Link>
-            <span className="text-[12px] text-cinza">{l.autor}</span>
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 text-[12px] text-cinza">
-            <Nota nota={l.nota} />
-            {l.lidoEm ? <span>{l.lidoSoAno ? `lido em ${new Date(l.lidoEm).getFullYear()}` : `lido em ${dataLonga(l.lidoEm)}`}</span> : null}
-          </div>
-          <ComSpoiler spoiler={l.resenhaSpoiler}><p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-tinta-suave">{l.resenha}</p></ComSpoiler>
-        </div>
+    <li className="min-w-0">
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-[12px] text-cinza">{[fixada ? "fixada" : "", quando, g?.toLowerCase(), l.amei ? "favorito" : ""].filter(Boolean).join(" · ")}</p>
         <MenuDeAcoes semTexto rotulo={`ações da resenha de ${tituloLimpo(l.titulo)}`} acoes={acoes} />
-      </li>
-    );
-  }
-  return (
-    <li className="border-b border-linha py-8 lg:border-fio">
-      {/* celular: capa + identidade lado a lado, texto embaixo */}
-      <div className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-x-4 lg:grid-cols-[minmax(90px,12%)_minmax(0,23%)_minmax(0,1fr)_auto] lg:gap-x-8">
-        <Capa l={l} largura="w-[72px] lg:col-start-1 lg:w-[100px]" />
-        <div className="min-w-0 lg:col-start-2">
-          <Link href={`/livro/${l.id}`} className="block font-revista text-[22px] leading-[1.15] text-bordo hover:underline lg:text-[22px]">
-            {tituloLimpo(l.titulo)}
-          </Link>
-          <p className="mt-2 text-[13px] text-tinta-suave">{l.autor}</p>
-          {l.paginas ? <p className="mt-1 hidden text-[12px] text-cinza lg:block">{l.paginas} páginas</p> : null}
-          <div className="mt-2 lg:hidden">
-            <Nota nota={l.nota} />
-          </div>
-        </div>
-        <div className="col-span-3 row-start-2 mt-4 min-w-0 lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:mt-0">
-          <div className="hidden lg:block">
-            <Nota nota={l.nota} grande />
-          </div>
-          <div className="mt-0 lg:mt-3">
-            <ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha ?? ""} linhas={5} /></ComSpoiler>
-          </div>
-          {l.citacao ? (
-            <blockquote className="mt-4 border-l-2 border-bordo/40 pl-3 font-accent text-[15px] text-bordo italic">
-              “{l.citacao.trim().replace(/^["“”'«]+|["“”'»]+$/g, "")}”
-            </blockquote>
-          ) : null}
-          <div className="mt-4">
-            <Rodape l={l} />
-          </div>
-        </div>
-        <div className="col-start-3 row-start-1 justify-self-end lg:col-start-4">
-          <MenuDeAcoes semTexto rotulo={`ações da resenha de ${tituloLimpo(l.titulo)}`} acoes={acoes} />
-        </div>
       </div>
+      <FaixaDoLivro a={{ tipo: "avaliou", livro: { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa }, nota: l.nota ?? null, texto: null }} />
+      <div className="mt-3"><ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha ?? ""} /></ComSpoiler></div>
+      {l.citacao ? <p className="mt-3 font-accent text-[15px] leading-normal text-bordo italic">“{l.citacao.trim().replace(/^["“”'«]+|["“”'»]+$/g, "")}”</p> : null}
     </li>
-  );
-}
-
-function Destaque({ l, acoes }: { l: LivroSalvo; acoes: AcaoDoMenu[] }) {
-  return (
-    <section aria-label="resenha em destaque" className="mt-8 rounded-[12px] bg-creme-quente px-5 py-6 lg:px-8 lg:py-8">
-      <div className="grid grid-cols-[84px_minmax(0,1fr)_auto] gap-x-5 lg:grid-cols-[120px_minmax(0,1fr)_auto] lg:gap-x-8">
-        <Capa l={l} largura="w-[84px] lg:w-[120px]" />
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold tracking-[.14em] text-bordo uppercase">Em destaque</p>
-          <Link href={`/livro/${l.id}`} className="mt-2 block font-revista text-[22px] leading-[1.1] text-bordo hover:underline lg:text-[28px]">
-            {tituloLimpo(l.titulo)}
-          </Link>
-          <p className="mt-1 text-[13px] text-tinta-suave">{l.autor}</p>
-          <div className="mt-2">
-            <Nota nota={l.nota} grande />
-          </div>
-          <div className="mt-4 hidden lg:block">
-            <ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha ?? ""} linhas={3} /></ComSpoiler>
-          </div>
-        </div>
-        <MenuDeAcoes semTexto rotulo={`ações da resenha de ${tituloLimpo(l.titulo)}`} acoes={acoes} />
-        <div className="col-span-3 mt-4 lg:hidden">
-          <ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha ?? ""} linhas={3} /></ComSpoiler>
-        </div>
-      </div>
-    </section>
   );
 }
 
 // ───────── a aba ─────────
 
-const campo =
-  "h-9 rounded-[8px] border border-linha bg-transparent px-3 text-[13px] text-ameixa focus:border-bordo focus:outline-none";
+const campo = "h-12 w-full rounded-2xl border border-linha bg-transparent px-4 text-[16px] text-ameixa focus:border-bordo focus:outline-none";
+const redondo = "grid size-11 flex-none place-items-center rounded-full bg-papel text-ameixa";
 
 /** a aba "resenhas" do perfil: um arquivo pessoal de crítica, com as palavras da pessoa em primeiro plano */
 export function ResenhasLista() {
@@ -258,27 +109,11 @@ export function ResenhasLista() {
   const [genero, setGenero] = useState("todos");
   const [ano, setAno] = useState("todos");
   const [ordem, setOrdem] = useState<Ordem>("recentes");
-  const [modo, setModo] = useState<Modo>("editorial");
+  const [procurando, setProcurando] = useState(false);
   const [painel, setPainel] = useState(false);
   const [quantas, setQuantas] = useState(POR_PAGINA);
   const [apagando, setApagando] = useState<LivroSalvo | null>(null);
   const [aviso, setAviso] = useState("");
-
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("bookside-resenhas-modo") === "compacto") setModo("compacto");
-    } catch {
-      /* sem armazenamento */
-    }
-  }, []);
-  const mudarModo = (m: Modo) => {
-    setModo(m);
-    try {
-      localStorage.setItem("bookside-resenhas-modo", m);
-    } catch {
-      /* sem armazenamento */
-    }
-  };
 
   const resenhas = useMemo(() => livros.filter(temResenha), [livros]);
   const pendentes = useMemo(
@@ -294,7 +129,7 @@ export function ResenhasLista() {
     [resenhas],
   );
 
-  useEffect(() => setQuantas(POR_PAGINA), [busca, nota, genero, ano, ordem]);
+  useEffect(() => setQuantas(POR_PAGINA), [busca, nota, genero, ano, ordem, aba]);
 
   if (!hidratado) {
     return (
@@ -309,10 +144,8 @@ export function ResenhasLista() {
   // ── números ──
   const comNota = resenhas.filter((l) => l.nota);
   const media = comNota.length ? comNota.reduce((t, l) => t + (l.nota ?? 0), 0) / comNota.length : null;
-  const mesAtual = new Date().toISOString().slice(0, 7);
-  const noMes = resenhas.filter((l) => l.lidoEm?.startsWith(mesAtual)).length;
 
-  // ── filtros (os mesmos para os dois modos) ──
+  // ── filtros ──
   const q = semAcento(busca.trim());
   const filtradas = resenhas
     .filter(
@@ -330,9 +163,8 @@ export function ResenhasLista() {
     });
   const filtrando = !!q || nota !== "todas" || genero !== "todos" || ano !== "todos";
   const livroFixado = fixada ? resenhas.find((l) => l.id === fixada) : undefined;
-  // a fixada sai da lista só quando não há filtro (para não sumir de uma busca)
-  const lista = filtradas.filter((l) => filtrando || l.id !== livroFixado?.id);
-  const qtdSecundarios = [nota !== "todas", genero !== "todos", ano !== "todos"].filter(Boolean).length;
+  // a fixada vem primeiro só quando não há filtro
+  const lista = filtrando || !livroFixado ? filtradas : [livroFixado, ...filtradas.filter((l) => l.id !== livroFixado.id)];
 
   const limpar = () => {
     setBusca("");
@@ -364,228 +196,81 @@ export function ResenhasLista() {
     { tipo: "botao", nome: "Excluir resenha", perigo: true, onClick: () => setApagando(l) },
   ];
 
-  const filtrosSecundarios = (
+  const filtros = (
     <>
-      <label className="flex items-center gap-2">
-        <span className="sr-only lg:not-sr-only lg:text-cinza">Nota</span>
-        <select value={nota} onChange={(e) => setNota(e.target.value as FiltroNota)} className={`${campo} w-full lg:w-auto`} aria-label="filtrar por avaliação">
-          {NOTAS.map((n) => (
-            <option key={n.id} value={n.id}>
-              {n.nome}
-            </option>
-          ))}
-        </select>
+      <label className="block text-[13px] text-cinza">ordem
+        <select value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)} className={`${campo} mt-1`} aria-label="ordenar resenhas">{ORDENS.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}</select>
+      </label>
+      <label className="block text-[13px] text-cinza">nota
+        <select value={nota} onChange={(e) => setNota(e.target.value as FiltroNota)} className={`${campo} mt-1`} aria-label="filtrar por avaliação">{NOTAS.map((n) => <option key={n.id} value={n.id}>{n.nome}</option>)}</select>
       </label>
       {generos.length ? (
-        <label className="flex items-center gap-2">
-          <span className="sr-only lg:not-sr-only lg:text-cinza">Gênero</span>
-          <select value={genero} onChange={(e) => setGenero(e.target.value)} className={`${campo} w-full lg:w-auto lg:max-w-[180px]`} aria-label="filtrar por gênero">
-            <option value="todos">Todos os gêneros</option>
-            {generos.map((g) => (
-              <option key={g} value={g}>
-                {maiuscula(g)}
-              </option>
-            ))}
-          </select>
-        </label>
+      <label className="block text-[13px] text-cinza">gênero
+        <select value={genero} onChange={(e) => setGenero(e.target.value)} className={`${campo} mt-1`} aria-label="filtrar por gênero"><option value="todos">Todos os gêneros</option>{generos.map((g) => <option key={g} value={g}>{maiuscula(g)}</option>)}</select>
+      </label>
       ) : null}
       {anos.length ? (
-        <label className="flex items-center gap-2">
-          <span className="sr-only lg:not-sr-only lg:text-cinza">Ano</span>
-          <select value={ano} onChange={(e) => setAno(e.target.value)} className={`${campo} w-full lg:w-auto`} aria-label="filtrar por ano de leitura">
-            <option value="todos">Todos os anos</option>
-            {anos.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
-        </label>
+      <label className="block text-[13px] text-cinza">ano de leitura
+        <select value={ano} onChange={(e) => setAno(e.target.value)} className={`${campo} mt-1`} aria-label="filtrar por ano de leitura"><option value="todos">Todos os anos</option>{anos.map((a) => <option key={a} value={a}>{a}</option>)}</select>
+      </label>
       ) : null}
     </>
   );
+  const marcado = nota !== "todas" || genero !== "todos" || ano !== "todos" || ordem !== "recentes";
 
   return (
     <div className="text-ameixa">
-      {/* abertura */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Titulo>resenhas</Titulo>
-        </div>
-        <Link href="/avaliar" className="inline-flex h-10 items-center gap-2 rounded-full border border-bordo px-4 text-[13px] font-semibold text-bordo hover:bg-bordo/5">
-          Escrever resenha
-        </Link>
+      <header className="flex min-h-11 items-center gap-2">
+        <p className="min-w-0 flex-1 text-[15px]"><b className="text-[28px] leading-none font-semibold tracking-tight tabular-nums">{resenhas.length}</b> {resenhas.length === 1 ? "resenha" : "resenhas"}{media !== null ? <span className="text-cinza"> · média {numero(media)}</span> : null}</p>
+        {resenhas.length ? <>
+          <button type="button" aria-label="procurar resenha" aria-expanded={procurando} onClick={() => { setAba("publicadas"); if (procurando) setBusca(""); setProcurando((v) => !v); }} className={redondo}><Icone d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" className="size-5" /></button>
+          <button type="button" aria-label={marcado ? "filtrar e ordenar (ligado)" : "filtrar e ordenar"} aria-haspopup="dialog" onClick={() => { setAba("publicadas"); setPainel(true); }} className={`${redondo} ${marcado ? "!bg-rosa-fundo !text-bordo" : ""}`}><Icone d="M4 7h16M7 12h10M10 17h4" className="size-5" /></button>
+        </> : null}
+        <Link href="/avaliar" aria-label="escrever resenha" className={`${redondo} !bg-bordo !text-creme`}><Icone d="M4 20l1-4L16 5l3 3L8 19z" className="size-5" /></Link>
       </header>
 
-      {/* números */}
-      <dl className="mt-6 grid grid-cols-3 border-y border-linha py-4 lg:border-fio">
-        {[
-          { n: String(resenhas.length), r: resenhas.length === 1 ? "resenha" : "resenhas" },
-          { n: media !== null ? numero(media) : "—", r: "média das notas" },
-          { n: String(noMes), r: "lidas e resenhadas este mês" },
-        ].map((x, i) => (
-          <div key={x.r} className={`px-2 text-center ${i ? "border-l border-linha lg:border-fio" : ""}`}>
-            <dd className="font-revista text-[28px] leading-none text-bordo tabular-nums lg:text-[34px]">{x.n}</dd>
-            <dt className="mt-2 text-[11px] text-tinta-suave lg:text-[12px]">{x.r}</dt>
-          </div>
-        ))}
-      </dl>
-
-      {/* publicadas · sem resenha */}
-      <div role="tablist" aria-label="tipo" className="mt-5 flex gap-4 text-[13px]">
-        {(
-          [
-            ["publicadas", `Publicadas (${resenhas.length})`],
-            ["pendentes", `Lidos sem resenha (${pendentes.length})`],
-          ] as const
-        ).map(([id, nome]) => (
-          <button
-            key={id}
-            role="tab"
-            type="button"
-            aria-selected={aba === id}
-            onClick={() => setAba(id)}
-            className={`border-b-2 pb-1 ${aba === id ? "border-bordo font-semibold text-bordo" : "border-transparent text-cinza hover:text-ameixa"}`}
-          >
-            {nome}
-          </button>
+      <div role="group" aria-label="o que mostrar" className="mt-4 flex flex-wrap gap-2">
+        {([["publicadas", "publicadas", resenhas.length], ["pendentes", "sem resenha", pendentes.length]] as const).map(([id, nome, qtd]) => (
+          <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className="min-h-10 rounded-full bg-papel px-4 text-[13px] font-semibold aria-pressed:bg-bordo aria-pressed:text-creme">{nome} {qtd}</button>
         ))}
       </div>
 
       {aba === "pendentes" ? (
         pendentes.length ? (
-          <ul className="mt-4 border-t border-linha lg:border-fio">
-            {pendentes.map((l) => (
-              <li key={l.id} className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-4 border-b border-linha py-3 lg:border-fio">
-                <Capa l={l} largura="w-[36px]" />
-                <div className="min-w-0">
-                  <Link href={`/livro/${l.id}`} className="block truncate font-revista text-[16px] text-bordo hover:underline">
-                    {tituloLimpo(l.titulo)}
-                  </Link>
-                  <span className="flex flex-wrap items-center gap-x-3 text-[12px] text-cinza">
-                    {l.autor}
-                    {l.nota ? <Nota nota={l.nota} /> : null}
-                  </span>
-                </div>
-                <Link href={`/livro/${l.id}/avaliar`} className="text-[13px] font-semibold text-bordo hover:underline">
-                  escrever
-                </Link>
+          <ul className="mt-3 divide-y divide-linha lg:grid lg:grid-cols-2 lg:gap-x-10">
+            {pendentes.slice(0, quantas).map((l) => (
+              <li key={l.id} className="flex items-center gap-4 py-3">
+                <Link href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="w-10 flex-none"><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></Link>
+                <Link href={`/livro/${l.id}`} className="min-w-0 flex-1"><span className="block truncate text-[15px] font-semibold">{tituloLimpo(l.titulo)}</span><span className="mt-1 block truncate text-[12px] text-cinza">{l.autor}{l.nota ? ` · ${numero(l.nota)} ★` : ""}</span></Link>
+                <Link href={`/livro/${l.id}/avaliar`} aria-label={`escrever sobre ${tituloLimpo(l.titulo)}`} className="flex min-h-10 flex-none items-center rounded-full bg-papel px-4 text-[13px] font-semibold">escrever</Link>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="py-10 font-accent text-[15px] text-cinza italic">Todos os seus lidos já têm resenha.</p>
-        )
+        ) : <p className="py-8 text-[15px] text-cinza">todos os seus lidos já têm resenha.</p>
       ) : !resenhas.length ? (
-        <div className="py-12">
-          <p className="font-revista text-[22px] text-bordo italic">Você ainda não escreveu nenhuma resenha.</p>
-          <p className="mt-2 text-[15px] text-tinta-suave">
-            {pendentes.length
-              ? `Você tem ${pendentes.length === 1 ? "um livro lido" : `${pendentes.length} livros lidos`} esperando suas palavras.`
-              : "Quando terminar um livro, conte aqui o que ficou dele."}
-          </p>
-          {pendentes.length ? (
-            <Link href={`/livro/${pendentes[0].id}/avaliar`} className="mt-4 inline-block text-[15px] font-semibold text-bordo hover:underline">
-              Começar por {pendentes[0].titulo} →
-            </Link>
-          ) : null}
+        <div className="py-8">
+          <p className="text-[20px] font-semibold">sua primeira resenha começa aqui</p>
+          <p className="mt-2 text-[15px] text-cinza">{pendentes.length ? `${pendentes.length === 1 ? "um livro lido espera" : `${pendentes.length} livros lidos esperam`} suas palavras.` : "quando terminar um livro, conte aqui o que ficou dele."}</p>
+          {pendentes.length ? <Link href={`/livro/${pendentes[0].id}/avaliar`} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[13px] font-semibold text-creme">começar por {tituloLimpo(pendentes[0].titulo)}</Link> : null}
         </div>
       ) : (
         <>
-          {/* barra: busca, filtros, ordem e modo */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <label className="relative min-w-0 flex-1 basis-[220px]">
-              <span className="sr-only">Buscar por livro, autoria ou texto da resenha</span>
-              <Icone d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-cinza" />
-              <input
-                type="search"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar por livro, autoria ou texto"
-                className={`${campo} h-10 w-full pl-10`}
-              />
-            </label>
-            <div className="hidden items-center gap-4 text-[13px] lg:flex">{filtrosSecundarios}</div>
-            <button
-              type="button"
-              onClick={() => setPainel(true)}
-              className={`${campo} h-10 lg:hidden`}
-              aria-haspopup="dialog"
-            >
-              Filtros{qtdSecundarios ? ` (${qtdSecundarios})` : ""}
-            </button>
-            <label className="flex items-center gap-2 text-[13px]">
-              <span className="sr-only">Ordenar</span>
-              <select value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)} className={`${campo} h-10`} aria-label="ordenar resenhas">
-                {ORDENS.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.nome}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div role="group" aria-label="modo de visualização" className="flex rounded-[8px] border border-linha p-1 text-[12px]">
-              {(["editorial", "compacto"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={modo === m}
-                  onClick={() => mudarModo(m)}
-                  className={`h-8 rounded-[8px] px-3 ${modo === m ? "bg-bordo text-creme" : "text-ameixa hover:text-bordo"}`}
-                >
-                  {maiuscula(m)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {livroFixado && !filtrando ? <Destaque l={livroFixado} acoes={acoesDe(livroFixado)} /> : null}
-
-          {!lista.length && filtrando ? (
-            <div className="py-12">
-              <p className="font-revista text-[22px] text-bordo italic">Nenhuma resenha encontrada.</p>
-              <button type="button" onClick={limpar} className="mt-2 text-[13px] font-semibold text-bordo hover:underline">
-                Limpar filtros
-              </button>
-            </div>
-          ) : (
-            <>
-              {filtrando ? (
-                <p className="mt-5 text-[12px] text-cinza">
-                  {lista.length} {lista.length === 1 ? "resenha" : "resenhas"} ·{" "}
-                  <button type="button" onClick={limpar} className="font-semibold text-bordo hover:underline">
-                    limpar filtros
-                  </button>
-                </p>
-              ) : null}
-              <ul className={`mt-4 border-t border-linha lg:border-fio ${livroFixado && !filtrando ? "mt-8" : ""}`}>
-                {lista.slice(0, quantas).map((l) => (
-                  <Resenha key={l.id} l={l} modo={modo} acoes={acoesDe(l)} />
-                ))}
-              </ul>
-              {lista.length > quantas ? (
-                <div className="mt-6 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setQuantas((n) => n + POR_PAGINA)}
-                    className="h-10 rounded-full border border-linha px-5 text-[13px] font-semibold text-bordo hover:border-bordo"
-                  >
-                    Mostrar mais ({lista.length - quantas})
-                  </button>
-                </div>
-              ) : null}
-            </>
-          )}
+          {procurando ? <input type="search" autoFocus value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="livro, autoria ou texto" aria-label="procurar resenha" className={`${campo} mt-4 !rounded-full`} /> : null}
+          {filtrando ? <p className="mt-4 text-[13px] text-cinza">{lista.length ? `${lista.length} ${lista.length === 1 ? "resenha" : "resenhas"}` : "nenhuma resenha encontrada"} · <button type="button" onClick={limpar} className="min-h-10 font-semibold text-bordo">limpar filtros</button></p> : null}
+          <ul className="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-x-10">
+            {lista.slice(0, quantas).map((l) => <Resenha key={l.id} l={l} fixada={l.id === fixada} acoes={acoesDe(l)} />)}
+          </ul>
         </>
       )}
+      {(aba === "pendentes" ? pendentes : lista).length > quantas ? <FimDaLista chave={quantas} aoChegar={() => setQuantas((n) => n + POR_PAGINA)} /> : null}
 
-      {/* filtros no celular */}
+      {/* filtros e ordem */}
       {painel ? (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="filtros"
-          className="fixed inset-0 z-50 flex items-end bg-ameixa/40 lg:hidden"
+          className="fixed inset-0 z-[80] flex items-end bg-[#110d11]/50 sm:items-center sm:justify-center"
           onClick={(e) => {
             if (e.target === e.currentTarget) setPainel(false);
           }}
@@ -593,15 +278,15 @@ export function ResenhasLista() {
             if (e.key === "Escape") setPainel(false);
           }}
         >
-          <div className="w-full rounded-t-[16px] bg-papel px-6 pt-5 pb-8">
-            <p className="font-revista text-[22px] text-bordo italic">Filtros</p>
-            <div className="mt-4 grid gap-3 text-[15px]">{filtrosSecundarios}</div>
+          <div className="w-full rounded-t-[28px] bg-creme-quente px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:max-w-[420px] sm:rounded-[28px]">
+            <p className="text-[20px] font-semibold">filtrar e ordenar</p>
+            <div className="mt-4 grid gap-3">{filtros}</div>
             <div className="mt-6 flex justify-between">
-              <button type="button" onClick={limpar} className="h-11 text-[15px] font-semibold text-cinza">
-                Limpar
+              <button type="button" onClick={limpar} className="h-11 px-2 text-[15px] font-semibold text-cinza">
+                limpar
               </button>
               <button type="button" autoFocus onClick={() => setPainel(false)} className="h-11 rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">
-                Ver {filtradas.length} {filtradas.length === 1 ? "resenha" : "resenhas"}
+                ver {filtradas.length} {filtradas.length === 1 ? "resenha" : "resenhas"}
               </button>
             </div>
           </div>
@@ -614,7 +299,7 @@ export function ResenhasLista() {
           role="dialog"
           aria-modal="true"
           aria-label="excluir resenha"
-          className="fixed inset-0 z-50 grid place-items-center bg-ameixa/40 px-6"
+          className="fixed inset-0 z-[80] grid place-items-center bg-[#110d11]/50 px-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) setApagando(null);
           }}
@@ -622,8 +307,8 @@ export function ResenhasLista() {
             if (e.key === "Escape") setApagando(null);
           }}
         >
-          <div className="w-full max-w-[380px] rounded-[12px] border border-linha bg-papel p-5">
-            <p className="font-revista text-[22px] text-bordo italic">Excluir a resenha de {apagando.titulo}?</p>
+          <div className="w-full max-w-[380px] rounded-[28px] bg-creme-quente p-5">
+            <p className="text-[20px] leading-tight font-semibold">excluir a resenha de {tituloLimpo(apagando.titulo)}?</p>
             <p className="mt-2 text-[15px] text-tinta-suave">Só o texto sai, daqui e dos clubes em que você compartilhou. O livro, a nota e o resto da ficha continuam.</p>
             <div className="mt-5 flex justify-end gap-2">
               <button type="button" onClick={() => setApagando(null)} className="h-10 rounded-full px-4 text-[13px] font-semibold text-cinza">

@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import lavado from "@/components/ui/Lavado.module.css";
+import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { Titulo } from "@/components/ui/Titulo";
 import { CapaDesafio } from "@/components/desafios/CapaDesafio";
 import { CompartilharSelo } from "@/components/desafios/CompartilharSelo";
@@ -40,32 +42,40 @@ const mes = (iso: string) =>
     .replace(".", "");
 type Aba = "meus" | "explorar" | "historico";
 const ABAS: { id: Aba; nome: string }[] = [
-  { id: "meus", nome: "meus desafios" },
+  { id: "meus", nome: "meus" },
   { id: "explorar", nome: "explorar" },
   { id: "historico", nome: "concluídos" },
 ];
-export function ListaDeDesafios() {
+const FUNDOS = [lavado.laranja, lavado.amarelo, lavado.verde, lavado.rosa, lavado.azul];
+/** os desafios prontos: o selo no meio, num cartão colorido */
+function Modelos({ quais }: { quais?: string[] }) {
+  const lista = quais ? modelos.filter((m) => quais.includes(m.id)) : modelos;
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {(lista.length ? lista : modelos.slice(0, 2)).map((m) => (
+        <li key={m.id}>
+          <Link href={`/desafios/novo?modelo=${m.id}`} className={`${FUNDOS[modelos.indexOf(m) % FUNDOS.length]} flex h-full flex-col items-center rounded-3xl p-4 text-center`}>
+            <SeloIlustrado d={m} progresso={0} className="w-16 flex-none" />
+            <span className="mt-3 text-[15px] leading-tight font-semibold">{m.titulo}</span>
+            <span className="mt-1 text-[12px]">{m.meta} {unidade[m.tipo][1]} · {m.dias} dias</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ListaDeDesafios({ abrirCodigo, setAbrirCodigo }: { abrirCodigo: boolean; setAbrirCodigo: (v: boolean) => void }) {
   const eu = useMeuId(),
     router = useRouter(),
     livros = usePerfil((s) => s.livros),
     meta = usePerfil((s) => s.meta);
   const [aba, setAba] = useState<Aba>("meus"),
     [codigo, setCodigo] = useState(""),
-    [abrirCodigo, setAbrirCodigo] = useState(false),
     [erro, setErro] = useState(""),
     [ocupado, setOcupado] = useState(false),
     [busca, setBusca] = useState("");
-  const [onboardingFechado, setOnboardingFechado] = useState(true);
   const [seloPartilhar, setSeloPartilhar] = useState<Desafio | null>(null);
-  useEffect(() => {
-    if (!eu) return;
-    try { setOnboardingFechado(localStorage.getItem(`bookside-desafios-boas-vindas:${eu}`) === "1"); }
-    catch { setOnboardingFechado(false); }
-  }, [eu]);
-  function fecharOnboarding() {
-    setOnboardingFechado(true);
-    try { if (eu) localStorage.setItem(`bookside-desafios-boas-vindas:${eu}`, "1"); } catch {}
-  }
   const [convite, setConvite] =
     useState<Awaited<ReturnType<typeof verConvite>>>(null);
   useEffect(() => {
@@ -77,7 +87,7 @@ export function ListaDeDesafios() {
     }
     if (q.has("concluidos") || q.get("aba") === "concluidos")
       setAba("historico");
-  }, []);
+  }, [setAbrirCodigo]);
   const consulta = useConsulta(async () => {
     const r = await meusDesafios();
     const novos = await sincronizarMeuProgresso(
@@ -200,27 +210,12 @@ export function ListaDeDesafios() {
     ) : null;
   const ano = new Date().getFullYear(),
     lidos = lidosNoAno(livros, ano);
+  const criar = <p className="mt-5 text-center"><Link href="/desafios/novo" className="inline-flex min-h-12 items-center rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">+ criar o meu</Link></p>;
   return (
     <div className="space-y-6 lg:space-y-8">
-      <div className="grid grid-cols-2 gap-3">
-        <Link
-          href="/desafios/novo"
-          className="flex min-h-12 items-center justify-center rounded-full bg-bordo px-3 text-sm font-semibold text-creme"
-        >
-          + criar desafio
-        </Link>
-        <button
-          type="button"
-          aria-expanded={abrirCodigo}
-          onClick={() => setAbrirCodigo((b) => !b)}
-          className="min-h-12 rounded-full border border-bordo px-3 text-sm font-semibold text-bordo"
-        >
-          usar convite
-        </button>
-      </div>
       {abrirCodigo ? (
-        <section className="rounded-2xl border border-linha bg-creme-quente p-4">
-          <h2 className="font-revista text-xl">um convite para ler junto</h2>
+        <section className="rounded-3xl bg-creme-quente p-4">
+          <h2 className="!text-[17px] !font-semibold">um convite para ler junto</h2>
           <p className="mt-1 text-sm text-cinza">
             Digite o código de seis caracteres que recebeu. Você vê as regras
             antes de entrar.
@@ -294,53 +289,19 @@ export function ListaDeDesafios() {
           ) : null}
         </section>
       ) : null}
-      <nav
-        aria-label="Seções de desafios"
-        className="grid grid-cols-3 rounded-full bg-linha/50 p-1"
-      >
-        {ABAS.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            aria-pressed={aba === a.id}
-            onClick={() => setAba(a.id)}
-            className={`min-h-11 rounded-full px-1 text-[13px] font-semibold ${aba === a.id ? "bg-creme-quente text-bordo shadow-sm" : "text-cinza"}`}
-          >
-            {a.nome}
-          </button>
-        ))}
-      </nav>
+      <MenuSecoes rotulo="Seções de desafios" ativa={aba} itens={ABAS.map((a) => ({ ...a, onClick: () => setAba(a.id) }))} />
       {consulta.erro ? (
         <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />
       ) : null}
       {aba === "meus" ? (
         <>
-          <Link
-            href={meta ? "/numeros" : "/perfil/editar"}
-            className="flex items-center gap-4 rounded-2xl border border-linha bg-creme-quente p-4"
-          >
-            <SeloIlustrado
-              d={{ tipo: "ano", meta: meta ?? 0 }}
-              progresso={lidos}
-              className="w-16 flex-none"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="font-revista text-xl">meta de {ano}</p>
-              <p className="mt-1 text-sm text-cinza">
-                {meta
-                  ? `${num(lidos)} de ${num(meta)} livros`
-                  : "definir minha meta anual"}
-              </p>
-              {meta ? (
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-linha">
-                  <div
-                    className="h-full rounded-full bg-bordo"
-                    style={{ width: `${Math.min(100, (100 * lidos) / meta)}%` }}
-                  />
-                </div>
-              ) : null}
-            </div>
-            <span className="text-bordo">›</span>
+          <Link href={meta ? "/numeros" : "/perfil/editar"} className={`${lavado.amarelo} block rounded-3xl p-5`}>
+            <span className="flex items-end justify-between gap-3">
+              <span className="text-[15px]"><b className="text-[48px] leading-none font-semibold tracking-tight tabular-nums">{num(lidos)}</b> {meta ? `de ${num(meta)} livros` : lidos === 1 ? "livro" : "livros"}</span>
+              <span className="pb-1 text-[13px] font-semibold">{!meta ? "definir meta" : lidos >= meta ? "✸ batida" : `faltam ${num(meta - lidos)}`}</span>
+            </span>
+            {meta ? <span aria-hidden className="mt-4 block h-1.5 overflow-hidden rounded-full bg-current/20"><span className="block h-full rounded-full bg-current" style={{ width: `${Math.min(100, (100 * lidos) / meta)}%` }} /></span> : null}
+            <span className="mt-3 block text-[13px]">{meta ? `meta de ${ano}` : `quantos livros você quer ler em ${ano}?`}</span>
           </Link>
           {cards(ativos, "em andamento")}
           {cards(agendados, "agendados")}
@@ -352,67 +313,20 @@ export function ListaDeDesafios() {
             ),
             "criados por você",
           )}
-          {!consulta.carregando && !consulta.erro && !!dados && !todos.length && !onboardingFechado ? (
-            <section aria-label="Primeiros passos dos desafios" className="overflow-hidden rounded-3xl border border-linha bg-creme-quente">
-              <CapaDesafio className="grid min-h-[128px] place-items-center rounded-none p-4">
-                <div className="flex items-center gap-1"><SeloIlustrado d={{tipo:"bingo",meta:9}} progresso={4} className="w-[62px] -rotate-12"/><SeloIlustrado d={{tipo:"livros",meta:5}} progresso={5} className="z-10 w-[78px]"/><SeloIlustrado d={{tipo:"dias",meta:7}} progresso={3} className="w-[62px] rotate-12"/></div>
-              </CapaDesafio>
-              <div className="p-5 lg:p-6">
-                <div className="flex items-start justify-between gap-3"><h2 className="font-revista text-2xl leading-tight">uma leitura, uma conquista.</h2><button type="button" aria-label="Dispensar primeiros passos" onClick={fecharOnboarding} className="min-h-10 min-w-10 rounded-full border border-linha text-xl text-bordo">×</button></div>
-                <p className="mt-2 text-sm leading-relaxed text-cinza">Escolha algo que queira ler, acompanhe o progresso pela estante e complete seu selo. Vale fazer só para você ou convidar outras pessoas.</p>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  <button type="button" onClick={() => { fecharOnboarding(); setAba("explorar"); }} className="rounded-xl bg-bordo px-4 py-3 text-left text-creme"><span className="block font-semibold">explorar modelos →</span><span className="mt-1 block text-xs opacity-90">comece com um desafio pronto</span></button>
-                  <Link href="/desafios/novo" onClick={fecharOnboarding} className="rounded-xl border border-linha px-4 py-3 text-left text-bordo"><span className="block font-semibold">criar meu desafio →</span><span className="mt-1 block text-xs text-cinza">escolha regras e personalização</span></Link>
-                </div>
-                <button type="button" onClick={() => { fecharOnboarding(); setAbrirCodigo(true); window.scrollTo({top:0, behavior:"smooth"}); }} className="mt-4 min-h-10 text-sm font-semibold text-bordo">já tenho um convite</button>
-              </div>
+          {!consulta.carregando && !ativos.length && !agendados.length ? (
+            <section>
+              <Titulo className="mb-3">que tal começar?</Titulo>
+              <Modelos quais={["zerar-pilha", "habito"]} />
             </section>
-          ) : !consulta.carregando && !ativos.length && !agendados.length ? (
-            <div className="rounded-2xl border border-dashed border-bege p-5 text-center">
-              <p className="font-revista text-xl">
-                uma nova história começa aqui.
-              </p>
-              <p className="mx-auto mt-2 max-w-sm text-sm text-cinza">
-                Escolha um desafio oficial, crie o seu ou participe com outras
-                pessoas.
-              </p>
-              <button
-                type="button"
-                onClick={() => setAba("explorar")}
-                className="mt-3 min-h-10 font-semibold text-bordo"
-              >
-                explorar desafios →
-              </button>
-            </div>
           ) : null}
+          {criar}
         </>
       ) : aba === "explorar" ? (
         <>
           <section>
-            <Titulo className="mb-3">da bookside</Titulo>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-4">
-              {modelos.map((m) => (
-                <Link
-                  key={m.id}
-                  href={`/desafios/novo?modelo=${m.id}`}
-                  className="flex min-w-0 gap-3 rounded-xl border border-linha bg-creme-quente p-3 sm:flex-col sm:items-center sm:text-center"
-                >
-                  <SeloIlustrado
-                    d={m}
-                    progresso={0}
-                    className="w-12 flex-none sm:w-16"
-                  />
-                  <div className="min-w-0">
-                    <p className="font-semibold leading-tight text-ameixa">
-                      {m.titulo}
-                    </p>
-                    <p className="mt-1 text-xs text-cinza">
-                      {m.meta} {unidade[m.tipo][1]} · {m.dias} dias
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <h2 className="sr-only">desafios do bookside</h2>
+            <Modelos />
+            {criar}
           </section>
           <section>
             <Titulo className="mb-3">da comunidade</Titulo>
@@ -421,7 +335,7 @@ export function ListaDeDesafios() {
               placeholder="buscar na comunidade…"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              className="mb-3 h-12 w-full rounded-xl border border-campo bg-creme-quente px-4 outline-none focus:border-bordo"
+              className="mb-3 h-12 w-full rounded-full bg-papel px-5 text-[16px] outline-none focus:outline-2 focus:outline-bordo"
             />
             {publicos.erro ? (
               <ErroOuFalta
@@ -458,8 +372,8 @@ export function ListaDeDesafios() {
                   .toLowerCase()
                   .includes(busca.trim().toLowerCase()),
             ) ? (
-              <p className="rounded-xl border border-dashed border-linha p-4 text-sm text-cinza">
-                Nenhum desafio público encontrado.
+              <p className="text-[13px] text-cinza">
+                nenhum desafio público por aqui.
               </p>
             ) : null}
           </section>
@@ -496,7 +410,7 @@ export function ListaDeDesafios() {
               </ul>
             ) : (
               <p className="text-sm text-cinza">
-                Seus selos conquistados vão aparecer aqui.
+                o primeiro selo que você ganhar fica guardado aqui.
               </p>
             )}
           </section>

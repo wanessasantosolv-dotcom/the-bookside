@@ -8,7 +8,7 @@ import { useConsulta } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** os três livros com as maiores médias: o que o clube amou: as maiores médias, sem escolha à mão */
-export function useAmados() {
+export function useMediasDoClube() {
   const { membros, livros } = useClube();
   const lidos = livros.filter((l) => l.estado === "lido");
   const ids = lidos.map((l) => l.id);
@@ -18,8 +18,12 @@ export function useAmados() {
     const ns = fichasComAntigas(l, (fichas.dados ?? []).filter((f) => f.clube_livro_id === id), membros).flatMap((f) => (f.nota ? [Number(f.nota)] : []));
     return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0;
   };
-  const amados = lidos.filter((l) => media(l.id) > 0).sort((a, b) => media(b.id) - media(a.id)).slice(0, 3);
-  return amados;
+  return { lidos, media };
+}
+
+export function useAmados() {
+  const { lidos, media } = useMediasDoClube();
+  return lidos.filter((l) => media(l.id) > 0).sort((a, b) => media(b.id) - media(a.id)).slice(0, 3);
 }
 
 export function OQueAmamos() {

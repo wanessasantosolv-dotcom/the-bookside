@@ -27,6 +27,7 @@ const stubs = {
   "@/lib/cores": { corDoLivro: () => "#75132c" },
   "@/lib/numeros": { paginasDoLivro: l => l.paginas },
   "@/lib/leituras": { leiturasConcluidas: ls => ls.filter(l => l.status === "lido"), livrosComConclusao: ls => ls.filter(l => l.status === "lido") },
+  "@/lib/ocultos": { visiveis: ls => ls },
   "@/lib/genero-seguro": { generosSeguros: xs => xs, generosValidosDoLivro: () => [] },
   "@/lib/generos": { generosDoCatalogo: () => [], generoGenerico: () => false },
   "@/lib/entrelinhas": { ehCarta: () => false },

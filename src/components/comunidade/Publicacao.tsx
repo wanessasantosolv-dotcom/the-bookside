@@ -45,7 +45,7 @@ export function tempoCurto(iso: string) {
 }
 
 /** o livro da publicação numa faixa baixa, na cor da capa, com a nota ou o progresso */
-export function FaixaDoLivro({ a }: { a: Atividade }) {
+export function FaixaDoLivro({ a }: { a: Pick<Atividade, "tipo" | "livro" | "nota" | "texto"> }) {
   const pintura = usePintura(a.livro);
   const [pagina, total] = a.tipo === "progresso" ? (a.texto ?? "").split("/").map(Number) : [0, 0];
   const pct = total ? Math.min(100, Math.round((pagina / total) * 100)) : 0;

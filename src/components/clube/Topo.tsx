@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { BlocoDaFase } from "@/components/clube/BlocoDaFase";
 import { useClube } from "@/components/clube/Contexto";
+import { usePintura } from "@/components/comunidade/cores";
+import { MenuSecoes } from "@/components/ui/MenuSecoes";
+import { SetaVoltar } from "@/components/Voltar";
+import css from "./Topo.module.css";
 import { Avatar } from "@/components/social/Pessoas";
 import { ABRIR_MEMBROS, emOrdem, MembrosDoClube } from "@/components/clube/MembrosDoClube";
 
@@ -35,7 +40,7 @@ export function FotoDoClube({ tamanho = 72 }: { tamanho?: number }) {
 }
 
 /** há quanto tempo o clube existe, na maior medida que faz sentido */
-function tempoJuntos(desde: string) {
+export function tempoJuntos(desde: string) {
   const dias = Math.max(1, Math.floor((Date.now() - Date.parse(desde)) / 86400000));
   if (dias < 60) return { v: String(dias), r: dias === 1 ? "dia juntos" : "dias juntos" };
   const meses = Math.floor(dias / 30.44);
@@ -43,16 +48,11 @@ function tempoJuntos(desde: string) {
   return { v: String(Math.floor(dias / 365.25)), r: "anos juntos" };
 }
 
-/** Cabeçalho do clube: um bloco na cor escolhida, com a foto, o nome, a frase e os números; depois as abas. */
+const SEM_LIVRO = { id: "sem-livro", titulo: "", autor: "" };
+
+/** O alto do clube: a cor do livro da vez, o nome e quem está; depois as abas. */
 export function TopoDoClube() {
-  const { clube, membros, livros, eu } = useClube();
-  const lidos = livros.filter((l) => l.estado === "lido");
-  const paginas = lidos.reduce((t, l) => t + (l.livro.paginas ?? 0), 0);
-  const numeros = [
-    { v: lidos.length.toLocaleString("pt-BR"), r: lidos.length === 1 ? "livro lido" : "livros lidos" },
-    { v: paginas.toLocaleString("pt-BR"), r: "páginas" },
-    tempoJuntos(clube.criado_em),
-  ];
+  const { clube, membros, lendo, eu } = useClube();
   const rota = usePathname();
   const base = `/clubes/${clube.id}`;
   const resto = rota.slice(base.length);
@@ -80,67 +80,29 @@ export function TopoDoClube() {
     { href: `${base}/escolhas`, nome: "escolhas", ativa: /^\/escolhas(\/|$)/.test(resto) },
     { href: `${base}/jornada`, nome: "clube", ativa: /\/(jornada|conquistas|pessoas|ranking|ano)(\/|$)/.test(resto) },
   ];
-  // o topo grande é só da leitura; nas outras abas ele encolhe para o conteúdo aparecer logo
-  const compacto = !abas[0].ativa;
-  const canto = "grid size-9 flex-none place-items-center rounded-full text-[20px] leading-none text-bordo";
-  const atalho = "inline-flex min-h-9 items-center gap-2 text-[13px] font-semibold text-ameixa";
+  // na leitura o alto é o livro da vez; nas outras abas fica só o nome do clube, para o conteúdo aparecer logo
+  const naLeitura = abas[0].ativa;
+  const pintura = usePintura(lendo?.livro ?? SEM_LIVRO);
+  const canto = `${css.vidro} grid size-11 flex-none place-items-center rounded-full`;
   return (
-    <header>
-      {compacto ? (
-        <div className="px-4 pt-2 lg:hidden">
-          <div className="flex min-h-[60px] items-center gap-3 rounded-[16px] bg-[var(--club-claro,var(--color-rosa-claro))] px-2 py-2 text-ameixa">
-            <Link href="/juntos" data-voltar aria-label="Voltar para seus clubes" className={canto}><svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg></Link>
-            <FotoDoClube tamanho={40} />
-            <div className="min-w-0 flex-1">
-              <h1 className="nome-do-clube truncate text-[16px] leading-tight">{clube.nome}</h1>
-              <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className="flex min-h-6 items-center text-[12px] opacity-80">
-                {membros.length} {membros.length === 1 ? "membro" : "membros"}
-              </button>
-            </div>
-            <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={canto}>⋯</Link>
-          </div>
+    <header data-topo-proprio>
+      <div style={naLeitura && lendo ? pintura : undefined} className={`${css.alto} ${naLeitura ? "" : css.baixo} px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-3 lg:px-6 lg:pt-5`}>
+        <div className="flex items-center gap-2">
+          <Link href="/juntos" data-voltar aria-label="Voltar para seus clubes" className={canto}><SetaVoltar /></Link>
+          <h1 className="min-w-0 flex-1">
+            <button type="button" aria-haspopup="dialog" aria-label={`${clube.nome}: ver ${membros.length === 1 ? "o membro" : `os ${membros.length} membros`}`} onClick={() => setVendoMembros(true)} className="mx-auto flex min-h-11 max-w-full items-center justify-center gap-2">
+              <FotoDoClube tamanho={32} />
+              <span className="nome-do-clube min-w-0 truncate text-[17px] font-semibold">{clube.nome}</span>
+              <span aria-hidden className="flex flex-none -space-x-2">
+                {emOrdem(membros, eu).slice(0, 3).map((m) => <Avatar key={m.usuario_id} pessoa={m.pessoa} tamanho={20} />)}
+              </span>
+            </button>
+          </h1>
+          <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={canto}><svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></Link>
         </div>
-      ) : null}
-      <div className={`px-4 pt-2 lg:block lg:px-0 lg:pt-0 ${compacto ? "hidden" : ""}`}>
-        <div className="relative rounded-[24px] bg-[var(--club-claro,var(--color-rosa-claro))] px-4 pt-2 pb-4 text-ameixa lg:flex lg:items-center lg:gap-5 lg:px-6 lg:py-5">
-          <div className="flex items-center justify-between lg:hidden">
-            <Link href="/juntos" data-voltar aria-label="Voltar para seus clubes" className={`${canto} -ml-2`}><svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg></Link>
-            <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${canto} -mr-2`}>⋯</Link>
-          </div>
-          <div className="-mt-4 flex flex-col items-center text-center lg:mt-0 lg:min-w-0 lg:flex-1 lg:flex-row lg:gap-4 lg:text-left">
-            <FotoDoClube tamanho={72} />
-            <div className="mt-3 min-w-0 lg:mt-0">
-              <h1 className={`nome-do-clube line-clamp-2 leading-[1.2] [overflow-wrap:anywhere] ${clube.nome.length > 28 ? "text-[17px]" : "text-[20px]"}`}>{clube.nome}</h1>
-              {clube.descricao?.trim() ? <p className="mt-1 font-revista text-[15px] leading-snug italic opacity-80 [overflow-wrap:anywhere]">{clube.descricao.trim()}</p> : null}
-              <button type="button" aria-haspopup="dialog" onClick={() => setVendoMembros(true)} className={atalho}>
-                <span aria-hidden className="flex -space-x-2">
-                  {emOrdem(membros, eu).slice(0, 3).map((m) => <span key={m.usuario_id} className="rounded-full border border-creme-quente bg-creme"><Avatar pessoa={m.pessoa} tamanho={18} /></span>)}
-                </span>
-                {membros.length} {membros.length === 1 ? "membro" : "membros"}
-              </button>
-            </div>
-          </div>
-          <dl className="mt-3 grid grid-cols-3 gap-2 sm:gap-8 lg:mt-0 lg:flex lg:flex-none">
-            {numeros.map((n) => (
-              <div key={n.r} className="flex min-w-0 flex-col-reverse items-center text-center">
-                <dt className="text-[11px] leading-tight [overflow-wrap:anywhere]">{n.r}</dt>
-                <dd className="font-revista text-[17px] leading-none text-bordo tabular-nums [overflow-wrap:anywhere] sm:text-[22px]">{n.v}</dd>
-              </div>
-            ))}
-          </dl>
-          <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={`${canto} hidden lg:grid`}>⋯</Link>
-        </div>
+        {naLeitura ? <BlocoDaFase /> : null}
       </div>
-      <nav aria-label="Seções do clube" className="mt-1 border-b border-linha px-4 lg:sticky lg:top-0 lg:z-20 lg:bg-creme lg:px-0">
-        <div className="flex">
-          {abas.map((a) => (
-            <Link key={a.href} href={a.href} aria-current={a.ativa ? "page" : undefined} className={`flex min-h-11 min-w-0 flex-1 flex-col items-center justify-end gap-2 text-center text-[12px] sm:text-[15px] ${a.ativa ? "font-bold text-ameixa" : "text-cinza"}`}>
-              {a.nome}
-              <span aria-hidden className={`h-[3px] w-6 rounded-full lg:w-full ${a.ativa ? "bg-bordo" : ""}`} />
-            </Link>
-          ))}
-        </div>
-      </nav>
+      <MenuSecoes rotulo="Seções do clube" ativa={abas.find((a) => a.ativa)?.nome ?? ""} itens={abas.map((a) => ({ id: a.nome, nome: a.nome, href: a.href }))} className="lg:mt-2" />
       {vendoMembros ? <MembrosDoClube fechar={fecharMembros} /> : null}
     </header>
   );

@@ -179,7 +179,9 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
         </button>
 
         <div className="flex flex-none items-center justify-between px-5 pb-2"><h2 className="text-[15px] font-semibold text-bordo">Comentários {comentarios?.length ? `· ${comentarios.length}` : ""}</h2><button type="button" onClick={aoFechar} aria-label="Fechar comentários" className="grid size-9 place-items-center rounded-full text-cinza text-xl">×</button></div>
-        <div className="flex-none px-5 pb-3">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3">
+          {/* a publicação inteira rola junto com a conversa: nada fica cortado */}
+        <div className="-mx-4 border-b border-linha px-5 pb-4">
           <div className="flex items-start gap-3">
             <Link href={perfilDe(pessoa)} onClick={aoFechar} className="flex-none"><Avatar pessoa={pessoa} tamanho={40} /></Link>
             <div className="min-w-0 flex-1">
@@ -187,13 +189,11 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
                 <Link href={perfilDe(pessoa)} onClick={aoFechar} className="font-semibold">{a.autor === eu ? "você" : nomeDe(pessoa)}</Link>
                 {frase ? <span className="text-tinta-suave"> {frase}</span> : null}
               </p>
-              {corpo ? <ResenhaProtegida avisar={a.tipo === "avaliou"} autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={["trecho", "clube"].includes(a.tipo) || ehSolto(a.livro) ? null : corpo}><p className="mt-1 line-clamp-4 text-[15px] leading-[22px] break-words whitespace-pre-line text-tinta-suave">{corpo}</p></ResenhaProtegida> : null}
+              {corpo ? <ResenhaProtegida avisar={a.tipo === "avaliou"} autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={["trecho", "clube"].includes(a.tipo) || ehSolto(a.livro) ? null : corpo}><p className="mt-1 text-[15px] leading-[22px] break-words whitespace-pre-line text-tinta-suave">{corpo}</p></ResenhaProtegida> : null}
               <p className="mt-2 text-[13px] text-cinza">{quandoFoi(a.criado_em)}</p>
             </div>
           </div>
         </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-linha px-4 pb-3">
           {comentarios === null && !erro ? <p className="py-10 text-center text-[15px] text-cinza">abrindo a conversa…</p> : null}
           {comentarios && !comentarios.length ? (
             <Vazio gato="espiando" largura={130} titulo={<>ainda não tem <em className="font-accent">conversa</em></>} texto="comente primeiro." />

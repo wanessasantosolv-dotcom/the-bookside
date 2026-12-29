@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { AtalhoEscolhas } from "@/components/clube/Escolhas";
+import { Avatar } from "@/components/social/Pessoas";
+import { escolherMarco, useMarcos } from "@/components/clube/marcos";
+import css from "./Topo.module.css";
 import { CapaAuto } from "@/components/CapaAuto";
 import { AjustesDaLeitura, FaseFechar, MeuProgresso } from "@/components/clube/Fases";
 import { ateOnde } from "@/components/clube/Mensagem";
 import { ResumoSpoiler } from "@/components/leituras/SpoilersNaPista";
-import type { MarcoSpoiler } from "@/lib/conversa";
 import { Pista } from "@/components/clube/Pista";
 import { Estrela as Estrela7 } from "@/components/numeros/jornada/Pecas";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
@@ -156,7 +157,7 @@ const DIA = 86400000;
 
 /** A barra do meio: quanto do tempo (ou das notas) já foi, com uma legenda curta. */
 function useMedida(): { pct: number; legenda: string } | null {
-  const { fase, lendo, encontro, membros, fichasDaVez } = useClube();
+  const { fase, lendo, encontro } = useClube();
   if (fase === "lendo" && lendo?.prazo) {
     const ini = Date.parse(lendo.iniciado_em ?? lendo.criado_em);
     const fim = Date.parse(`${lendo.prazo.slice(0, 10)}T23:59:00`);
@@ -168,10 +169,6 @@ function useMedida(): { pct: number; legenda: string } | null {
   if (fase === "encontro" && encontro) {
     const dias = Math.ceil((Date.parse(encontro.quando) - Date.now()) / DIA);
     return { pct: Math.max(8, 100 - dias * 14), legenda: dias <= 0 ? "é hoje" : dias === 1 ? "é amanhã" : `em ${dias} dias` };
-  }
-  if (fase === "fechar" && membros.length) {
-    const notas = fichasDaVez.filter((f) => f.nota && membros.some((m) => m.usuario_id === f.autor)).length;
-    return { pct: (notas / membros.length) * 100, legenda: `${notas}/${membros.length} notas` };
   }
   return null;
 }
@@ -202,106 +199,105 @@ function irPara(id: string) {
 }
 
 /**
- * O cartão que encaixa no topo: o livro, onde cada pessoa está e o botão do que
- * é a sua vez. O que ele abre (marcar página, votar, nota…) aparece logo abaixo.
+ * O alto da leitura: o livro no centro, onde cada pessoa está e o botão do que é a sua vez.
+ * O que ele abre (marcar página, dar a nota…) aparece logo abaixo.
  */
-export function BlocoDaFase({ junto = false, marcos = [], aoMarco }: { junto?: boolean; marcos?: MarcoSpoiler[]; aoMarco?: (m: MarcoSpoiler) => void }) {
-  const { fase, lendo, membros, progresso, eu, organizo } = useClube();
+export function BlocoDaFase() {
+  const { clube, fase, lendo, membros, progresso, fichasDaVez, eu, organizo } = useClube();
   const frases = useFrases();
   const medida = useMedida();
   const vez = useMinhaVez();
+  const guardados = useMarcos();
   const [aberto, setAberto] = useState(false);
   const [ajustando, setAjustando] = useState(false);
   // links de fora (novidades, bem-vinda) chegam já com o painel aberto
   useEffect(() => {
     if (window.location.hash === "#minha-acao") setAberto(true);
   }, []);
-  if (fase === "escolher") return <AtalhoEscolhas />;
-  const livro = fase === "lendo" || fase === "encontro" ? lendo : null;
+  const marcos = lendo && guardados.livro === lendo.livro.id ? guardados.itens : [];
+  const livro = lendo;
   const total = livro?.livro.paginas ?? 0;
+  const nomeDe = (id: string) => { const m = membros.find((x) => x.usuario_id === id); return id === eu ? "você" : (nomeCurto(m?.pessoa.nome) || m?.pessoa.usuario || "alguém"); };
   const pessoas = membros
     .map((m) => {
       const p = progresso.find((x) => x.usuario_id === m.usuario_id);
       const pagina = p?.unidade === "pagina" ? p.numero ?? 0 : 0;
       const pct = p?.status === "terminei" ? 100 : total && pagina ? Math.min(99, Math.round((pagina / total) * 100)) : 0;
-      return { id: m.usuario_id, pessoa: m.pessoa, nome: m.usuario_id === eu ? "você" : (nomeCurto(m.pessoa.nome) || "alguém").toLowerCase(), pct, pagina, souEu: m.usuario_id === eu };
+      return { id: m.usuario_id, pessoa: m.pessoa, nome: nomeDe(m.usuario_id), pct, pagina, souEu: m.usuario_id === eu };
     })
     .sort((a, b) => Number(b.id === eu) - Number(a.id === eu) || b.pct - a.pct);
-  // o que se quer saber do livro sem abrir nada
   const dia = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replaceAll(".", "").replace(" de ", " ");
-  const escolheu = livro?.sugerido_por && !livro.livro.historico ? membros.find((m) => m.usuario_id === livro.sugerido_por) : undefined;
-  const ficha = livro
-    ? [
-        total ? `${total} páginas` : null,
-        escolheu ? `quem escolheu: ${escolheu.usuario_id === eu ? "você" : (nomeCurto(escolheu.pessoa.nome) || "alguém").toLowerCase()}` : null,
-        livro.prazo ? `${dia(livro.iniciado_em ?? livro.criado_em)} — ${dia(livro.prazo)}` : `desde ${dia(livro.iniciado_em ?? livro.criado_em)}`,
-      ].filter(Boolean).join(" · ")
-    : "";
+  const escolheu = livro?.sugerido_por && !livro.livro.historico && membros.some((m) => m.usuario_id === livro.sugerido_por) ? nomeDe(livro.sugerido_por) : "";
   const agendado = !!livro?.iniciado_em && livro.iniciado_em.slice(0, 10) > new Date().toLocaleDateString("sv-SE");
-  const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : "ver detalhes";
+  const notaDe = (id: string) => fichasDaVez.find((f) => f.autor === id)?.nota ?? null;
+  const semNota = membros.filter((m) => !notaDe(m.usuario_id));
+  const fechando = fase === "fechar";
+  const escolhendo = fase === "escolher";
+
+  const titulo = escolhendo ? frases.agora.charAt(0).toLowerCase() + frases.agora.slice(1)
+    : fechando ? (!semNota.length ? "todas as notas chegaram" : semNota.length === membros.length ? "que nota esse livro merece?" : semNota.length === 1 ? (semNota[0].usuario_id === eu ? "falta só a sua nota" : `falta só a nota de ${nomeDe(semNota[0].usuario_id)}`) : `faltam ${semNota.length} notas`)
+      : livro ? tituloLimpo(livro.livro.titulo) : frases.agora;
+  const linha = escolhendo ? frases.depois
+    : fechando ? "depois vocês escolhem o próximo livro"
+      : [agendado && livro?.iniciado_em ? `começa ${dia(livro.iniciado_em)}` : fase === "encontro" ? `encontro ${medida?.legenda ?? "marcado"}` : medida?.legenda ?? (livro ? `desde ${dia(livro.iniciado_em ?? livro.criado_em)}` : ""), escolheu ? `${escolheu} escolheu` : ""].filter(Boolean).join(" · ");
+  const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : fechando ? "ver as notas" : "ver detalhes";
   function abrirAcao() {
     if (fase === "encontro") return irPara("encontro");
     setAberto(!aberto);
     // o que abre fica embaixo da corridinha, fora da tela do celular: leva a pessoa até lá
     if (!aberto) setTimeout(() => irPara("minha-acao"), 60);
   }
-  const botao = (
-    <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={aberto && fase !== "encontro" ? "minha-acao" : undefined} onClick={abrirAcao} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-bordo px-5 text-[15px] font-bold text-creme">
-      <Estrela7 className="size-3.5" />{texto}
-    </button>
-  );
-  const feito = vez && "feito" in vez ? <p className="text-[12px] font-semibold text-bordo">{vez.feito} ✓</p> : null;
-  const painel = aberto && fase !== "encontro";
+  const classeBotao = "inline-flex min-h-12 items-center gap-2 rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme";
+  const painel = aberto && fase !== "encontro" && !escolhendo;
   return (
     <>
-      <section aria-label="lendo agora" className={`relative bg-creme-quente p-4 text-ameixa ${junto ? "border-b border-linha" : "rounded-[24px]"}`}>
-        {livro ? (
-          <>
-            {organizo ? (
-              <div className="absolute top-1.5 right-2 z-30"><button type="button" aria-expanded={ajustando} aria-label="Ajustes da leitura" onClick={() => setAjustando((v) => !v)} className="grid size-10 place-items-center text-[20px] leading-none opacity-80">
-                ⋯
-              </button>{ajustando ? <AjustesDaLeitura aoFechar={() => setAjustando(false)} /> : null}</div>
-            ) : null}
-            <p className="flex items-center gap-2 pr-8 text-[12px] font-bold text-bordo">
-              <Estrela7 className="size-3" />
-              {[agendado ? "próxima leitura" : "lendo agora", agendado && livro.iniciado_em ? `começa ${dia(livro.iniciado_em)}` : fase === "encontro" ? "encontro marcado" : medida?.legenda].filter(Boolean).join(" · ")}
-            </p>
-            <div className="mt-3 flex gap-4">
-              <Link href={`/clubes/${livro.clube_id}/livro/${livro.id}`} aria-label={tituloLimpo(livro.livro.titulo)} className="flex-none">
-                <CapaAuto livro={livro.livro} className="h-[144px] w-[96px] rounded-[8px] shadow-lg lg:h-[168px] lg:w-[112px]" />
-              </Link>
-              <div className="min-w-0 flex-1">
-                <p style={{ fontStyle: "normal" }} className="line-clamp-3 text-[20px] leading-[1.2] font-medium tracking-[-.025em] lg:text-[22px]">{tituloLimpo(livro.livro.titulo)}</p>
-                {livro.livro.autor ? <p className="mt-1 truncate text-[13px] text-cinza">{livro.livro.autor}</p> : null}
-                {ficha ? <p className="mt-2 text-[12px] text-cinza">{ficha}</p> : null}
-                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {botao}
-                  {feito}
-                </div>
-              </div>
-            </div>
-            {/* a corridinha: cada pessoa no ponto em que está, a estrela na chegada */}
-            <div className="mt-5">
-              <Pista corredores={pessoas} marcas={marcos} total={total} aoMarco={aoMarco} />
-              {aoMarco ? <ResumoSpoiler marcos={marcos} paginaAtual={ateOnde(progresso.find(p => p.usuario_id === eu))} chave={livro.id + ":" + eu} aoEscolher={aoMarco} /> : null}
-            </div>
-          </>
+      <section aria-label={escolhendo ? "a próxima leitura" : "lendo agora"} className="flex flex-col items-center pt-3 text-center lg:pb-3">
+        {livro && !escolhendo ? (
+          <Link href={`/clubes/${livro.clube_id}/livro/${livro.id}`} aria-label={tituloLimpo(livro.livro.titulo)} className={fechando ? "w-24" : "w-28"}>
+            <CapaAuto livro={livro.livro} className="w-full !shadow-[0_18px_30px_-14px_rgba(30,5,15,.7)] [&>span:last-child]:hidden" />
+          </Link>
+        ) : null}
+        <p style={{ fontStyle: "normal" }} className="mt-4 line-clamp-3 max-w-[340px] text-[22px] leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">{titulo}</p>
+        {linha ? <p className="mt-1 max-w-[340px] text-[13px]">{linha}</p> : null}
+        {fechando || escolhendo ? (
+          <ul className="mt-5 flex max-w-full flex-wrap justify-center gap-x-4 gap-y-3">
+            {pessoas.slice(0, 8).map((p) => {
+              const nota = notaDe(p.id);
+              return (
+                <li key={p.id} className="flex w-20 flex-col items-center">
+                  <span className={fechando && !nota ? "opacity-55" : ""}><Avatar pessoa={p.pessoa} tamanho={52} /></span>
+                  <span className="mt-2 w-full truncate text-[13px] font-semibold">{p.nome}</span>
+                  {fechando ? <span className="mt-1 flex items-center gap-1 text-[12px]">{nota ? <><Estrela7 className="size-3" /><b className="font-semibold">{nota.toLocaleString("pt-BR", { minimumFractionDigits: 1 })}</b></> : "sem nota"}</span> : null}
+                </li>
+              );
+            })}
+          </ul>
         ) : (
-          <div className="py-3 text-center">
-            <p style={{ fontStyle: "normal" }} className="nome-do-clube text-[22px] leading-tight">{frases.agora}</p>
-            <p className="mx-auto mt-1 mb-3 max-w-[36ch] text-[13px] text-cinza">{frases.depois}</p>
-            <div className="flex flex-col items-center gap-3">
-              {feito}
-              {botao}
-            </div>
+          // a corridinha: cada pessoa no ponto em que está, a estrela na chegada
+          <div className="mt-6 w-full max-w-[560px] text-left">
+            <Pista corredores={pessoas} marcas={marcos} total={total} aoMarco={escolherMarco} />
+            {livro ? <ResumoSpoiler marcos={marcos} paginaAtual={ateOnde(progresso.find((p) => p.usuario_id === eu))} chave={livro.id + ":" + eu} aoEscolher={escolherMarco} /> : null}
           </div>
         )}
+        <div className="relative z-20 mt-4 flex items-center gap-2">
+          {escolhendo ? <Link id="minha-acao" href={`/clubes/${clube.id}/escolhas`} className={classeBotao}><Estrela7 className="size-4" />ver as ideias</Link> : (
+            <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={painel ? "minha-acao" : undefined} onClick={abrirAcao} className={classeBotao}><Estrela7 className="size-4" />{texto}</button>
+          )}
+          {organizo && livro && !escolhendo && !fechando ? (
+            <div className="relative">
+              <button type="button" aria-expanded={ajustando} aria-label="Ajustes da leitura" onClick={() => setAjustando((v) => !v)} className={`${css.vidro} grid size-12 place-items-center rounded-full`}>
+                <svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4" /></svg>
+              </button>
+              {ajustando ? <AjustesDaLeitura aoFechar={() => setAjustando(false)} /> : null}
+            </div>
+          ) : null}
+        </div>
+        {vez && "feito" in vez && !fechando ? <p className="mt-2 text-[12px] font-semibold">{vez.feito.toLowerCase()} ✓</p> : null}
       </section>
-      {/* o que o botão abre vem num cartão claro, logo abaixo do livro */}
       {painel ? (
-        <div id="minha-acao" className="scroll-mt-24 space-y-3 border-b border-linha p-4">
-          {fase === "lendo" && lendo ? <MeuProgresso l={lendo} /> : null}
-          {fase === "fechar" ? <FaseFechar /> : null}
+        <div id="minha-acao" className="mt-4 scroll-mt-24 space-y-3 text-ameixa lg:mx-auto lg:max-w-[720px]">
+          {fase === "lendo" && lendo ? <div className="rounded-3xl bg-creme-quente px-4 pt-1 pb-3"><MeuProgresso l={lendo} /></div> : null}
+          {fechando ? <FaseFechar /> : null}
         </div>
       ) : null}
     </>

@@ -1,8 +1,12 @@
 /* a janela com as cores da capa: tela inteira no celular, um cartão no meio no computador */
 .fora { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: rgb(17 13 17 / 60%); }
-.tela { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden auto; overscroll-behavior: contain; background: var(--fundo); color: var(--tinta); padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+.tela { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden auto; overscroll-behavior: contain; background: var(--fundo, transparent); color: var(--tinta); padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
 .tela :is(button, a, input, select):focus-visible { outline: 2px solid var(--realce); outline-offset: 2px; }
 @media (min-width: 640px) { .tela { width: 440px; height: min(760px, 94dvh); border-radius: 28px; padding: 20px; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 60%); } }
+/* a mesma tela sem um livro: o amarelo do app */
+.amarela { --tinta: #4a0d1c; --realce: #75132c; --sobre: #fffaf0; --veu: rgb(255 255 255 / 55%); --papelzinho: #ecaabb; --festa: #d9962c; }
+:global(html[data-modo="escuro"]) .amarela { --tinta: #fbdb91; --realce: #fbdb91; --sobre: #30240d; --veu: rgb(255 255 255 / 14%); --papelzinho: #fff8f0; --festa: #f3a9b4; }
+
 .fora[data-entra] { animation: aparece .22s ease-out; }
 @keyframes aparece { from { opacity: 0; } }
 

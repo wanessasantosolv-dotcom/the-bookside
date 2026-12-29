@@ -17,6 +17,7 @@ for (const ext of [".ts", ".tsx"]) require.extensions[ext] = (modulo, arquivo) =
   });
   modulo._compile(outputText, arquivo);
 };
+require.extensions[".css"] = (modulo) => { modulo.exports = { __esModule: true, default: new Proxy({}, { get: (_, k) => String(k) }) }; };
 let estado, rota, secao;
 const e = React.createElement;
 const original = Module._load;
@@ -32,6 +33,7 @@ Module._load = function (id, ...args) {
   if (id === "@/components/clube/JornadaDoClube") return { JornadaDoClube: () => e("section", null, "conquistas do clube") };
   if (id === "@/components/clube/RankingDoClube") return { RankingDoClube: () => e("section", { id: "ranking" }, "ranking do clube") };
   if (id === "@/components/CapaAuto") return { CapaAuto: ({ livro }) => e("span", { "data-capa": livro.id }) };
+  if (id === "@/components/clube/BlocoDaFase") return { BlocoDaFase: () => e("p", null, "LIVRO DA VEZ") };
   if (id === "@/components/ui/Titulo") return { Titulo: ({ children, ...props }) => e("h2", props, children) };
   if (id === "@/components/social/Pessoas") return { Avatar: () => e("span") };
   if (id === "@/components/clube/MembrosDoClube") return { ABRIR_MEMBROS: "membros", emOrdem: l => l, MembrosDoClube: () => null };
@@ -77,7 +79,7 @@ test("quatro abas, clube sem navegação secundária", () => {
   base(); rota="/clubes/clube/escolhas";
   let html = render(TopoDoClube);
   assert.match(html,/href="\/clubes\/clube\/escolhas" aria-current="page"/);
-  for (const nome of ["leitura","estante","escolhas","clube"]) assert.match(html,new RegExp(">"+nome+"<"));
+  for (const nome of ["leitura","estante","escolhas","clube"]) assert.match(html,new RegExp(nome+"<"));
   for (const caminho of ["jornada", "conquistas", "ranking"]) {
     rota="/clubes/clube/"+caminho; html = render(TopoDoClube);
     assert.match(html, /href="\/clubes\/clube\/jornada" aria-current="page"/);
@@ -86,15 +88,16 @@ test("quatro abas, clube sem navegação secundária", () => {
   }
 });
 
-test("índice usa mini-prateleiras iguais à biblioteca, sem misturar seções", () => {
+test("índice mostra uma fileira por momento, sem misturar seções", () => {
   base();
   estado.lendo = {...a, estado:"lendo"};
   estado.sugeridos = [b];
   estado.lidos = [ler("c", "Livro concluído", "lido")];
   estado.livros = [estado.lendo, b, ...estado.lidos];
   const html = render(EstantePage);
-  for (const id of ["lendo","amados","lidos","queremos-ler"]) assert.match(html, new RegExp(`/clubes/clube/estante/${id}`));
-  assert.match(html, /grid-cols-2/);
+  // sem nota nenhuma, a fileira dos mais amados não aparece
+  for (const id of ["lendo","lidos","queremos-ler"]) assert.match(html, new RegExp(`/clubes/clube/estante/${id}`));
+  assert.doesNotMatch(html, /estante\/amados/);
   assert.match(html, /data-capa="a"/);
   assert.match(html, /data-capa="b"/);
   assert.match(html, /data-capa="c"/);

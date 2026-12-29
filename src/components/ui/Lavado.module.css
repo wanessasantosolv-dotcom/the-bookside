@@ -1,0 +1,11 @@
+/* os fundos lavados do app: claros no creme de dia, fechados no escuro */
+.amarelo { background: radial-gradient(120% 140% at 100% 0,#fbeecb,transparent 60%), radial-gradient(120% 120% at 0 100%,#f8e2b0,transparent 60%), #fbe3a6; color: #4a0d1c; }
+.rosa { background: radial-gradient(120% 140% at 100% 0,#f6d6cd,transparent 60%), radial-gradient(120% 120% at 0 100%,#f0d9f0,transparent 60%), #eac6dc; color: #4a0d1c; }
+.azul { background: radial-gradient(120% 140% at 100% 0,#d5ebe2,transparent 60%), radial-gradient(120% 120% at 0 100%,#cfd8f2,transparent 60%), #cfe0ea; color: #1c2c48; }
+.verde { background: radial-gradient(120% 140% at 100% 0,#eef0c4,transparent 60%), radial-gradient(120% 120% at 0 100%,#d3e6d6,transparent 60%), #dde6bd; color: #2c3a16; }
+.laranja { background: radial-gradient(120% 140% at 100% 0,#f8dcc0,transparent 60%), radial-gradient(120% 120% at 0 100%,#f7ecc8,transparent 60%), #f6d9bd; color: #4a1d0c; }
+:global(html[data-modo="escuro"]) .amarelo { background: radial-gradient(120% 140% at 100% 0,#5a4517,transparent 60%), radial-gradient(120% 120% at 0 100%,#30240d,transparent 60%), #453511; color: #fbdb91; }
+:global(html[data-modo="escuro"]) .rosa { background: radial-gradient(120% 140% at 100% 0,#a8324f,transparent 60%), radial-gradient(120% 120% at 0 100%,#5a1c7c,transparent 60%), #84266f; color: #fff1fb; }
+:global(html[data-modo="escuro"]) .azul { background: radial-gradient(120% 140% at 100% 0,#26756e,transparent 60%), radial-gradient(120% 120% at 0 100%,#3b4fa8,transparent 60%), #1d638d; color: #f3f6ff; }
+:global(html[data-modo="escuro"]) .verde { background: radial-gradient(120% 140% at 100% 0,#5f6d24,transparent 60%), radial-gradient(120% 120% at 0 100%,#1f6a58,transparent 60%), #3f6527; color: #f8ffe9; }
+:global(html[data-modo="escuro"]) .laranja { background: radial-gradient(120% 140% at 100% 0,#9a5226,transparent 60%), radial-gradient(120% 120% at 0 100%,#75132c,transparent 60%), #8a3a24; color: #fff4e8; }
