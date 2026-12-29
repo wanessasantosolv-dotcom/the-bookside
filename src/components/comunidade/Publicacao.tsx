@@ -118,6 +118,15 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
   const router = useRouter();
   const pintura = usePintura(a.livro);
   const longo = (texto?.length ?? 0) > 170 || (texto?.split("\n").length ?? 0) > 4;
+  // "ver mais" só quando sobra texto escondido nesta largura de tela
+  const [caixa, setCaixa] = useState<HTMLElement | null>(null);
+  const [cortado, setCortado] = useState(false);
+  useEffect(() => {
+    if (!caixa || lerTudo) return;
+    const olho = new ResizeObserver(() => setCortado(caixa.scrollHeight > caixa.clientHeight + 6));
+    olho.observe(caixa);
+    return () => olho.disconnect();
+  }, [caixa, lerTudo, texto]);
   const resposta = n ? `${n} ${n === 1 ? "comentário" : "comentários"}` : "comentar";
 
   const solta = encontro || ehSolto(a.livro);
@@ -129,8 +138,8 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
     router.push(post);
   }
 
-  const verMais = longo ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza">{lerTudo ? "ver menos" : "ver mais"}</button> : null;
-  const corpo = texto ? <><p className={`max-w-[68ch] break-words whitespace-pre-line ${solta && !longo ? "text-[15px] leading-snug font-semibold" : "text-[13px] leading-normal"} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
+  const verMais = cortado || lerTudo ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza">{lerTudo ? "ver menos" : "ver mais"}</button> : null;
+  const corpo = texto ? <><p ref={setCaixa} className={`break-words whitespace-pre-line ${solta && !longo ? "text-[15px] leading-snug font-semibold" : "text-[13px] leading-normal"} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
   const botao = "flex h-11 min-w-11 items-center gap-2 text-[13px] font-semibold";
   const faixa = <FaixaDoLivro a={a} />;
 
@@ -150,7 +159,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
           <span className="ml-auto flex-none"><Etiqueta a={a} /></span>
         </div>
         {a.clube ? <p className="truncate text-[12px] text-cinza">no clube {a.clube.nome}</p> : null}
-        {a.tipo === "trecho" && texto ? <Citacao a={a} texto={texto} lerTudo={lerTudo} verMais={verMais} pintura={pintura} />
+        {a.tipo === "trecho" && texto ? <Citacao a={a} texto={texto} lerTudo={lerTudo} verMais={verMais} pintura={pintura} medir={setCaixa} />
           : <>
             {corpo ? <div className="mt-1">{solta || a.tipo === "clube" ? corpo : <ResenhaProtegida autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={texto}>{corpo}</ResenhaProtegida>}</div> : null}
             {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}
@@ -189,10 +198,10 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
 }
 
 /** o trecho grifado na cor da capa, como na página do livro, e uma linha dizendo de onde veio */
-function Citacao({ a, texto, lerTudo, verMais, pintura }: { a: Atividade; texto: string; lerTudo: boolean; verMais: ReactNode; pintura: CSSProperties }) {
+function Citacao({ a, texto, lerTudo, verMais, pintura, medir }: { a: Atividade; texto: string; lerTudo: boolean; verMais: ReactNode; pintura: CSSProperties; medir: (el: HTMLElement | null) => void }) {
   return (
     <div className="mt-1">
-      <p style={pintura} className={`max-w-[56ch] pt-1 font-accent leading-[1.65] break-words whitespace-pre-line italic ${texto.length > 120 ? "text-[15px]" : "text-[17px]"} ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
+      <p ref={medir} style={pintura} className={`pt-1 font-accent leading-[1.65] break-words whitespace-pre-line italic ${texto.length > 120 ? "text-[15px]" : "text-[17px]"} ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
       {verMais}
       <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="flex min-h-11 min-w-0 items-center gap-2 text-[13px]">
         <CapaAuto livro={a.livro} className="w-6 flex-none [&>span:last-child]:hidden" />
