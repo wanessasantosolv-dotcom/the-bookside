@@ -23,6 +23,7 @@ import { Janela, useAcoesDoLivro } from "@/components/estantes/AcoesDoLivro";
 import { FolhaDoLivro } from "@/components/estantes/SegurarLivro";
 import { useMeuId } from "@/lib/social";
 import { ExcluirEstante } from "@/components/estantes/ExcluirEstante";
+import { JeitoDeVer, Recortes, ResumoDaEstante, TrocaDeEstante, type Jeito } from "@/components/estantes/CabecaDaEstante";
 import { PainelFiltros } from "@/components/estantes/PainelFiltros";
 import { AppShell } from "@/components/AppShell";
 import { SuaEstante } from "@/components/estantes/SuaEstante";
@@ -35,6 +36,7 @@ import {
   mesDe,
   todasAsEstantes,
   ESTANTES_DO_ACERVO,
+  ESTANTES_FIXAS,
   type EstanteInfo,
 } from "@/lib/estantes";
 import { excluirLista, adicionarNaLista, tirarDaLista } from "@/lib/listas";
@@ -53,19 +55,13 @@ function dataDoLivro(l: LivroSalvo) {
 
 /** quantos livros cabem em cada andar da estante, pela largura da tela */
 /** as formas de ver, com as lombadas como uma delas (e não um botão à parte) */
-const MODELOS = ["Prateleiras flutuantes","Móvel","Grade","Lista"] as const;
-function Miniatura({ modelo }: { modelo: number }) {
- const cores=["#711427","#9A8C41","#C77D7C","#96BFE4","#C17F41","#FBDB91"];
- return <svg aria-hidden viewBox="0 0 90 54" className="w-full h-12">
- {modelo===1&&<><rect x="8" y="3" width="74" height="47" rx="1" fill="#80563C"/><rect x="13" y="8" width="64" height="37" fill="#D5C3AC"/></>}
- {modelo<2?<>{Array.from({length:4},(_,i)=><rect key={i} x={15+i*15} y={13+i%2*4} width="13" height={29-i%2*4} rx="1" fill={cores[i%6]}/>)}<rect x="9" y="42" width="72" height="5" rx="1" fill="#80563C"/></>:modelo===2?Array.from({length:6},(_,i)=><rect key={i} x={22+i%3*17} y={3+Math.floor(i/3)*25} width="14" height="22" rx="1" fill={cores[i]}/>):Array.from({length:3},(_,i)=><g key={i}><rect x="15" y={3+i*17} width="10" height="14" rx="1" fill={cores[i]}/><path d={`M32 ${7+i*17}h40 M32 ${12+i*17}h27`} stroke="currentColor" strokeWidth="1.5"/></g>)}
- </svg>;
-}
+const MODELOS = ["Prateleira","Móvel","Grade","Lista"] as const;
+const ORDEM_DAS_IRMAS = ["lendo", "lidos", "quero-ler", "favoritos", "meus-livros", "todos", "emprestados", "pausados", "abandonados", "ocultos"];
 const MADEIRAS = [["Nogueira","#AC805C","#80563C","#573723"],["Carvalho","#E6C9A5","#C6A17A","#98734E"],["Bordô","#A65560","#711427","#410C17"],["Oliva","#A0A77B","#68704B","#454B32"],["Creme","#FFF2DC","#DCCDB6","#AC9A80"],["Azul","#B6D3EB","#7195B1","#4D708D"],["Rosa","#E5B3BE","#C77D7C","#96545C"],["Ébano","#64605C","#3B3633","#211D1B"]] as const;
 type Estrutura = "flutuante" | "movel";
 type TamanhoGrade = "grande" | "normal" | "compacta";
-type Interior = { movel:boolean; composicoes:Partial<Record<Estrutura,Composicao>>; tamanhoGrade:TamanhoGrade; tituloGrade:boolean; listaCompacta:boolean; agruparMes:boolean };
-const PADRAO:Interior = {movel:false,composicoes:{},tamanhoGrade:"normal",tituloGrade:false,listaCompacta:false,agruparMes:true};
+type Interior = { movel:boolean; composicoes:Partial<Record<Estrutura,Composicao>>; tamanhoGrade:TamanhoGrade; tituloGrade:boolean; notaGrade:boolean; listaCompacta:boolean; agruparMes:boolean };
+const PADRAO:Interior = {movel:false,composicoes:{},tamanhoGrade:"normal",tituloGrade:false,notaGrade:true,listaCompacta:false,agruparMes:true};
 const COMPOSICOES = [{id:"capas",nome:"Todas as capas"},{id:"lombadas",nome:"Todas as lombadas"},{id:"mista",nome:"Mista (capas, lombadas e pilhas)"}] as const;
 function OpcoesVisuais({ rotulo, opcoes, valor, onChange }: {rotulo:string;opcoes:readonly {id:string;nome:string}[];valor:string;onChange:(v:string)=>void}) {
   return <div role="group" aria-label={rotulo} className="border-t border-linha py-2"><p className="mb-1 px-1 text-xs font-semibold text-cinza">{rotulo}</p>{opcoes.map(o=><button key={o.id} type="button" aria-pressed={valor===o.id} onClick={()=>onChange(o.id)} className="flex min-h-10 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm text-ameixa hover:bg-linha/40 aria-pressed:bg-linha/40 aria-pressed:font-semibold">{o.nome}{valor===o.id&&<span aria-hidden className="text-bordo">✓</span>}</button>)}</div>;
@@ -127,7 +123,6 @@ export default function EstanteAbertaPage() {
   const [face] = useFaceSalva();
   const [interior, setInterior] = useState<Interior>(PADRAO);
   const [herdada,setHerdada] = useState(0);
-  const [menuModelos,setMenuModelos] = useState(false);
   const [menuAjustes,setMenuAjustes] = useState(false);
   const [buscar,setBuscar] = useState(false);
   useEffect(()=>{
@@ -136,7 +131,7 @@ export default function EstanteAbertaPage() {
       const p=JSON.parse(localStorage.getItem("bookside-estantes-indice-v1")??"{}");
       setHerdada(p.individuais?.[id]?.madeira??p.madeira??0);
       const v=JSON.parse(localStorage.getItem("bookside-interior-v1:"+id)??"null");
-      if(v)setInterior({...PADRAO,movel:!!v.movel,composicoes: v.composicoes ?? {},tamanhoGrade:["grande","normal","compacta"].includes(v.tamanhoGrade)?v.tamanhoGrade:"normal",tituloGrade:!!v.tituloGrade,listaCompacta:!!v.listaCompacta,agruparMes:v.agruparMes!==false});
+      if(v)setInterior({...PADRAO,movel:!!v.movel,composicoes: v.composicoes ?? {},tamanhoGrade:["grande","normal","compacta"].includes(v.tamanhoGrade)?v.tamanhoGrade:"normal",tituloGrade:!!v.tituloGrade,notaGrade:v.notaGrade!==false,listaCompacta:!!v.listaCompacta,agruparMes:v.agruparMes!==false});
     } catch {}
   },[id]);
   const salvarInterior=(p:Interior)=>{setInterior(p);try{localStorage.setItem("bookside-interior-v1:"+id,JSON.stringify(p));}catch{}};
@@ -152,8 +147,12 @@ export default function EstanteAbertaPage() {
   const medidas = usePorAndar(composicao==="capas"?"capas":"lombadas");
   const alturaCapa=medidas.alturaCapa;
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [busca, setBusca] = useState("");
   useEffect(() => {
     const valor = new URLSearchParams(window.location.search).get("filtro") ?? "todos";
+    setBusca("");
+    setBuscar(false);
+    setExtra({ ordem: "padrao" });
     setFiltro(/^(?:\d{4}|todos|amei|4mais|sem-data|abandonados|ocultos)$/.test(valor) ? valor : "todos");
   }, [id]);
   const mudarFiltro = (valor: Filtro) => {
@@ -163,7 +162,6 @@ export default function EstanteAbertaPage() {
     window.history.replaceState(null, "", url.pathname + url.search);
     registrarTela(url.pathname + url.search);
   };
-  const [busca, setBusca] = useState("");
   const [adicionados, setAdicionados] = useState(0);
   /** tirando livros da lista; "saiu" guarda o último, para desfazer */
   const [editando, setEditando] = useState(false);
@@ -258,6 +256,22 @@ export default function EstanteAbertaPage() {
                 ? (dataDoLivro(b) ?? "").localeCompare(dataDoLivro(a) ?? "")
                 : 0,
     );
+  const recortes = [
+    { id: "todos", nome: "todos" },
+    ...(ehLidos || estante.id === "favoritos" ? anos.map((a) => ({ id: a, nome: a })) : []),
+    ...(temSemData && (ehLidos || estante.id === "favoritos") ? [{ id: "sem-data", nome: "sem data" }] : []),
+    ...(ehLidos ? [{ id: "4mais", nome: "nota 4 ou mais" }] : []),
+    ...(estante.id !== "favoritos" && todos.some((l) => l.amei || idsFavoritos.includes(l.id)) ? [{ id: "amei", nome: "favoritos" }] : []),
+    ...(estante.id !== "ocultos" && todos.some((l) => l.oculto) ? [{ id: "ocultos", nome: "só eu vejo" }] : []),
+    ...(largados.length ? [{ id: "abandonados", nome: "abandonados" }] : []),
+  ];
+  // as outras estantes, para trocar sem voltar; as vazias só aparecem se for a aberta
+  const nomesCurtos: Record<string, string> = { lendo: "lendo" };
+  const irmas = [
+    ...[...ESTANTES_FIXAS, ...ESTANTES_DO_ACERVO].map((e) => ({ id: e.id, nome: nomesCurtos[e.id] ?? e.nome, n: livrosDaEstante(e, livros).length })),
+    { id: "favoritos", nome: "favoritos", n: livros.filter((l) => !!l.amei || (idsFavoritos ?? []).includes(l.id)).length },
+    { id: "todos", nome: "todos", n: livros.length },
+  ].sort((a, b) => ORDEM_DAS_IRMAS.indexOf(a.id) - ORDEM_DAS_IRMAS.indexOf(b.id)).filter((e) => e.n || e.id === estante.id);
   const extrasAtivos = [extra.autor, extra.notaMin, extra.ordem !== "padrao" ? extra.ordem : null].filter(Boolean).length;
   const grupos = lista.reduce<{ mes: string; livros: LivroSalvo[] }[]>(
     (acc, l) => {
@@ -274,10 +288,11 @@ export default function EstanteAbertaPage() {
     (a, b) => Number(a.mes === "sem data") - Number(b.mes === "sem data"),
   );
   const modelo = vista==="grade"?2:vista==="lista"?3:interior.movel?1:0;
+  const jeito: Jeito = (["prateleira","movel","grade","lista"] as const)[modelo];
   const escolherModelo=(i:number)=>{
     if(i<2)salvarInterior({...interior,movel:i===1});
     setVista(i===2?"grade":i===3?"lista":"estante");
-    setMenuModelos(false);
+    setMenuAjustes(false);
   };
   return (
     <AppShell aba={estante.propria ? "listas" : "estantes"} className="casca-estantes">
@@ -301,31 +316,18 @@ export default function EstanteAbertaPage() {
           </CabecaDaLista>
         ) : null}
         {estante.propria ? null : (<>
-        <header className="flex items-center gap-2 px-4 pt-3 lg:px-0 lg:pt-0">
-          <Voltar padrao={estante.propria ? "/listas?ver=suas" : "/estantes"} />
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate font-medium text-[28px] -my-1 py-1 leading-tight text-ameixa lg:text-[28px]">{estante.nome}</h1>
-            <span className="block text-[13px] text-cinza">
-              {todos.length} {todos.length === 1 ? "livro" : "livros"}
-            </span>
-          </div>
-          {estante.id === "ocultos" ? null : (
-          <Link
-            href={estante.id === "favoritos" ? "/perfil/favoritos" : estante.id === "todos" ? "/buscar" : estante.propria ? `/estantes/${estante.id}/adicionar` : `/buscar?estante=${estante.id}`}
-            aria-label={estante.id === "favoritos" ? "escolher destaques do perfil" : `adicionar livro em ${estante.nome}`}
-            className="flex h-9 flex-none items-center gap-1 rounded-pill bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave"
-          >
-            <span aria-hidden className="text-[16px] leading-none">+</span>
-            <span className="sm:hidden">{estante.id === "favoritos" ? "destaques" : "livro"}</span>
-            <span className="hidden sm:inline">{estante.id === "favoritos" ? "destaques do perfil" : "adicionar livro"}</span>
-          </Link>
-          )}
-          {estante.propria ? (
-            <button type="button" aria-label="editar lista" title="editar lista" onClick={() => { setNomeEd(estante.nome); setEditandoLista(true); }} className="grid size-9 flex-none place-items-center rounded-full border border-bordo/30 text-bordo">
-              <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
-            </button>
-          ) : null}
-        </header>
+        <div className="pt-3 lg:pt-0"><TrocaDeEstante ativa={estante.id} estantes={irmas} /></div>
+        <div className="mt-3 px-4 lg:px-0">
+          <ResumoDaEstante
+            nome={estante.nome}
+            livros={termo ? todos : filtrada}
+            acao={estante.id === "ocultos" ? null : {
+              href: estante.id === "favoritos" ? "/perfil/favoritos" : estante.id === "todos" ? "/buscar" : `/buscar?estante=${estante.id}`,
+              nome: estante.id === "favoritos" ? "destaques" : "livro",
+              rotulo: estante.id === "favoritos" ? "escolher destaques do perfil" : `adicionar livro em ${estante.nome}`,
+            }}
+          />
+        </div>
         {editando ? (
           <div className="flex justify-end px-4 lg:px-0">
             <button type="button" aria-pressed onClick={() => { setEditando(false); setSaiu(null); }} className="min-h-9 flex-none text-[13px] font-bold text-bordo">pronto</button>
@@ -339,27 +341,18 @@ export default function EstanteAbertaPage() {
               {adicionados === 1 ? "Livro adicionado à sua lista." : "Livros adicionados à sua lista."}
             </p>
           ) : null}
-          <div className="flex items-center gap-2">
-            {(ehLidos||estante.id==="favoritos"||todos.some(l=>l.amei||l.oculto||idsFavoritos.includes(l.id)))&&<select aria-label="Filtrar livros" value={filtro} onChange={e=>mudarFiltro(e.target.value)} className="min-h-10 max-w-[55%] bg-transparent text-sm text-bordo">
-              <option value="todos">Todos os anos</option>
-              {anos.map(a=><option key={a} value={a}>{a}</option>)}
-              {temSemData&&(ehLidos||estante.id==="favoritos")&&<option value="sem-data">Sem data</option>}
-              {ehLidos&&<option value="4mais">Nota 4 ou mais</option>}
-              {estante.id!=="favoritos"&&todos.some(l=>l.amei||idsFavoritos.includes(l.id))&&<option value="amei">Favoritos</option>}
-              {estante.id!=="ocultos"&&todos.some(l=>l.oculto)&&<option value="ocultos">Só eu vejo</option>}
-              {!!largados.length&&<option value="abandonados">Abandonados</option>}
-            </select>}
+          {todos.length ? <Recortes valor={filtro} onMudar={mudarFiltro} opcoes={recortes} /> : null}
+          <div className="mt-2 flex items-center gap-1">
+            <JeitoDeVer valor={jeito} onMudar={(j) => escolherModelo(j === "prateleira" ? 0 : j === "movel" ? 1 : j === "grade" ? 2 : 3)} />
             <div className="flex-1"/>
             {todos.length>4&&<button type="button" aria-label="Buscar" aria-expanded={buscar} onClick={()=>{setBuscar(v=>!v);setBusca("");}} className="grid size-10 place-items-center text-bordo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button>}
-            {todos.length>1&&<button type="button" aria-label="Filtrar e ordenar livros" title="Filtrar e ordenar" onClick={()=>{setMenuAjustes(false);setMenuModelos(false);setFiltrosAbertos(true);}} className="relative grid size-10 place-items-center text-bordo"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>{extrasAtivos>0&&<span className="absolute right-0 top-0 text-xs">{extrasAtivos}</span>}</button>}
-            <button type="button" aria-label="Ajustes da visualização" title="Ajustes da visualização" aria-expanded={menuAjustes} onClick={()=>{setMenuModelos(false);setMenuAjustes(v=>!v);}} className="grid size-10 place-items-center text-bordo"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="var(--color-papel)"/><circle cx="16" cy="12" r="2" fill="var(--color-papel)"/><circle cx="10" cy="18" r="2" fill="var(--color-papel)"/></svg></button>
-            <button type="button" aria-label="Visualização" aria-expanded={menuModelos} onClick={()=>{setMenuAjustes(false);setMenuModelos(v=>!v);}} className="grid size-10 place-items-center text-bordo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/></svg></button>
+            {todos.length>1&&<button type="button" aria-label="Filtrar e ordenar livros" title="Filtrar e ordenar" onClick={()=>{setMenuAjustes(false);setFiltrosAbertos(true);}} className="relative grid size-10 place-items-center text-bordo"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>{extrasAtivos>0&&<span className="absolute right-0 top-0 text-xs">{extrasAtivos}</span>}</button>}
+            <button type="button" aria-label="Ajustes da visualização" title="Ajustes da visualização" aria-expanded={menuAjustes} onClick={()=>setMenuAjustes(v=>!v)} className="grid size-10 place-items-center text-bordo"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="var(--color-papel)"/><circle cx="16" cy="12" r="2" fill="var(--color-papel)"/><circle cx="10" cy="18" r="2" fill="var(--color-papel)"/></svg></button>
           </div>
           {buscar&&<input autoFocus value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar nesta estante" className="mt-2 w-full rounded-md border border-campo bg-transparent p-2 text-sm"/>}
-          {menuModelos&&<div className="absolute right-4 top-full z-40 grid w-[min(300px,90vw)] grid-cols-2 gap-1 rounded-lg border border-linha bg-papel p-2 shadow-lg lg:right-0">{MODELOS.map((nome,i)=><button type="button" key={nome} aria-pressed={modelo===i} onClick={()=>escolherModelo(i)} className="rounded-md p-1 text-xs text-bordo aria-pressed:bg-linha/60"><Miniatura modelo={i}/>{nome}</button>)}</div>}
           {menuAjustes&&<div className="absolute right-4 top-full z-40 w-[min(290px,90vw)] rounded-lg border border-linha bg-papel p-2 shadow-lg lg:right-0">
             <div className="flex min-h-10 items-center justify-between px-1"><p className="text-sm font-semibold text-bordo">{MODELOS[modelo]}</p><button type="button" aria-label="Fechar ajustes" onClick={()=>setMenuAjustes(false)} className="grid size-9 place-items-center text-bordo">×</button></div>
-            {modelo<2?<OpcoesVisuais rotulo="Composição dos livros" opcoes={COMPOSICOES} valor={composicao} onChange={v=>salvarInterior({...interior,composicoes:{...interior.composicoes,[estrutura]:v as Composicao}})}/>:modelo===2?<><OpcoesVisuais rotulo="Tamanho das capas" opcoes={[{id:"grande",nome:"Grande"},{id:"normal",nome:"Normal"},{id:"compacta",nome:"Compacta"}]} valor={interior.tamanhoGrade} onChange={v=>salvarInterior({...interior,tamanhoGrade:v as TamanhoGrade})}/><label className="flex min-h-11 items-center justify-between gap-2 border-t border-linha px-1 text-sm"><span>Mostrar títulos</span><input type="checkbox" checked={interior.tituloGrade} onChange={e=>salvarInterior({...interior,tituloGrade:e.target.checked})} className="size-4 accent-bordo"/></label></>:<><OpcoesVisuais rotulo="Densidade da lista" opcoes={[{id:"detalhada",nome:"Detalhada"},{id:"compacta",nome:"Compacta"}]} valor={interior.listaCompacta?"compacta":"detalhada"} onChange={v=>salvarInterior({...interior,listaCompacta:v==="compacta"})}/>{ehLidos&&<label className="flex min-h-11 items-center justify-between gap-2 border-t border-linha px-1 text-sm"><span>Agrupar por mês</span><input type="checkbox" checked={interior.agruparMes} onChange={e=>salvarInterior({...interior,agruparMes:e.target.checked})} className="size-4 accent-bordo"/></label>}</>}
+            {modelo<2?<OpcoesVisuais rotulo="Composição dos livros" opcoes={COMPOSICOES} valor={composicao} onChange={v=>salvarInterior({...interior,composicoes:{...interior.composicoes,[estrutura]:v as Composicao}})}/>:modelo===2?<><OpcoesVisuais rotulo="Tamanho das capas" opcoes={[{id:"grande",nome:"Grande"},{id:"normal",nome:"Normal"},{id:"compacta",nome:"Compacta"}]} valor={interior.tamanhoGrade} onChange={v=>salvarInterior({...interior,tamanhoGrade:v as TamanhoGrade})}/><label className="flex min-h-11 items-center justify-between gap-2 border-t border-linha px-1 text-sm"><span>Mostrar notas</span><input type="checkbox" checked={interior.notaGrade} onChange={e=>salvarInterior({...interior,notaGrade:e.target.checked})} className="size-4 accent-bordo"/></label><label className="flex min-h-11 items-center justify-between gap-2 border-t border-linha px-1 text-sm"><span>Mostrar títulos</span><input type="checkbox" checked={interior.tituloGrade} onChange={e=>salvarInterior({...interior,tituloGrade:e.target.checked})} className="size-4 accent-bordo"/></label></>:<><OpcoesVisuais rotulo="Densidade da lista" opcoes={[{id:"detalhada",nome:"Detalhada"},{id:"compacta",nome:"Compacta"}]} valor={interior.listaCompacta?"compacta":"detalhada"} onChange={v=>salvarInterior({...interior,listaCompacta:v==="compacta"})}/>{ehLidos&&<label className="flex min-h-11 items-center justify-between gap-2 border-t border-linha px-1 text-sm"><span>Agrupar por mês</span><input type="checkbox" checked={interior.agruparMes} onChange={e=>salvarInterior({...interior,agruparMes:e.target.checked})} className="size-4 accent-bordo"/></label>}</>}
           </div>}
 
         </div>
@@ -413,7 +406,7 @@ export default function EstanteAbertaPage() {
               <PrateleirasArrumadas aoSegurar={setSegurado} livros={lista} altura={alturaCapa} acabamento={[material[1],material[2],material[3]]} composicao={composicao} movel={interior.movel}/>
             </div>
           ) : vista === "grade" ? (
-            <GradeDeLivros aoSegurar={setSegurado} livros={lista} tamanho={interior.tamanhoGrade} mostrarTitulo={interior.tituloGrade} />
+            <GradeDeLivros aoSegurar={setSegurado} livros={lista} tamanho={interior.tamanhoGrade} mostrarTitulo={interior.tituloGrade} mostrarNota={interior.notaGrade} />
           ) : (
             (ehLidos && interior.agruparMes ? grupos : [{mes:"",livros:lista}]).map((g, gi) => (
               <section key={g.mes} className={gi ? "mt-8" : ""}>

@@ -34,8 +34,8 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
       console.log(`OK ${width}px — abrir outra carta imediatamente após revelar e voltar à própria`);
 
       await page.goto(base+"/estantes/lidos");
-      const filtro = page.getByRole("combobox",{name:"Filtrar livros"});
-      await filtro.selectOption("2025");
+      const filtro = page.getByRole("group",{name:"mostrar"}).getByRole("button",{name:"2025",exact:true});
+      await filtro.click();
       await page.waitForURL("**/estantes/lidos?filtro=2025");
       await page.locator('a[href="/livro/backlog-a"]').first().click();
       await page.waitForURL("**/livro/backlog-a");
@@ -43,8 +43,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
       await page.locator("a[data-voltar]:visible").first().click();
       await page.waitForURL("**/estantes/lidos?filtro=2025");
       await filtro.waitFor();
-      await page.waitForFunction(() => document.querySelector('[aria-label="Filtrar livros"]')?.value === "2025");
-      assert.equal(await filtro.inputValue(),"2025");
+      await page.getByRole("group",{name:"mostrar"}).locator('button[aria-pressed="true"]',{hasText:"2025"}).waitFor();
       assert.equal(await page.locator('a[href="/livro/backlog-b"]').count(),0);
       console.log(`OK ${width}px — filtro anual preservado ao voltar do livro`);
 

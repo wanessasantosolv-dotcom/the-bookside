@@ -1,5 +1,6 @@
 "use client";
 
+import { Notinha } from "@/components/ui/Notinha";
 import { CapaTecido } from "@/components/CapaTecido";
 import { SeloOculto } from "@/components/CapaLivro";
 import { MarcaLido } from "@/components/listas/Lidos";
@@ -555,7 +556,7 @@ export function MenuDeAcoes({
 
 // ───────── grade (BookGrid) ─────────
 
-export function GradeDeLivros({ livros, hrefDe, tamanho = "normal", mostrarTitulo = false, aoSegurar }: { aoSegurar?: (l: LivroSalvo) => void; livros: LivroSalvo[]; hrefDe?: (l: LivroSalvo) => string; tamanho?: "grande" | "normal" | "compacta"; mostrarTitulo?: boolean }) {
+export function GradeDeLivros({ livros, hrefDe, tamanho = "normal", mostrarTitulo = false, mostrarNota = false, aoSegurar }: { mostrarNota?: boolean; aoSegurar?: (l: LivroSalvo) => void; livros: LivroSalvo[]; hrefDe?: (l: LivroSalvo) => string; tamanho?: "grande" | "normal" | "compacta"; mostrarTitulo?: boolean }) {
   const estilos = tamanho === "grande"
     ? { grade: "grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]", caixa: "h-[210px] sm:h-[250px]", capa: "!h-[210px] sm:!h-[250px]", altura: 250 }
     : tamanho === "compacta"
@@ -577,6 +578,7 @@ export function GradeDeLivros({ livros, hrefDe, tamanho = "normal", mostrarTitul
                 <span className="block h-full rounded-full bg-progresso" style={{ width: `${Math.round((progressoDe(l) ?? 0) * 100)}%` }} />
               </span>
             ) : null}
+            {mostrarNota && l.nota ? <Notinha nota={l.nota} className="mt-2 text-bordo" /> : null}
             {mostrarTitulo ? <span className="mt-2 block min-w-0 text-center"><span className="line-clamp-2 text-xs font-semibold leading-tight text-ameixa">{tituloLimpo(l.titulo)}</span><span className="mt-1 block truncate text-[11px] text-cinza">{l.autor}</span></span> : <span className="sr-only">{tituloLimpo(l.titulo)}, {l.autor}</span>}
           </Link>
         </li>

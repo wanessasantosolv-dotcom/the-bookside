@@ -39,7 +39,7 @@ const titulo = "Uma obra de teste";
       assert.equal((await livro()).paginaAtual,0);
       assert.equal((await livro()).status,"lendo");
       await page.goto(`${base}/estantes/lidos`);
-      await page.getByText("1 livro",{exact:true}).first().waitFor();
+      await page.locator("header dl dd").first().filter({ hasText: /^1$/ }).waitFor();
       const capa = page.locator('a[href="/livro/fixture-local"]');
       await capa.first().waitFor();
       await page.goto(`${base}/estantes/lendo`);
