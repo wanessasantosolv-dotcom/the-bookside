@@ -204,7 +204,7 @@ function QueroLer({ livro }: { livro: Atividade["livro"] }) {
   const guardado = usePerfil((s) => s.livros.some((l) => l.id === livro.id || (l.titulo ?? "").trim().toLowerCase() === livro.titulo.trim().toLowerCase()));
   const guardar = usePerfil((s) => s.guardarLivro);
   return (
-    <button type="button" disabled={guardado} onClick={() => guardar({ ...dadosBibliograficos(livro), status: "quero" })} aria-label={guardado ? "já está na sua estante" : `quero ler ${tituloLimpo(livro.titulo)}`} className="ml-auto flex h-11 items-center gap-2 text-[13px] font-semibold text-bordo disabled:text-cinza">
+    <button type="button" disabled={guardado} onClick={() => guardar({ ...dadosBibliograficos(livro), status: "quero" })} aria-label={guardado ? "já está na sua estante" : `quero ler ${tituloLimpo(livro.titulo)}`} className="ml-1 flex h-11 items-center gap-2 text-[13px] font-semibold text-bordo disabled:text-cinza">
       <svg aria-hidden className="size-5" viewBox="0 0 24 24" fill={guardado ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M6 4h12v16l-6-4-6 4z" /></svg>
       {guardado ? "na estante" : "quero ler"}
     </button>

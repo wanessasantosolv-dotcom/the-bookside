@@ -15,9 +15,12 @@ import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
 import { GRUPOS_DE_TAGS, normalizarFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
 import { umaAvaliacaoPorLivro } from "@/lib/avaliacoes-publicadas";
-import { conversaDoFeed, idsQueSigo, levaDoFeed, pessoasPorId, useConsulta, useMeuId, type Atividade, type Comentario, type NumerosDaConversa, type PessoaResumo } from "@/lib/social";
+import { conversaDoFeed, idsQueSigo, levaDoFeed, movimentosRecentes, pessoasPorId, useConsulta, useMeuId, type Atividade, type Comentario, type NumerosDaConversa, type PessoaResumo } from "@/lib/social";
 
 const PORCAO = 12;
+/** a primeira leva é curta, para abrir na hora; as seguintes vêm maiores, escondidas, antes de a pessoa chegar nelas */
+const LEVA_SEGUINTE = 40;
+const SEMPRE_PRONTAS = 60;
 const CHAVE_RETORNO = "bookside-comunidade-retorno";
 type Retorno = { id: string; quem: "todos" | "amigos"; limite: number; topo: number; filtro?: FiltroComunidade };
 
@@ -41,15 +44,31 @@ function semRepetidas(lista: Atividade[]) {
   });
 }
 
+/** por pessoa e livro, só o mais recente; até 40 capas */
+function soMovimentos(lista: Atividade[]) {
+  const vistos = new Set<string>();
+  return lista.filter((a) => {
+    const chave = `${a.autor}|${a.livro.id}`;
+    if (a.tipo === "quer" || !ehMovimento(a, a.comentarios[0]?.count ?? 0) || vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  }).slice(0, 40);
+}
+
 type Leva = Awaited<ReturnType<typeof lerLeva>>;
 /** uma leva do feed com as curtidas, as respostas e as pessoas que aparecem nela */
 async function lerLeva(quem: "todos" | "amigos", filtro: FiltroComunidade, antes: string | null) {
-  const leva = await levaDoFeed(quem, filtro, antes);
+  const [leva, recentes] = await Promise.all([
+    levaDoFeed(quem, filtro, antes, antes ? LEVA_SEGUINTE : undefined),
+    !antes && filtro === "todas" ? movimentosRecentes(quem).catch(() => null) : null,
+  ]);
   const atividades = leva.atividades.map((a) => ({ ...a, curtidas: [] }));
   lembrarLivros(atividades.map((a) => a.livro));
+  const movimentos = recentes && soMovimentos(recentes.map((a) => ({ ...a, curtidas: [] })));
+  if (movimentos) lembrarLivros(movimentos.map((a) => a.livro));
   const conversa = await conversaDoFeed(atividades.map((a) => a.id));
-  const pessoas = await pessoasPorId([...new Set([...atividades.map((a) => a.autor), ...conversa.respostas.map((c) => c.autor)])]).catch(() => new Map<string, PessoaResumo>());
-  return { atividades, proxima: leva.proxima, conversa, pessoas };
+  const pessoas = await pessoasPorId([...new Set([...atividades.map((a) => a.autor), ...conversa.respostas.map((c) => c.autor), ...(movimentos ?? []).map((a) => a.autor)])]).catch(() => new Map<string, PessoaResumo>());
+  return { atividades, proxima: leva.proxima, conversa, pessoas, movimentos };
 }
 
 type Inicio = { eu: string | null; quem: "todos" | "amigos"; filtro: FiltroComunidade; leva: Leva; sigo: Set<string> | null };
@@ -71,7 +90,7 @@ function guardarLeva({ eu, quem, filtro, leva, sigo }: Inicio) {
 }
 
 
-type Dados = { atividades: Atividade[]; numeros: Record<string, NumerosDaConversa> };
+type Dados = { atividades: Atividade[]; numeros: Record<string, NumerosDaConversa>; movimentos?: Atividade[] | null };
 /** os movimentos pequenos sobem para a fileira de capas; o resto é a lista. "quer ler" só aparece pelo filtro */
 function separar(dados: Dados | undefined, filtro: FiltroComunidade) {
   // cada leva já vem sem repetição; aqui é entre uma leva e outra
@@ -79,15 +98,7 @@ function separar(dados: Dados | undefined, filtro: FiltroComunidade) {
   // com um filtro escolhido, cada publicação aparece inteira
   if (filtro !== "todas") return { movimentos: [], publicacoes: todas };
   const publicacoes = todas.filter((a) => !ehMovimento(a, dados?.numeros[a.id]?.comentarios ?? 0));
-  // por pessoa e livro, só o mais recente
-  const vistos = new Set<string>();
-  const movimentos = todas.filter((a) => {
-    const chave = `${a.autor}|${a.livro.id}`;
-    if (a.tipo === "quer" || publicacoes.includes(a) || vistos.has(chave)) return false;
-    vistos.add(chave);
-    return true;
-  });
-  return { movimentos: movimentos.slice(0, 20), publicacoes };
+  return { movimentos: dados?.movimentos ?? soMovimentos(todas), publicacoes };
 }
 
 const SEM_RESPOSTAS: Comentario[] = [];
@@ -238,6 +249,7 @@ export function Mural({ noInicio = false, intervalo }: { noInicio?: boolean; int
     const vistas = new Set<string>();
     return {
       sigo: inicio.sigo,
+      movimentos: inicio.leva.movimentos,
       proxima: levas[levas.length - 1].proxima,
       atividades: semRepetidas(levas.flatMap((l) => l.atividades).filter((a) => !vistas.has(a.id) && vistas.add(a.id))),
       numeros: Object.assign({}, ...levas.map((l) => l.conversa.numeros)) as Record<string, NumerosDaConversa>,
@@ -252,7 +264,8 @@ export function Mural({ noInicio = false, intervalo }: { noInicio?: boolean; int
     pedindo.current = de;
     setMais("carregando");
     try {
-      const nova = await lerLeva(quem, filtro, dados.proxima);
+      // um pedido que nunca volta não pode travar o feed: vira "tentar de novo"
+      const nova = await Promise.race([lerLeva(quem, filtro, dados.proxima), new Promise<never>((_, falha) => setTimeout(() => falha(new Error("demorou")), 15_000))]);
       // trocou de filtro no meio: esta leva não serve mais
       if (pedindo.current === de) setExtras((e) => ({ de, levas: [...(e?.de === de ? e.levas : []), nova] }));
       setMais("");
@@ -263,6 +276,15 @@ export function Mural({ noInicio = false, intervalo }: { noInicio?: boolean; int
     }
   }
   const { movimentos, publicacoes } = useMemo(() => separar(dados, filtro), [dados, filtro]);
+  // sempre um bom tanto já carregado à frente do que está na tela: rolar não espera a internet
+  const faltaAdiantar = !!fresca && !!dados?.proxima && mais === "" && publicacoes.length - limite < SEMPRE_PRONTAS;
+  useEffect(() => {
+    if (!faltaAdiantar) return;
+    const t = setTimeout(() => void carregarMais(), 150);
+    return () => clearTimeout(t);
+    // carregarMais usa a lista desta renderização
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [faltaAdiantar, dados]);
 
   useEffect(() => {
     if (!retorno || restaurado.current || !dados || feed.carregando || retorno.quem !== quem || (retorno.filtro ?? "todas") !== filtro) return;

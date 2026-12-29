@@ -284,6 +284,12 @@ export async function levaDoFeed(quem: "todos" | "amigos", filtro: FiltroComunid
   return quem === "todos" ? levaDeTodos(limite, filtro, antes, CAMPOS_DO_FEED) : levaDeAmigas(undefined, limite, filtro, antes, CAMPOS_DO_FEED);
 }
 
+/** quem começou, avançou ou terminou há pouco: a fileira de capas não depende de quantas publicações o feed trouxe */
+export async function movimentosRecentes(quem: "todos" | "amigos", limite = 100): Promise<Atividade[]> {
+  const tipos = ["comecou", "progresso", "terminou"];
+  return (await (quem === "todos" ? levaDeTodos(limite, "todas", null, CAMPOS_DO_FEED, tipos) : levaDeAmigas(undefined, limite, "todas", null, CAMPOS_DO_FEED, tipos))).atividades;
+}
+
 const arrumar = (lista: Atividade[]) => acertarMinhas(umaAvaliacaoPorLivro(semLivrosTirados(lista)));
 
 /** já conferidas nesta visita: cada publicação é acertada no banco uma vez só */
@@ -313,7 +319,7 @@ function acertarMinhas(lista: Atividade[]): Atividade[] {
 export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroComunidade = "todas"): Promise<Atividade[]> {
   return (await levaDeAmigas(autor, limite, filtro, null)).atividades;
 }
-async function levaDeAmigas(autor: string | undefined, limite: number, filtro: FiltroComunidade, antes: string | null, campos = CAMPOS_ATIVIDADE): Promise<LevaDoFeed> {
+async function levaDeAmigas(autor: string | undefined, limite: number, filtro: FiltroComunidade, antes: string | null, campos = CAMPOS_ATIVIDADE, tipos?: string[]): Promise<LevaDoFeed> {
   const eu = meuId();
   const [sigoIds, meusClubes] = await Promise.all([
     idsQueSigo(),
@@ -341,6 +347,7 @@ async function levaDeAmigas(autor: string | undefined, limite: number, filtro: F
     .or(filtros.join(","));
   if (autor) consulta.eq("autor", autor);
   if (antes) consulta.or(depoisDe(antes));
+  if (tipos) consulta.in("tipo", tipos);
   if (filtro !== "todas") {
     consulta.eq("tipo", tipoDoFiltro(filtro));
     if (filtro === "enquete" || filtro === "indicacao") consulta.eq("livro->>pedido", filtro);
@@ -352,7 +359,7 @@ async function levaDeAmigas(autor: string | undefined, limite: number, filtro: F
   const lista = (data ?? []) as unknown as Atividade[];
   const bl = await bloqueados();
   // as que subiram por causa de um comentário novo já vieram na primeira leva
-  const comConversa = antes ? lista : await comConversaRecente(lista, !autor || autor === eu, campos);
+  const comConversa = antes || tipos ? lista : await comConversaRecente(lista, !autor || autor === eu, campos);
   return { atividades: arrumar(comConversa.filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor))), proxima: continuaEm(lista, limite) };
 }
 
@@ -360,12 +367,13 @@ async function levaDeAmigas(autor: string | undefined, limite: number, filtro: F
 export async function feedDeTodos(limite = 40, filtro: FiltroComunidade = "todas"): Promise<Atividade[]> {
   return (await levaDeTodos(limite, filtro, null)).atividades;
 }
-async function levaDeTodos(limite: number, filtro: FiltroComunidade, antes: string | null, campos = CAMPOS_ATIVIDADE): Promise<LevaDoFeed> {
+async function levaDeTodos(limite: number, filtro: FiltroComunidade, antes: string | null, campos = CAMPOS_ATIVIDADE, tipos?: string[]): Promise<LevaDoFeed> {
   const consulta = db()
     .from("atividades")
     .select(campos)
     .is("clube_id", null);
   if (antes) consulta.or(depoisDe(antes));
+  if (tipos) consulta.in("tipo", tipos);
   if (filtro !== "todas") {
     consulta.eq("tipo", tipoDoFiltro(filtro));
     if (filtro === "enquete" || filtro === "indicacao") consulta.eq("livro->>pedido", filtro);
