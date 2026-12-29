@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
+import { Titulo } from "@/components/ui/Titulo";
 import { AdicionarALista } from "@/components/descoberta/AdicionarALista";
 import { PeloClima } from "@/components/descobrir/PeloClima";
 import { useCapaDoLivro } from "@/lib/catalogo";
@@ -82,17 +83,22 @@ export function ConteudoDescobrir() {
   return (
     <div className="largura-app flex min-w-0 flex-1 flex-col px-5 pt-2 pb-8 lg:px-10 lg:py-8">
       <div className="mx-auto w-full min-w-0 lg:max-w-none">
-        <h1 className="sr-only lg:not-sr-only lg:mb-4 lg:text-[28px] lg:font-revista">explorar</h1>
+        <div className="lg:mb-5 lg:flex lg:min-h-11 lg:items-center lg:justify-between lg:gap-6">
+          <Titulo nivel="tela" className="sr-only lg:not-sr-only">explorar</Titulo>
+          {buscando ? null : <AbasDoExplorar emAlta={emAlta} />}
+        </div>
         {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">‹ voltar a explorar</button> : null}
-        {buscando ? null : <AbasDoExplorar emAlta={emAlta} />}
         {emAlta ? <PainelEmAlta /> : <>
         <div className={buscando ? "mx-auto w-full max-w-[960px] lg:max-w-none" : "w-full"}>
           <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Livro, autor ou o que você quer sentir" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
         </div>
         {hidratado && !buscando ? (
           <div className="mt-3 flex min-w-0 flex-col gap-6 lg:mt-5 lg:gap-8">
-            <UmaPorVez estantes={estantes} />
-            <ConviteLivreiro />
+            {/* no computador, a indicação e o livreiro lado a lado, da mesma altura */}
+            <div className="contents lg:grid lg:grid-cols-2 lg:gap-6">
+              <UmaPorVez estantes={estantes} />
+              <ConviteLivreiro />
+            </div>
             <PeloClima explorar={explorar} />
             <ConviteEntrelinhas />
           </div>
@@ -109,7 +115,7 @@ function AbasDoExplorar({ emAlta }: { emAlta: boolean }) {
     <Link href={href} replace scroll={false} aria-current={on ? "page" : undefined} className={`flex min-h-9 flex-1 items-center justify-center rounded-full text-[13px] font-semibold transition-colors ${on ? "bg-creme-quente text-bordo shadow-[0_2px_6px_-2px_rgba(60,10,25,.35)]" : "text-cinza"}`}>{nome}</Link>
   );
   return (
-    <nav aria-label="partes do explorar" className="mb-3 flex rounded-full bg-linha/60 p-1 lg:max-w-[360px]">
+    <nav aria-label="partes do explorar" className="mb-3 flex rounded-full bg-linha/60 p-1 lg:mb-0 lg:w-[300px]">
       {aba("/descobrir", "para você", !emAlta)}
       {aba("/descobrir?aba=em-alta", "em alta ✦", emAlta)}
     </nav>
@@ -332,7 +338,7 @@ function Carta({ livro, proximo, leram, responder }: { livro: Indicacao; proximo
   };
   const redondo = `grid size-11 shrink-0 place-items-center rounded-full ${pilula}`;
   return (
-    <div className="relative mt-2 mr-3 animate-subir lg:row-start-2 lg:max-w-[520px]">
+    <div className="relative mt-2 mr-3 animate-subir lg:mt-0 lg:min-h-[290px] [&>div]:lg:min-h-[290px]">
       {proximo ? <Atras livro={proximo} /> : null}
       <div
         className="relative flex touch-pan-y gap-3.5 rounded-3xl p-3.5 shadow-[0_14px_26px_-18px_rgba(56,37,44,.5)] select-none"
@@ -350,7 +356,7 @@ function Carta({ livro, proximo, leram, responder }: { livro: Indicacao; proximo
         onPointerCancel={() => { inicio.current = null; setDx(0); }}
         onClickCapture={(e) => { if (arrastou.current) { e.preventDefault(); e.stopPropagation(); arrastou.current = false; } }}
       >
-        <Link href={`/livro/${livro.id}`} draggable={false} className="block w-[42%] max-w-[170px] flex-none">
+        <Link href={`/livro/${livro.id}`} draggable={false} className="block w-[42%] max-w-[174px] flex-none">
           <CapaLivro titulo={tituloLimpo(livro.titulo)} autor={livro.autor} capa={capa} cor={livro.cor} carregarLogo className="!w-full shadow-[0_14px_24px_-8px_rgba(0,0,0,.6)]" />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col">
