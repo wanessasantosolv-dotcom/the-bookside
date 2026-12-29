@@ -12,6 +12,7 @@ import {
   porPreferencia,
   progressoDe,
   sincronizarMinhaEstante,
+  sorteioDoClube,
   tirarImagensDoClube,
   type Clube,
   type Encontro,
@@ -174,11 +175,19 @@ export function ClubeProvedor({ id, children }: { id: string; children: ReactNod
 
   // Enquanto a escolha por sorteio está aberta, todos os membros recebem a mesma rodada.
   const acompanhandoSorteio = dados?.clube?.escolha === "sorteio" && !dados.livros.some(l => l.estado === "lendo");
+  const sorteioVisto = JSON.stringify((dados?.clube?.metas as { sorteioAtual?: unknown } | null | undefined)?.sorteioAtual ?? null);
   useEffect(() => {
     if (!acompanhandoSorteio || !eu) return;
-    const timer = setInterval(() => { if (document.visibilityState === "visible") recarregar(); }, 2000);
-    return () => clearInterval(timer);
-  }, [acompanhandoSorteio, eu, recarregar]);
+    let vivo = true;
+    let voltas = 0;
+    const timer = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      // a cada 21 s vem tudo (sugestões novas, quem entrou); entre uma e outra, só pergunta se a roleta girou
+      if (++voltas % 7 === 0) return recarregar();
+      sorteioDoClube(id).then((s) => { if (vivo && JSON.stringify(s) !== sorteioVisto) recarregar(); }, () => {});
+    }, 3000);
+    return () => { vivo = false; clearInterval(timer); };
+  }, [acompanhandoSorteio, eu, id, recarregar, sorteioVisto]);
   const lendoId = dados?.livros.find((l) => l.estado === "lendo")?.id;
   const membroLocal = !!dados?.membros.some((m) => m.usuario_id === eu);
   useEffect(() => { if (lendoId && membroLocal) void sincronizarMinhaEstante(true); }, [lendoId, membroLocal]);

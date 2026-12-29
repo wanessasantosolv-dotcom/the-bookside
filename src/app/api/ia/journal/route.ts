@@ -1,5 +1,6 @@
 import { configuracaoSupabase } from "@/lib/homologacao";
 import { groqJson } from "@/lib/ia-groq";
+import { prazoDaIA } from "@/lib/prazo-ia";
 /**
  * Textos editoriais do The Bookside Journal (Google Gemini, como nas indicações).
  * Recebe só números e nomes já calculados pelo app (livros, páginas, gêneros,
@@ -19,6 +20,7 @@ async function contaValida(req: Request) {
   const { url, chave } = config;
   const r = await fetch(`${url}/auth/v1/user`, {
     headers: { apikey: chave, Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(5000),
   }).catch(() => null);
   return !!r?.ok;
 }
@@ -49,6 +51,7 @@ const modelos = () =>
   );
 
 export async function POST(req: Request) {
+  const prazo = prazoDaIA();
   const chave = process.env.GEMINI_API_KEY ?? "";
   if (!chave && !process.env.GROQ_API_KEY) return Response.json({ semIA: true }, { status: 503 });
   if (!(await contaValida(req)))
@@ -66,6 +69,8 @@ export async function POST(req: Request) {
   if (guardado && agora - guardado.em < 24 * 36e5) return Response.json(guardado.valor);
 
   for (const modelo of chave ? modelos() : []) {
+    const sinal = prazo.gemini();
+    if (!sinal) break;
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
       {
@@ -76,6 +81,7 @@ export async function POST(req: Request) {
           contents: [{ role: "user", parts: [{ text: dados }] }],
           generationConfig: { responseMimeType: "application/json", temperature: 0.6 },
         }),
+        signal: sinal,
       },
     ).catch(() => null);
     if (!r) continue;
@@ -102,7 +108,7 @@ export async function POST(req: Request) {
     }
   }
   // reserva gratuita: Groq
-  const bruto = await groqJson(SISTEMA, dados, 0.6);
+  const bruto = await groqJson(SISTEMA, dados, 0.6, prazo.reserva());
   if (bruto) {
     try {
       const j = JSON.parse(bruto.slice(bruto.indexOf("{"), bruto.lastIndexOf("}") + 1)) as Record<string, unknown>;
