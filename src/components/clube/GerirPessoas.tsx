@@ -30,15 +30,15 @@ export function GerirPessoas() {
   }
 
   return (
-    <div className="rounded-2xl border border-linha bg-creme-quente px-4">
-      <ul className="divide-y divide-linha">
+    <div>
+      <ul>
         {emOrdem(membros, eu).map((m) => {
           const nome = m.usuario_id === eu ? "você" : m.pessoa.nome || m.pessoa.usuario || "alguém";
           const tiravel = organizo && m.usuario_id !== eu && m.usuario_id !== clube.criado_por;
           const mexivel = modero || tiravel;
           const aberto = aberta === m.usuario_id;
           return (
-            <li key={m.usuario_id} className="py-3">
+            <li key={m.usuario_id} className="py-1">
               <button type="button" disabled={!mexivel} aria-expanded={mexivel ? aberto : undefined} onClick={() => setAberta(aberto ? null : m.usuario_id)} className="flex min-h-11 w-full items-center gap-3 text-left">
                 <Avatar pessoa={m.pessoa} tamanho={36} />
                 <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ameixa">{nome}</span>

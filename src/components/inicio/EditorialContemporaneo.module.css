@@ -154,7 +154,7 @@
   }
 }
 @media (min-width: 1024px) {
-  .painel { inset: 0 0 0 auto; margin: 0; width: min(456px, 42vw); height: 100dvh; max-height: none; border-radius: 0; padding: 28px; }
+  .painel { inset: 0 0 0 auto; margin: 0; width: min(456px, 42vw); height: fit-content; max-height: calc(100dvh - 64px); border-radius: 0; padding: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .experimento *, .painel * { animation-duration: .01ms !important; transition-duration: .01ms !important; }

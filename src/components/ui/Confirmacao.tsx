@@ -39,6 +39,7 @@ export function mostrarLink(link: string) {
 export function Confirmacao() {
   const pedido = usePedido((s) => s.pedido);
   const caminho = usePathname();
+  const janela = useRef<HTMLDialogElement>(null);
   const caixa = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLInputElement>(null);
 
@@ -48,6 +49,9 @@ export function Confirmacao() {
   useEffect(() => {
     if (!pedido) return;
     const antes = document.activeElement as HTMLElement | null;
+    // como janela de verdade, fica por cima até das folhas que já estão abertas
+    const d = janela.current;
+    if (d && !d.open) d.showModal();
     const botoes = () => [...(caixa.current?.querySelectorAll("button") ?? [])];
     botoes()[0]?.focus();
     // o teclado fica na janela: o Esc daqui não pode fechar o que está por baixo
@@ -83,12 +87,14 @@ export function Confirmacao() {
     }
   };
   return (
-    <div
+    <dialog
+      ref={janela}
+      onCancel={(e) => { e.preventDefault(); pedido.responder(false); }}
       role="alertdialog"
       aria-modal="true"
       aria-label={pedido.texto}
       data-confirmacao
-      className="fixed inset-0 z-[120] grid place-items-center bg-[#2a0f18]/55 px-6"
+      className="fixed inset-0 z-[120] m-0 grid size-full max-h-none max-w-none place-items-center border-0 bg-[#2a0f18]/55 px-6 backdrop:bg-transparent"
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget) pedido.responder(false);
@@ -110,6 +116,6 @@ export function Confirmacao() {
           ) : null}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
