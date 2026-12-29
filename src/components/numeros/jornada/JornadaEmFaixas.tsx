@@ -33,7 +33,7 @@ import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheM
 import { Capas, contar, Estrela, juntar, mesDe, tituloLimpo } from "./Pecas";
 import { EstanteDoAno } from "./EstanteDoAno";
 import { SemPaginas } from "./SemPaginas";
-import { AnoEmCapas, BarrasDosGeneros, BarrasDosMeses, CapasDoAssunto, CartaoDoAssunto, ConteudoDoAssunto, FaixaDosFormatos, PilulasDosPaises, usePinturaDoAssunto } from "./AnoEmCapas";
+import { AnoEmCapas, BarrasDosGeneros, BarrasDosMeses, CapasDoAssunto, CartaoDoAssunto, ConteudoDoAssunto, FaixaDosFormatos, PilulasDosPaises, papelDoAssunto } from "./AnoEmCapas";
 import css from "./Jornada.module.css";
 
 /*
@@ -258,7 +258,6 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   const generos = useGeneros(n.lidos);
   const meusCumpridos = useCumpridos(visivel, !alheia);
   const cumpridos = alheia ? [] : meusCumpridos;
-  const pinturaDosDesafios = usePinturaDoAssunto("desafios");
 
   const faixas = useMemo(() => {
     const lista: Faixa[] = [];
@@ -501,7 +500,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                 {n.total ? null : <p className="text-[15px] text-[var(--j-sec)]">Nenhuma leitura concluída em {visivel}. <Link href="/estantes" className="font-semibold text-[var(--j-acc)]">ir para as estantes</Link></p>}
                 {linhas.length || cumpridos.length ? <section aria-label="seu ano em detalhes" className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-6">
                   {linhas.map((f, i) => (
-                    <CartaoDoAssunto key={f.id} id={f.id as Exclude<Id, "ano">} titulo={ROTULOS[f.id]} resumo={`${f.titulo}${f.sub ? ` · ${f.sub}` : ""}`} botao={guardar(f.id)} abrir={() => abrir(f.id)} className={vao(i)}>
+                    <CartaoDoAssunto key={f.id} titulo={ROTULOS[f.id]} resumo={`${f.titulo}${f.sub ? ` · ${f.sub}` : ""}`} botao={guardar(f.id)} abrir={() => abrir(f.id)} className={vao(i)}>
                       {f.id === "meses" ? <BarrasDosMeses n={n} />
                         : f.id === "generos" ? <BarrasDosGeneros generos={generos} />
                         : f.id === "marcantes" ? <CapasDoAssunto livros={marcantesDoAno(n)[0]?.livros ?? (marcantesDoAno(n)[0] ? [marcantesDoAno(n)[0].livro] : [])} />
@@ -510,7 +509,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                         : <FaixaDosFormatos formatos={n.porFormato} />}
                     </CartaoDoAssunto>
                   ))}
-                  {cumpridos.length ? <Link href="/desafios?concluidos=1" style={pinturaDosDesafios} className={`flex min-h-36 min-w-0 flex-col rounded-3xl p-4 transition-transform duration-150 active:scale-[.98] motion-reduce:transition-none ${vao(linhas.length)}`}>
+                  {cumpridos.length ? <Link href="/desafios?concluidos=1" className={`${papelDoAssunto} flex min-h-36 min-w-0 flex-col rounded-3xl p-4 transition-transform duration-150 active:scale-[.98] motion-reduce:transition-none ${vao(linhas.length)}`}>
                     <ConteudoDoAssunto titulo="desafios concluídos" resumo={cumpridos.length === 1 ? cumpridos[0].titulo : `${numero(cumpridos.length)} desafios`}>
                       <span aria-hidden className="flex gap-1">{cumpridos.slice(0, 3).map((d) => <SeloIlustrado key={d.id} d={d} className="w-11" />)}</span>
                     </ConteudoDoAssunto>

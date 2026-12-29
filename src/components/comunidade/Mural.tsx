@@ -222,9 +222,7 @@ export function Mural() {
         </PainelContextual>
       ) : null}
       {compondo ? (
-        <PainelContextual titulo="publicar" aoFechar={fecharCompor}>
-          <Compor onPublicado={() => { fecharCompor(); setVersao((v) => v + 1); }} />
-        </PainelContextual>
+        <Compor aoFechar={fecharCompor} onPublicado={() => { fecharCompor(); setVersao((v) => v + 1); }} />
       ) : null}
       {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : !movimentos.length && !publicacoes.length ? (
         filtro !== "todas" ? (

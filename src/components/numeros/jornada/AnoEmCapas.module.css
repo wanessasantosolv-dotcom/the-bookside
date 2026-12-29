@@ -1,0 +1,14 @@
+/* a jornada só usa a paleta do app: amarelo manteiga, creme e bordô (no escuro, preto e amarelo) */
+.ano { background: radial-gradient(120% 140% at 100% 0,#fbeecb,transparent 60%), radial-gradient(120% 120% at 0 100%,#f8e2b0,transparent 60%), #fbe3a6; color: #75132c; }
+.assunto { background: var(--color-creme-quente); color: var(--color-bordo); }
+.segundo { background: #f3cf7a; }
+.terceiro { background: #f8e6bb; }
+.quarto { background: #ead9c4; }
+.pilula { background: #fbe3a6; }
+:global(html[data-modo="escuro"]) .ano { background: radial-gradient(120% 140% at 100% 0,#5a4517,transparent 60%), radial-gradient(120% 120% at 0 100%,#30240d,transparent 60%), #453511; color: #fbdb91; }
+:global(html[data-modo="escuro"]) .assunto { color: #fbdb91; }
+:global(html[data-modo="escuro"]) .titulo { color: var(--color-ameixa); }
+:global(html[data-modo="escuro"]) .segundo { background: #8a6f35; }
+:global(html[data-modo="escuro"]) .terceiro { background: #57482a; }
+:global(html[data-modo="escuro"]) .quarto { background: #3a3224; }
+:global(html[data-modo="escuro"]) .pilula { background: #3a2f16; }
