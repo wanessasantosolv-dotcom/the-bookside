@@ -212,7 +212,7 @@ export function Juntos() {
           <button type="button" onClick={() => setComecando(true)} className="min-h-11 flex-none rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">+ começar</button>
         </header>
         <ComConta>
-          <MenuSecoes rotulo="mostrar" ativa={filtro} itens={FILTROS.map((f) => ({ id: f, nome: f, onClick: () => escolher(f) }))} className="-mx-5 mt-2 lg:mx-0 lg:justify-start! lg:px-0!" />
+          <MenuSecoes rotulo="mostrar" ativa={filtro} itens={FILTROS.map((f) => ({ id: f, nome: f, onClick: () => escolher(f) }))} className="-mx-5 mt-2 lg:mx-0" />
           <ConvitesDeClube />
           <Conteudo filtro={filtro} comecar={() => setComecando(true)} />
         </ComConta>
