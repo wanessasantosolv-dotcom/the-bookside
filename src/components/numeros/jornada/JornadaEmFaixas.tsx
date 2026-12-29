@@ -586,6 +586,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
               <header data-topo-proprio className="box-content flex h-16 flex-none items-center pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-10 lg:pt-0">
+                <button type="button" onClick={fechar} aria-label="voltar para a jornada" className="-ml-3 grid size-11 flex-none place-items-center rounded-full">
+                  <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg>
+                </button>
                 <h2 className="min-w-0 flex-1 text-[22px] leading-tight font-extrabold tracking-[-.02em] lg:text-[34px]">{tituloComDestaque(faixaAberta.tela)}</h2>
                 {n.total && !alheia ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).filter(([p]) => temImagem || p !== "compartilhar").map(([p, d]) => (
                   // no celular só o ícone; no computador, com o nome
@@ -594,9 +597,6 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                     <span className="hidden lg:inline">{p}</span>
                   </button>
                 )) : null}
-                <button type="button" onClick={fechar} aria-label="Voltar para a jornada" className="grid size-11 rounded-full place-items-center">
-                  <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
-                </button>
               </header>
               <div className="flex flex-1 flex-col lg:grid lg:grid-cols-2 lg:content-start [&>*]:min-w-0">{faixaAberta.detalhe}</div>
             </div>
