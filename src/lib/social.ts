@@ -1066,9 +1066,13 @@ export type Novidade = {
 async function avisosNasMinhasResenhas() {
   const { data, error } = await db().rpc("avisos_nas_minhas_resenhas");
   // banco sem a função, ou sem rede: nada a avisar
-  if (error) return [];
+  return error ? [] : avisosEmAberto((data ?? []) as AvisoDeSpoiler[]);
+}
+type AvisoDeSpoiler = { livro_id: string; quando: string };
+/** só os das resenhas que ainda não marquei: a marca fica na minha estante */
+function avisosEmAberto(avisos: AvisoDeSpoiler[]) {
   const { livros } = usePerfil.getState();
-  return ((data ?? []) as { livro_id: string; quando: string }[]).flatMap((a) => {
+  return avisos.flatMap((a) => {
     const livro = livros.find((l) => l.id === a.livro_id);
     return livro?.resenha?.trim() && !livro.resenhaSpoiler ? [{ livro, quando: a.quando }] : [];
   });
@@ -1262,6 +1266,7 @@ export async function novidades(): Promise<Novidade[]> {
     .filter((n) => !(n.pessoa && bl.has(n.pessoa.id)));
 }
 
+let semContador = false;
 /**
  * Quantas novidades chegaram depois de `desde` (curtidas, comentários,
  * seguidores e encontros dos clubes). Só conta, sem trazer os itens:
@@ -1271,6 +1276,16 @@ export async function contarNovidades(desde: string | null): Promise<number> {
   const eu = meuId();
   if (!eu || !supabase) return 0;
   const corte = desde ?? new Date(Date.now() - 14 * 86_400_000).toISOString();
+  if (!semContador) {
+    const { data, error } = await db().rpc("contar_novidades", { p_desde: corte });
+    if (!error) {
+      const r = data as { total: number; avisos: AvisoDeSpoiler[] };
+      return r.total + avisosEmAberto(r.avisos).length;
+    }
+    // sem a função no banco (supabase/ganhos-rapidos-2026-12-29.sql), conta em vários pedidos; outro erro segue adiante
+    if (!/PGRST202|42883/.test(error.code ?? "")) throw error;
+    semContador = true;
+  }
   const conta = { count: "exact" as const, head: true };
   const [curt, coment, seg, enc] = await Promise.all([
     db()

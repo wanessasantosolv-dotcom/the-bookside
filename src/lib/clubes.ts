@@ -363,6 +363,13 @@ export async function clube(id: string): Promise<Clube | null> {
   return data as Clube | null;
 }
 
+/** só o sorteio em andamento: o pedido leve de quem espera a roleta girar */
+export async function sorteioDoClube(id: string): Promise<unknown> {
+  const { data, error } = await db().from("clubes").select("sorteio:metas->sorteioAtual").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return (data as { sorteio?: unknown } | null)?.sorteio ?? null;
+}
+
 export async function membrosDe(clubeId: string): Promise<Membro[]> {
   const { data, error } = await db()
     .from("membros")

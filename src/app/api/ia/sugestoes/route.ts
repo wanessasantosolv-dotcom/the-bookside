@@ -1,5 +1,6 @@
 import { configuracaoSupabase } from "@/lib/homologacao";
 import { groqJson } from "@/lib/ia-groq";
+import { prazoDaIA } from "@/lib/prazo-ia";
 /**
  * Indicações por IA (Google Gemini, plano grátis) no "descobrir".
  * A chave fica só na Vercel (GEMINI_API_KEY, sem NEXT_PUBLIC). Vão para o Google
@@ -18,6 +19,7 @@ async function contaValida(req: Request) {
   const { url, chave } = config;
   const r = await fetch(`${url}/auth/v1/user`, {
     headers: { apikey: chave, Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(5000),
   }).catch(() => null);
   return !!r?.ok;
 }
@@ -37,6 +39,7 @@ const modelos = () =>
   ].filter((m, i, a): m is string => !!m && a.indexOf(m) === i);
 
 export async function POST(req: Request) {
+  const prazo = prazoDaIA();
   const chave = process.env.GEMINI_API_KEY ?? "";
   if (!chave && !process.env.GROQ_API_KEY) return Response.json({ semIA: true }, { status: 503 });
   if (!(await contaValida(req)))
@@ -83,6 +86,8 @@ export async function POST(req: Request) {
     return Response.json(guardado.valor);
 
   for (const modelo of chave ? modelos() : []) {
+    const sinal = prazo.gemini();
+    if (!sinal) break;
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
       {
@@ -99,6 +104,7 @@ export async function POST(req: Request) {
             temperature: 0.9,
           },
         }),
+        signal: sinal,
       },
     ).catch(() => null);
     if (!r) continue;
@@ -132,7 +138,7 @@ export async function POST(req: Request) {
     }
   }
   // reserva gratuita: Groq
-  const bruto = await groqJson(SISTEMA, pergunta, 0.9);
+  const bruto = await groqJson(SISTEMA, pergunta, 0.9, prazo.reserva());
   if (bruto) {
     try {
       const json = JSON.parse(bruto.slice(bruto.indexOf("{"), bruto.lastIndexOf("}") + 1)) as { livros?: { titulo?: unknown; autor?: unknown; motivo?: unknown; base?: unknown; categoria?: unknown }[] };

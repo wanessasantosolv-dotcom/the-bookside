@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { usePerfil } from "@/lib/perfil-store";
 import { useNuvem } from "@/lib/nuvem";
-import { analyticsPermitido, MUDANCA_ANALYTICS, PREFERENCIA_ANALYTICS, registrarAnalytics, telaAnalytics } from "@/lib/analytics";
+import { analyticsPermitido, enviarAnalyticsPendente, MUDANCA_ANALYTICS, PREFERENCIA_ANALYTICS, registrarAnalytics, telaAnalytics } from "@/lib/analytics";
 
 export function AnalyticsBookside() {
   const pathname = usePathname();
@@ -74,7 +74,7 @@ export function AnalyticsBookside() {
       ultimaInteracao = Date.now();
     };
     const visibilidade = () => {
-      if (document.visibilityState === "hidden") { ficouOculto = Date.now(); ultimoTick = performance.now(); return; }
+      if (document.visibilityState === "hidden") { ficouOculto = Date.now(); ultimoTick = performance.now(); enviarAnalyticsPendente(); return; }
       if (ficouOculto && Date.now() - ficouOculto > 30 * 60_000) sessao = "";
       ultimoTick = performance.now();
       ultimaInteracao = Date.now();
@@ -93,6 +93,7 @@ export function AnalyticsBookside() {
     });
     const timer = window.setInterval(tick, 30_000);
     document.addEventListener("visibilitychange", visibilidade);
+    window.addEventListener("pagehide", enviarAnalyticsPendente);
     window.addEventListener("pointerdown", interacao, { passive: true });
     window.addEventListener("keydown", interacao);
     window.addEventListener("error", erro);
@@ -102,10 +103,12 @@ export function AnalyticsBookside() {
       pararPerfil();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", visibilidade);
+      window.removeEventListener("pagehide", enviarAnalyticsPendente);
       window.removeEventListener("pointerdown", interacao);
       window.removeEventListener("keydown", interacao);
       window.removeEventListener("error", erro);
       window.removeEventListener("unhandledrejection", erro);
+      enviarAnalyticsPendente();
     };
   }, [usuario, pronto, permitido]);
   return null;
