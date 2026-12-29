@@ -1,7 +1,6 @@
 "use client";
 
 import { PerguntaOcultos, EscolhaOcultos, useContarOcultos } from "@/components/livro/ContarOcultos";
-import { Conta } from "@/components/Conta";
 import { metaDoAno } from "@/lib/meta-anual";
 import { BannerAno } from "@/components/retrospectiva/BannerAno";
 import { usePreparoDoAno } from "@/lib/anos-de-publicacao";
@@ -34,6 +33,7 @@ import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheM
 import { Capas, contar, Estrela, juntar, mesDe, tituloLimpo } from "./Pecas";
 import { EstanteDoAno } from "./EstanteDoAno";
 import { SemPaginas } from "./SemPaginas";
+import { AnoEmCapas, BarrasDosGeneros, BarrasDosMeses, CapasDoAssunto, CartaoDoAssunto, ConteudoDoAssunto, FaixaDosFormatos, PilulasDosPaises, usePinturaDoAssunto } from "./AnoEmCapas";
 import css from "./Jornada.module.css";
 
 /*
@@ -47,25 +47,9 @@ type Id = "favoritados" | "ano" | "meses" | "generos" | "marcantes" | "paises" |
 type AbaJornada = "ano" | "ritmo" | "memorias";
 const ABAS_JORNADA = [{ id: "ano", nome: "meu ano" }, { id: "ritmo", nome: "meu ritmo" }, { id: "memorias", nome: "memórias" }] as const;
 const ROTULOS: Record<Id, string> = { favoritados: "favoritados do ano", ano: "livros do ano", meses: "mês a mês", generos: "gêneros e autoria", marcantes: "livros marcantes", paises: "nacionalidades", formatos: "formatos de leitura" };
-const ICONES: Record<Exclude<Id, "ano"> | "desafios" | "caderno" | "calendario", string> = {
-  meses: "M4 19v-5m5 5V9m6 10V5m5 14V11",
-  generos: "M12 5v15M3 4h4a5 5 0 0 1 5 3 5 5 0 0 1 5-3h4v15h-4a5 5 0 0 0-5 2 5 5 0 0 0-5-2H3z",
-  favoritados: "M20.8 8.5c0 4.5-8.8 10.5-8.8 10.5S3.2 13 3.2 8.5a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z",
-  marcantes: "M20.8 8.5c0 4.5-8.8 10.5-8.8 10.5S3.2 13 3.2 8.5a4.8 4.8 0 0 1 8.8-2.6 4.8 4.8 0 0 1 8.8 2.6Z",
-  paises: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z",
-  formatos: "M3 14v-2a9 9 0 0 1 18 0v2m-18 0h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z",
-  desafios: "M8 14l-2 7 6-3 6 3-2-7M18 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z",
-  caderno: "M6 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 3v18M3 7h3M3 12h3M3 17h3",
-  calendario: "M4 6h16v15H4zM8 3v6M16 3v6M4 11h16M8 15h2m4 0h2",
-};
-function IconeJornada({ id }: { id: keyof typeof ICONES }) {
-  return <svg aria-hidden viewBox="0 0 24 24" className="size-[21px] flex-none text-[var(--j-acc)]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES[id]} /></svg>;
-}
 function SetaJornada() {
   return <svg aria-hidden viewBox="0 0 24 24" className="size-4 flex-none text-[var(--j-sec)]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>;
 }
-const CARTAO_JORNADA = (id: string) => `mt-3 flex min-h-[64px] w-full min-w-0 items-center gap-3 rounded-[16px] px-4 py-3 text-left ${css.bloquinho} ${css[id] ?? ""}`;
-const LINHA_JORNADA = "flex min-h-[60px] w-full min-w-0 items-center gap-3 border-b border-[var(--j-linha)] py-3 text-left transition-colors hover:bg-[var(--j-card)]";
 const CORES_REVISTAS: IdCor[] = ["azul", "oliva", "areia", "amarelo"];
 
 function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; atual: number; total: number; livros: LivroSalvo[]; meses: string[] }) {
@@ -159,17 +143,6 @@ function CapasDoAno({ livros }: { livros: LivroSalvo[] }) {
       ))}
     </ul>
   );
-}
-
-function ProgressoAnual({ total, meta }: { total: number; meta: number }) {
-  const pct = Math.min(100, Math.max(0, Math.floor(total * 100 / meta)));
-  return <span aria-hidden className="relative grid size-[62px] flex-none place-items-center lg:size-[76px]">
-    <svg viewBox="0 0 64 64" className="absolute inset-0 size-full -rotate-90" fill="none">
-      <circle cx="32" cy="32" r="27" stroke="currentColor" strokeOpacity=".16" strokeWidth="4" />
-      <circle cx="32" cy="32" r="27" stroke="currentColor" strokeWidth="4" strokeLinecap="round" pathLength="100" strokeDasharray={`${pct} 100`} strokeOpacity={pct ? 1 : 0} />
-    </svg>
-    <span className="text-[12px] font-semibold tabular-nums lg:text-[15px]">{pct}%</span>
-  </span>;
 }
 
 const CORES_DOS_GENEROS = ["#b0526b", "#8297d1", "#e3c766", "#9aa648"];
@@ -285,6 +258,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   const generos = useGeneros(n.lidos);
   const meusCumpridos = useCumpridos(visivel, !alheia);
   const cumpridos = alheia ? [] : meusCumpridos;
+  const pinturaDosDesafios = usePinturaDoAssunto("desafios");
 
   const faixas = useMemo(() => {
     const lista: Faixa[] = [];
@@ -489,6 +463,15 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   if (!hidratado) return null;
   const [doAno, ...linhas] = faixas;
   const doMaisNovo = [...n.lidos].sort((a, b) => (b.lidoEm ?? "").localeCompare(a.lidoEm ?? ""));
+  const autoresDoAno = new Set(n.lidos.flatMap((l) => autoresDoLivro(l.autor ?? "").map((a) => a.toLocaleLowerCase("pt-BR")))).size;
+  const favoritosDoAno = [...new Map(n.lidos.filter((l) => l.amei || meusFavoritos?.includes(l.id)).map((l) => [l.id, l])).values()];
+  // os cartões fecham sempre a fileira: dois por linha no celular, três no computador, e os que sobram crescem
+  const quantosCartoes = linhas.length + (cumpridos.length ? 1 : 0);
+  const vao = (i: number) => {
+    const ultimo = i === quantosCartoes - 1, resto = quantosCartoes % 3;
+    const naSobra = i >= quantosCartoes - resto;
+    return `${ultimo && quantosCartoes % 2 ? "col-span-2" : ""} ${naSobra ? (resto === 1 ? "lg:col-span-6" : "lg:col-span-3") : "lg:col-span-2"}`;
+  };
   const guardar = (id: Id) => (el: HTMLButtonElement | null) => { if (el) lugares.current.set(id, el); else lugares.current.delete(id); };
   // dois blocos por fileira no celular; os largos valem por dois, e o que sobra cresce para não deixar buraco
   const bloco = (largo: boolean) =>
@@ -512,37 +495,25 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
               className="mx-auto mb-5 max-w-[900px] [--menu-secao-texto:var(--j-texto)] [--menu-secao-suave:var(--j-sec)] [--menu-secao-acento:var(--j-acc)] lg:mb-8" />
             {aba === "memorias" ? null : perguntar ? <PerguntaOcultos className="mb-5" /> : temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="mb-3" /> : null}
             {aba === "ano" ? (
-              <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8">
-                <div className="min-w-0">
-                  <EstanteDoAno lidos={n.lidos} total={n.total} meta={n.meta} ano={visivel} alheia={alheia} rotulo={tituloLimpo(doAno.titulo)} botao={guardar("ano")} abrir={() => abrir("ano")} />
-                  <div className="mt-4 grid grid-cols-3 divide-x divide-[var(--j-linha)] border-b border-[var(--j-linha)] pb-4 text-center">
-                    {[
-                      { valor: numero(n.total), nome: "livros" },
-                      { valor: n.paginasConhecidas ? numero(n.paginas) : "—", nome: n.paginasConhecidas < n.total ? "páginas registradas" : "páginas" },
-                      { valor: numero(new Set(n.lidos.flatMap((l) => autoresDoLivro(l.autor ?? "").map((a) => a.toLocaleLowerCase("pt-BR")))).size), nome: "autores" },
-                    ].map((d) => <div key={d.nome} className="min-w-0 px-1"><span className="block text-[22px] font-semibold tracking-[-.035em] text-[var(--j-acc)] tabular-nums lg:text-[28px]"><Conta valor={d.valor} /></span><span className="block text-[11px] leading-tight text-[var(--j-sec)] lg:text-[12px]">{d.nome}</span></div>)}
-                  </div>
-                  {!alheia ? <SemPaginas lidos={n.lidos} /> : null}
-                  {n.total ? <section aria-label="últimas leituras" className="mt-4 min-w-0">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <h2 className="text-[17px] font-semibold text-[var(--j-texto)]">últimas leituras</h2>
-                      <button type="button" onClick={() => abrir("ano")} className="flex min-h-11 items-center gap-1 text-[13px] font-semibold text-[var(--j-acc)]">ver todas <SetaJornada /></button>
-                    </div>
-                    <CapasDoAno livros={doMaisNovo} />
-                  </section> : <p className="mt-4 text-[15px] text-[var(--j-sec)]">Nenhuma leitura concluída em {visivel}. <Link href="/estantes" className="font-semibold text-[var(--j-acc)]">ir para as estantes</Link></p>}
-                </div>
-                {linhas.length || cumpridos.length ? <section aria-label="seu ano em detalhes" className="min-w-0">
-                  <h2 className="mb-1 text-[17px] font-semibold text-[var(--j-texto)] lg:text-[20px]">seu ano em detalhes</h2>
-                  {linhas.map((f) => <button key={f.id} ref={guardar(f.id)} type="button" onClick={() => abrir(f.id)} className={CARTAO_JORNADA(f.id)}>
-                    <IconeJornada id={f.id as Exclude<Id, "ano">} />
-                    <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold text-[var(--acento)] lg:text-[15px]">{ROTULOS[f.id]}</span><span className="mt-1 block truncate text-[12px] text-[var(--texto)]">{f.titulo}{f.sub ? ` · ${f.sub}` : ""}</span></span>
-                    <SetaJornada />
-                  </button>)}
-                  {cumpridos.length ? <Link href="/desafios?concluidos=1" className={LINHA_JORNADA}>
-                    <IconeJornada id="desafios" />
-                    <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold text-[var(--j-texto)] lg:text-[15px]">desafios concluídos</span><span className="mt-1 block truncate text-[12px] text-[var(--j-sec)]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length) + " desafios"}</span></span>
-                    <span aria-hidden className="flex flex-none gap-1">{cumpridos.slice(0, 2).map((d) => <SeloIlustrado key={d.id} d={d} className="w-7" />)}</span>
-                    <SetaJornada />
+              <div className="grid min-w-0 gap-3">
+                <AnoEmCapas livros={doMaisNovo} n={n} autores={autoresDoAno} botao={guardar("ano")} abrir={() => abrir("ano")} />
+                <SemPaginas lidos={n.lidos} />
+                {n.total ? null : <p className="text-[15px] text-[var(--j-sec)]">Nenhuma leitura concluída em {visivel}. <Link href="/estantes" className="font-semibold text-[var(--j-acc)]">ir para as estantes</Link></p>}
+                {linhas.length || cumpridos.length ? <section aria-label="seu ano em detalhes" className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-6">
+                  {linhas.map((f, i) => (
+                    <CartaoDoAssunto key={f.id} id={f.id as Exclude<Id, "ano">} titulo={ROTULOS[f.id]} resumo={`${f.titulo}${f.sub ? ` · ${f.sub}` : ""}`} botao={guardar(f.id)} abrir={() => abrir(f.id)} className={vao(i)}>
+                      {f.id === "meses" ? <BarrasDosMeses n={n} />
+                        : f.id === "generos" ? <BarrasDosGeneros generos={generos} />
+                        : f.id === "marcantes" ? <CapasDoAssunto livros={marcantesDoAno(n)[0]?.livros ?? (marcantesDoAno(n)[0] ? [marcantesDoAno(n)[0].livro] : [])} />
+                        : f.id === "favoritados" ? <CapasDoAssunto livros={favoritosDoAno} />
+                        : f.id === "paises" ? <PilulasDosPaises paises={paises ?? []} />
+                        : <FaixaDosFormatos formatos={n.porFormato} />}
+                    </CartaoDoAssunto>
+                  ))}
+                  {cumpridos.length ? <Link href="/desafios?concluidos=1" style={pinturaDosDesafios} className={`flex min-h-36 min-w-0 flex-col rounded-3xl p-4 transition-transform duration-150 active:scale-[.98] motion-reduce:transition-none ${vao(linhas.length)}`}>
+                    <ConteudoDoAssunto titulo="desafios concluídos" resumo={cumpridos.length === 1 ? cumpridos[0].titulo : `${numero(cumpridos.length)} desafios`}>
+                      <span aria-hidden className="flex gap-1">{cumpridos.slice(0, 3).map((d) => <SeloIlustrado key={d.id} d={d} className="w-11" />)}</span>
+                    </ConteudoDoAssunto>
                   </Link> : null}
                 </section> : null}
               </div>
