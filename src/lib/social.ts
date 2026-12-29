@@ -262,8 +262,21 @@ export async function listaDeSeguidores(
 const CAMPOS_ATIVIDADE =
   "id,autor,tipo,livro,nota,texto,clube_id,criado_em,clube:clubes(id,nome),curtidas(autor),comentarios(count)";
 
+/** uma leva do feed; `proxima` é de onde a leva seguinte continua (null: acabou) */
+export type LevaDoFeed = { atividades: Atividade[]; proxima: string | null };
+type LinhaDoFeed = { criado_em: string };
+/** de onde continuar: a data da última linha que o banco devolveu, antes de qualquer filtro do app */
+const continuaEm = (linhas: LinhaDoFeed[], limite: number) => (linhas.length < limite ? null : linhas[linhas.length - 1].criado_em);
+
+export async function levaDoFeed(quem: "todos" | "amigos", filtro: FiltroComunidade, antes: string | null = null, limite = 60): Promise<LevaDoFeed> {
+  return quem === "todos" ? levaDeTodos(limite, filtro, antes) : levaDeAmigas(undefined, limite, filtro, antes);
+}
+
 /** O feed: o que as amigas e você mesma andam lendo. */
 export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroComunidade = "todas"): Promise<Atividade[]> {
+  return (await levaDeAmigas(autor, limite, filtro, null)).atividades;
+}
+async function levaDeAmigas(autor: string | undefined, limite: number, filtro: FiltroComunidade, antes: string | null): Promise<LevaDoFeed> {
   const eu = meuId();
   const [sigoIds, meusClubes] = await Promise.all([
     idsQueSigo(),
@@ -276,8 +289,8 @@ export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroCo
       : Promise.resolve([] as string[]),
   ]);
   const sigo = [...sigoIds, ...(eu ? [eu] : [])];
-  if (autor && !sigo.includes(autor)) return [];
-  if (!sigo.length && !meusClubes.length) return [];
+  if (autor && !sigo.includes(autor)) return { atividades: [], proxima: null };
+  if (!sigo.length && !meusClubes.length) return { atividades: [], proxima: null };
   // quem eu sigo (fora dos clubes) + tudo o que acontece nos meus clubes
   const filtros = [
     ...(sigo.length
@@ -290,6 +303,7 @@ export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroCo
     .select(CAMPOS_ATIVIDADE)
     .or(filtros.join(","));
   if (autor) consulta.eq("autor", autor);
+  if (antes) consulta.lt("criado_em", antes);
   if (filtro !== "todas") {
     consulta.eq("tipo", tipoDoFiltro(filtro));
     if (filtro === "enquete" || filtro === "indicacao") consulta.eq("livro->>pedido", filtro);
@@ -300,15 +314,21 @@ export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroCo
   if (error) throw error;
   const lista = (data ?? []) as unknown as Atividade[];
   const bl = await bloqueados();
-  return semLivrosTirados((await comConversaRecente(lista, !autor || autor === eu)).filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor)));
+  // as que subiram por causa de um comentário novo já vieram na primeira leva
+  const comConversa = antes ? lista : await comConversaRecente(lista, !autor || autor === eu);
+  return { atividades: semLivrosTirados(comConversa.filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor))), proxima: continuaEm(lista, limite) };
 }
 
 /** o feed de todo mundo: o que é público no app (nada de dentro dos clubes), do mais novo ao mais antigo */
 export async function feedDeTodos(limite = 40, filtro: FiltroComunidade = "todas"): Promise<Atividade[]> {
+  return (await levaDeTodos(limite, filtro, null)).atividades;
+}
+async function levaDeTodos(limite: number, filtro: FiltroComunidade, antes: string | null): Promise<LevaDoFeed> {
   const consulta = db()
     .from("atividades")
     .select(CAMPOS_ATIVIDADE)
     .is("clube_id", null);
+  if (antes) consulta.lt("criado_em", antes);
   if (filtro !== "todas") {
     consulta.eq("tipo", tipoDoFiltro(filtro));
     if (filtro === "enquete" || filtro === "indicacao") consulta.eq("livro->>pedido", filtro);
@@ -317,7 +337,8 @@ export async function feedDeTodos(limite = 40, filtro: FiltroComunidade = "todas
   const { data, error } = await consulta.order("criado_em", { ascending: false }).limit(limite);
   if (error) throw error;
   const bl = await bloqueados();
-  return semLivrosTirados(((data ?? []) as unknown as Atividade[]).filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor)));
+  const lista = (data ?? []) as unknown as Atividade[];
+  return { atividades: semLivrosTirados(lista.filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor))), proxima: continuaEm(lista, limite) };
 }
 
 /**

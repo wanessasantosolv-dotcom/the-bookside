@@ -51,21 +51,23 @@ export function ListaGrande({ href, nome, info, livros, detalhes }: { href: stri
     detalhes?.paginas ? `${detalhes.paginas.toLocaleString("pt-BR")} páginas` : null,
   ].filter(Boolean) as string[];
   return (
-    <Link href={href} className="relative isolate block overflow-hidden rounded-[24px] p-4 lg:flex lg:items-end lg:gap-8 lg:p-6">
+    <Link href={href} className="relative isolate flex items-center gap-4 overflow-hidden rounded-3xl p-3 lg:items-end lg:gap-8 lg:p-6">
       <FundoDesfocado livros={livros} />
-      <span className="relative block flex-none"><Pilha livros={livros} largura={76} /></span>
-      <span className="relative mt-3 block min-w-0 lg:mt-0 lg:flex-1">
-        <span className="block font-revista text-[22px] leading-tight lg:text-[28px]">{nome}</span>
-        <span className="block text-[12px] text-ameixa/80 lg:text-[13px]">{info}</span>
-        {detalhes?.descricao ? <span className="mt-2 line-clamp-2 block max-w-[62ch] text-[13.5px] leading-snug text-ameixa/90">{detalhes.descricao}</span> : null}
-        {detalhes?.autores ? <span className="mt-2 block truncate text-[13px] text-ameixa/80">{detalhes.autores}</span> : null}
+      {/* no celular, baixinho: três capas ao lado do texto. o resto fica para dentro da lista */}
+      <span className="relative block flex-none lg:hidden"><Pilha livros={livros.slice(0, 3)} largura={48} /></span>
+      <span className="relative hidden flex-none lg:block"><Pilha livros={livros} largura={76} /></span>
+      <span className="relative block min-w-0 flex-1">
+        <span className="line-clamp-2 font-revista text-[15px] leading-tight font-semibold lg:text-[28px] lg:font-normal">{nome}</span>
+        <span className="mt-1 block truncate text-[12px] text-ameixa/80 lg:text-[13px]">{info}</span>
+        {detalhes?.descricao ? <span className="mt-2 line-clamp-2 max-w-[62ch] max-lg:hidden text-[13.5px] leading-snug text-ameixa/90">{detalhes.descricao}</span> : null}
+        {detalhes?.autores ? <span className="mt-2 hidden truncate text-[13px] text-ameixa/80 lg:block">{detalhes.autores}</span> : null}
         {detalhes?.total ? (
-          <span className="mt-3 block max-w-[420px]">
-            <span className="block text-[12px] font-bold text-bordo">{detalhes.lidos ? `${detalhes.lidos} de ${detalhes.total} lidos por você` : `você ainda não leu nenhum dos ${detalhes.total}`}</span>
-            <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-full bg-creme/70"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.max(detalhes.lidos ? 4 : 0, Math.round(((detalhes.lidos ?? 0) / detalhes.total) * 100))}%` }} /></span>
+          <span className="mt-2 flex max-w-[420px] items-center gap-2 lg:mt-3">
+            <span aria-label={`você leu ${detalhes.lidos ?? 0} de ${detalhes.total}`} className="flex-none text-[12px] font-semibold text-bordo tabular-nums">{detalhes.lidos ?? 0}/{detalhes.total} lidos</span>
+            <span aria-hidden className="block h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-ameixa/15"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.max(detalhes.lidos ? 4 : 0, Math.round(((detalhes.lidos ?? 0) / detalhes.total) * 100))}%` }} /></span>
           </span>
         ) : null}
-        {chips.length ? <span className="mt-3 flex flex-wrap gap-2">{chips.map((c) => <span key={c} className="rounded-full bg-creme/70 px-3 py-1 text-[12px] font-bold text-bordo">{c}</span>)}</span> : null}
+        {chips.length ? <span className="mt-3 hidden flex-wrap gap-2 lg:flex">{chips.map((c) => <span key={c} className="rounded-full bg-creme/70 px-3 py-1 text-[12px] font-bold text-bordo">{c}</span>)}</span> : null}
       </span>
     </Link>
   );

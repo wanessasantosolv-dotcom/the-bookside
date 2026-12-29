@@ -16,6 +16,8 @@ const ABAS = [
 export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"] }) {
   return (
     <header data-topo-inicial className="largura-app mx-auto w-full max-w-[1120px] pt-[env(safe-area-inset-top)] font-sans lg:px-8 lg:pt-3">
+      {/* no início também: o que rola não passa por baixo do relógio do celular */}
+      {ativa === "inicio" ? <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-creme lg:hidden" /> : null}
       <div className="flex h-14 items-center justify-between pr-2 pl-5 lg:pr-0 lg:pl-0">
         <Link href="/inicio" aria-label="the bookside · início">
           {/* eslint-disable-next-line @next/next/no-img-element */}

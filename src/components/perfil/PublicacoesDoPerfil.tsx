@@ -10,6 +10,7 @@ import { Carregando, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { TextoComSpoiler } from "@/components/Spoiler";
 import { avisar, confirmar } from "@/components/ui/Confirmacao";
+import { FimDaLista } from "@/components/ui/FimDaLista";
 import { Vazio } from "@/components/ui/Vazio";
 import { usePerfil } from "@/lib/perfil-store";
 import { apagarComentario, apagarPublicacao, curtidasComentarios, curtirComentario, ehSolto, idsQueSigo, minhasCurtidas, nomeDe, pessoasPorId, postsDe, reacoesDe, respostasDe, useConsulta, useMeuId, type Atividade, type Comentario, type PessoaResumo } from "@/lib/social";
@@ -132,7 +133,7 @@ export function PublicacoesDoPerfil({ dono, proprio, fixada }: { dono: string; p
                 ))}
               </ul>
             )}
-            {total > limite ? <button type="button" onClick={() => setLimite((n) => n + PORCAO)} className="mt-2 min-h-12 w-full text-[15px] font-bold text-bordo">ver mais</button> : null}
+            {total > limite ? <FimDaLista chave={`${lista}-${limite}`} aoChegar={() => setLimite((n) => n + PORCAO)} /> : null}
           </>
         )}
       </div>

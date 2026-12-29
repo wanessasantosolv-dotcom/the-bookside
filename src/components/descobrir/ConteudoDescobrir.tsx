@@ -84,7 +84,7 @@ export function ConteudoDescobrir() {
       <div className="mx-auto w-full min-w-0 lg:max-w-none">
         <h1 className="sr-only lg:not-sr-only lg:mb-4 lg:text-[28px] lg:font-revista">explorar</h1>
         {buscando ? <button type="button" onClick={() => controle.current?.limpar()} className="mb-2 flex min-h-10 items-center text-[13px] font-semibold text-bordo">‹ voltar a explorar</button> : null}
-        {!buscando && emAlta ? <AbasDoExplorar emAlta /> : null}
+        {buscando ? null : <AbasDoExplorar emAlta={emAlta} />}
         {emAlta ? <PainelEmAlta /> : <>
         <div className={buscando ? "mx-auto w-full max-w-[960px] lg:max-w-none" : "w-full"}>
           <Busca modo={{ tipo: "descobrir" }} chaveSessao="bookside-busca-descobrir" placeholder="Livro, autor ou o que você quer sentir" sugestoes={[]} onAtiva={setBuscando} controle={definirControle} />
@@ -103,13 +103,13 @@ export function ConteudoDescobrir() {
   );
 }
 
-/** as duas partes do explorar; a escolha fica no endereço, para o voltar respeitar */
+/** as duas partes do explorar, sempre à vista; a escolha fica no endereço, para o voltar respeitar */
 function AbasDoExplorar({ emAlta }: { emAlta: boolean }) {
   const aba = (href: string, nome: string, on: boolean) => (
-    <Link href={href} replace scroll={false} aria-current={on ? "page" : undefined} className={`flex min-h-10 flex-1 items-center justify-center rounded-pill text-[13px] font-bold ${on ? "bg-bordo text-creme" : "text-cinza"}`}>{nome}</Link>
+    <Link href={href} replace scroll={false} aria-current={on ? "page" : undefined} className={`flex min-h-9 flex-1 items-center justify-center rounded-full text-[13px] font-semibold transition-colors ${on ? "bg-creme-quente text-bordo shadow-[0_2px_6px_-2px_rgba(60,10,25,.35)]" : "text-cinza"}`}>{nome}</Link>
   );
   return (
-    <nav aria-label="partes do explorar" className="mb-3 flex rounded-pill bg-papel p-[3px] lg:max-w-[360px]">
+    <nav aria-label="partes do explorar" className="mb-3 flex rounded-full bg-linha/60 p-1 lg:max-w-[360px]">
       {aba("/descobrir", "para você", !emAlta)}
       {aba("/descobrir?aba=em-alta", "em alta ✦", emAlta)}
     </nav>
@@ -236,10 +236,7 @@ function UmaPorVez({ estantes }: { estantes: Awaited<ReturnType<typeof estantesD
 
   return (
     <section className="min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:row-start-1">
-        <h2 className="text-[19px] font-bold text-ameixa">para você</h2>
-        <Link href="/descobrir?aba=em-alta" replace scroll={false} className="min-h-10 content-center text-[13px] font-semibold text-bordo">em alta ✦</Link>
-      </div>
+      <h2 className="sr-only">para você</h2>
 
       {fila === null ? (
         <div className="mt-3 flex animate-pulse items-start gap-3 sm:gap-5 lg:row-start-2">

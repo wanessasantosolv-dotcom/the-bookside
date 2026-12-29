@@ -85,7 +85,10 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
     setRespostaInicial(cid);
     setAberta(true);
   }
-  useEffect(() => setReacoes(iniciais), [iniciais]);
+  // só volta ao que veio do banco quando o banco mudou: a lista crescer não desfaz a curtida recém-dada
+  const doBanco = iniciais.map((r) => r.autor + r.emoji).join();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => setReacoes(iniciais), [doBanco]);
   const curtiu = reacoes.some((r) => r.autor === eu);
   const nome = a.autor === eu ? "você" : nomeDe(pessoa);
   const encontro = a.livro.id.startsWith("encontro-");

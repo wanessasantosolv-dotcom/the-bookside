@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
+import { usePintura } from "@/components/comunidade/cores";
 import { ListasEmAlta } from "@/components/descobrir/ListasEmAlta";
 import { Avatar } from "@/components/social/Pessoas";
 import { Titulo } from "@/components/ui/Titulo";
@@ -50,6 +51,37 @@ async function montar() {
   return { semana, mes, pessoas: await pessoasPorId(ids) };
 }
 
+type EmAlta = Awaited<ReturnType<typeof montar>>["semana"];
+/** o livro mais lido do período, nas cores da própria capa */
+function Destaque({ destaque, frase, periodo, pessoa }: { destaque: EmAlta["livros"][number]; frase: EmAlta["frase"]; periodo: "semana" | "mes"; pessoa: (id: string) => PessoaResumo }) {
+  return (
+    <section aria-labelledby="destaque-em-alta" style={{ background: "var(--fundo)", color: "var(--tinta)", ...usePintura(destaque.livro) }} className="min-w-0 rounded-3xl p-4">
+      <p className="text-[13px] font-semibold opacity-75">o livro {periodo === "semana" ? "da semana" : "do mês"} ✦</p>
+      <div className="mt-3 flex items-start gap-4">
+        <Link href={`/livro/${destaque.livro.id}`} onClick={() => lembrarLivros([destaque.livro])} aria-label={tituloLimpo(destaque.livro.titulo)} className="w-[92px] flex-none -rotate-3 sm:w-[132px]">
+          <CapaAuto livro={destaque.livro} className="w-full shadow-[0_14px_22px_-12px_rgba(40,8,18,.65)] [&>span:last-child]:hidden" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h2 id="destaque-em-alta" className="font-revista !text-[20px] !leading-snug !text-inherit [overflow-wrap:anywhere] sm:!text-[28px]"><Link href={`/livro/${destaque.livro.id}`} onClick={() => lembrarLivros([destaque.livro])}>{tituloLimpo(destaque.livro.titulo)}</Link></h2>
+          <p className="mt-1 text-[13px] opacity-80">{destaque.livro.autor}</p>
+          <div className="mt-3 flex -space-x-4">
+            {destaque.gente.slice(0, 4).map((id) => { const p = pessoa(id); const av = <span className="block rounded-full ring-2 ring-white/60"><Avatar pessoa={p} tamanho={28} /></span>; return p.usuario ? <Link key={id} href={`/u/${p.usuario}`} aria-label={`perfil de ${nomeDe(p)}`} className="relative flex size-11 -m-[7px] items-center justify-center rounded-full">{av}</Link> : <span key={id}>{av}</span>; })}
+          </div>
+          <p className="mt-2 text-[13px]">{destaque.gente.length} {destaque.gente.length === 1 ? "pessoa" : "pessoas"}{destaque.nota ? ` · ★ ${destaque.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}` : ""}</p>
+        </div>
+      </div>
+      {frase ? (
+        <SemEntregar resenha={frase}>
+        <Link href={`/atividade/${frase.id}`} className="mt-4 block rounded-2xl bg-white/50 p-3 [[data-modo=escuro]_&]:bg-white/15">
+          <p className="line-clamp-3 text-[13px] leading-normal">“{frase.texto}”</p>
+          <p className="mt-1 text-[12px] opacity-75">{nomeDe(pessoa(frase.autor))}</p>
+        </Link>
+        </SemEntregar>
+      ) : null}
+    </section>
+  );
+}
+
 /** a aba "em alta" do explorar */
 export function PainelEmAlta() {
   const eu = useMeuId();
@@ -75,7 +107,7 @@ export function PainelEmAlta() {
     <div className="mt-3 flex min-w-0 flex-col gap-6 lg:gap-8">
       <div role="group" aria-label="período" className="flex gap-2">
         {([["semana", "na semana"], ["mes", "no mês"]] as const).map(([id, nome]) => (
-          <button key={id} type="button" aria-pressed={periodo === id} onClick={() => setEscolhido(id)} className={`min-h-9 rounded-pill border px-4 text-[13px] font-bold ${periodo === id ? "border-bordo text-bordo" : "border-linha text-cinza"}`}>{nome}</button>
+          <button key={id} type="button" aria-pressed={periodo === id} onClick={() => setEscolhido(id)} className={`min-h-9 rounded-full px-4 text-[13px] font-semibold ${periodo === id ? "bg-rosa-fundo text-bordo" : "text-cinza"}`}>{nome}</button>
         ))}
       </div>
 
@@ -86,30 +118,7 @@ export function PainelEmAlta() {
       ) : (
         <>
           <div className="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
-            <section aria-labelledby="destaque-em-alta" className="min-w-0 rounded-[24px] bg-bordo p-5 text-creme">
-              <p className="text-[13px] font-bold text-rosa-claro">o livro {periodo === "semana" ? "da semana" : "do mês"} ✦</p>
-              <div className="mt-3 flex items-start gap-4">
-                <Link href={`/livro/${destaque.livro.id}`} onClick={() => lembrarLivros([destaque.livro])} aria-label={tituloLimpo(destaque.livro.titulo)} className="w-[108px] flex-none -rotate-3 sm:w-[132px]">
-                  <CapaAuto livro={destaque.livro} className="w-full shadow-[0_18px_30px_-14px_rgba(0,0,0,.6)] [&>span:last-child]:hidden" />
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <h2 id="destaque-em-alta" className="font-revista text-[26px] leading-[1.08] [overflow-wrap:anywhere] sm:text-[32px]"><Link href={`/livro/${destaque.livro.id}`} onClick={() => lembrarLivros([destaque.livro])}>{tituloLimpo(destaque.livro.titulo)}</Link></h2>
-                  <p className="mt-1 text-[13px] opacity-80">{destaque.livro.autor}</p>
-                  <div className="mt-3 flex -space-x-4">
-                    {destaque.gente.slice(0, 4).map((id) => { const p = pessoa(id); const av = <span className="block rounded-full ring-2 ring-bordo"><Avatar pessoa={p} tamanho={28} /></span>; return p.usuario ? <Link key={id} href={`/u/${p.usuario}`} aria-label={`perfil de ${nomeDe(p)}`} className="relative flex size-11 -m-[7px] items-center justify-center rounded-full">{av}</Link> : <span key={id}>{av}</span>; })}
-                  </div>
-                  <p className="mt-2 text-[13px]">{destaque.gente.length} {destaque.gente.length === 1 ? "pessoa" : "pessoas"}{destaque.nota ? ` · ★ ${destaque.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}` : ""}</p>
-                </div>
-              </div>
-              {frase ? (
-                <SemEntregar resenha={frase}>
-                <Link href={`/atividade/${frase.id}`} className="mt-4 block border-t border-current/20 pt-3">
-                  <p className="line-clamp-3 font-revista text-[16px] leading-snug italic">“{frase.texto}”</p>
-                  <p className="mt-1 text-[12px] opacity-75">{nomeDe(pessoa(frase.autor))}</p>
-                </Link>
-                </SemEntregar>
-              ) : null}
-            </section>
+            <Destaque destaque={destaque} frase={frase} periodo={periodo} pessoa={pessoa} />
 
             <div className="flex min-w-0 flex-col gap-6">
               <section aria-labelledby="logo-atras" className="min-w-0">

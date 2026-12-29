@@ -39,7 +39,7 @@ export function AppShell({
       } ${className}`}
     >
       {/* o conteúdo rola por baixo do relógio do celular: uma faixa lisa segura */}
-      {aba === "perfil" || aba === "comunidade" ? <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-[var(--papel,var(--color-creme))] lg:hidden" /> : null}
+      {!imersivo && ["perfil", "comunidade", "descobrir", "listas"].includes(aba) ? <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-[var(--papel,var(--color-creme))] lg:hidden" /> : null}
       <TourApp />
       <VigiaNovidades />
       <VigiaGeneros />

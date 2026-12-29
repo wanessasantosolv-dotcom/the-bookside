@@ -9,11 +9,12 @@ import { Publicacao } from "@/components/comunidade/Publicacao";
 import { EtiquetaDe, nomeDaTag } from "@/components/comunidade/Selo";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Carregando, ErroOuFalta } from "@/components/social/Estados";
+import { FimDaLista } from "@/components/ui/FimDaLista";
 import { Vazio } from "@/components/ui/Vazio";
 import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
 import { GRUPOS_DE_TAGS, normalizarFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
-import { feedDeAmigas, feedDeTodos, idsQueSigo, pessoasPorId, reacoesDe, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
+import { idsQueSigo, levaDoFeed, pessoasPorId, reacoesDe, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
 
 const PORCAO = 12;
 const CHAVE_RETORNO = "bookside-comunidade-retorno";
@@ -37,6 +38,16 @@ function semRepetidas(lista: Atividade[]) {
     vistas.add(chave);
     return true;
   });
+}
+
+type Leva = Awaited<ReturnType<typeof lerLeva>>;
+/** uma leva do feed com as curtidas, as respostas e as pessoas que aparecem nela */
+async function lerLeva(quem: "todos" | "amigos", filtro: FiltroComunidade, antes: string | null) {
+  const { atividades, proxima } = await levaDoFeed(quem, filtro, antes);
+  lembrarLivros(atividades.map((a) => a.livro));
+  const conversa = await reacoesDe(atividades.map((a) => a.id));
+  const pessoas = await pessoasPorId([...new Set([...atividades.map((a) => a.autor), ...conversa.respostas.map((c) => c.autor)])]).catch(() => new Map<string, PessoaResumo>());
+  return { atividades, proxima, conversa, pessoas };
 }
 
 type Dados = { atividades: Atividade[]; conversa: { respostas: { atividade_id: string }[] } };
@@ -119,15 +130,42 @@ export function Mural() {
     }
   };
   const feed = useConsulta(async () => {
-    const atividades = quem === "todos" ? await feedDeTodos(60, filtro) : await feedDeAmigas(undefined, 60, filtro);
-    lembrarLivros(atividades.map((a) => a.livro));
-    const unicas = semRepetidas(atividades);
-    const conversa = await reacoesDe(atividades.map((a) => a.id));
-    const pessoas = await pessoasPorId([...new Set([...atividades.map((a) => a.autor), ...conversa.respostas.map((c) => c.autor)])]).catch(() => new Map<string, PessoaResumo>());
-    const sigo = await idsQueSigo().catch(() => null);
-    return { eu, quem, filtro, atividades: unicas, pessoas, conversa, sigo };
+    const [leva, sigo] = await Promise.all([lerLeva(quem, filtro, null), idsQueSigo().catch(() => null)]);
+    return { eu, quem, filtro, leva, sigo };
   }, [eu, versao, quem, filtro]);
-  const dados = feed.dados?.eu === eu && feed.dados.quem === quem && feed.dados.filtro === filtro ? feed.dados : undefined;
+  const inicio = feed.dados?.eu === eu && feed.dados.quem === quem && feed.dados.filtro === filtro ? feed.dados : undefined;
+  // as levas seguintes valem só para a lista em que foram pedidas
+  const [extras, setExtras] = useState<{ de: Leva; levas: Leva[] } | null>(null);
+  const [mais, setMais] = useState<"" | "carregando" | "erro">("");
+  const dados = useMemo(() => {
+    if (!inicio) return undefined;
+    const levas = [inicio.leva, ...(extras?.de === inicio.leva ? extras.levas : [])];
+    const vistas = new Set<string>();
+    return {
+      sigo: inicio.sigo,
+      proxima: levas[levas.length - 1].proxima,
+      atividades: semRepetidas(levas.flatMap((l) => l.atividades).filter((a) => !vistas.has(a.id) && vistas.add(a.id))),
+      conversa: { curtidas: levas.flatMap((l) => l.conversa.curtidas), respostas: levas.flatMap((l) => l.conversa.respostas) },
+      pessoas: new Map(levas.flatMap((l) => [...l.pessoas])),
+    };
+  }, [inicio, extras]);
+  const pedindo = useRef<Leva | null>(null);
+  async function carregarMais() {
+    const de = inicio?.leva;
+    if (!de || !dados?.proxima || pedindo.current === de) return;
+    pedindo.current = de;
+    setMais("carregando");
+    try {
+      const nova = await lerLeva(quem, filtro, dados.proxima);
+      // trocou de filtro no meio: esta leva não serve mais
+      if (pedindo.current === de) setExtras((e) => ({ de, levas: [...(e?.de === de ? e.levas : []), nova] }));
+      setMais("");
+    } catch {
+      setMais("erro");
+    } finally {
+      if (pedindo.current === de) pedindo.current = null;
+    }
+  }
   const { movimentos, publicacoes } = useMemo(() => separar(dados, filtro), [dados, filtro]);
 
   useEffect(() => {
@@ -137,6 +175,11 @@ export function Mural() {
       setLimite(Math.ceil((indice + 1) / PORCAO) * PORCAO);
       return;
     }
+    // a publicação estava mais embaixo do que a primeira leva alcança
+    if (indice < 0 && dados.proxima && publicacoes.length < limite && mais !== "erro") {
+      void carregarMais();
+      return;
+    }
     const frame = requestAnimationFrame(() => {
       const card = document.getElementById(`publicacao-${retorno.id}`);
       if (card) window.scrollTo({ top: window.scrollY + card.getBoundingClientRect().top - retorno.topo, behavior: "instant" });
@@ -144,7 +187,9 @@ export function Mural() {
       try { sessionStorage.removeItem(CHAVE_RETORNO); } catch { /* sem armazenamento */ }
     });
     return () => cancelAnimationFrame(frame);
-  }, [retorno, dados, publicacoes, feed.carregando, quem, limite, filtro]);
+    // carregarMais usa a lista desta renderização
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retorno, dados, publicacoes, feed.carregando, quem, limite, filtro, mais]);
 
   return (
     <div className="space-y-4">
@@ -211,7 +256,17 @@ export function Mural() {
               </li>
             ))}
           </ul>
-          {publicacoes.length > limite ? <button type="button" onClick={() => setLimite((n) => n + PORCAO)} className="flex h-12 w-full items-center justify-center gap-2 text-[15px] font-bold text-bordo"><Estrela className="size-3" />ver mais</button> : null}
+          {publicacoes.length <= limite && mais === "erro" ? (
+            <p role="alert" className="flex min-h-16 items-center justify-center gap-2 text-[13px] text-cinza">não deu para carregar mais. <button type="button" onClick={() => void carregarMais()} className="min-h-11 font-semibold text-bordo">tentar de novo</button></p>
+          ) : publicacoes.length > limite || dados.proxima ? (
+            <FimDaLista
+              chave={`${quem}-${filtro}-${limite}-${dados.atividades.length}-${dados.proxima}`}
+              carregando={mais === "carregando" || feed.carregando}
+              aoChegar={() => { if (publicacoes.length > limite) setLimite((n) => n + PORCAO); else void carregarMais(); }}
+            />
+          ) : (
+            <p className="flex min-h-16 items-center justify-center gap-2 text-[13px] text-cinza"><Estrela className="size-3 text-bordo" />você viu tudo</p>
+          )}
         </>
       )}
     </div>
