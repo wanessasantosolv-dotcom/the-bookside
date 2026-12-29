@@ -90,7 +90,7 @@ export function PublicacoesDoPerfil({ dono, proprio, fixada }: { dono: string; p
     <div className="mx-auto max-w-[680px]">
       <div role="group" aria-label="o que ver" className="flex rounded-full bg-linha/60 p-1">
         {opcoes.map((l) => (
-          <button key={l} type="button" aria-pressed={lista === l} onClick={() => escolher(l)} className={`flex min-h-9 flex-1 items-center justify-center gap-1 rounded-full text-[15px] font-semibold transition-colors ${lista === l ? "bg-creme-quente text-bordo shadow-[0_2px_6px_-2px_rgba(60,10,25,.35)]" : "text-cinza"}`}>
+          <button key={l} type="button" aria-pressed={lista === l} onClick={() => escolher(l)} className={`flex min-h-9 flex-1 items-center justify-center gap-1 rounded-full text-[13px] font-semibold transition-colors ${lista === l ? "bg-creme-quente text-bordo shadow-[0_2px_6px_-2px_rgba(60,10,25,.35)]" : "text-cinza"}`}>
             {l}
             {l === "curtidas" ? <svg role="img" aria-label="só você vê" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg> : null}
           </button>
@@ -173,8 +173,8 @@ function Resposta({ resposta, em, pai, pessoas, curtidas: iniciais, aoAbrir, aoA
   }
   const topo = (id: string, quando: string) => (
     <p className="flex min-h-7 items-center gap-2">
-      <Link href={perfil(id)} className="min-w-0 truncate text-[15px] font-semibold">{quem(id)}</Link>
-      <span className="flex-none text-[12px] text-cinza">{tempoCurto(quando)}</span>
+      <Link href={perfil(id)} className="min-w-0 truncate text-[13px] font-semibold">{quem(id)}</Link>
+      <span className="flex-none text-[11px] text-cinza">{tempoCurto(quando)}</span>
     </p>
   );
 
@@ -182,22 +182,22 @@ function Resposta({ resposta, em, pai, pessoas, curtidas: iniciais, aoAbrir, aoA
     <article onClick={abrir} className="cursor-pointer">
       <div className="flex gap-3">
         <div className="flex flex-none flex-col items-center">
-          <Avatar pessoa={pessoas.get(em.autor) ?? null} tamanho={40} />
+          <Avatar pessoa={pessoas.get(em.autor) ?? null} tamanho={36} />
           <span aria-hidden className="mt-2 mb-2 w-px flex-1 bg-linha" />
         </div>
         <div className="min-w-0 flex-1 pb-4">
           {topo(em.autor, em.criado_em)}
-          {texto ? <ResenhaProtegida autor={em.autor} livro={em.livro} marcada={em.livro.spoiler} texto={em.tipo === "trecho" || ehSolto(em.livro) ? null : texto}><p className={`line-clamp-3 break-words whitespace-pre-line ${em.tipo === "trecho" ? "font-accent text-[17px] leading-snug italic" : "text-[15px] leading-normal"}`}>{texto}</p></ResenhaProtegida> : null}
+          {texto ? <ResenhaProtegida autor={em.autor} livro={em.livro} marcada={em.livro.spoiler} texto={em.tipo === "trecho" || ehSolto(em.livro) ? null : texto}><p className={`line-clamp-3 break-words whitespace-pre-line ${em.tipo === "trecho" ? "font-accent text-[15px] leading-snug italic" : "text-[13px] leading-normal"}`}>{texto}</p></ResenhaProtegida> : null}
           {ehSolto(em.livro) ? null : <FaixaDoLivro a={em} />}
         </div>
       </div>
       <div className="flex gap-3">
-        <span className="flex-none"><Avatar pessoa={pessoas.get(resposta.autor) ?? null} tamanho={40} /></span>
+        <span className="flex-none"><Avatar pessoa={pessoas.get(resposta.autor) ?? null} tamanho={36} /></span>
         <div className="min-w-0 flex-1">
           {topo(resposta.autor, resposta.criado_em)}
-          <p className="text-[13px] text-cinza">respondendo a <Link href={perfil(alvo)} className="font-semibold text-bordo">{quem(alvo)}</Link></p>
-          {pai ? <p className="mt-1 line-clamp-2 border-l-2 border-linha pl-2 text-[13px] text-cinza"><TextoComSpoiler texto={pai.texto} proprio={pai.autor === eu} /></p> : null}
-          <p className="mt-1 text-[15px] leading-normal break-words whitespace-pre-line"><TextoComSpoiler texto={resposta.texto} proprio={resposta.autor === eu} /></p>
+          <p className="text-[12px] text-cinza">respondendo a <Link href={perfil(alvo)} className="font-semibold text-bordo">{quem(alvo)}</Link></p>
+          {pai ? <p className="mt-1 line-clamp-2 border-l-2 border-linha pl-2 text-[12px] text-cinza"><TextoComSpoiler texto={pai.texto} proprio={pai.autor === eu} /></p> : null}
+          <p className="mt-1 text-[13px] leading-normal break-words whitespace-pre-line"><TextoComSpoiler texto={resposta.texto} proprio={resposta.autor === eu} /></p>
           <div className="flex items-center gap-4 text-cinza">
             <button type="button" onClick={() => void curtir()} aria-pressed={curtiu} aria-label={curtiu ? "tirar curtida" : "curtir"} className={`flex h-11 min-w-11 items-center gap-2 text-[13px] font-semibold ${curtiu ? "text-bordo" : ""}`}>
               <svg aria-hidden className="size-5" viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.9 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.3 3.4 4.2 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" /></svg>

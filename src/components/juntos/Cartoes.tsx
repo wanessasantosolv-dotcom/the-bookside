@@ -183,52 +183,52 @@ export function Clube({ c, eu, marcas, pessoas }: { c: ResumoClube; eu: string |
   );
 }
 
-/** as estrelas dos banners de "ainda não tem nada": cada convite com a sua arte */
-export function ArteDoBanner({ qual }: { qual: "leitura" | "publica" | "clube" | "desafio" }) {
-  const estrela = (cx: number, cy: number, r: number, fill: string, pontas = 8, opacity = 1) => {
-    const pts = Array.from({ length: pontas * 2 }, (_, i) => {
-      const a = (Math.PI * i) / pontas - Math.PI / 2, rr = i % 2 ? r * 0.38 : r;
-      return `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`;
-    }).join(" ");
-    return <polygon key={`${cx}${cy}`} points={pts} fill={fill} opacity={opacity} />;
-  };
-  return (
-    <svg aria-hidden viewBox="0 0 160 120" className="pointer-events-none absolute right-0 bottom-0 h-full max-h-[150px] w-auto" fill="none">
-      {qual === "leitura" ? <>{estrela(128, 38, 34, "#EE6F9A", 9)}{estrela(78, 86, 20, "#711427", 8)}{estrela(88, 30, 9, "#FFF4D6", 4, 0.9)}</> : null}
-      {qual === "publica" ? <>
-        <path d="M30 104 52 84 90 62 126 44 142 26" stroke="#5B7BD6" strokeWidth="1.2" opacity=".7" />
-        {estrela(142, 26, 11, "#FFF1C9", 4)}{estrela(126, 44, 8, "#FFF1C9", 4, 0.8)}{estrela(90, 62, 10, "#711427", 8)}{estrela(52, 84, 8, "#5B7BD6", 4)}{estrela(30, 104, 5, "#711427", 8)}
-        {estrela(140, 96, 30, "#B8C7EE", 9, 0.65)}
-      </> : null}
-      {qual === "clube" ? <>{estrela(124, 44, 30, "#711427", 8, 0.9)}{estrela(86, 92, 14, "#FFF4D6", 4)}{estrela(146, 100, 8, "#711427", 4, 0.6)}</> : null}
-      {qual === "desafio" ? <>
-        {estrela(126, 40, 28, "#FBDB91", 8)}{estrela(150, 14, 7, "#F4B6C6", 4)}
-        {[[116, 80, 3.2], [104, 92, 3.2], [92, 102, 3.2], [80, 110, 3.2]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="#F4B6C6" />)}
-      </> : null}
-    </svg>
-  );
-}
+type Qual = "leitura" | "publica" | "clube" | "desafio";
+const CONVITES: Record<Qual, { chamada: string; destaque: string; texto: string; href: string; capas: string[]; claro: [string, string]; escuro: [string, string] }> = {
+  leitura: {
+    chamada: "leia", destaque: "junto", texto: "um livro, você e quem convidar", href: "/co-read/novo",
+    capas: ["hamnet--maggie-o-farrell", "a-sombra-do-vento--carlos-ruiz-zafon"],
+    claro: ["radial-gradient(120% 140% at 100% 0,#dfe0ab,transparent 60%),radial-gradient(120% 120% at 100% 100%,#f1dfd8,transparent 60%),#e8cdb8", "#3a1210"],
+    escuro: ["radial-gradient(120% 140% at 100% 0,#b9b055,transparent 60%),radial-gradient(120% 120% at 100% 100%,#d9a0a0,transparent 60%),#d3a382", "#2c0d0c"],
+  },
+  publica: {
+    chamada: "leitura", destaque: "pública", texto: "aberta para quem quiser entrar", href: "/co-read/novo?publica=1",
+    capas: ["o-cacador-de-pipas--khaled-hosseini", "o-oceano-no-fim-do-caminho--neil-gaiman", "o-avesso-da-pele--jeferson-tenorio"],
+    claro: ["radial-gradient(120% 140% at 100% 0,#d5ebe2,transparent 60%),radial-gradient(120% 120% at 0 100%,#cfd8f2,transparent 60%),#b9d6e8", "#10283c"],
+    escuro: ["radial-gradient(120% 140% at 100% 0,#26756e,transparent 60%),radial-gradient(120% 120% at 0 100%,#3b4fa8,transparent 60%),#1d638d", "#f3f6ff"],
+  },
+  clube: {
+    chamada: "comece um", destaque: "clube", texto: "a sua turma lendo o mesmo livro", href: "/clubes/novo",
+    capas: ["lendas-lattes--travis-baldree", "o-gato-que-salvava-livros--sosuke-natsukawa"],
+    claro: ["radial-gradient(120% 140% at 100% 0,#f8dcc0,transparent 60%),radial-gradient(120% 120% at 0 100%,#f7ecc8,transparent 60%),#f3dc9c", "#3d2408"],
+    escuro: ["radial-gradient(120% 140% at 100% 0,#d98a5b,transparent 60%),radial-gradient(120% 120% at 0 100%,#e8d08a,transparent 60%),#dcb253", "#2e1a05"],
+  },
+  desafio: {
+    chamada: "desafio", destaque: "entre amigos", texto: "uma meta para vencer em grupo", href: "/desafios/novo",
+    capas: ["hibisco-roxo--chimamanda-ngozi-adichie", "a-vegetariana--han-kang"],
+    claro: ["radial-gradient(120% 140% at 100% 0,#f6d6cd,transparent 60%),radial-gradient(120% 120% at 0 100%,#f0d9f0,transparent 60%),#e6bfe6", "#3a1038"],
+    escuro: ["radial-gradient(120% 140% at 100% 0,#c22a4d,transparent 60%),radial-gradient(120% 120% at 0 100%,#5a1c9c,transparent 60%),#8a1f9a", "#fff1fb"],
+  },
+};
+const GIROS = ["-rotate-[8deg]", "-ml-4", "-ml-4 rotate-[8deg]"];
 
-/** o cartão de quem ainda não tem nada naquela seção (e o dos desafios) */
-export function Convite({ cor, qual, chamada, destaque, texto, href, botao, segundo }: { cor: "bordo" | "manteiga" | "rosa" | "azul"; qual: "leitura" | "publica" | "clube" | "desafio"; chamada: string; destaque: string; texto: string; href: string; botao: string; segundo?: { href: string; nome: string } }) {
-  const escuro = useModoEscuro();
-  const tons = {
-    bordo: { fundo: "inverso bg-bordo text-creme", botao: "bg-manteiga text-[#3b0716]", destaque: "text-manteiga" },
-    manteiga: { fundo: "bg-manteiga text-[#3b0716]", botao: "bg-bordo text-creme", destaque: "text-bordo" },
-    azul: { fundo: "bg-[#DFE6F5] text-[#283A67]", botao: "bg-bordo text-creme", destaque: "text-[#283A67]" },
-    rosa: { fundo: "bg-rosa-claro text-[#3b0716]", botao: "bg-bordo text-creme", destaque: "text-bordo" },
-    escuro: { fundo: "bg-creme-quente text-tinta", botao: "bg-bordo text-creme", destaque: "text-bordo" },
-  } as Record<string, { fundo: string; botao: string; destaque: string }>;
-  const tom = tons[escuro ? "escuro" : cor];
+/** o convite do que a pessoa ainda não tem: uma faixa baixa na cor das capas, que abre direto a criação */
+export function Convite({ qual }: { qual: Qual }) {
+  const { chamada, destaque, texto, href, capas, claro, escuro } = CONVITES[qual];
+  const [fundo, tinta] = useModoEscuro() ? escuro : claro;
   return (
-    <div className={`relative flex min-h-[150px] flex-col gap-2 overflow-hidden rounded-[24px] p-4 font-sans ${tom.fundo}`}>
-      <ArteDoBanner qual={qual} />
-      <p className="relative text-[20px] leading-[1.25] font-semibold">{chamada} <em style={SERIFA} className={`font-semibold italic ${tom.destaque}`}>{destaque}</em></p>
-      <p className="relative max-w-[62%] text-[13px] leading-[1.45] opacity-80">{texto}</p>
-      <div className="relative flex flex-wrap items-center gap-2 pt-2">
-        <Link href={href} className={`inline-flex min-h-11 items-center rounded-full px-5 text-[13px] font-bold ${tom.botao}`}>{botao}</Link>
-        {segundo ? <Link href={segundo.href} className="inline-flex min-h-11 items-center rounded-full border border-current/40 px-5 text-[13px] font-bold">{segundo.nome}</Link> : null}
-      </div>
-    </div>
+    <Link href={href} style={{ background: fundo, color: tinta }} className="flex h-full min-h-20 items-center gap-3 rounded-[20px] px-3 py-3 font-sans transition-transform duration-150 active:scale-[.98] motion-reduce:transition-none">
+      <span aria-hidden className="flex w-20 flex-none justify-center">
+        {capas.map((c, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={c} src={`/capas-semana/${c}.webp`} alt="" loading="lazy" decoding="async" style={{ zIndex: 3 - i }} className={`relative aspect-[2/3] w-9 rounded-[4px] object-cover shadow-[0_8px_14px_-8px_rgba(30,5,15,.6)] ${GIROS[i]}`} />
+        ))}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[17px] leading-tight font-semibold">{chamada} <em style={SERIFA} className="italic">{destaque}</em></span>
+        <span className="mt-1 block text-[13px] leading-snug opacity-80">{texto}</span>
+      </span>
+      <svg aria-hidden className="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+    </Link>
   );
 }

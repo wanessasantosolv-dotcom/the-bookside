@@ -52,17 +52,6 @@ type NoDesafio = { d: Desafio; valor: number; feito: boolean; participo: boolean
 function Secao({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
   return <section aria-labelledby={id} className="mt-8"><Titulo id={id} className="mb-3">{titulo}</Titulo>{children}</section>;
 }
-/** o convite do que a pessoa ainda não tem: some sozinho quando ela começa um */
-function Banner({ qual }: { qual: "leitura" | "publica" | "clube" | "desafio" }) {
-  return (
-    <li className="min-w-0 [&>div]:h-full">
-      {qual === "leitura" ? <Convite cor="manteiga" qual="leitura" chamada="leia" destaque="junto" texto="escolha um livro, convide amigos ou abra a leitura para a comunidade" href="/co-read/novo" botao="nova leitura" />
-        : qual === "publica" ? <Convite cor="azul" qual="publica" chamada="abra uma leitura" destaque="pública" texto="escolha um livro e convide outros leitores da comunidade para ler com você" href="/co-read/novo?publica=1" botao="abrir leitura" />
-        : qual === "clube" ? <Convite cor="rosa" qual="clube" chamada="comece um" destaque="clube" texto="junte a sua turma para ler o mesmo livro" href="/clubes/novo" botao="criar um clube" />
-        : <Convite cor="bordo" qual="desafio" chamada="participe de" destaque="desafios" texto="escolha um modelo e chame seus amigos" href="/desafios/novo" botao="criar desafio" segundo={{ href: "/desafios", nome: "ver desafios" }} />}
-    </li>
-  );
-}
 const botao = "inline-flex min-h-12 min-w-[220px] items-center justify-center rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme";
 const discreto = "inline-flex min-h-11 items-center px-3 text-[15px] font-semibold text-bordo";
 
@@ -190,9 +179,12 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
     ) : null}
     {secoes.map((s) => s.no)}
     {faltam.length ? (
-      <ul aria-label="para começar" className={`grid items-stretch gap-3 ${faltam.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"} ${nada ? "mt-4" : "mt-8"}`}>
-        {faltam.map((q) => <Banner key={q} qual={q} />)}
-      </ul>
+      <section aria-labelledby="t-comecar" className={nada ? "mt-4" : "mt-8"}>
+        <Titulo id="t-comecar" className="mb-3">para começar</Titulo>
+        <ul className={`grid items-stretch gap-3 sm:grid-cols-2 ${faltam.length === 3 ? "lg:grid-cols-3" : ""}`}>
+          {faltam.map((q) => <li key={q} className="min-w-0"><Convite qual={q} /></li>)}
+        </ul>
+      </section>
     ) : null}
     {nada ? <p className="mt-3 text-center"><button type="button" onClick={comecar} className={discreto}>tenho um código</button></p> : null}
   </>;

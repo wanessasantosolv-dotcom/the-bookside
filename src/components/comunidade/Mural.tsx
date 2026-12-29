@@ -152,10 +152,10 @@ export function Mural() {
       <div className="flex items-center gap-2">
         <div role="group" aria-label="de quem ver" className="flex rounded-full bg-linha/60 p-1">
           {(["todos", "amigos"] as const).map((q) => (
-            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-9 rounded-full px-4 text-[15px] font-semibold transition-colors ${quem === q ? "bg-creme-quente text-bordo shadow-[0_2px_6px_-2px_rgba(60,10,25,.35)]" : "text-cinza"}`}>{q}</button>
+            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-9 rounded-full px-4 text-[13px] font-semibold transition-colors ${quem === q ? "bg-creme-quente text-bordo shadow-[0_2px_6px_-2px_rgba(60,10,25,.35)]" : "text-cinza"}`}>{q}</button>
           ))}
         </div>
-        <button type="button" onClick={() => setFiltrando(true)} aria-haspopup="dialog" className="ml-auto flex min-h-11 min-w-0 items-center gap-2 rounded-full bg-creme-quente px-4 text-[15px] font-semibold text-bordo">
+        <button type="button" onClick={() => setFiltrando(true)} aria-haspopup="dialog" className="ml-auto flex min-h-11 min-w-0 items-center gap-2 rounded-full bg-creme-quente px-4 text-[13px] font-semibold text-bordo">
           <svg aria-hidden className="size-5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
           <span className="truncate">{filtro === "todas" ? "tudo" : nomeDaTag(filtro)}</span>
         </button>

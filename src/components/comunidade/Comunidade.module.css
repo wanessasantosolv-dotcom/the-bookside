@@ -1,4 +1,4 @@
 /* a faixa do livro: a cor vem da capa (--fundo, --tinta) */
 .vivo { background: var(--fundo); color: var(--tinta); }
 /* o trecho grifado: cada linha é uma passada de marca-texto */
-.grifo { padding: 4px; border-radius: 4px; background: var(--fundo); color: var(--tinta); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.grifo { padding: .2em 4px; border-radius: 4px; background: var(--fundo); color: var(--tinta); -webkit-box-decoration-break: clone; box-decoration-break: clone; }

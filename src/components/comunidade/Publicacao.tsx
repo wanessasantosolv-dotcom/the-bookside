@@ -54,12 +54,12 @@ export function FaixaDoLivro({ a }: { a: Atividade }) {
     <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} style={pintura} className={`${css.vivo} mt-2 flex items-center gap-3 rounded-2xl p-2 pr-3`}>
       <CapaAuto livro={a.livro} className="w-9 flex-none [&>span:last-child]:hidden" />
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-[15px] leading-tight font-semibold">{tituloLimpo(a.livro.titulo)}</span>
+        <span className="line-clamp-2 text-[13px] leading-tight font-semibold">{tituloLimpo(a.livro.titulo)}</span>
         {nota ? <Estrelas nota={nota} /> : pagina ? (
           <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold tabular-nums">
             {total ? <><span aria-hidden className="block h-1 flex-1 overflow-hidden rounded-full bg-current/20"><span className="block h-full rounded-full bg-current" style={{ width: `${pct}%` }} /></span>{pct}%</> : `página ${pagina}`}
           </span>
-        ) : a.livro.autor ? <span className="mt-1 block truncate text-[12px] opacity-75">{a.livro.autor}</span> : null}
+        ) : a.livro.autor ? <span className="mt-1 block truncate text-[11px] opacity-75">{a.livro.autor}</span> : null}
       </span>
       <svg aria-hidden className="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
     </Link>
@@ -127,7 +127,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
   }
 
   const verMais = longo ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza">{lerTudo ? "ver menos" : "ver mais"}</button> : null;
-  const corpo = texto ? <><p className={`max-w-[68ch] break-words whitespace-pre-line ${solta && !longo ? "text-[17px] leading-snug font-semibold" : "text-[15px] leading-normal"} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
+  const corpo = texto ? <><p className={`max-w-[68ch] break-words whitespace-pre-line ${solta && !longo ? "text-[15px] leading-snug font-semibold" : "text-[13px] leading-normal"} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
   const botao = "flex h-11 min-w-11 items-center gap-2 text-[13px] font-semibold";
   const faixa = <FaixaDoLivro a={a} />;
 
@@ -136,13 +136,13 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
     {fixada ? <p className="mb-1 flex items-center gap-1 pl-8 text-[12px] font-semibold text-cinza"><svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7" /></svg>fixada</p> : null}
     <article onClick={abrir} className="flex cursor-pointer gap-3">
       <div className="flex flex-none flex-col items-center">
-        <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={40} /></Link>
+        <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={36} /></Link>
         <span aria-hidden className="mt-2 w-px flex-1 bg-linha" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex min-h-7 items-center gap-2">
-          <Link href={perfil} className="min-w-0 truncate text-[15px] font-semibold">{nome}</Link>
-          <Link href={post} onClick={aoAbrir} className="flex-none text-[12px] text-cinza"><span className="sr-only">abrir publicação, </span>{tempoCurto(a.criado_em)}</Link>
+          <Link href={perfil} className="min-w-0 truncate text-[13px] font-semibold">{nome}</Link>
+          <Link href={post} onClick={aoAbrir} className="flex-none text-[11px] text-cinza"><span className="sr-only">abrir publicação, </span>{tempoCurto(a.criado_em)}</Link>
           {a.autor !== eu && !sigo ? <BotaoSeguir id={a.autor} seguindo={false} mini /> : null}
           <span className="ml-auto flex-none"><Etiqueta a={a} /></span>
         </div>
@@ -189,7 +189,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
 function Citacao({ a, texto, lerTudo, verMais, pintura }: { a: Atividade; texto: string; lerTudo: boolean; verMais: ReactNode; pintura: CSSProperties }) {
   return (
     <div className="mt-1">
-      <p style={pintura} className={`max-w-[56ch] pt-1 font-accent leading-[1.65] break-words whitespace-pre-line italic ${texto.length > 120 ? "text-[17px]" : "text-[20px]"} ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
+      <p style={pintura} className={`max-w-[56ch] pt-1 font-accent leading-[1.65] break-words whitespace-pre-line italic ${texto.length > 120 ? "text-[15px]" : "text-[17px]"} ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
       {verMais}
       <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="flex min-h-11 min-w-0 items-center gap-2 text-[13px]">
         <CapaAuto livro={a.livro} className="w-6 flex-none [&>span:last-child]:hidden" />

@@ -1,6 +1,5 @@
 "use client";
 
-import { ArteDoBanner } from "@/components/juntos/Cartoes";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { FileiraLeituras } from "./FileiraLeituras";
 import Link from "next/link";
@@ -10,7 +9,6 @@ import { CapaAuto } from "@/components/CapaAuto";
 import { Titulo } from "@/components/ui/Titulo";
 import { entrarNaLeituraPublica, leiturasPublicas, type LeituraPublica } from "@/lib/lerjunto";
 import { useConsulta, useMeuId } from "@/lib/social";
-import { useModoEscuro } from "@/lib/modo-escuro";
 import { usePerfil } from "@/lib/perfil-store";
 
 const normal = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -19,7 +17,6 @@ const dataCurta = (d: string) => d.split("-").slice(1).reverse().join("/");
 
 export function LeiturasPublicas() {
   const eu = useMeuId();
-  const escuro = useModoEscuro();
   const router = useRouter();
   const livros = usePerfil((s) => s.livros);
   const consulta = useConsulta(async () => eu ? await leiturasPublicas() : [], [eu]);
@@ -86,14 +83,7 @@ export function LeiturasPublicas() {
             </li>
           ))}
         </FileiraLeituras>
-      ) : busca.trim() ? <p className="rounded-[16px] border border-dashed border-linha p-4 text-[13px] text-tinta-suave">nenhuma leitura com esse título ou autor.</p> : (
-        <div className={`relative flex min-h-[150px] flex-col gap-2 overflow-hidden rounded-[24px] p-4 font-sans ${escuro ? "bg-creme-quente text-tinta" : "bg-[#DFE6F5] text-[#283A67]"}`}>
-          <ArteDoBanner qual="publica" />
-          <p className="relative text-[20px] font-semibold leading-[1.25]">abra uma leitura <em className="font-revista font-semibold italic">pública</em></p>
-          <p className="relative max-w-[62%] text-[13px] leading-[1.45] opacity-80">escolha um livro e convide outros leitores da comunidade para ler com você.</p>
-          <div className="relative pt-2"><Link href="/co-read/novo?publica=1" className="inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[13px] font-bold text-creme">abrir leitura</Link></div>
-        </div>
-      )}
+      ) : busca.trim() ? <p className="rounded-[16px] border border-dashed border-linha p-4 text-[13px] text-tinta-suave">nenhuma leitura com esse título ou autor.</p> : null}
       {lista.length > 4 ? <button type="button" onClick={() => setExpandida(!expandida)} className="mt-2 min-h-11 text-[13px] font-bold text-bordo">{expandida ? "ver menos" : "ver todas as leituras"}</button> : null}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-bordo">{erro}</p> : null}
     </section>
