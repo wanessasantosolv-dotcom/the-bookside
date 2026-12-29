@@ -263,14 +263,25 @@ export async function listaDeSeguidores(
 const CAMPOS_ATIVIDADE =
   "id,autor,tipo,livro,nota,texto,clube_id,criado_em,clube:clubes(id,nome),curtidas(autor),comentarios(count)";
 
+/** o feed não baixa a lista de curtidas: os números vêm de conversaDoFeed */
+const CAMPOS_DO_FEED = CAMPOS_ATIVIDADE.replace(",curtidas(autor)", "");
+
 /** uma leva do feed; `proxima` é de onde a leva seguinte continua (null: acabou) */
 export type LevaDoFeed = { atividades: Atividade[]; proxima: string | null };
-type LinhaDoFeed = { criado_em: string };
-/** de onde continuar: a data da última linha que o banco devolveu, antes de qualquer filtro do app */
-const continuaEm = (linhas: LinhaDoFeed[], limite: number) => (linhas.length < limite ? null : linhas[linhas.length - 1].criado_em);
+type LinhaDoFeed = { criado_em: string; id: string };
+/** de onde continuar: a data e o id da última linha que o banco devolveu, antes de qualquer filtro do app */
+const continuaEm = (linhas: LinhaDoFeed[], limite: number) => {
+  const ultima = linhas[linhas.length - 1];
+  return linhas.length < limite ? null : `${ultima.criado_em}|${ultima.id}`;
+};
+/** com o id junto, publicações do mesmo segundo não somem nem se repetem entre uma leva e outra */
+const depoisDe = (cursor: string) => {
+  const [em, id] = cursor.split("|");
+  return `criado_em.lt."${em}",and(criado_em.eq."${em}",id.lt."${id}")`;
+};
 
-export async function levaDoFeed(quem: "todos" | "amigos", filtro: FiltroComunidade, antes: string | null = null, limite = 60): Promise<LevaDoFeed> {
-  return quem === "todos" ? levaDeTodos(limite, filtro, antes) : levaDeAmigas(undefined, limite, filtro, antes);
+export async function levaDoFeed(quem: "todos" | "amigos", filtro: FiltroComunidade, antes: string | null = null, limite = 20): Promise<LevaDoFeed> {
+  return quem === "todos" ? levaDeTodos(limite, filtro, antes, CAMPOS_DO_FEED) : levaDeAmigas(undefined, limite, filtro, antes, CAMPOS_DO_FEED);
 }
 
 const arrumar = (lista: Atividade[]) => acertarMinhas(umaAvaliacaoPorLivro(semLivrosTirados(lista)));
@@ -302,7 +313,7 @@ function acertarMinhas(lista: Atividade[]): Atividade[] {
 export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroComunidade = "todas"): Promise<Atividade[]> {
   return (await levaDeAmigas(autor, limite, filtro, null)).atividades;
 }
-async function levaDeAmigas(autor: string | undefined, limite: number, filtro: FiltroComunidade, antes: string | null): Promise<LevaDoFeed> {
+async function levaDeAmigas(autor: string | undefined, limite: number, filtro: FiltroComunidade, antes: string | null, campos = CAMPOS_ATIVIDADE): Promise<LevaDoFeed> {
   const eu = meuId();
   const [sigoIds, meusClubes] = await Promise.all([
     idsQueSigo(),
@@ -326,22 +337,22 @@ async function levaDeAmigas(autor: string | undefined, limite: number, filtro: F
   ];
   const consulta = db()
     .from("atividades")
-    .select(CAMPOS_ATIVIDADE)
+    .select(campos)
     .or(filtros.join(","));
   if (autor) consulta.eq("autor", autor);
-  if (antes) consulta.lt("criado_em", antes);
+  if (antes) consulta.or(depoisDe(antes));
   if (filtro !== "todas") {
     consulta.eq("tipo", tipoDoFiltro(filtro));
     if (filtro === "enquete" || filtro === "indicacao") consulta.eq("livro->>pedido", filtro);
     if (filtro === "post") consulta.is("livro->>pedido", null);
   }
-  const { data, error } = await consulta.order("criado_em", { ascending: false })
+  const { data, error } = await consulta.order("criado_em", { ascending: false }).order("id", { ascending: false })
     .limit(limite);
   if (error) throw error;
   const lista = (data ?? []) as unknown as Atividade[];
   const bl = await bloqueados();
   // as que subiram por causa de um comentário novo já vieram na primeira leva
-  const comConversa = antes ? lista : await comConversaRecente(lista, !autor || autor === eu);
+  const comConversa = antes ? lista : await comConversaRecente(lista, !autor || autor === eu, campos);
   return { atividades: arrumar(comConversa.filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor))), proxima: continuaEm(lista, limite) };
 }
 
@@ -349,18 +360,18 @@ async function levaDeAmigas(autor: string | undefined, limite: number, filtro: F
 export async function feedDeTodos(limite = 40, filtro: FiltroComunidade = "todas"): Promise<Atividade[]> {
   return (await levaDeTodos(limite, filtro, null)).atividades;
 }
-async function levaDeTodos(limite: number, filtro: FiltroComunidade, antes: string | null): Promise<LevaDoFeed> {
+async function levaDeTodos(limite: number, filtro: FiltroComunidade, antes: string | null, campos = CAMPOS_ATIVIDADE): Promise<LevaDoFeed> {
   const consulta = db()
     .from("atividades")
-    .select(CAMPOS_ATIVIDADE)
+    .select(campos)
     .is("clube_id", null);
-  if (antes) consulta.lt("criado_em", antes);
+  if (antes) consulta.or(depoisDe(antes));
   if (filtro !== "todas") {
     consulta.eq("tipo", tipoDoFiltro(filtro));
     if (filtro === "enquete" || filtro === "indicacao") consulta.eq("livro->>pedido", filtro);
     if (filtro === "post") consulta.is("livro->>pedido", null);
   }
-  const { data, error } = await consulta.order("criado_em", { ascending: false }).limit(limite);
+  const { data, error } = await consulta.order("criado_em", { ascending: false }).order("id", { ascending: false }).limit(limite);
   if (error) throw error;
   const bl = await bloqueados();
   const lista = (data ?? []) as unknown as Atividade[];
@@ -372,7 +383,7 @@ async function levaDeTodos(limite: number, filtro: FiltroComunidade, antes: stri
  * inclui as minhas publicações mais antigas que alguém comentou nos últimos
  * 14 dias e ordena tudo pelo último movimento (publicação ou comentário).
  */
-async function comConversaRecente(lista: Atividade[], incluirMinhas = true): Promise<Atividade[]> {
+async function comConversaRecente(lista: Atividade[], incluirMinhas = true, campos = CAMPOS_ATIVIDADE): Promise<Atividade[]> {
   const eu = meuId();
   if (!eu) return lista;
   const desde = new Date(Date.now() - 14 * 86_400_000).toISOString();
@@ -403,7 +414,7 @@ async function comConversaRecente(lista: Atividade[], incluirMinhas = true): Pro
     if (faltam.length) {
       const { data } = await db()
         .from("atividades")
-        .select(CAMPOS_ATIVIDADE)
+        .select(campos)
         .in("id", faltam);
       lista = [...lista, ...((data ?? []) as unknown as Atividade[])];
     }
@@ -719,6 +730,33 @@ export async function reacoesDe(ids: string[]): Promise<{ curtidas: { atividade_
   if (curtidas.error) throw curtidas.error;
   if (respostas.error) throw respostas.error;
   return { curtidas: curtidas.data ?? [], respostas: respostas.data ?? [], comEmoji: curtidas.comEmoji };
+}
+
+export type NumerosDaConversa = { curtidas: number; curti: boolean; comentarios: number };
+let semConversaDoFeed = false;
+/** o que cada publicação do feed mostra: os números e os dois últimos comentários */
+export async function conversaDoFeed(ids: string[]): Promise<{ numeros: Record<string, NumerosDaConversa>; respostas: Comentario[] }> {
+  if (!ids.length) return { numeros: {}, respostas: [] };
+  if (!semConversaDoFeed) {
+    const { data, error } = await db().rpc("conversa_do_feed", { p_ids: ids });
+    if (!error) {
+      const linhas = (data ?? []) as (NumerosDaConversa & { atividade_id: string; ultimos: Comentario[] | null })[];
+      return {
+        numeros: Object.fromEntries(linhas.map((l) => [l.atividade_id, { curtidas: l.curtidas, curti: l.curti, comentarios: l.comentarios }])),
+        respostas: linhas.flatMap((l) => l.ultimos ?? []),
+      };
+    }
+    // sem a função no banco (supabase/feed-leve-2026-12-29.sql), conta aqui; outro erro segue adiante
+    if (!/PGRST202|42883/.test(error.code ?? "")) throw error;
+    semConversaDoFeed = true;
+  }
+  const { curtidas, respostas } = await reacoesDe(ids);
+  const eu = meuId();
+  const numeros: Record<string, NumerosDaConversa> = Object.fromEntries(ids.map((id) => [id, { curtidas: 0, curti: false, comentarios: 0 }]));
+  for (const c of curtidas) { numeros[c.atividade_id].curtidas++; if (c.autor === eu) numeros[c.atividade_id].curti = true; }
+  const ultimos = new Map<string, Comentario[]>();
+  for (const r of respostas) { numeros[r.atividade_id].comentarios++; ultimos.set(r.atividade_id, [...(ultimos.get(r.atividade_id) ?? []).slice(-1), r]); }
+  return { numeros, respostas: [...ultimos.values()].flat() };
 }
 
 export async function comentar(atividadeId: string, texto: string, respostaA?: string | null): Promise<Comentario> {

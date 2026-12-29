@@ -10,12 +10,12 @@ import { Estrelas, Publicacao } from "@/components/comunidade/Publicacao";
 import { lembrarLivros } from "@/lib/catalogo";
 import { EMOJIS } from "@/lib/reacoes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
-import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
+import { TextoComSpoiler } from "@/components/Spoiler";
 import { comPagina } from "@/lib/conversa";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { CampoComMencoes } from "@/components/comunidade/Mencoes";
+import { CaixaDeComentario } from "@/components/comunidade/CaixaDeComentario";
 import { ErroOuFalta, Vazio } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import {
@@ -132,6 +132,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
       setTexto("");
       setRespostaA(null);
       setSpoiler(false);
+      setPagina("");
     } catch {
       setErro("não deu para enviar. tente de novo.");
     } finally {
@@ -173,7 +174,7 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
       <Vazio
         className="mx-6 mt-6 lg:mx-0"
         titulo="essa publicação não existe mais"
-        acao={inline ? undefined : { href: daComunidade ? "/comunidade" : "/inicio", rotulo: daComunidade ? "voltar à comunidade" : "voltar ao início" }}
+        acao={inline ? undefined : { href: "/inicio", rotulo: "voltar ao início" }}
       />
     );
   const { a, comentarios, pessoas, curtidas } = consulta.dados;
@@ -212,8 +213,9 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
       <h2 className={inline ? "pt-3 text-xs font-semibold text-cinza" : "mt-3 border-t border-linha px-5 pt-5 text-[17px] font-semibold lg:px-0"}>
         {n
           ? `${n} ${n === 1 ? "comentário" : "comentários"}`
-          : "nenhum comentário ainda"}
+          : inline ? "nenhum comentário ainda" : "comentários"}
       </h2>
+      {!n && !inline ? <p className="px-5 pt-1 text-[15px] text-cinza lg:px-0">ninguém comentou ainda.</p> : null}
       <ul className={inline ? "mt-1" : "mt-1 flex-1 px-5 pb-4 lg:px-0"}>
         {ordem.filter(({ c }) => { let pai = c.resposta_a ? porId.get(c.resposta_a) : null; while (pai) { if (!abertas.has(pai.id)) return false; pai = pai.resposta_a ? porId.get(pai.resposta_a) : null; } return true; }).map(({ c, nivel }) => {
           const p = pessoas.get(c.autor) ?? null;
@@ -256,32 +258,9 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
       </div>
       <form
         onSubmit={enviar}
-        className={inline ? "flex flex-wrap items-end gap-x-3 pb-3" : "sticky bottom-[var(--altura-menu)] flex flex-wrap items-end gap-x-3 border-t border-linha bg-creme px-5 pt-2 pb-4 lg:static lg:border-0 lg:bg-transparent lg:px-0"}
+        className={inline ? "flex pb-3" : "sticky bottom-[var(--altura-menu)] flex border-t border-linha bg-creme px-5 pt-2 pb-4 lg:static lg:border-0 lg:bg-transparent lg:px-0"}
       >
-        <div className="w-full pb-1"><EscolhaDeSpoiler compacto ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} /></div>
-        <CampoComMencoes acima id={campoId} value={texto} onChange={setTexto} maxLength={spoiler ? 990 : 1000}
-          rows={1} placeholder={alvo ? "escreva sua resposta…" : "escreva um comentário…"}
-          className="block min-h-11 resize-none rounded-full border border-linha bg-creme-quente px-4 py-3 text-[16px] leading-5 outline-none focus:border-bordo" />
-        <button
-          type="submit"
-          disabled={enviando || !texto.trim() || (spoiler && !Number(pagina))}
-          aria-label="enviar comentário"
-          className="flex size-11 flex-none items-center justify-center rounded-full bg-bordo text-creme disabled:opacity-35"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <path d="M12 19V5M5 12l7-7 7 7" />
-          </svg>
-        </button>
+        <CaixaDeComentario id={campoId} texto={texto} aoMudar={setTexto} respondendo={!!alvo} enviando={enviando} spoiler={spoiler} aoMarcarSpoiler={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
       </form>
       {erro ? (
         <p role="alert" className={inline ? "pb-3 text-[13px] text-bordo" : "px-5 pb-3 text-[13px] text-bordo lg:px-0"}>

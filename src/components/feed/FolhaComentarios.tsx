@@ -5,8 +5,8 @@ import { confirmar } from "@/components/ui/Confirmacao";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { CampoComMencoes } from "@/components/comunidade/Mencoes";
-import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
+import { CaixaDeComentario } from "@/components/comunidade/CaixaDeComentario";
+import { TextoComSpoiler } from "@/components/Spoiler";
 import { Avatar } from "@/components/social/Pessoas";
 import { comPagina } from "@/lib/conversa";
 import {
@@ -235,17 +235,9 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
               <button type="button" aria-label="cancelar a resposta" onClick={() => setRespostaA(null)} className="grid size-8 place-items-center text-[17px]">×</button>
             </div>
           ) : null}
-          <EscolhaDeSpoiler compacto ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
-          <form onSubmit={enviar} className="flex items-center gap-3">
-            <span className="flex-none"><Avatar pessoa={minhaPessoa} tamanho={36} /></span>
-            <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-full border border-linha bg-creme-quente pr-2 pl-4 focus-within:border-bordo">
-              <CampoComMencoes acima id="folha-comentar" value={texto} onChange={setTexto} maxLength={spoiler ? 990 : 1000} rows={1}
-                placeholder={alvo ? "Escreva sua resposta…" : "Escreva um comentário…"}
-                className="block max-h-24 min-h-9 resize-none bg-transparent py-2 text-[16px] leading-5 outline-none! placeholder:text-cinza" />
-              <button type="submit" disabled={enviando || !texto.trim() || (spoiler && !Number(pagina))} aria-label="enviar comentário" className="grid size-9 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-35">
-                <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
-              </button>
-            </div>
+          <form onSubmit={enviar} className="flex items-start gap-3">
+            <span className="mt-2 flex-none"><Avatar pessoa={minhaPessoa} tamanho={36} /></span>
+            <CaixaDeComentario id="folha-comentar" texto={texto} aoMudar={setTexto} respondendo={!!alvo} enviando={enviando} spoiler={spoiler} aoMarcarSpoiler={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
           </form>
           {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
         </div>

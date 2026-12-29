@@ -19,8 +19,8 @@ function Publicacao() {
         <div className="flex flex-1 flex-col">
           <header className="flex min-h-14 items-center gap-2 px-5 lg:mb-4 lg:px-0">
             {daComunidade ? (
-              <Link href={`/comunidade#publicacao-${id}`} scroll={false} aria-label="voltar para a comunidade" className="-ml-3 grid size-11 flex-none place-items-center rounded-full"><SetaVoltar /></Link>
-            ) : <Voltar padrao="/comunidade" />}
+              <Link href={`/inicio#publicacao-${id}`} scroll={false} aria-label="voltar para o início" className="-ml-3 grid size-11 flex-none place-items-center rounded-full"><SetaVoltar /></Link>
+            ) : <Voltar padrao="/inicio" />}
             <Titulo nivel="tela">publicação</Titulo>
           </header>
           <ComConta>

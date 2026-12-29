@@ -143,7 +143,7 @@ export function PublicacoesDoPerfil({ dono, proprio, fixada }: { dono: string; p
 
 function Nada({ lista, proprio }: { lista: Lista; proprio: boolean }) {
   if (!proprio) return <p className="text-[15px] text-cinza">{lista === "posts" ? "este leitor ainda não publicou na comunidade." : "este leitor ainda não respondeu ninguém."}</p>;
-  const ir = <Link href={lista === "posts" ? "/comunidade?postar=" : "/comunidade"} className="inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">{lista === "posts" ? "publicar" : "ver a comunidade"}</Link>;
+  const ir = <Link href={lista === "posts" ? "/inicio?postar=" : "/inicio"} className="inline-flex min-h-11 items-center rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">{lista === "posts" ? "publicar" : "ver a comunidade"}</Link>;
   if (lista === "posts") return <Vazio gato="espiando" titulo={<>sua primeira <em className="font-accent">publicação</em></>} texto="o que você escrever na comunidade fica guardado aqui.">{ir}</Vazio>;
   if (lista === "respostas") return <Vazio gato="passeio" titulo={<>nenhuma <em className="font-accent">resposta</em> ainda</>} texto="as conversas em que você entrar aparecem aqui.">{ir}</Vazio>;
   return <Vazio gato="passeio" titulo={<>nada <em className="font-accent">curtido</em> ainda</>} texto="só você vê esta lista.">{ir}</Vazio>;

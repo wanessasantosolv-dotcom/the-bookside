@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { CamposProgresso, SeletorDeFormato } from "@/components/CamposProgresso";
 import { CapaLivro } from "@/components/CapaLivro";
 import { PainelContextual } from "@/components/PainelContextual";
@@ -71,7 +71,7 @@ export function RegistrarLeitura({ l, aoFechar, aoTerminar }: { l: LivroSalvo; a
               <button type="submit" className="min-h-11 px-2 font-semibold text-bordo">ok</button>
             </form>
           )}
-          {r.total ? <input type="range" aria-label="arraste até a página" min={0} max={r.total} value={r.valor} onChange={(e) => setR(atualizarValor(r, Number(e.target.value)))} className="block h-11 w-full accent-bordo" /> : null}
+          {r.total ? <input type="range" aria-label="arraste até a página" min={0} max={r.total} value={r.valor} onChange={(e) => setR(atualizarValor(r, Number(e.target.value)))} style={{ "--v": `calc(13px + (100% - 26px) * ${r.valor / r.total})` } as CSSProperties} className="barra-estrela block h-11 w-full" /> : null}
           <p className="min-h-6 text-center text-[15px]">
             {andou > 0 ? `${andou} ${andou === 1 ? "página" : "páginas"} desde a última vez` : andou < 0 ? `voltando ${-andou} ${andou === -1 ? "página" : "páginas"}` : ""}
           </p>

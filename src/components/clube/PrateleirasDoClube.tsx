@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Madeira, MADEIRAS } from "@/components/estantes/BlocoDaEstante";
 import { CapaDoLivro } from "@/components/estantes/Biblioteca";
+import { JeitoDeVer, type Jeito } from "@/components/estantes/CabecaDaEstante";
 import type { LivroDoClube } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -19,17 +20,34 @@ export function useMadeiraDoClube() {
   return madeira;
 }
 
+const CHAVE_JEITO = "bookside-clube-jeito";
+/** a forma de ver as pastas do clube: vale para todas elas e fica lembrada neste aparelho */
+function useJeitoDoClube(): [Jeito, (j: Jeito) => void] {
+  const [jeito, setJeito] = useState<Jeito>("prateleira");
+  useEffect(() => {
+    try {
+      const j = localStorage.getItem(CHAVE_JEITO);
+      if (j === "grade" || j === "movel" || j === "lista") setJeito(j);
+    } catch { /* sem armazenamento */ }
+  }, []);
+  return [jeito, (j) => {
+    setJeito(j);
+    try { localStorage.setItem(CHAVE_JEITO, j); } catch { /* sem armazenamento */ }
+  }];
+}
+
 export function CapaDoClube({ livro, altura }: { livro: LivroDoClube; altura: number }) {
   return <CapaDoLivro livro={livro.livro} altura={altura} className="!block" />;
 }
 
-/** Prateleiras flutuantes como na biblioteca pessoal, sem ações da ficha pessoal. */
+/** Os livros de uma pasta do clube, nas mesmas formas de ver da biblioteca pessoal (prateleira, móvel, grade e lista), sem ações da ficha pessoal. */
 export function PrateleirasDoClube({ livros, legenda, semLink = false }: {
   livros: LivroDoClube[];
   legenda?: (livro: LivroDoClube) => ReactNode;
   semLink?: boolean;
 }) {
   const madeira = useMadeiraDoClube();
+  const [jeito, mudarJeito] = useJeitoDoClube();
   const ref = useRef<HTMLDivElement>(null);
   const [largura, setLargura] = useState(320);
   useEffect(() => {
@@ -46,23 +64,45 @@ export function PrateleirasDoClube({ livros, legenda, semLink = false }: {
     return () => observer.disconnect();
   }, []);
   const gap = largura < 640 ? 8 : 16;
-  const util = Math.max(1, largura - 24);
+  const util = Math.max(1, largura - 24 - (jeito === "movel" ? 14 : 0));
   const porAndar = largura < 640 ? (largura >= 400 ? 5 : 4) : Math.max(4, Math.floor((util + gap) / (100 + gap)));
   const altura = Math.max(1, Math.min(150, Math.floor((util - (porAndar - 1) * gap) / porAndar * 1.5)));
   const estilo = { gridTemplateColumns: `repeat(${porAndar}, ${altura * 2 / 3}px)`, gap };
-  return <div ref={ref} className="min-w-0 space-y-8 sm:space-y-10">
-    {Array.from({ length: Math.ceil(livros.length / porAndar) }, (_, i) => {
-      const fila = livros.slice(i * porAndar, (i + 1) * porAndar);
-      return <div key={i}>
-        <ul aria-label={`Prateleira ${i + 1}`} className="grid items-end px-3 pt-3" style={estilo}>
-          {fila.map(l => <li key={l.id} className="min-w-0">
-            {semLink ? <span title={tituloLimpo(l.livro.titulo)}><CapaDoClube livro={l} altura={altura} /></span> :
-              <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} title={tituloLimpo(l.livro.titulo)} aria-label={`${tituloLimpo(l.livro.titulo)}, de ${l.livro.autor}`} className="block origin-bottom rounded-sm transition-transform hover:-translate-y-1 focus-visible:outline-offset-2 motion-reduce:transition-none"><CapaDoClube livro={l} altura={altura} /></Link>}
+  const movel = jeito === "movel";
+  const [, , frente, sombra] = MADEIRAS[madeira] ?? MADEIRAS[0];
+  const capa = (l: LivroDoClube, h: number) => semLink
+    ? <span title={tituloLimpo(l.livro.titulo)} className="block"><CapaDoClube livro={l} altura={h} /></span>
+    : <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} title={tituloLimpo(l.livro.titulo)} aria-label={`${tituloLimpo(l.livro.titulo)}, de ${l.livro.autor}`} className="block origin-bottom rounded-sm transition-transform hover:-translate-y-1 focus-visible:outline-offset-2 motion-reduce:transition-none"><CapaDoClube livro={l} altura={h} /></Link>;
+  const colunas = largura < 640 ? 3 : Math.max(4, Math.floor((largura + 20) / 160));
+  const alturaGrade = Math.floor((largura - (colunas - 1) * 12) / colunas * 1.5);
+  return <div className="min-w-0">
+    <div className="mt-3 mb-4 flex"><JeitoDeVer valor={jeito} onMudar={mudarJeito} /></div>
+    <div ref={ref} className="min-w-0">
+      {jeito === "grade" ? (
+        <ul className="grid gap-x-3 gap-y-6" style={{ gridTemplateColumns: `repeat(${colunas}, minmax(0, 1fr))` }}>
+          {livros.map(l => <li key={l.id} className="min-w-0">{capa(l, alturaGrade)}{legenda ? <div className="mt-2">{legenda(l)}</div> : null}</li>)}
+        </ul>
+      ) : jeito === "lista" ? (
+        <ul className="divide-y divide-linha">
+          {livros.map(l => <li key={l.id} className="flex items-center gap-4 py-3">
+            <div className="flex-none">{capa(l, 84)}</div>
+            <div className="min-w-0 flex-1">{legenda ? legenda(l) : <p className="text-[15px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>}</div>
           </li>)}
         </ul>
-        <Madeira indice={madeira} />
-        {legenda ? <div className="mt-2 grid px-3" style={estilo}>{fila.map(l => <div key={l.id} className="min-w-0">{legenda(l)}</div>)}</div> : null}
-      </div>;
-    })}
+      ) : (
+        <div className={movel ? "space-y-3 rounded-sm border-[7px] pt-3" : "space-y-8 sm:space-y-10"} style={movel ? { borderColor: frente, background: sombra, boxShadow: "inset 0 4px 16px #00000035" } : undefined}>
+          {Array.from({ length: Math.ceil(livros.length / porAndar) }, (_, i) => {
+            const fila = livros.slice(i * porAndar, (i + 1) * porAndar);
+            return <div key={i}>
+              <ul aria-label={`Prateleira ${i + 1}`} className="grid items-end px-3 pt-3" style={estilo}>
+                {fila.map(l => <li key={l.id} className="min-w-0">{capa(l, altura)}</li>)}
+              </ul>
+              <Madeira indice={madeira} />
+              {legenda && !movel ? <div className="mt-2 grid px-3" style={estilo}>{fila.map(l => <div key={l.id} className="min-w-0">{legenda(l)}</div>)}</div> : null}
+            </div>;
+          })}
+        </div>
+      )}
+    </div>
   </div>;
 }

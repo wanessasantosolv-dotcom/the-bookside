@@ -244,7 +244,7 @@ const ITENS: Item[] = [
     ),
   },
   {
-    id: "comunidade", href: "/comunidade?postar=enquete", titulo: "Pergunte à comunidade", texto: "Lance uma enquete ou peça indicações: outros leitores respondem com os livros deles.", cta: "fazer uma pergunta",
+    id: "comunidade", href: "/inicio?postar=enquete", titulo: "Pergunte à comunidade", texto: "Lance uma enquete ou peça indicações: outros leitores respondem com os livros deles.", cta: "fazer uma pergunta",
     fundo: "linear-gradient(160deg,#F7D3DC,#EFAEC0)", claro: true,
     arte: (
       <div aria-hidden className="relative h-full w-full bg-[#FBE7EC]">

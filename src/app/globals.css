@@ -30,6 +30,7 @@
   --color-papel: #EDE8DF; /* surface-secondary */
   --color-bege: #C7B8AA; /* borda mais firme (botões secundários, tracejados) */
   --color-ameixa: #711427; /* text-primary */
+  --color-texto-post: #2A2324; /* texto das publicações: escuro neutro, sem o bordô */
   --color-oliva: #52664e; /* success */
   --color-linha: #DED4C8; /* border */
   --color-campo: #928273; /* borda de campo de texto: 3:1 sobre o fundo (WCAG 1.4.11) */
@@ -144,6 +145,7 @@ html[data-modo="escuro"] {
   --color-jornal: #0F0E0C;
   --color-mesa: #0F0E0C;
   --color-ameixa: #F5F0E6;
+  --color-texto-post: #F5F0E6;
   --color-tinta: #F5F0E6;
   --color-tinta-suave: #C9C1AE;
   --color-cinza: #C9C1AE;
@@ -903,3 +905,11 @@ html[data-modo="escuro"] .corrida-cometas { background: color-mix(in srgb, var(-
     transform: translate(-50%, -50%);
   }
 }
+
+/* a barra de arrastar com a estrelinha do app no lugar da bolinha; --v é quanto já foi (em %) */
+.barra-estrela { --estrela: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23711427'%3E%3Cpolygon points='12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32'/%3E%3C/svg%3E"); appearance: none; background: transparent; cursor: pointer; }
+html[data-modo="escuro"] .barra-estrela { --estrela: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fbdb91'%3E%3Cpolygon points='12,.5 14.73,6.32 20.99,4.83 18.14,10.6 23.21,14.56 16.93,15.93 16.99,22.36 12,18.3 7.01,22.36 7.07,15.93 .79,14.56 5.86,10.6 3.01,4.83 9.27,6.32'/%3E%3C/svg%3E"); }
+.barra-estrela::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--color-bordo) var(--v, 0%), var(--color-linha) var(--v, 0%)); }
+.barra-estrela::-moz-range-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--color-bordo) var(--v, 0%), var(--color-linha) var(--v, 0%)); }
+.barra-estrela::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -11px; background: var(--estrela) center / contain no-repeat; }
+.barra-estrela::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 0; background: var(--estrela) center / contain no-repeat; }

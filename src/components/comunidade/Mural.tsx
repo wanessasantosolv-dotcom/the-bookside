@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { Compor } from "@/components/comunidade/Compor";
 import { ehMovimento, Fileira } from "@/components/comunidade/Fileira";
@@ -15,7 +15,7 @@ import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
 import { GRUPOS_DE_TAGS, normalizarFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
 import { umaAvaliacaoPorLivro } from "@/lib/avaliacoes-publicadas";
-import { idsQueSigo, levaDoFeed, pessoasPorId, reacoesDe, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
+import { conversaDoFeed, idsQueSigo, levaDoFeed, pessoasPorId, useConsulta, useMeuId, type Atividade, type Comentario, type NumerosDaConversa, type PessoaResumo } from "@/lib/social";
 
 const PORCAO = 12;
 const CHAVE_RETORNO = "bookside-comunidade-retorno";
@@ -44,22 +44,41 @@ function semRepetidas(lista: Atividade[]) {
 type Leva = Awaited<ReturnType<typeof lerLeva>>;
 /** uma leva do feed com as curtidas, as respostas e as pessoas que aparecem nela */
 async function lerLeva(quem: "todos" | "amigos", filtro: FiltroComunidade, antes: string | null) {
-  const { atividades, proxima } = await levaDoFeed(quem, filtro, antes);
+  const leva = await levaDoFeed(quem, filtro, antes);
+  const atividades = leva.atividades.map((a) => ({ ...a, curtidas: [] }));
   lembrarLivros(atividades.map((a) => a.livro));
-  const conversa = await reacoesDe(atividades.map((a) => a.id));
+  const conversa = await conversaDoFeed(atividades.map((a) => a.id));
   const pessoas = await pessoasPorId([...new Set([...atividades.map((a) => a.autor), ...conversa.respostas.map((c) => c.autor)])]).catch(() => new Map<string, PessoaResumo>());
-  return { atividades, proxima, conversa, pessoas };
+  return { atividades, proxima: leva.proxima, conversa, pessoas };
 }
 
-type Dados = { atividades: Atividade[]; conversa: { respostas: { atividade_id: string }[] } };
+type Inicio = { eu: string | null; quem: "todos" | "amigos"; filtro: FiltroComunidade; leva: Leva; sigo: Set<string> | null };
+/** a primeira leva fica guardada no aparelho: o feed abre na hora e se atualiza em seguida */
+const CHAVE_GUARDADA = "bookside-feed-v1";
+const VALE_POR = 3 * 86_400_000;
+const ESPERA_PARA_CONFERIR = 3 * 60_000;
+function lerGuardada(eu: string | null, quem: "todos" | "amigos"): Inicio | null {
+  if (!eu) return null;
+  try {
+    const g = JSON.parse(localStorage.getItem(CHAVE_GUARDADA) ?? "null");
+    if (g?.eu !== eu || g.quem !== quem || Date.now() - g.em > VALE_POR) return null;
+    return { eu, quem, filtro: "todas", leva: { ...g.leva, pessoas: new Map(g.pessoas) }, sigo: g.sigo ? new Set(g.sigo) : null };
+  } catch { return null; }
+}
+function guardarLeva({ eu, quem, filtro, leva, sigo }: Inicio) {
+  if (!eu || filtro !== "todas") return;
+  try { localStorage.setItem(CHAVE_GUARDADA, JSON.stringify({ eu, quem, em: Date.now(), leva: { ...leva, pessoas: undefined }, pessoas: [...leva.pessoas], sigo: sigo ? [...sigo] : null })); } catch { /* sem espaço ou sem armazenamento */ }
+}
+
+
+type Dados = { atividades: Atividade[]; numeros: Record<string, NumerosDaConversa> };
 /** os movimentos pequenos sobem para a fileira de capas; o resto é a lista. "quer ler" só aparece pelo filtro */
 function separar(dados: Dados | undefined, filtro: FiltroComunidade) {
   // cada leva já vem sem repetição; aqui é entre uma leva e outra
   const todas = umaAvaliacaoPorLivro(dados?.atividades ?? []);
-  const comResposta = new Set(dados?.conversa.respostas.map((r) => r.atividade_id));
   // com um filtro escolhido, cada publicação aparece inteira
   if (filtro !== "todas") return { movimentos: [], publicacoes: todas };
-  const publicacoes = todas.filter((a) => !ehMovimento(a, comResposta.has(a.id) ? 1 : 0));
+  const publicacoes = todas.filter((a) => !ehMovimento(a, dados?.numeros[a.id]?.comentarios ?? 0));
   // por pessoa e livro, só o mais recente
   const vistos = new Set<string>();
   const movimentos = todas.filter((a) => {
@@ -71,7 +90,36 @@ function separar(dados: Dados | undefined, filtro: FiltroComunidade) {
   return { movimentos: movimentos.slice(0, 20), publicacoes };
 }
 
-export function Mural() {
+const SEM_RESPOSTAS: Comentario[] = [];
+function porPublicacao(respostas: Comentario[], mapa: Map<string, Comentario[]>) {
+  const daLeva = new Map<string, Comentario[]>();
+  for (const r of respostas) daLeva.set(r.atividade_id, [...(daLeva.get(r.atividade_id) ?? []), r]);
+  daLeva.forEach((lista, id) => mapa.set(id, lista));
+  return mapa;
+}
+type DaVez = { a: Atividade; pessoas: Map<string, PessoaResumo>; numeros?: NumerosDaConversa; respostas: Comentario[]; sigo: boolean; eu: string | null; aoAbrir: (id: string) => void };
+/** cada publicação só se redesenha quando ela mesma muda, e não a cada leva que chega */
+const Item = memo(function Item({ a, pessoas, numeros, respostas, sigo, eu, aoAbrir }: DaVez) {
+  const curti = !!numeros?.curti && !!eu;
+  return (
+    <li id={`publicacao-${a.id}`} className="scroll-mt-24">
+      <Publicacao
+        a={a}
+        aoAbrir={() => aoAbrir(a.id)}
+        pessoa={pessoas.get(a.autor) ?? null}
+        reacoes={curti ? [{ autor: eu, emoji: "♥" }] : []}
+        outrasCurtidas={(numeros?.curtidas ?? 0) - (curti ? 1 : 0)}
+        respostas={respostas}
+        totalRespostas={numeros?.comentarios ?? respostas.length}
+        pessoas={pessoas}
+        sigo={sigo}
+      />
+    </li>
+  );
+}, (x, y) => x.a === y.a && x.respostas === y.respostas && x.numeros === y.numeros && x.sigo === y.sigo && x.eu === y.eu);
+
+/** o feed. No início, vem logo abaixo do que você está lendo; `intervalo` entra depois das primeiras publicações */
+export function Mural({ noInicio = false, intervalo }: { noInicio?: boolean; intervalo?: ReactNode }) {
   const eu = useMeuId();
   const [versao, setVersao] = useState(0);
   const [limite, setLimite] = useState(PORCAO);
@@ -106,6 +154,10 @@ export function Mural() {
     const topo = document.getElementById(`publicacao-${id}`)?.getBoundingClientRect().top ?? 100;
     try { sessionStorage.setItem(CHAVE_RETORNO, JSON.stringify({ id, quem, limite, topo, filtro })); } catch { /* sem armazenamento */ }
   }
+  // o mesmo endereço sempre: as publicações já desenhadas usam a versão atual sem se redesenhar
+  const retornoAtual = useRef(guardarRetorno);
+  useEffect(() => { retornoAtual.current = guardarRetorno; });
+  const aoAbrir = useCallback((id: string) => retornoAtual.current(id), []);
   const [filtrando, setFiltrando] = useState(false);
   const [compondo, setCompondo] = useState(false);
   // vindo do card "pergunte à comunidade" (?postar=…): já abre a folha de publicar
@@ -115,7 +167,7 @@ export function Mural() {
   function fecharCompor() {
     setCompondo(false);
     // sem o pedido no endereço, a próxima vez abre em branco
-    if (new URLSearchParams(window.location.search).has("postar")) window.history.replaceState(null, "", "/comunidade");
+    if (new URLSearchParams(window.location.search).has("postar")) window.history.replaceState(null, "", window.location.pathname);
   }
   function filtrar(f: FiltroComunidade) {
     setFiltro(f);
@@ -135,7 +187,48 @@ export function Mural() {
     const [leva, sigo] = await Promise.all([lerLeva(quem, filtro, null), idsQueSigo().catch(() => null)]);
     return { eu, quem, filtro, leva, sigo };
   }, [eu, versao, quem, filtro]);
-  const inicio = feed.dados?.eu === eu && feed.dados.quem === quem && feed.dados.filtro === filtro ? feed.dados : undefined;
+  const fresca = feed.dados?.eu === eu && feed.dados.quem === quem && feed.dados.filtro === filtro ? feed.dados : undefined;
+  const caixa = useRef<HTMLDivElement>(null);
+  const [exibida, setExibida] = useState<Inicio | null>(null);
+  /** chegou publicação nova enquanto a pessoa lia lá embaixo: espera o toque dela, sem a tela pular */
+  const [nova, setNova] = useState<Inicio | null>(null);
+  const daLista = (x: Inicio | null | undefined) => (x && x.eu === eu && x.quem === quem && x.filtro === filtro ? x : undefined);
+  const guardada = useMemo(() => (filtro === "todas" ? lerGuardada(eu, quem) : null), [eu, quem, filtro]);
+  const inicio = daLista(exibida) ?? daLista(guardada);
+  const naTela = useRef<Inicio | undefined>(undefined);
+  useEffect(() => { naTela.current = inicio; });
+  const publicou = useRef(false);
+  const conferidoEm = useRef(0);
+  useEffect(() => {
+    if (!fresca || feed.carregando) return;
+    conferidoEm.current = Date.now();
+    guardarLeva(fresca);
+    const atual = naTela.current;
+    const lendo = !!atual && (caixa.current?.getBoundingClientRect().top ?? 0) < -40;
+    if (!lendo || publicou.current) {
+      publicou.current = false;
+      setNova(null);
+      setExibida(fresca);
+      return;
+    }
+    const conhecidas = new Set(atual.leva.atividades.map((a) => a.id));
+    const chegou = fresca.leva.atividades.some((a) => !conhecidas.has(a.id) && a.criado_em > (atual.leva.atividades[0]?.criado_em ?? ""));
+    if (chegou) setNova(fresca);
+  }, [fresca, feed.carregando]);
+  function verNovas() {
+    if (nova) setExibida(nova);
+    setNova(null);
+    setLimite(PORCAO);
+    const topo = (caixa.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 24;
+    window.scrollTo({ top: Math.max(0, topo), behavior: "instant" });
+  }
+  // voltou ao app depois de um tempo: confere se chegou algo
+  const recarregar = feed.recarregar;
+  useEffect(() => {
+    const voltou = () => { if (document.visibilityState === "visible" && conferidoEm.current && Date.now() - conferidoEm.current > ESPERA_PARA_CONFERIR) { conferidoEm.current = Date.now(); recarregar(); } };
+    document.addEventListener("visibilitychange", voltou);
+    return () => document.removeEventListener("visibilitychange", voltou);
+  }, [recarregar]);
   // as levas seguintes valem só para a lista em que foram pedidas
   const [extras, setExtras] = useState<{ de: Leva; levas: Leva[] } | null>(null);
   const [mais, setMais] = useState<"" | "carregando" | "erro">("");
@@ -147,7 +240,8 @@ export function Mural() {
       sigo: inicio.sigo,
       proxima: levas[levas.length - 1].proxima,
       atividades: semRepetidas(levas.flatMap((l) => l.atividades).filter((a) => !vistas.has(a.id) && vistas.add(a.id))),
-      conversa: { curtidas: levas.flatMap((l) => l.conversa.curtidas), respostas: levas.flatMap((l) => l.conversa.respostas) },
+      numeros: Object.assign({}, ...levas.map((l) => l.conversa.numeros)) as Record<string, NumerosDaConversa>,
+      respostas: levas.reduce((m, l) => porPublicacao(l.conversa.respostas, m), new Map<string, Comentario[]>()),
       pessoas: new Map(levas.flatMap((l) => [...l.pessoas])),
     };
   }, [inicio, extras]);
@@ -194,8 +288,8 @@ export function Mural() {
   }, [retorno, dados, publicacoes, feed.carregando, quem, limite, filtro, mais]);
 
   return (
-    <div className="space-y-4">
-      <h1 className="sr-only">comunidade</h1>
+    <div ref={caixa} className="space-y-4">
+      {noInicio ? <h2 className="sr-only">feed</h2> : <h1 className="sr-only">comunidade</h1>}
       <div className="flex items-center gap-2">
         <div role="group" aria-label="de quem ver" className="flex rounded-full bg-linha/60 p-1">
           {(["todos", "amigos"] as const).map((q) => (
@@ -206,10 +300,17 @@ export function Mural() {
           <svg aria-hidden className="size-5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
           <span className="truncate">{filtro === "todas" ? "tudo" : nomeDaTag(filtro)}</span>
         </button>
-        <button type="button" onClick={() => setCompondo(true)} aria-haspopup="dialog" aria-label="publicar" title="publicar" className="grid size-11 flex-none place-items-center rounded-full bg-bordo text-creme">
-          <svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m4 20 1-4L16 5l3 3L8 19l-4 1ZM14 7l3 3" /></svg>
-        </button>
       </div>
+      <button type="button" onClick={() => setCompondo(true)} aria-haspopup="dialog" className="flex min-h-13 w-full items-center gap-3 rounded-full border border-linha bg-creme-quente py-1 pr-2 pl-5 text-left text-[15px] text-cinza">
+        <span className="min-w-0 flex-1 truncate">o que você está achando do livro?</span>
+        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-full bg-bordo text-creme"><svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m4 20 1-4L16 5l3 3L8 19l-4 1ZM14 7l3 3" /></svg></span>
+      </button>
+      {nova ? (
+        <button type="button" onClick={verNovas} className="fixed top-[calc(env(safe-area-inset-top)+12px)] left-1/2 z-40 flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-bordo px-5 text-[13px] font-semibold text-creme shadow-[0_10px_24px_-10px_rgba(60,10,25,.6)]">
+          <svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+          novas publicações
+        </button>
+      ) : null}
       {filtrando ? (
         <PainelContextual fecharFora titulo="o que você quer ver?" aoFechar={() => setFiltrando(false)}>
           {GRUPOS_DE_TAGS.map((g) => (
@@ -224,9 +325,10 @@ export function Mural() {
         </PainelContextual>
       ) : null}
       {compondo ? (
-        <Compor aoFechar={fecharCompor} onPublicado={() => { fecharCompor(); setVersao((v) => v + 1); }} />
+        <Compor aoFechar={fecharCompor} onPublicado={() => { fecharCompor(); publicou.current = true; setVersao((v) => v + 1); }} />
       ) : null}
-      {feed.erro ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : !movimentos.length && !publicacoes.length ? (
+      {feed.erro && dados ? <p role="status" className="text-center text-[13px] text-cinza">sem conexão agora, mostrando o que já tinha chegado. <button type="button" onClick={feed.recarregar} className="min-h-11 font-semibold text-bordo">atualizar</button></p> : null}
+      {feed.erro && !dados ? <ErroOuFalta erro={feed.erro} onTentar={feed.recarregar} /> : !dados ? <Carregando /> : !movimentos.length && !publicacoes.length ? (
         filtro !== "todas" ? (
           <Vazio gato="passeio" titulo={<>nada desse tipo por <em className="font-accent">aqui</em></>} texto="ninguém publicou isso ainda.">
             <button type="button" onClick={() => filtrar("todas")} className="min-h-11 px-3 text-[15px] font-semibold text-bordo">ver todas</button>
@@ -240,20 +342,13 @@ export function Mural() {
         )
       ) : (
         <>
-          <Fileira lista={movimentos} pessoas={dados.pessoas} eu={eu} aoAbrir={guardarRetorno} />
+          <Fileira lista={movimentos} pessoas={dados.pessoas} eu={eu} aoAbrir={aoAbrir} />
           <ul className="space-y-4">
-            {publicacoes.slice(0, limite).map((a) => (
-              <li key={a.id} id={`publicacao-${a.id}`} className="scroll-mt-24">
-                <Publicacao
-                  a={a}
-                  aoAbrir={() => guardarRetorno(a.id)}
-                  pessoa={dados.pessoas.get(a.autor) ?? null}
-                  reacoes={dados.conversa.curtidas.filter((c) => c.atividade_id === a.id).map((c) => ({ autor: c.autor, emoji: c.emoji ?? "♥" }))}
-                  respostas={dados.conversa.respostas.filter((r) => r.atividade_id === a.id)}
-                  pessoas={dados.pessoas}
-                  sigo={dados.sigo ? dados.sigo.has(a.autor) : true}
-                />
-              </li>
+            {publicacoes.slice(0, limite).map((a, i, vistas) => (
+              <Fragment key={a.id}>
+                <Item a={a} aoAbrir={aoAbrir} pessoas={dados.pessoas} numeros={dados.numeros[a.id]} respostas={dados.respostas.get(a.id) ?? SEM_RESPOSTAS} sigo={dados.sigo ? dados.sigo.has(a.autor) : true} eu={eu} />
+                {intervalo && filtro === "todas" && i === Math.min(4, vistas.length - 1) ? <li className="py-2 empty:hidden">{intervalo}</li> : null}
+              </Fragment>
             ))}
           </ul>
           {publicacoes.length <= limite && mais === "erro" ? (

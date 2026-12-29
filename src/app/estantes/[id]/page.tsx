@@ -116,6 +116,8 @@ export default function EstanteAbertaPage() {
   /** o nome sendo editado; null com a janela fechada */
   const [editandoLista, setEditandoLista] = useState(false);
   const [nomeEd, setNomeEd] = useState("");
+  const [descEd, setDescEd] = useState("");
+  const [focoDesc, setFocoDesc] = useState(false);
   const [vista, setVista] = useVistaSalva();
   const [modoLista, escolherModoLista] = useModoDaLista();
   const meuNome = usePerfil((s) => s.nome);
@@ -294,6 +296,23 @@ export default function EstanteAbertaPage() {
     setVista(i===2?"grade":i===3?"lista":"estante");
     setMenuAjustes(false);
   };
+  function abrirEdicao(naDescricao = false) {
+    if (!estante) return;
+    setNomeEd(estante.nome);
+    setDescEd(estante.propria?.descricao ?? "");
+    setFocoDesc(naDescricao);
+    setEditandoLista(true);
+  }
+  /** nome vazio não vale; descrição vazia tira a descrição */
+  function salvarLista() {
+    if (!estante) return;
+    const nome = nomeEd.trim(), descricao = descEd.trim() || undefined;
+    const atuais = usePerfil.getState().estantesProprias ?? [];
+    const atual = atuais.find((p) => p.id === estante.id);
+    if (!atual || ((!nome || nome === atual.nome) && descricao === (atual.descricao || undefined))) return;
+    atualizar({ estantesProprias: atuais.map((p) => (p.id === estante.id ? { ...p, nome: nome || p.nome, descricao } : p)) });
+  }
+
   return (
     <AppShell aba={estante.propria ? "listas" : "estantes"} className="casca-estantes">
       <SuaEstante>
@@ -303,9 +322,14 @@ export default function EstanteAbertaPage() {
           <CabecaDaLista
             livros={todos.length ? todos : null}
             esquerda={<Voltar padrao="/listas?ver=suas" />}
-            direita={<button type="button" onClick={() => { setNomeEd(estante.nome); setEditandoLista(true); }} className="min-h-11 px-3 text-[15px] font-bold text-bordo">editar</button>}
+            direita={<button type="button" onClick={() => abrirEdicao()} className="min-h-11 px-3 text-[15px] font-bold text-bordo">editar</button>}
           >
             {todos.length ? <TitulosDaLista nome={estante.nome} criador={meuNome || "você"} total={todos.length} /> : <div className="px-6 text-center"><h1 className="font-revista text-[29px] leading-[1.08]">{estante.nome}</h1></div>}
+            {estante.propria.descricao ? (
+              <p className="mx-auto mt-2 max-w-[420px] px-6 text-center text-[13px] break-words whitespace-pre-line">{estante.propria.descricao}</p>
+            ) : (
+              <button type="button" onClick={() => abrirEdicao(true)} className="mx-auto flex min-h-11 items-center px-4 text-[13px] font-semibold text-bordo">adicionar descrição</button>
+            )}
             {adicionados ? <p role="status" className="mt-3 text-[13px] text-oliva">{adicionados === 1 ? "Livro adicionado à sua lista." : "Livros adicionados à sua lista."}</p> : null}
             {editando ? (
               <button type="button" aria-pressed onClick={() => { setEditando(false); setSaiu(null); }} className="mt-4 min-h-11 rounded-full border border-bordo bg-bordo px-8 text-[15px] font-bold text-creme">pronto</button>
@@ -449,9 +473,13 @@ export default function EstanteAbertaPage() {
       {janela}
       {segurado ? <FolhaDoLivro livro={livros.find(l => l.id === segurado.id) ?? segurado} acoes={acoesDoLivro(segurado)} onFechar={() => setSegurado(null)} /> : null}
       {editandoLista && estante.propria ? (
-        <Janela titulo="editar lista" onFechar={() => { if (nomeEd.trim() && nomeEd.trim() !== estante.nome) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: nomeEd.trim() } : p)) }); setEditandoLista(false); }}>
+        <Janela titulo="editar lista" onFechar={() => { salvarLista(); setEditandoLista(false); }}>
           <label className="block text-[13px] font-semibold text-ameixa">nome
-            <input value={nomeEd} maxLength={40} onChange={(e) => setNomeEd(e.target.value)} onBlur={() => { if (nomeEd.trim() && nomeEd.trim() !== estante.nome) atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, nome: nomeEd.trim() } : p)) }); }} aria-label="nome da lista" className="mt-1 h-11 w-full rounded-[8px] border border-campo bg-transparent px-3 text-[16px] font-normal focus:border-bordo focus:outline-none" />
+            <input value={nomeEd} maxLength={40} onChange={(e) => setNomeEd(e.target.value)} onBlur={salvarLista} aria-label="nome da lista" className="mt-1 h-11 w-full rounded-[8px] border border-campo bg-transparent px-3 text-[16px] font-normal focus:border-bordo focus:outline-none" />
+          </label>
+          <label className="mt-4 block text-[13px] font-semibold text-ameixa">descrição
+            <textarea value={descEd} maxLength={160} rows={3} autoFocus={focoDesc} placeholder="o que essa lista reúne?" onChange={(e) => setDescEd(e.target.value)} onBlur={salvarLista} aria-label="descrição da lista" className="mt-1 block w-full resize-none rounded-[8px] border border-campo bg-transparent px-3 py-2.5 text-[16px] leading-snug font-normal placeholder:text-cinza focus:border-bordo focus:outline-none" />
+            <span className="mt-1 block text-right text-[11px] font-normal text-cinza tabular-nums">{descEd.length}/160</span>
           </label>
           <div className="mt-3 divide-y divide-linha border-t border-linha text-[15px] font-medium text-bordo">
             <button type="button" className="flex min-h-12 w-full items-center justify-between text-left" onClick={() => atualizar({ estantesProprias: (proprias ?? []).map((p) => (p.id === estante.id ? { ...p, publica: !p.publica } : p)) })}>
@@ -461,6 +489,7 @@ export default function EstanteAbertaPage() {
             {todos.length ? <button type="button" className="flex min-h-12 w-full items-center text-left" onClick={() => { setEditandoLista(false); setEditando(true); setSaiu(null); }}>organizar e tirar livros</button> : null}
             <button type="button" className="flex min-h-12 w-full items-center text-left text-erro" onClick={() => { setEditandoLista(false); setExcluir("confirmar"); }}>excluir lista</button>
           </div>
+          <button type="button" onClick={() => { salvarLista(); setEditandoLista(false); }} className="mt-3 min-h-11 w-full rounded-full bg-bordo text-[15px] font-semibold text-creme">pronto</button>
         </Janela>
       ) : null}
       {excluir === "confirmar" ? (

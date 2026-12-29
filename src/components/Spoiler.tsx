@@ -6,11 +6,18 @@ import { lerMarca } from "@/lib/conversa";
 import { Cadeado } from "@/components/leituras/ConversaLeitura";
 
 /** a mesma escolha em toda conversa: tem spoiler ou não e, se tiver, a partir de que página aparece */
-export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina }: { ativo: boolean; aoAtivar: (v: boolean) => void; pagina: string; aoMudarPagina: (v: string) => void; compacto?: boolean }) {
+export function EscolhaDeSpoiler({ ativo, aoAtivar, pagina, aoMudarPagina }: { ativo: boolean; aoAtivar: (v: boolean) => void; pagina: string; aoMudarPagina: (v: string) => void }) {
+  if (!ativo) return (
+    <button type="button" aria-label="marcar como spoiler" onClick={() => aoAtivar(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[13px] font-semibold text-cinza hover:text-bordo"><Cadeado className="size-4" />tem spoiler</button>
+  );
+  // uma frase só: o cadeado, a página que se escreve ali mesmo e o x para desistir
   return (
-    <div className="flex items-center gap-2 text-[12px] text-cinza">
-      <button type="button" aria-pressed={ativo} aria-label={ativo ? "tirar a marca de spoiler" : "marcar como spoiler"} onClick={() => aoAtivar(!ativo)} className={`inline-flex min-h-9 items-center gap-1 rounded-full px-3 font-semibold ${ativo ? "bg-rosa-fundo text-bordo" : "hover:bg-papel"}`}><Cadeado className="size-3.5" />spoiler</button>
-      {ativo ? <label className="flex items-center gap-2">pág.<input inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="nº" aria-label="a partir de que página a mensagem aparece" className="h-8 w-14 rounded-full border border-campo bg-transparent text-center !text-[16px] text-ameixa outline-none focus:border-bordo" /></label> : null}
+    <div className="inline-flex min-h-9 max-w-full items-center gap-2 rounded-full bg-rosa-fundo pl-3 text-[13px] font-semibold text-bordo">
+      <Cadeado className="size-4 flex-none" />
+      <label className="flex min-w-0 items-center gap-1 whitespace-nowrap">spoiler da pág.
+        <input autoFocus={!pagina} inputMode="numeric" value={pagina} onChange={(e) => aoMudarPagina(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="nº" aria-label="a partir de que página a mensagem aparece" className="h-7 w-12 border-b border-bordo/40 bg-transparent text-center !text-[16px] text-bordo outline-none! placeholder:text-bordo/50 focus:border-bordo" />
+      </label>
+      <button type="button" aria-label="tirar a marca de spoiler" onClick={() => aoAtivar(false)} className="grid h-9 w-10 flex-none place-items-center rounded-full text-[17px] leading-none">×</button>
     </div>
   );
 }

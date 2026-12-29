@@ -7,12 +7,11 @@ import { BotaoNovidades, IconeBusca } from "@/components/AppShell";
 
 const ABAS = [
   { id: "inicio", href: "/inicio", nome: "início" },
-  { id: "comunidade", href: "/comunidade", nome: "comunidade" },
   { id: "descobrir", href: "/descobrir", nome: "explorar" },
   { id: "listas", href: "/listas", nome: "listas" },
 ] as const;
 
-/** o topo das quatro telas do início: marca, claro/escuro, busca, sino e o menu, dentro da própria tela */
+/** o topo das três telas do início: marca, claro/escuro, busca, sino e o menu, dentro da própria tela */
 export function CabecalhoInicial({ ativa }: { ativa: (typeof ABAS)[number]["id"] }) {
   return (
     <header data-topo-inicial className="largura-app mx-auto w-full max-w-[1120px] pt-[env(safe-area-inset-top)] font-sans lg:px-8 lg:pt-3">

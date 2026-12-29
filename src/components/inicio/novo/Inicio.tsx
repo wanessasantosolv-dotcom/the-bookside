@@ -1,17 +1,12 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
-import { Titulo } from "@/components/ui/Titulo";
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CabecalhoInicial } from "@/components/CabecalhoInicial";
-import { CapaLivro } from "@/components/CapaLivro";
+import { Mural } from "@/components/comunidade/Mural";
 import { ConvitesDoInicio } from "@/components/coread/LerJunto";
 import { ComConta } from "@/components/social/Estados";
-import { corDoLivro } from "@/lib/cores";
-import { usePerfil } from "@/lib/perfil-store";
 import { ConviteAvisos } from "@/components/ConviteAvisos";
-import { AmigosLendo } from "./AmigosLendo";
 import { Aniversario } from "./Aniversario";
 import { AvisoDoInicio } from "./AvisoDoInicio";
 // curiosidade do dia desligada por enquanto (28/12): para voltar, importe ./Curiosidade e ponha <Curiosidade /> de volta
@@ -22,12 +17,10 @@ import { Lendo } from "./Lendo";
 import { Saudacao } from "./Saudacao";
 import { MetaEmEstrelas } from "./MetaEmEstrelas";
 import { SeusDias } from "./SeusDias";
-import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
- * O início. No celular: o que você está lendo, um aviso por vez, os amigos, os seus dias, o desafio
- * e para ler depois. No computador, duas colunas independentes: leituras e
- * estantes à esquerda, curiosidade, calendário e desafio à direita.
+ * O início: o que você está lendo e, logo abaixo, o feed. Os dias de leitura, o desafio, os
+ * emprestados e para ler depois moram no perfil; no computador, os três primeiros ficam ao lado.
  */
 
 /** null até saber a largura da tela, para não montar as duas versões */
@@ -41,26 +34,6 @@ function useDesktop() {
     return () => media.removeEventListener("change", ler);
   }, []);
   return desktop;
-}
-
-function ParaLerDepois() {
-  const livros = usePerfil((s) => s.livros);
-  const lista = useMemo(() => livros.filter((l) => l.status === "quero").sort((a, b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? "")).slice(0, 30), [livros]);
-  if (!lista.length) return null;
-  return (
-    <section aria-labelledby="para-ler-depois">
-      <div className="flex min-h-9 items-center justify-between">
-        <Titulo id="para-ler-depois">para ler depois</Titulo>
-        <Link href="/estantes/quero-ler" className="text-[13px] font-bold text-bordo">ver a lista</Link>
-      </div>
-      {/* arrasta para o lado; a próxima capa aparece pela metade para avisar */}
-      <ul className="-mx-4 mt-1 flex snap-x scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:scroll-px-0 lg:gap-4 lg:px-0 [&::-webkit-scrollbar]:hidden">
-        {lista.map((l) => (
-          <li key={l.id} className="w-[21.5%] max-w-[104px] flex-none snap-start lg:w-[94px]"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></Link></li>
-        ))}
-      </ul>
-    </section>
-  );
 }
 
 export function InicioNovo() {
@@ -82,11 +55,9 @@ export function InicioNovo() {
           <AvisoDoInicio />
           <ConvitesDoInicio />
           <Aniversario />
-          <Descubra />
-          <ComConta><AmigosLendo /></ComConta>
-          <ParaLerDepois />
+          <ComConta><Mural noInicio intervalo={<Descubra />} /></ComConta>
         </div>
-        <aside aria-label="seu dia de leitura" className="flex min-w-0 flex-col gap-5">
+        <aside aria-label="seu dia de leitura" className="sticky top-6 flex min-w-0 flex-col gap-5">
           <SeusDias sempreMes />
           <MetaEmEstrelas />
           <LembreteEmprestado />
@@ -98,6 +69,6 @@ export function InicioNovo() {
   return <div className="flex min-w-0 flex-1 flex-col pb-6 font-sans">
     <ConviteAvisos />
     <CabecalhoInicial ativa="inicio" />
-    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><Lendo /><AvisoDoInicio className="mx-4" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><Descubra /><ComConta><AmigosLendo /></ComConta><div className="flex min-w-0 flex-col gap-5 px-4"><SeusDias /><MetaEmEstrelas /><LembreteEmprestado /><ComConta><DesafioEmUmaLinha /></ComConta><ParaLerDepois /></div></div>
+    <div className="flex min-w-0 flex-col gap-5 pt-2"><Saudacao className="-mb-2 px-5" /><Lendo /><AvisoDoInicio className="mx-4" /><ConvitesDoInicio className="mx-4" /><Aniversario className="mx-4" /><div className="px-5"><ComConta><Mural noInicio intervalo={<Descubra className="-mx-5" />} /></ComConta></div></div>
   </div>;
 }

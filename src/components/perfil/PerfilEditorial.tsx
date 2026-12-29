@@ -10,6 +10,11 @@ import { CitacaoManual } from "./CitacaoManual";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import vivo from "@/components/comunidade/Comunidade.module.css";
+import { DesafioEmUmaLinha } from "@/components/inicio/novo/DesafioEmUmaLinha";
+import { LembreteEmprestado } from "@/components/inicio/novo/Emprestados";
+import { ParaLerDepois } from "@/components/inicio/novo/ParaLerDepois";
+import { SeusDias } from "@/components/inicio/novo/SeusDias";
+import { ComConta } from "@/components/social/Estados";
 import { usePintura } from "@/components/comunidade/cores";
 import { MiniaturaCaderno } from "@/components/caderno/CapaCaderno";
 import { FONTE_MAO } from "@/components/caderno/Folha";
@@ -462,7 +467,7 @@ export function PerfilEditorial({
       <div className="largura-app mx-auto w-full max-w-[1120px] lg:px-10">
         <header data-topo-proprio className="box-content flex h-[61px] items-center justify-between gap-2 pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-24 lg:px-0 lg:pt-0">
           <span className="flex min-w-0 flex-1 items-center gap-3">
-            {!proprio ? <Voltar padrao="/comunidade" className="text-[var(--acc)]" /> : <Titulo nivel="tela" herdarCor>perfil</Titulo>}
+            {!proprio ? <Voltar padrao="/inicio" className="text-[var(--acc)]" /> : <Titulo nivel="tela" herdarCor>perfil</Titulo>}
           </span>
           {!proprio && menuDela ? <span className="flex flex-none items-center">{menuDela}</span> : null}
           {proprio ? (
@@ -504,6 +509,7 @@ export function PerfilEditorial({
                 {proprio ? <div className="self-center empty:hidden"><MetaDoAno livros={p.livros} lidos={lidos} meta={p.meta} /></div> : null}
                 <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
                 {proprio || cadernoPublico(p.caderno) ? <div className="lg:col-span-2"><ProtegeCardCaderno href={proprio ? "/caderno" : `${base}/caderno`}><CardCaderninho p={p} proprio={proprio} base={base} /></ProtegeCardCaderno></div> : null}
+                {proprio ? <><div className="empty:hidden"><SeusDias sempreMes /></div><div className="flex flex-col gap-4 empty:hidden"><ComConta carregando={<></>}><DesafioEmUmaLinha /></ComConta><LembreteEmprestado /><ParaLerDepois /></div></> : null}
                 <div className="empty:hidden"><Resenhas p={p} dono={dono} proprio={proprio} onTodas={() => abrir("resenhas")} /></div>
               </div>
             </div>
