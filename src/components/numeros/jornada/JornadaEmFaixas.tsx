@@ -30,7 +30,7 @@ import { Compartilhar } from "./Compartilhar";
 import { Corrigir } from "./Corrigir";
 import { DetalhePaises, marcantesDoAno, type GeneroLido, type PaisLido } from "./Detalhes";
 import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheMeses } from "./Composicoes";
-import { Capas, contar, Estrela, juntar, mesDe, tituloLimpo } from "./Pecas";
+import { contar, Estrela, juntar, mesDe, tituloLimpo, Parede } from "./Pecas";
 import { EstanteDoAno } from "./EstanteDoAno";
 import { SemPaginas } from "./SemPaginas";
 import { AnoEmCapas, BarrasDosGeneros, BarrasDosMeses, CapasDoAssunto, CartaoDoAssunto, ConteudoDoAssunto, FaixaDosFormatos, PilulasDosPaises, papelDoAssunto } from "./AnoEmCapas";
@@ -315,7 +315,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     if (favoritos.length) lista.push({
       id:"favoritados", tela:"favoritados do ano", categoria:"favoritos", titulo:contar(favoritos.length), sub:"",
       visual:<span className="flex gap-1">{favoritos.slice(0,3).map(l=><CapaLivro key={l.id} titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className="w-10"/>)}</span>,
-      detalhe:<div className="mx-auto w-full max-w-[840px] px-5 pb-8 lg:col-span-2 lg:px-10"><p className="mb-4 text-sm opacity-80">Livros concluídos neste ano que estão nos favoritos.</p><Capas livros={favoritos}/></div>,
+      detalhe:<div className="w-full px-5 pb-10 lg:px-10"><p className="mb-4 text-[15px] opacity-75">{contar(favoritos.length)} que você leu neste ano e guardou nos favoritos.</p><Parede livros={favoritos} grande/></div>,
     });
     if (paises?.length)
       lista.push({
@@ -574,7 +574,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
 
       {faixaAberta && aberta ? (
         // vai até o fim da tela; a cor da faixa aparece em volta da barra do celular
-        <div data-rodape-acao data-jornada-aberta className={`fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] font-sans lg:left-0 lg:mx-0 lg:w-auto lg:max-w-none`}>
+        <div data-rodape-acao data-sem-mais data-jornada-aberta className={`fixed inset-x-0 top-[var(--topo)] bottom-0 z-20 mx-auto w-full max-w-[720px] font-sans lg:top-0 lg:left-0 lg:mx-0 lg:w-auto lg:max-w-none`}>
           {faixaAnterior ? <div aria-hidden className={`absolute inset-0 ${css.cor} ${css.creme} ${css[faixaAnterior.id]}`} /> : null}
           <section
             ref={tela}
@@ -585,11 +585,11 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             className={`absolute inset-0 flex flex-col pb-[var(--altura-menu)] outline-none! ${css.cor} ${css.creme} ${css[faixaAberta.id]} ${fechando ? css.fecha : css.abre}`}
           >
             <div className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain ${fechando ? "" : css.surge}`}>
-              <header data-topo-proprio className="box-content flex h-16 flex-none items-center pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:box-border lg:h-20 lg:px-10 lg:pt-0">
+              <header data-topo-proprio className="box-content flex h-16 flex-none items-center pt-[env(safe-area-inset-top)] pr-2 pl-5 lg:mx-auto lg:box-border lg:h-24 lg:w-full lg:max-w-[1120px] lg:px-10 lg:pt-0">
                 <button type="button" onClick={fechar} aria-label="voltar para a jornada" className="-ml-3 grid size-11 flex-none place-items-center rounded-full">
                   <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg>
                 </button>
-                <h2 className="min-w-0 flex-1 text-[22px] leading-tight font-extrabold tracking-[-.02em] lg:text-[34px]">{tituloComDestaque(faixaAberta.tela)}</h2>
+                <h2 className="min-w-0 flex-1 text-[22px] leading-tight font-semibold tracking-tight lg:text-[28px]">{tituloComDestaque(faixaAberta.tela)}</h2>
                 {n.total && !alheia ? ([["compartilhar", "M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"], ["corrigir", "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"]] as const).filter(([p]) => temImagem || p !== "compartilhar").map(([p, d]) => (
                   // no celular só o ícone; no computador, com o nome
                   <button key={p} type="button" aria-label={p} onClick={() => setPainel(p)} className="flex h-11 min-w-11 flex-none items-center justify-center gap-2 text-[15px] font-semibold lg:px-3">
@@ -598,12 +598,12 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                   </button>
                 )) : null}
               </header>
-              <div className="flex flex-1 flex-col lg:grid lg:grid-cols-2 lg:content-start [&>*]:min-w-0">{faixaAberta.detalhe}</div>
+              <div className="flex w-full flex-1 flex-col lg:mx-auto lg:max-w-[1120px] [&>*]:min-w-0">{faixaAberta.detalhe}</div>
             </div>
             {proxima && faixaAberta.id !== "ano" ? (
-              <button type="button" onClick={() => seguir(proxima.id)} className={`flex h-[52px] flex-none items-center justify-between gap-3 lg:justify-start border-t border-black/15 px-5 text-[16px] font-semibold -outline-offset-4 lg:px-10 ${css.cor} ${css[proxima.id]}`}>
-                <span className="truncate"><strong className="font-bold">{proxima.categoria}</strong><span className="font-medium"> · {proxima.titulo}</span></span>
-                <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg>
+              <button type="button" onClick={() => seguir(proxima.id)} className={`flex-none text-[15px] font-semibold -outline-offset-4 ${css.cor} ${css[proxima.id]}`}>
+                <span className="mx-auto flex h-[52px] w-full max-w-[1120px] items-center justify-between gap-3 px-5 lg:px-10"><span className="truncate"><strong className="font-semibold">{proxima.categoria}</strong><span className="font-normal"> · {proxima.titulo}</span></span>
+                <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg></span>
               </button>
             ) : null}
             {painel === "corrigir" && !fechando ? <Corrigir lidos={n.lidos} paises={paises ?? []} fechar={fecharPainel} /> : null}

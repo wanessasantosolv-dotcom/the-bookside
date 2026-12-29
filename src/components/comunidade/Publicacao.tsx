@@ -20,7 +20,7 @@ import { EMOJIS } from "@/lib/reacoes";
 import { ehSolto, nomeDe, quandoFoi, reagir, useMeuId, type Atividade, type Comentario, type PessoaResumo } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
-function Estrelas({ nota }: { nota: number }) {
+export function Estrelas({ nota }: { nota: number }) {
   return (
     <span role="img" aria-label={`nota ${String(nota).replace(".", ",")} de 5`} className="mt-1 flex items-center gap-1">
       {Array.from({ length: 5 }, (_, i) => {
@@ -70,10 +70,10 @@ export function FaixaDoLivro({ a }: { a: Pick<Atividade, "tipo" | "livro" | "not
  * Uma publicação: a foto e uma linha fina na lateral, o texto e, se tem livro,
  * uma faixa baixa na cor da capa com o título e a nota ou o progresso.
  */
-export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciaisRespostas, pessoas: iniciaisPessoas, aoAbrir, fora = false, fixada = false, menu }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo>; sigo?: boolean; aoAbrir: () => void; /** fora da comunidade (perfil): voltar leva de volta para lá */ fora?: boolean; fixada?: boolean; menu?: ReactNode }) {
+export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, respostas: iniciaisRespostas, pessoas: iniciaisPessoas, aoAbrir, inteira, fora = false, fixada = false, menu }: { a: Atividade; pessoa: PessoaResumo | null; reacoes: Reacao[]; respostas: Comentario[]; pessoas: Map<string, PessoaResumo>; sigo?: boolean; aoAbrir: () => void; /** na página da publicação: o texto todo, e comentar leva ao campo */ inteira?: () => void; /** fora da comunidade (perfil): voltar leva de volta para lá */ fora?: boolean; fixada?: boolean; menu?: ReactNode }) {
   const eu = useMeuId();
   const [reacoes, setReacoes] = useState(iniciais);
-  const [lerTudo, setLerTudo] = useState(false);
+  const [lerTudo, setLerTudo] = useState(!!inteira);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState(false);
   const [aberta, setAberta] = useState(false);
@@ -133,23 +133,23 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
 
   /** tocar em qualquer parte que não seja botão ou link abre a publicação */
   function abrir(e: MouseEvent<HTMLElement>) {
-    if ((e.target as Element).closest("a,button,input,textarea,dialog,[role=dialog]") || window.getSelection()?.toString()) return;
+    if (inteira || (e.target as Element).closest("a,button,input,textarea,dialog,[role=dialog]") || window.getSelection()?.toString()) return;
     aoAbrir();
     router.push(post);
   }
 
-  const verMais = cortado || lerTudo ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza">{lerTudo ? "ver menos" : "ver mais"}</button> : null;
-  const corpo = texto ? <><p ref={setCaixa} className={`break-words whitespace-pre-line text-[13px] leading-normal ${solta && !longo ? "font-semibold" : ""} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
+  const verMais = !inteira && (cortado || lerTudo) ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza">{lerTudo ? "ver menos" : "ver mais"}</button> : null;
+  const corpo = texto ? <><p ref={setCaixa} className={`break-words whitespace-pre-line ${inteira ? "text-[15px]" : "text-[13px]"} leading-normal ${solta && !longo ? "font-semibold" : ""} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
   const botao = "flex h-11 min-w-11 items-center gap-2 text-[13px] font-semibold";
-  const faixa = <FaixaDoLivro a={a} />;
+  const faixa = inteira ? <div className="lg:hidden"><FaixaDoLivro a={a} /></div> : <FaixaDoLivro a={a} />;
 
   // a folha de comentários fica fora da publicação: não herda o toque que abre a página dela
   return (<>
     {fixada ? <p className="mb-1 flex items-center gap-1 pl-8 text-[12px] font-semibold text-cinza"><svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7" /></svg>fixada</p> : null}
-    <article onClick={abrir} className="flex cursor-pointer gap-3">
+    <article onClick={abrir} className={`flex gap-3 ${inteira ? "" : "cursor-pointer"}`}>
       <div className="flex flex-none flex-col items-center">
         <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={36} /></Link>
-        <span aria-hidden className="mt-2 w-px flex-1 bg-linha" />
+        {inteira ? null : <span aria-hidden className="mt-2 w-px flex-1 bg-linha" />}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex min-h-7 items-center gap-2">
@@ -159,13 +159,13 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
           <span className="ml-auto flex-none"><Etiqueta a={a} /></span>
         </div>
         {a.clube ? <p className="truncate text-[12px] text-cinza">no clube {a.clube.nome}</p> : null}
-        {a.tipo === "trecho" && texto ? <Citacao a={a} texto={texto} lerTudo={lerTudo} verMais={verMais} pintura={pintura} medir={setCaixa} />
+        {a.tipo === "trecho" && texto ? <Citacao a={a} texto={texto} lerTudo={lerTudo} verMais={verMais} pintura={pintura} medir={setCaixa} inteira={!!inteira} />
           : <>
             {corpo ? <div className="mt-1">{solta || a.tipo === "clube" ? corpo : <ResenhaProtegida autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={texto}>{corpo}</ResenhaProtegida>}</div> : null}
             {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}
             {solta ? null : faixa}
           </>}
-        {solta && !aberta && n > 0 ? (
+        {solta && !inteira && !aberta && n > 0 ? (
           <div className="mt-2 space-y-1">
             {respostas.slice(-2).map((c) => (
               <div key={c.id} className="flex min-w-0 items-start gap-2">
@@ -183,11 +183,11 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
             <svg aria-hidden className={`size-5 ${curtiu ? "pulo-coracao" : ""}`} viewBox="0 0 24 24" fill={curtiu ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.9 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.3 3.4 4.2 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" /></svg>
             {reacoes.length || null}
           </button>
-          <button type="button" onClick={() => aberta ? setAberta(false) : abrirConversa()} aria-expanded={aberta} aria-label={aberta ? "fechar comentários" : resposta} className={botao}>
+          <button type="button" onClick={() => inteira ? inteira() : aberta ? setAberta(false) : abrirConversa()} aria-expanded={aberta} aria-label={aberta ? "fechar comentários" : resposta} className={botao}>
             <svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z" /></svg>
             {n || null}
           </button>
-          {a.livro.pedido === "indicacao" ? <button type="button" onClick={() => abrirConversa()} className="ml-auto min-h-9 rounded-full bg-rosa-fundo px-4 text-[13px] font-semibold text-bordo">indicar um livro</button> : null}
+          {a.livro.pedido === "indicacao" ? <button type="button" onClick={() => inteira ? inteira() : abrirConversa()} className="ml-auto min-h-9 rounded-full bg-rosa-fundo px-4 text-[13px] font-semibold text-bordo">indicar um livro</button> : null}
           {menu ? <span className="ml-auto">{menu}</span> : null}
         </div>
         {erro ? <p role="alert" className="pb-2 text-[13px] text-erro">não deu para reagir agora.</p> : null}
@@ -198,12 +198,12 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
 }
 
 /** o trecho marcado de leve na cor da capa e, embaixo, o livro na mesma faixa das outras publicações */
-function Citacao({ a, texto, lerTudo, verMais, pintura, medir }: { a: Atividade; texto: string; lerTudo: boolean; verMais: ReactNode; pintura: CSSProperties; medir: (el: HTMLElement | null) => void }) {
+function Citacao({ a, texto, lerTudo, verMais, pintura, medir, inteira }: { inteira: boolean; a: Atividade; texto: string; lerTudo: boolean; verMais: ReactNode; pintura: CSSProperties; medir: (el: HTMLElement | null) => void }) {
   return (
     <div className="mt-1">
-      <p ref={medir} style={pintura} className={`font-accent text-[13px] leading-normal break-words whitespace-pre-line italic ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
+      <p ref={medir} style={pintura} className={`font-accent ${inteira ? "text-[15px]" : "text-[13px]"} leading-normal break-words whitespace-pre-line italic ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
       {verMais}
-      <FaixaDoLivro a={a} />
+      <div className={inteira ? "lg:hidden" : ""}><FaixaDoLivro a={a} /></div>
     </div>
   );
 }

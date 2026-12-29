@@ -52,7 +52,7 @@ export function MapaPaises({
     return { porId, max };
   }, [lista]);
 
-  if (onSelecionar) return <MapaInterativo paises={lista.map(x=>({...x.pais,qtd:x.qtd}))} selecionado={selecionado ?? undefined} selecionar={p=>onSelecionar(p)} fundo="var(--faixa, var(--color-creme))" destaque="var(--acento, #711427)" />;
+  if (onSelecionar) return <MapaInterativo paises={lista.map(x=>({...x.pais,qtd:x.qtd}))} selecionado={selecionado ?? undefined} selecionar={p=>onSelecionar(p)} fundo="var(--color-creme)" destaque="var(--acento, #711427)" />;
   return (
     <div>
       <div className={semMoldura ? "" : "overflow-hidden rounded-[12px] border border-linha bg-papel"}>

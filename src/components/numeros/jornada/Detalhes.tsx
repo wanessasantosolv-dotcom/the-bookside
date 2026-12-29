@@ -7,7 +7,7 @@ import { type Pais } from "@/lib/nacionalidade";
 import { numero, textoDias, diasDeLeitura, paginasDoLivro, type Numeros } from "@/lib/numeros";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { extremosDeNota, bandeira } from "@/lib/destaques-leitura";
-import { Capas, contar, Folha, nota } from "./Pecas";
+import { contar, Folha, nota, Parede } from "./Pecas";
 
 const palco = "px-5 pb-6 lg:px-10 lg:pb-10";
 const titulo = "text-[17px] font-semibold";
@@ -49,27 +49,27 @@ export function DetalhePaises({ lista, total, alheia }: { lista: PaisLido[]; tot
   const p = lista.find((x) => x.pais.nome === nome) ?? lista[0];
   const sem = total - lista.reduce((t, x) => t + x.qtd, 0);
   return (
-    <div className="flex flex-1 flex-col lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:pb-8">
-      <div className="[--color-bege:var(--texto)] [--color-papel:var(--faixa)] lg:pl-10">
+    <div className="flex flex-1 flex-col lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:pb-8">
+      <div className="px-5 [--color-bege:var(--texto)] [--color-papel:var(--color-creme-quente)] lg:pr-0 lg:pl-10">
         <div className="lg:mx-auto lg:max-w-[calc((100dvh-300px)*1.7)]">
           <MapaPaises lista={lista} semMoldura selecionado={p.pais.nome} corDoPais={(x) => (x.nome === p.pais.nome ? "var(--acento)" : "var(--apoio)")} onSelecionar={(x) => setNome(x.nome)} />
         </div>
       </div>
       <div aria-live="polite" className={`${palco} mt-3 lg:row-span-2 lg:mt-0`}>
-        <p className="text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{p === lista[0] ? "o país que você mais leu" : "país"}</p>
-        <h3 className="mt-1 text-[28px] leading-tight font-extrabold tracking-[-.01em] break-words lg:text-[34px]">{bandeira(p.pais.codigo)} {p.pais.nome}<i className="text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>.</i></h3>
+        <p className="text-[13px] opacity-75">{p === lista[0] ? "o país que você mais leu" : "país"}</p>
+        <h3 className="mt-1 text-[22px] leading-tight font-semibold tracking-tight break-words lg:text-[28px]">{bandeira(p.pais.codigo)} {p.pais.nome}</h3>
         <p className="mt-1 mb-3 text-[13px] opacity-70">{contar(p.qtd)}</p>
-        <Capas livros={p.livros} />
-        <p className="text-sm opacity-80">{[...new Set(p.livros.map(l => l.autor).filter(Boolean))].join(" · ")}</p>
+        <Parede livros={p.livros} />
+        <p className="mt-3 text-[13px] opacity-80">{[...new Set(p.livros.map(l => l.autor).filter(Boolean))].join(" · ")}</p>
       </div>
       <Folha className="lg:pt-4! lg:pb-0!">
         <ul>
           {lista.map((x) => (
             <li key={x.pais.nome}>
-              <button type="button" aria-pressed={x === p} onClick={() => setNome(x.pais.nome)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b border-current/12 py-3 text-left">
-                <b className={`text-[15px] font-bold ${x === p ? "text-[var(--acento)]" : ""}`}>{bandeira(x.pais.codigo)} {x.pais.nome}</b>
+              <button type="button" aria-pressed={x === p} onClick={() => setNome(x.pais.nome)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 py-3 text-left">
+                <b className={`text-[15px] font-semibold ${x === p ? "text-[var(--acento)]" : ""}`}>{bandeira(x.pais.codigo)} {x.pais.nome}</b>
                 <small className="text-[13px] opacity-65 tabular-nums">{x.qtd}</small>
-                <span aria-hidden className="col-span-2 h-[3px] overflow-hidden rounded-full bg-current/10"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(x.qtd * 100) / lista[0].qtd}%`, opacity: x === p ? 1 : .55 }} /></span>
+                <span aria-hidden className="col-span-2 h-2 overflow-hidden rounded-full bg-current/10"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(x.qtd * 100) / lista[0].qtd}%`, opacity: x === p ? 1 : .55 }} /></span>
               </button>
             </li>
           ))}

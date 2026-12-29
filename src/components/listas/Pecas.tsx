@@ -73,9 +73,9 @@ export function ListaGrande({ href, nome, info, livros, detalhes }: { href: stri
   );
 }
 
-export function GradeDeListas({ itens }: { itens: { chave: string; href: string; nome: string; info: string; livros: LivroSalvo[] }[] }) {
+export function GradeDeListas({ itens, duas = false }: { /** só duas por fileira, para caber em meia tela */ duas?: boolean; itens: { chave: string; href: string; nome: string; info: string; livros: LivroSalvo[] }[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className={`grid grid-cols-2 gap-x-3 gap-y-4 ${duas ? "" : "sm:grid-cols-3 lg:grid-cols-4"}`}>
       {itens.map((x) => (
         <li key={x.chave} className="min-w-0">
           <Link href={x.href} className="block">

@@ -3,7 +3,13 @@
 import { confirmar } from "@/components/ui/Confirmacao";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Animacao } from "@/components/Animacao";
-import { FolhaComentarios } from "@/components/feed/FolhaComentarios";
+import { CapaAuto } from "@/components/CapaAuto";
+import vivo from "@/components/comunidade/Comunidade.module.css";
+import { usePintura } from "@/components/comunidade/cores";
+import { Estrelas, Publicacao } from "@/components/comunidade/Publicacao";
+import { lembrarLivros } from "@/lib/catalogo";
+import { EMOJIS } from "@/lib/reacoes";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
 import { comPagina } from "@/lib/conversa";
 import Link from "next/link";
@@ -11,7 +17,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CampoComMencoes } from "@/components/comunidade/Mencoes";
 import { ErroOuFalta, Vazio } from "@/components/social/Estados";
-import { Avatar, CartaoAtividade } from "@/components/social/Pessoas";
+import { Avatar } from "@/components/social/Pessoas";
 import {
   apagarComentario,
   atividade,
@@ -19,7 +25,9 @@ import {
   comentariosDe,
   curtidasComentarios,
   curtirComentario,
+  type Atividade,
   type Comentario,
+  ehSolto,
   type PessoaResumo,
   nomeDe,
   pessoasPorId,
@@ -41,7 +49,6 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
   const router = useRouter();
   const [texto, setTexto] = useState("");
   const [respostaA, setRespostaA] = useState<string | null>(respostaInicial);
-  const [folhaAberta, setFolhaAberta] = useState(true);
   const [abertas, setAbertas] = useState<Set<string>>(() => new Set());
   const [curtindo, setCurtindo] = useState<string | null>(null);
   const [spoiler, setSpoiler] = useState(false);
@@ -193,39 +200,21 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
   const alvo = respostaA ? porId.get(respostaA) : null;
   const n = comentarios.length;
 
-  // na página da publicação os comentários sobem em folha, como nas outras telas
-  if (!inline) {
-    return (
-      <>
-        <div className="px-6 pt-3 lg:px-0">
-          <CartaoAtividade a={a} pessoa={pessoas.get(a.autor) ?? null} linkComentarios={false} />
-        </div>
-        <div className="px-6 pt-4 lg:px-0">
-          <button type="button" onClick={() => setFolhaAberta(true)} className="flex min-h-12 w-full items-center justify-between rounded-2xl border border-linha bg-creme-quente px-4 text-[15px] font-semibold text-ameixa">
-            {n ? `${n} ${n === 1 ? "comentário" : "comentários"}` : "comentar"}
-            <span aria-hidden className="text-bordo">›</span>
-          </button>
-        </div>
-        {folhaAberta ? <FolhaComentarios a={a} pessoa={pessoas.get(a.autor) ?? null} respostaInicial={respostaA} aoFechar={() => { setFolhaAberta(false); void consulta.recarregar?.(); }} /> : null}
-      </>
-    );
-  }
-
-  return (
+  const solta = ehSolto(a.livro) || a.livro.id.startsWith("encontro-");
+  const focar = () => document.getElementById(campoId)?.focus();
+  const conversa = (
     <>
-      {!inline ? <div className="px-6 pt-3 lg:px-0">
-        <CartaoAtividade
-          a={a}
-          pessoa={pessoas.get(a.autor) ?? null}
-          linkComentarios={false}
-        />
+      {/* o campo de comentar fica no lugar do + */}
+      {!inline ? <span data-rodape-acao data-sem-mais hidden /> : null}
+      {!inline ? <div className="px-5 pt-3 lg:px-0 lg:pt-0">
+        <Publicacao a={a} pessoa={pessoas.get(a.autor) ?? null} reacoes={a.curtidas.map((c) => ({ autor: c.autor, emoji: EMOJIS[0] }))} respostas={comentarios} pessoas={pessoas} fora={!daComunidade} aoAbrir={() => {}} inteira={focar} />
       </div> : null}
-      <h2 className={inline ? "pt-3 text-xs font-semibold text-cinza" : "mt-5 px-6 text-[13px] font-semibold text-ameixa lg:px-0"}>
+      <h2 className={inline ? "pt-3 text-xs font-semibold text-cinza" : "mt-3 border-t border-linha px-5 pt-5 text-[17px] font-semibold lg:px-0"}>
         {n
           ? `${n} ${n === 1 ? "comentário" : "comentários"}`
           : "nenhum comentário ainda"}
       </h2>
-      <ul className={inline ? "mt-1" : "mt-1 flex-1 px-6 pb-4 lg:px-0"}>
+      <ul className={inline ? "mt-1" : "mt-1 flex-1 px-5 pb-4 lg:px-0"}>
         {ordem.filter(({ c }) => { let pai = c.resposta_a ? porId.get(c.resposta_a) : null; while (pai) { if (!abertas.has(pai.id)) return false; pai = pai.resposta_a ? porId.get(pai.resposta_a) : null; } return true; }).map(({ c, nivel }) => {
           const p = pessoas.get(c.autor) ?? null;
           const posso = c.autor === eu || a.autor === eu;
@@ -262,14 +251,14 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
         })}
       </ul>
 
-      <div className={inline ? "pb-2" : "px-6 pb-2 lg:px-0"}>
+      <div className={inline ? "pb-2" : "px-5 pb-2 empty:hidden lg:px-0"}>
         {alvo ? <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-2 text-xs text-cinza"><span>respondendo a <b className="text-bordo">{pessoas.get(alvo.autor)?.usuario ? "@" + pessoas.get(alvo.autor)?.usuario : nomeDe(pessoas.get(alvo.autor))}</b></span><button type="button" aria-label="cancelar resposta" onClick={() => setRespostaA(null)} className="min-h-8 px-2 text-bordo">cancelar</button></div> : null}
-        <EscolhaDeSpoiler compacto ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} />
       </div>
       <form
         onSubmit={enviar}
-        className={inline ? "flex items-end gap-3 pb-3" : "sticky bottom-[var(--altura-menu)] flex items-end gap-3 border-t border-linha bg-creme px-6 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:px-0"}
+        className={inline ? "flex flex-wrap items-end gap-x-3 pb-3" : "sticky bottom-[var(--altura-menu)] flex flex-wrap items-end gap-x-3 border-t border-linha bg-creme px-5 pt-2 pb-4 lg:static lg:border-0 lg:bg-transparent lg:px-0"}
       >
+        <div className="w-full pb-1"><EscolhaDeSpoiler compacto ativo={spoiler} aoAtivar={setSpoiler} pagina={pagina} aoMudarPagina={setPagina} /></div>
         <CampoComMencoes acima id={campoId} value={texto} onChange={setTexto} maxLength={spoiler ? 990 : 1000}
           rows={1} placeholder={alvo ? "escreva sua resposta…" : "escreva um comentário…"}
           className="block min-h-11 resize-none rounded-full border border-linha bg-creme-quente px-4 py-3 text-[16px] leading-5 outline-none focus:border-bordo" />
@@ -295,10 +284,30 @@ export function ConversaPublicacao({ id, inline = false, daComunidade = false, r
         </button>
       </form>
       {erro ? (
-        <p role="alert" className={inline ? "pb-3 text-[13px] text-bordo" : "px-6 pb-3 text-[13px] text-bordo lg:px-0"}>
+        <p role="alert" className={inline ? "pb-3 text-[13px] text-bordo" : "px-5 pb-3 text-[13px] text-bordo lg:px-0"}>
           {erro}
         </p>
       ) : null}
     </>
+  );
+  if (inline || solta) return <div className={inline ? "" : "flex flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-[640px]"}>{conversa}</div>;
+  // no computador o livro fica ao lado, na cor da capa, e a conversa ocupa o resto
+  return (
+    <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <LivroDaPublicacao a={a} />
+      <div className="flex min-w-0 flex-1 flex-col">{conversa}</div>
+    </div>
+  );
+}
+
+function LivroDaPublicacao({ a }: { a: Atividade }) {
+  const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
+  return (
+    <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} style={usePintura(a.livro)} className={`${vivo.vivo} hidden flex-col items-center rounded-3xl p-8 text-center lg:sticky lg:top-6 lg:flex`}>
+      <CapaAuto livro={a.livro} className="w-40 !shadow-[0_18px_30px_-14px_rgba(30,5,15,.6)] [&>span:last-child]:hidden" />
+      <span className="mt-5 text-[20px] leading-tight font-semibold tracking-tight">{tituloLimpo(a.livro.titulo)}</span>
+      {a.livro.autor ? <span className="mt-1 text-[13px]">{a.livro.autor}</span> : null}
+      {nota ? <span className="mt-2"><Estrelas nota={nota} /></span> : null}
+    </Link>
   );
 }

@@ -40,6 +40,21 @@ export function Capas({ livros, largura = "w-20" }: { livros: LivroSalvo[]; larg
   );
 }
 
+/** capas numa grade que usa a largura toda, no celular e no computador */
+export function Parede({ livros, grande = false, rotulo }: { livros: LivroSalvo[]; grande?: boolean; rotulo?: string }) {
+  return (
+    <ul aria-label={rotulo} className={`grid gap-2 lg:gap-3 ${grande ? "grid-cols-[repeat(auto-fill,minmax(88px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(128px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(56px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(76px,1fr))]"}`}>
+      {livros.map((l, i) => (
+        <li key={`${l.id}-${i}`} className="min-w-0">
+          <Link href={`/livro/${l.id}`} title={tituloLimpo(l.titulo)} aria-label={tituloLimpo(l.titulo)} className="block transition-transform hover:-translate-y-1 motion-reduce:transition-none">
+            <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** nomes guardados todos em minúsculas ganham as maiúsculas só na hora de mostrar */

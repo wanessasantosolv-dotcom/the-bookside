@@ -88,16 +88,15 @@ test("quatro abas, clube sem navegação secundária", () => {
   }
 });
 
-test("índice mostra uma fileira por momento, sem misturar seções", () => {
+test("índice usa os mesmos cartões da estante pessoal, sem misturar seções", () => {
   base();
   estado.lendo = {...a, estado:"lendo"};
   estado.sugeridos = [b];
   estado.lidos = [ler("c", "Livro concluído", "lido")];
   estado.livros = [estado.lendo, b, ...estado.lidos];
   const html = render(EstantePage);
-  // sem nota nenhuma, a fileira dos mais amados não aparece
-  for (const id of ["lendo","lidos","queremos-ler"]) assert.match(html, new RegExp(`/clubes/clube/estante/${id}`));
-  assert.doesNotMatch(html, /estante\/amados/);
+  for (const id of ["lendo","amados","lidos","queremos-ler"]) assert.match(html, new RegExp(`/clubes/clube/estante/${id}`));
+  assert.match(html, /grid-cols-2/);
   assert.match(html, /data-capa="a"/);
   assert.match(html, /data-capa="b"/);
   assert.match(html, /data-capa="c"/);

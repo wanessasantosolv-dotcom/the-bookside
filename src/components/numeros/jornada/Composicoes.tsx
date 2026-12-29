@@ -1,5 +1,8 @@
 "use client";
 
+import vivo from "@/components/comunidade/Comunidade.module.css";
+import { usePintura } from "@/components/comunidade/cores";
+import { Titulo } from "@/components/ui/Titulo";
 import lavado from "@/components/ui/Lavado.module.css";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
@@ -14,7 +17,7 @@ import { extremosDeNota } from "@/lib/destaques-leitura";
 import { numero, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { DESENHO, Frases, marcantesDoAno, type GeneroLido } from "./Detalhes";
-import { Capas, contar, Estrela, mesDe, nomeDePessoa, nota, tituloLimpo } from "./Pecas";
+import { Capas, contar, Estrela, mesDe, nomeDePessoa, nota, Parede, tituloLimpo } from "./Pecas";
 
 /*
  * As telas abertas da jornada, cada uma com a sua composição:
@@ -72,39 +75,24 @@ export function DetalheAno({ n, semData, atual }: { n: Numeros; semData: number;
   const autores = new Set(n.lidos.flatMap((l) => autoresDoLivro(l.autor ?? "").map((a) => a.toLocaleLowerCase("pt-BR")))).size;
   const pct = n.meta ? Math.min(100, Math.floor((n.total * 100) / n.meta)) : 0;
   return (
-    <div className="mx-auto w-full max-w-[840px] px-5 pb-8 lg:px-10">
-      <div className="flex items-center gap-4">
-        <p className="min-w-0 flex-1 text-[15px] leading-snug">
-          <b className="block text-[46px] leading-[.95] font-extrabold tracking-[-.03em] tabular-nums">
-            {numero(n.total)} <em className="text-[22px] font-normal tracking-normal text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{n.total === 1 ? "livro" : "livros"}</em>
-          </b>
-          <span className="mt-2 block opacity-70">
-          {[n.paginasConhecidas ? `${numero(n.paginas)} páginas` : "", autores ? `${numero(autores)} ${autores === 1 ? "autor" : "autores"}` : ""].filter(Boolean).join(" · ")}</span>
-        </p>
-        {n.meta ? <div className="text-center"><Anel pct={pct} /><p className="mt-1 text-[11px]">meta de {n.meta}</p></div> : null}
+    <div className="w-full px-5 pb-10 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:px-10">
+      <div className="space-y-5 lg:sticky lg:top-4">
+        <section aria-label="o ano em números" className={`${lavado.amarelo} flex items-center gap-4 rounded-3xl p-5 [--acento:currentColor]`}>
+          <p className="min-w-0 flex-1 text-[15px] leading-snug">
+            <b className="text-[48px] leading-none font-semibold tracking-tight">{numero(n.total)}</b> {n.total === 1 ? "livro" : "livros"}
+            <span className="mt-2 block text-[13px]">{n.paginasConhecidas ? <span className="block">{numero(n.paginas)} páginas</span> : null}{autores ? <span className="block">{numero(autores)} {autores === 1 ? "autor" : "autores"}</span> : null}</span>
+          </p>
+          {n.meta ? <div className="flex flex-col items-center"><Anel pct={pct} /><p className="mt-1 text-[12px]">meta de {n.meta}</p></div> : null}
+        </section>
+        <DoPrimeiroAoUltimo lidos={n.lidos} />
+        {(atual || semData > 0) ? (
+          <div className="flex items-center justify-between gap-2 text-[13px]">
+            {atual ? <Link href="/perfil/editar" className="flex min-h-11 items-center font-semibold text-[var(--acento)]">{n.meta ? "editar meta" : "definir meta"}</Link> : <span />}
+            {semData > 0 ? <Link href="/estantes/lidos" className="flex min-h-11 items-center font-semibold text-[var(--acento)]">{contar(semData)} sem data ›</Link> : null}
+          </div>
+        ) : null}
       </div>
-
-      {livros.length ? (
-        // a estante de frente: as capas em pé, na ordem em que foram lidas, e uma tábua a cada fileira
-        <ul aria-label="Livros do ano, na ordem em que foram lidos"
-          className="mt-5 grid grid-cols-6 justify-items-center gap-x-2 [--fileira:92px] [grid-auto-rows:var(--fileira)] lg:grid-cols-10 lg:[--fileira:122px]"
-          style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent 0 calc(var(--fileira) - 2px), color-mix(in srgb, currentColor 14%, transparent) calc(var(--fileira) - 2px) var(--fileira))" } as CSSProperties}>
-          {livros.map((l, i) => (
-            <li key={`${l.id}-${i}`} className="flex w-full min-w-0 items-end justify-center self-stretch pb-[8px]">
-              <Capa l={l} className="w-full max-w-[46px] lg:max-w-[68px]" />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <div className="mt-5"><DoPrimeiroAoUltimo lidos={n.lidos} /></div>
-
-      {(atual || semData > 0) ? (
-        <div className="mt-4 flex items-center justify-between gap-2 text-[13px]">
-          {atual ? <Link href="/perfil/editar" className="flex min-h-11 items-center font-semibold text-[var(--acento)]">{n.meta ? "editar meta" : "definir meta"}</Link> : <span />}
-          {semData > 0 ? <Link href="/estantes/lidos" className="flex min-h-11 items-center font-semibold text-[var(--acento)]">{contar(semData)} sem data ›</Link> : null}
-        </div>
-      ) : null}
+      {livros.length ? <div className="mt-4 lg:mt-0"><Parede livros={livros} rotulo="Livros do ano, na ordem em que foram lidos" /></div> : null}
     </div>
   );
 }
@@ -123,14 +111,15 @@ export function DetalheMeses({ n }: { n: Numeros }) {
   const mes = aberto == null ? null : meses[aberto];
   const extremos = extremosDeNota(mes?.livros ?? []);
   return (
-    <div className="mx-auto w-full max-w-[840px] px-5 pb-8 lg:col-span-2 lg:px-10">
+    <div className="w-full px-5 pb-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:px-10">
+      <div className="min-w-0">
       {doCheio.length ? (
         <p className="text-[15px] leading-snug lg:text-[16px]">
           <i className="text-[17px] text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{doCheio.length > 2 ? `${doCheio.length} meses` : doCheio.join(" e ")}</i> {doCheio.length === 1 ? "foi o seu mês mais cheio" : "empataram como os mais cheios"}. em média, <b className="font-extrabold">{nota(comMes / passados)} {comMes / passados === 1 ? "livro" : "livros"}</b> por mês.
         </p>
       ) : null}
       {/* cada mês é uma fileira: o tamanho dela já mostra o quanto se leu */}
-      <ol className="-mx-2 mt-3">
+      <ol className="-mx-2 mt-3 space-y-1">
         {meses.filter((x) => x.livros.length || x.m < passados).map((x) => {
           const q = x.livros.length;
           const maior = !!cheio && q === cheio;
@@ -150,12 +139,14 @@ export function DetalheMeses({ n }: { n: Numeros }) {
           );
         })}
       </ol>
+      </div>
+      <div className="min-w-0 lg:sticky lg:top-4">
       {mes?.livros.length ? (
-        <section aria-live="polite" className="mt-5">
+        <section aria-live="polite" className="mt-5 lg:mt-0">
           <p className="flex items-baseline justify-between gap-3"><span className="text-[20px] font-semibold">em <em className="font-revista font-normal text-[var(--acento)] italic">{MESES[mes.m].toLowerCase()}</em></span><span className="text-[13px] opacity-70">{contar(mes.livros.length)}</span></p>
-          <div className="mt-3"><Capas livros={mes.livros} largura="w-[56px] lg:w-[72px]" /></div>
-          <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
-            {([{ rotulo: "maior nota", valor: extremos.maior, livros: extremos.melhores }, { rotulo: "menor nota", valor: extremos.menor, livros: extremos.menores }]).filter(x => x.livros.length).map(x => <section key={x.rotulo} aria-label={x.rotulo} className="min-w-0 rounded-2xl border border-current/15 p-4">
+          <div className="mt-3"><Parede livros={mes.livros} grande /></div>
+          <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
+            {([{ rotulo: "maior nota", valor: extremos.maior, livros: extremos.melhores }, { rotulo: "menor nota", valor: extremos.menor, livros: extremos.menores }]).filter(x => x.livros.length && x.livros.length < mes.livros.length).map(x => <section key={x.rotulo} aria-label={x.rotulo} className="min-w-0 rounded-2xl bg-creme-quente p-4">
               <div className="mb-3 flex items-center justify-between gap-2"><h3 className="font-semibold">{x.rotulo}</h3><span className="flex items-center gap-1 font-bold text-[var(--acento)]"><Estrela className="size-4"/>{nota(x.valor!)} de 5</span></div>
               <Capas livros={x.livros} largura="w-[68px] lg:w-[82px]" />
               <p className="text-xs opacity-75">{x.livros.length > 1 ? `${x.livros.length} livros empatados · ` : ""}{x.livros.map(l => tituloLimpo(l.titulo)).join(" · ")}</p>
@@ -166,6 +157,7 @@ export function DetalheMeses({ n }: { n: Numeros }) {
       <div className="mt-4">
         {semMes ? <p className="text-[13px] opacity-70">{contar(semMes)} sem mês definido.</p> : null}
         <Link href={`/numeros/calendario?ano=${n.ano}`} className="inline-flex min-h-11 items-center text-[15px] font-bold text-[var(--acento)]">abrir calendário →</Link>
+      </div>
       </div>
     </div>
   );
@@ -199,28 +191,29 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
   const maiorG = Math.max(1, ...blocos.map((g) => g.livros.length));
   const topo = blocos[0];
   return (
-    <div className="mx-auto w-full max-w-[640px] px-5 pb-8 lg:col-span-2 lg:px-10">
+    <div className="w-full px-5 pb-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:px-10">
+      <div className="min-w-0">
       {topo ? (
         <>
-          <div className="flex items-end gap-4">
+          <div className={`${lavado.rosa} flex items-center gap-4 rounded-3xl p-5 [--acento:currentColor]`}>
             <span aria-hidden className="flex flex-none">
               {topo.livros.slice(0, 3).map((l, k) => <span key={`${l.id}-${k}`} className="w-[46px] flex-none lg:w-[58px]" style={{ marginLeft: k ? -14 : 0 }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
             </span>
             <span className="min-w-0">
-              <span className="block text-[11px] font-bold tracking-[.16em] uppercase opacity-60">gênero do ano</span>
-              <span className="block text-[28px] leading-none font-extrabold tracking-[-.01em] break-words">{topo.nome}<i className="text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>.</i></span>
-              <span className="mt-1 block text-[13px] opacity-70">{contar(topo.livros.length)}{n.total ? ` · ${Math.round((topo.livros.length * 100) / n.total)}%` : ""}</span>
+              <span className="block text-[13px]">o gênero do ano</span>
+              <span className="mt-1 block text-[22px] leading-tight font-semibold tracking-tight break-words">{topo.nome}</span>
+              <span className="mt-1 block text-[13px]">{contar(topo.livros.length)}{n.total ? ` · ${Math.round((topo.livros.length * 100) / n.total)}%` : ""}</span>
             </span>
           </div>
-          <ul className="mt-5">
+          <ul className="mt-3">
             {blocos.map((g, i) => {
               const outros = g.nome === "outros";
               return (
                 <li key={g.nome}>
-                  <button type="button" aria-pressed={i === escolhido} onClick={() => setEscolhido(i)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b border-current/12 py-3 text-left">
-                    <b className={`text-[15px] font-bold ${outros ? "opacity-60" : ""} ${i === escolhido ? "text-[var(--acento)]" : ""}`}>{g.nome}</b>
+                  <button type="button" aria-pressed={i === escolhido} onClick={() => setEscolhido(i)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 py-3 text-left">
+                    <b className={`text-[15px] font-semibold ${outros ? "opacity-60" : ""} ${i === escolhido ? "text-[var(--acento)]" : ""}`}>{g.nome}</b>
                     <small className="text-[13px] opacity-65 tabular-nums">{g.livros.length}</small>
-                    {outros ? null : <span aria-hidden className="col-span-2 h-[3px] overflow-hidden rounded-full bg-current/10"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(g.livros.length * 100) / maiorG}%`, opacity: i === 0 ? 1 : i < 3 ? .75 : .55 }} /></span>}
+                    {outros ? null : <span aria-hidden className="col-span-2 h-2 overflow-hidden rounded-full bg-current/10"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(g.livros.length * 100) / maiorG}%`, opacity: i === 0 ? 1 : i < 3 ? .75 : .55 }} /></span>}
                   </button>
                 </li>
               );
@@ -228,18 +221,20 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
           </ul>
           {atual ? (
             <section aria-live="polite" className="mt-4">
-              <p className="mb-2 text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{atual.nome} · {contar(atual.livros.length)}</p>
-              <Capas livros={atual.livros} largura="w-[56px] lg:w-[72px]" />
+              <p className="mb-3 text-[13px] opacity-75">{atual.nome} · {contar(atual.livros.length)}</p>
+              <Parede livros={atual.livros} />
             </section>
           ) : null}
         </>
       ) : <p className="text-sm opacity-70">Nenhum gênero registrado.</p>}
 
-      <section className="mt-8">
-        <p className="text-[11px] font-bold tracking-[.16em] uppercase opacity-60">quem escreveu</p>
+      </div>
+      <div className="min-w-0">
+      <section className="mt-8 lg:mt-0">
+        <Titulo>quem escreveu</Titulo>
         {!autorias ? <Carregamento texto="consultando autorias…" /> : (
           <>
-            <div aria-hidden className="mt-3 flex h-2 overflow-hidden rounded-full bg-current/10">{partes.map((p) => <span key={p.categoria} style={{ width: `${(100 * p.qtd) / Math.max(1, n.total)}%`, background: COR_AUTORIA[p.categoria] }} />)}</div>
+            <div aria-hidden className="mt-3 flex h-3 overflow-hidden rounded-full bg-current/10">{partes.map((p) => <span key={p.categoria} style={{ width: `${(100 * p.qtd) / Math.max(1, n.total)}%`, background: COR_AUTORIA[p.categoria] }} />)}</div>
             <ul className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] opacity-80">
               {partes.map((p) => <li key={p.categoria}><b className="font-extrabold">{p.qtd}</b> {rotuloAutoria[p.categoria].replace("autoria ", "")}</li>)}
             </ul>
@@ -250,19 +245,20 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
 
       {ranking.length ? (
         <section className="mt-8">
-          <p className="text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{alheia ? "quem mais leu" : "quem você mais leu"}</p>
+          <Titulo>{alheia ? "quem mais leu" : "quem você mais leu"}</Titulo>
           <ol className="mt-1">
             {ranking.map((a, k) => (
-              <li key={a.nome} className="flex items-center gap-3 border-b border-current/12 py-3 last:border-0">
-                <span className="w-4 text-[13px] font-extrabold text-[var(--acento)]">{k + 1}</span>
-                <span aria-hidden className="flex flex-none">{a.livros.slice(0, 3).map((l, j) => <span key={`${l.id}-${j}`} className="w-[26px] flex-none" style={{ marginLeft: j ? -8 : 0 }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}</span>
-                <Link href={linkDaAutoria(a.nome)} className="min-w-0 flex-1 truncate text-[15px] font-bold">{nomeDePessoa(a.nome)}</Link>
+              <li key={a.nome} className="flex items-center gap-3 py-2">
+                <span className="w-4 text-[13px] font-semibold text-[var(--acento)]">{k + 1}</span>
+                <span aria-hidden className="flex flex-none">{a.livros.slice(0, 3).map((l, j) => <span key={`${l.id}-${j}`} className="w-10 flex-none" style={{ marginLeft: j ? -14 : 0 }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}</span>
+                <Link href={linkDaAutoria(a.nome)} className="min-w-0 flex-1 truncate text-[15px] font-semibold">{nomeDePessoa(a.nome)}</Link>
                 <span className="text-[13px] opacity-65">{contar(a.qtd)}</span>
               </li>
             ))}
           </ol>
         </section>
       ) : null}
+      </div>
     </div>
   );
 }
@@ -275,17 +271,32 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
   const resto = lista.filter((x) => x !== topo);
   if (!topo) return <p className="px-5 text-sm opacity-70">Nenhuma leitura concluída.</p>;
   return (
-    <div className="mx-auto w-full max-w-[640px] px-5 pb-8 lg:col-span-2 lg:px-10">
-      {[topo, ...resto].map((x, i) => <section key={x.rotulo} aria-label={x.rotulo} className={`border-b border-current/12 py-4 ${i === 0 ? "text-center" : ""}`}>
-        <p className="text-[11px] font-bold tracking-[.16em] uppercase text-[var(--acento)]">{x.rotulo}</p>
-        <p className="mt-1 text-[22px] font-extrabold">{x.valor}</p>
-        <div className={`mt-3 ${i === 0 ? "lg:flex lg:justify-center" : ""}`}><Capas livros={x.livros} largura={i === 0 ? "w-[112px] lg:w-[132px]" : "w-[64px] lg:w-[82px]"} /></div>
-        <p className="text-[13px] opacity-80">{x.livros.map(l => tituloLimpo(l.titulo)).join(" · ")}</p>
-        {x.livros.length > 1 ? <p className="mt-1 text-xs opacity-70">{x.livros.length} livros empatados</p> : null}
-      </section>)}
-
-      {alheia ? null : <div className="mt-8"><Frases /></div>}
+    <div className="w-full px-5 pb-10 lg:px-10">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <CartaoMarcante x={topo} destaque />
+        {resto.map((x) => <CartaoMarcante key={x.rotulo} x={x} />)}
+      </div>
+      {alheia ? null : <div className="mt-10 lg:[&>section]:mt-10"><Frases /></div>}
     </div>
+  );
+}
+
+/** um recorde do ano, na cor da capa; empates aparecem juntos, em leque */
+function CartaoMarcante({ x, destaque = false }: { x: { rotulo: string; valor: string; livros: LivroSalvo[] }; destaque?: boolean }) {
+  const [um] = x.livros;
+  const empate = x.livros.length > 1;
+  const valor = x.valor.replace(" ★", "");
+  return (
+    <section aria-label={x.rotulo} style={usePintura(um)} className={`${vivo.vivo} flex min-w-0 rounded-3xl p-4 ${destaque ? "col-span-2 items-center gap-5 lg:row-span-2 lg:flex-col lg:justify-center lg:p-6 lg:text-center" : "flex-col even:last:col-span-2"}`}>
+      <span className={`flex flex-none ${destaque ? "lg:justify-center" : ""}`}>
+        {x.livros.slice(0, destaque ? 4 : 3).map((l, k) => <Capa key={`${l.id}-${k}`} l={l} estilo={{ marginLeft: k ? (destaque ? -48 : -36) : 0 }} className={destaque ? (empate ? "w-20 lg:w-28" : "w-24 lg:w-40") : "w-16 lg:w-20"} />)}
+      </span>
+      <span className={`min-w-0 ${destaque ? "" : "mt-3"}`}>
+        <span className="block text-[12px]">{x.rotulo}</span>
+        <span className={`mt-1 flex items-center gap-2 leading-tight font-semibold tracking-tight ${destaque ? "text-[28px] lg:justify-center" : "text-[17px]"}`}>{valor !== x.valor ? <Estrela className={destaque ? "size-6" : "size-4"} /> : null}{valor}</span>
+        <span className="mt-1 line-clamp-2 text-[13px] leading-snug">{empate ? `${x.livros.length} livros empatados` : tituloLimpo(um.titulo)}</span>
+      </span>
+    </section>
   );
 }
 
@@ -312,12 +323,13 @@ export function DetalheFormatos({ n }: { n: Numeros }) {
   const pct = (f: { livros: LivroSalvo[] }) => (comFormato ? Math.round((f.livros.length * 100) / comFormato) : 0);
   const cor = (f: { id: string }) => `color-mix(in srgb, var(--acento) ${Math.round(TOM_FORMATO[Math.max(0, ordem.findIndex((x) => x.id === f.id))] * 100)}%, var(--color-creme-quente))`;
   return (
-    <div className="mx-auto w-full max-w-[640px] px-5 pb-8 lg:col-span-2 lg:px-10">
+    <div className="w-full px-5 pb-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:px-10">
+      <div className="min-w-0">
       {lider ? (
-        <>
-          <p className="text-[34px] leading-[1] font-extrabold tracking-[-.02em]">você é<br /><i className="font-normal text-[var(--acento)]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{FRASE_FORMATO[lider.id] ?? lider.nome.toLowerCase()}.</i></p>
-          <p className="mt-3 max-w-[320px] text-[15px] leading-normal opacity-75">{pct(lider) > 50 ? "mais da metade" : `${pct(lider)}%`} das leituras do ano {lider.id === "audio" ? "foi ouvindo" : lider.id === "ebook" ? "foi na tela" : "foi com o livro na mão"}.</p>
-        </>
+        <div className={`${lavado.verde} rounded-3xl p-5`}>
+          <p className="text-[28px] leading-tight font-semibold tracking-tight">você é <i className="font-normal" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>{FRASE_FORMATO[lider.id] ?? lider.nome.toLowerCase()}.</i></p>
+          <p className="mt-2 text-[15px] leading-normal">{pct(lider) > 50 ? "mais da metade" : `${pct(lider)}%`} das leituras do ano {lider.id === "audio" ? "foi ouvindo" : lider.id === "ebook" ? "foi na tela" : "foi com o livro na mão"}.</p>
+        </div>
       ) : null}
       {comFormato ? (
         <div aria-hidden className="mt-6 flex h-3 gap-[3px]">
@@ -328,20 +340,21 @@ export function DetalheFormatos({ n }: { n: Numeros }) {
         {ordem.map((f) => (
           <li key={f.id}>
             <button type="button" aria-pressed={atual?.id === f.id} disabled={!f.livros.length} onClick={() => setEscolhido(f.id)}
-              className={`flex w-full items-center gap-3 border-b border-current/12 py-3 text-left disabled:opacity-40 ${atual?.id === f.id ? "text-[var(--acento)]" : ""}`}>
+              className={`flex w-full items-center gap-3 py-3 text-left disabled:opacity-40 ${atual?.id === f.id ? "text-[var(--acento)]" : ""}`}>
               <Simbolo id={f.id} cor={cor(f)} />
-              <b className="flex-1 text-[15px] font-bold">{f.nome.toLowerCase()}</b>
-              <strong className="text-[20px] font-extrabold tabular-nums">{pct(f)}%</strong>
+              <b className="flex-1 text-[15px] font-semibold">{f.nome.toLowerCase()}</b>
+              <strong className="text-[20px] font-semibold tabular-nums">{pct(f)}%</strong>
               <small className="w-[64px] text-right text-[12px] opacity-65">{contar(f.livros.length)}</small>
             </button>
           </li>
         ))}
       </ul>
       {sem.length ? <p className="mt-2 text-[12px] opacity-65">{contar(sem.length)} sem formato registrado.</p> : null}
+      </div>
       {atual?.livros.length ? (
-        <section aria-live="polite" className="mt-5">
-          <p className="mb-2 text-[11px] font-bold tracking-[.16em] uppercase opacity-60">{atual.nome.toLowerCase()}, {contar(atual.livros.length)}</p>
-          <Capas livros={[...atual.livros].sort(porData).reverse()} largura="w-[56px] lg:w-[72px]" />
+        <section aria-live="polite" className="mt-5 min-w-0 lg:mt-0">
+          <p className="mb-3 text-[13px] opacity-75">{atual.nome.toLowerCase()} · {contar(atual.livros.length)}</p>
+          <Parede livros={[...atual.livros].sort(porData).reverse()} />
         </section>
       ) : null}
     </div>

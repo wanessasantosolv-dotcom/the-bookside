@@ -55,14 +55,14 @@ type EmAlta = Awaited<ReturnType<typeof montar>>["semana"];
 /** o livro mais lido do período, nas cores da própria capa */
 function Destaque({ destaque, frase, periodo, pessoa }: { destaque: EmAlta["livros"][number]; frase: EmAlta["frase"]; periodo: "semana" | "mes"; pessoa: (id: string) => PessoaResumo }) {
   return (
-    <section aria-labelledby="destaque-em-alta" style={{ background: "var(--fundo)", color: "var(--tinta)", ...usePintura(destaque.livro) }} className="min-w-0 rounded-3xl p-4">
-      <p className="text-[13px] font-semibold opacity-75">o livro {periodo === "semana" ? "da semana" : "do mês"} ✦</p>
-      <div className="mt-3 flex items-start gap-4">
-        <Link href={`/livro/${destaque.livro.id}`} onClick={() => lembrarLivros([destaque.livro])} aria-label={tituloLimpo(destaque.livro.titulo)} className="w-[92px] flex-none -rotate-3 sm:w-[132px]">
+    <section aria-labelledby="destaque-em-alta" style={{ background: "var(--fundo)", color: "var(--tinta)", ...usePintura(destaque.livro) }} className="min-w-0 rounded-3xl p-4 lg:grid lg:grid-flow-col lg:auto-cols-fr lg:items-center lg:gap-10 lg:p-8">
+      <div className="flex min-w-0 items-center gap-4 lg:gap-8">
+        <Link href={`/livro/${destaque.livro.id}`} onClick={() => lembrarLivros([destaque.livro])} aria-label={tituloLimpo(destaque.livro.titulo)} className="w-24 flex-none lg:w-40">
           <CapaAuto livro={destaque.livro} className="w-full shadow-[0_14px_22px_-12px_rgba(40,8,18,.65)] [&>span:last-child]:hidden" />
         </Link>
         <div className="min-w-0 flex-1">
-          <h2 id="destaque-em-alta" className="font-revista !text-[20px] !leading-snug !text-inherit [overflow-wrap:anywhere] sm:!text-[28px]"><Link href={`/livro/${destaque.livro.id}`} onClick={() => lembrarLivros([destaque.livro])}>{tituloLimpo(destaque.livro.titulo)}</Link></h2>
+          <p className="text-[13px]">o livro {periodo === "semana" ? "da semana" : "do mês"}</p>
+          <h2 id="destaque-em-alta" className="mt-1 !text-[20px] !leading-tight !font-semibold tracking-tight !text-inherit [overflow-wrap:anywhere] lg:!text-[28px]"><Link href={`/livro/${destaque.livro.id}`} onClick={() => lembrarLivros([destaque.livro])}>{tituloLimpo(destaque.livro.titulo)}</Link></h2>
           <p className="mt-1 text-[13px] opacity-80">{destaque.livro.autor}</p>
           <div className="mt-3 flex -space-x-4">
             {destaque.gente.slice(0, 4).map((id) => { const p = pessoa(id); const av = <span className="block rounded-full ring-2 ring-white/60"><Avatar pessoa={p} tamanho={28} /></span>; return p.usuario ? <Link key={id} href={`/u/${p.usuario}`} aria-label={`perfil de ${nomeDe(p)}`} className="relative flex size-11 -m-[7px] items-center justify-center rounded-full">{av}</Link> : <span key={id}>{av}</span>; })}
@@ -72,8 +72,8 @@ function Destaque({ destaque, frase, periodo, pessoa }: { destaque: EmAlta["livr
       </div>
       {frase ? (
         <SemEntregar resenha={frase}>
-        <Link href={`/atividade/${frase.id}`} className="mt-4 block rounded-2xl bg-white/50 p-3 [[data-modo=escuro]_&]:bg-white/15">
-          <p className="line-clamp-3 text-[13px] leading-normal">“{frase.texto}”</p>
+        <Link href={`/atividade/${frase.id}`} className="mt-4 block rounded-2xl bg-white/50 p-4 lg:mt-0 lg:p-5 [[data-modo=escuro]_&]:bg-white/15">
+          <p className="line-clamp-3 text-[13px] leading-normal lg:line-clamp-6 lg:text-[15px]">“{frase.texto}”</p>
           <p className="mt-1 text-[12px] opacity-75">{nomeDe(pessoa(frase.autor))}</p>
         </Link>
         </SemEntregar>
@@ -117,33 +117,32 @@ export function PainelEmAlta() {
         </p>
       ) : (
         <>
-          <div className="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
             <Destaque destaque={destaque} frase={frase} periodo={periodo} pessoa={pessoa} />
 
-            <div className="flex min-w-0 flex-col gap-6">
               <section aria-labelledby="logo-atras" className="min-w-0">
                 <Titulo id="logo-atras">logo atrás</Titulo>
-                <ol className="-mx-5 mt-2 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
+                <ol className="-mx-5 mt-2 flex gap-3 overflow-x-auto px-5 pt-1 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-5 lg:overflow-visible lg:px-0">
                   {resto.map(({ livro, gente }, i) => (
-                    <li key={livro.id} className="flex flex-none items-end">
-                      <span aria-hidden className="w-9 font-revista text-[60px] leading-[.8] text-rosa-antigo italic">{i + 2}</span>
-                      <Link href={`/livro/${livro.id}`} onClick={() => lembrarLivros([livro])} aria-label={`${i + 2}º, ${tituloLimpo(livro.titulo)}, ${gente.length} ${gente.length === 1 ? "pessoa" : "pessoas"}`} className="w-[76px]">
-                        <CapaAuto livro={livro} className="w-full [&>span:last-child]:hidden" />
+                    <li key={livro.id} className="w-20 flex-none lg:w-auto">
+                      <Link href={`/livro/${livro.id}`} onClick={() => lembrarLivros([livro])} aria-label={`${i + 2}º, ${tituloLimpo(livro.titulo)}, ${gente.length} ${gente.length === 1 ? "pessoa" : "pessoas"}`} className="block">
+                        <CapaAuto livro={livro} className="aspect-[2/3] w-full [&>span:last-child]:hidden" />
+                        <span aria-hidden className="mt-2 flex items-baseline gap-2"><b className="font-revista text-[22px] leading-none font-normal text-bordo italic">{i + 2}</b><span className="truncate text-[12px] text-cinza">{gente.length} {gente.length === 1 ? "pessoa" : "pessoas"}</span></span>
                       </Link>
                     </li>
                   ))}
                 </ol>
               </section>
 
+              <div className="grid min-w-0 gap-6 lg:grid-cols-2 lg:gap-10">
               {curtida ? (
                 <SemEntregar resenha={curtida}>
                 <section aria-labelledby="resenha-curtida" className="min-w-0">
                   <Titulo id="resenha-curtida">{curtida.curtidas.length ? "resenha que o povo curtiu" : "resenha recente"}</Titulo>
-                  <Link href={`/atividade/${curtida.id}`} className="mt-2 flex items-start gap-3 rounded-2xl border border-linha bg-creme-quente p-3">
-                    <span className="w-12 flex-none"><CapaAuto livro={curtida.livro} className="w-full [&>span:last-child]:hidden" /></span>
+                  <Link href={`/atividade/${curtida.id}`} className="mt-2 flex items-start gap-4 rounded-3xl bg-creme-quente p-4">
+                    <span className="w-12 flex-none lg:w-20"><CapaAuto livro={curtida.livro} className="w-full [&>span:last-child]:hidden" /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[12px] text-cinza"><b className="font-extrabold text-ameixa">{nomeDe(pessoa(curtida.autor))}</b> sobre {tituloLimpo(curtida.livro.titulo)}</span>
-                      <span className="mt-1 line-clamp-3 text-[13px] leading-[1.5] text-tinta-suave">“{curtida.texto}”</span>
+                      <span className="block text-[12px] text-cinza"><b className="font-semibold text-ameixa">{nomeDe(pessoa(curtida.autor))}</b> sobre {tituloLimpo(curtida.livro.titulo)}</span>
+                      <span className="mt-1 line-clamp-4 text-[13px] leading-normal text-tinta-suave">“{curtida.texto}”</span>
                       {curtida.curtidas.length || curtida.comentarios[0]?.count ? (
                         <span className="mt-1 block text-[12px] text-cinza">
                           {[curtida.curtidas.length ? `♡ ${curtida.curtidas.length}` : "", curtida.comentarios[0]?.count ? `${curtida.comentarios[0].count} ${curtida.comentarios[0].count === 1 ? "resposta" : "respostas"}` : ""].filter(Boolean).join(" · ")}
@@ -154,11 +153,11 @@ export function PainelEmAlta() {
                 </section>
                 </SemEntregar>
               ) : null}
-            </div>
-          </div>
+              <ListasEmAlta />
+              </div>
         </>
       )}
-      <ListasEmAlta />
+      {cheio ? null : <ListasEmAlta />}
     </div>
   );
 }

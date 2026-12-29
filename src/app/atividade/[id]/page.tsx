@@ -5,23 +5,23 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
-import { Voltar } from "@/components/Voltar";
+import { Titulo } from "@/components/ui/Titulo";
+import { SetaVoltar, Voltar } from "@/components/Voltar";
 import { ComConta } from "@/components/social/Estados";
 import { ConversaPublicacao } from "@/components/comunidade/ConversaPublicacao";
 
 function Publicacao() {
   const { id } = useParams<{ id: string }>();
   const daComunidade = useSearchParams().get("de") === "comunidade";
-  const classeVoltar = "-ml-2 flex min-h-11 items-center px-2 text-[13px] font-semibold text-bordo";
   return (
     <AppShell aba={daComunidade ? "comunidade" : "inicio"}>
-      <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
-        <div className="flex flex-1 flex-col lg:max-w-[720px]">
-          <header className="flex items-center justify-between px-6 pt-2 lg:px-0 lg:pt-0">
+      <div className="largura-app flex flex-1 flex-col mx-auto w-full max-w-[720px] lg:max-w-[1120px] lg:px-10 lg:py-6">
+        <div className="flex flex-1 flex-col">
+          <header className="flex min-h-14 items-center gap-2 px-5 lg:mb-4 lg:px-0">
             {daComunidade ? (
-              <Link href={`/comunidade#publicacao-${id}`} scroll={false} className={classeVoltar}>‹ comunidade</Link>
+              <Link href={`/comunidade#publicacao-${id}`} scroll={false} aria-label="voltar para a comunidade" className="-ml-3 grid size-11 flex-none place-items-center rounded-full"><SetaVoltar /></Link>
             ) : <Voltar padrao="/comunidade" />}
-            <span className="text-[11px] font-semibold tracking-[.16em] text-bordo uppercase">publicação</span>
+            <Titulo nivel="tela">publicação</Titulo>
           </header>
           <ComConta>
             <ConversaPublicacao key={id} id={id} daComunidade={daComunidade} />
