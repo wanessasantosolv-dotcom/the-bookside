@@ -197,16 +197,13 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
   </>);
 }
 
-/** o trecho grifado na cor da capa, como na página do livro, e uma linha dizendo de onde veio */
+/** o trecho marcado de leve na cor da capa e, embaixo, o livro na mesma faixa das outras publicações */
 function Citacao({ a, texto, lerTudo, verMais, pintura, medir }: { a: Atividade; texto: string; lerTudo: boolean; verMais: ReactNode; pintura: CSSProperties; medir: (el: HTMLElement | null) => void }) {
   return (
     <div className="mt-1">
-      <p ref={medir} style={pintura} className={`pt-1 font-accent leading-[1.65] break-words whitespace-pre-line italic ${texto.length > 120 ? "text-[15px]" : "text-[17px]"} ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
+      <p ref={medir} style={pintura} className={`font-accent leading-[1.6] break-words whitespace-pre-line italic ${texto.length > 120 ? "text-[15px]" : "text-[17px]"} ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
       {verMais}
-      <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} className="flex min-h-11 min-w-0 items-center gap-2 text-[13px]">
-        <CapaAuto livro={a.livro} className="w-6 flex-none [&>span:last-child]:hidden" />
-        <span className="min-w-0 truncate"><b className="font-semibold">{tituloLimpo(a.livro.titulo)}</b> <span className="text-cinza">{a.livro.autor}</span></span>
-      </Link>
+      <FaixaDoLivro a={a} />
     </div>
   );
 }

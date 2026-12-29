@@ -11,6 +11,6 @@ export function usePintura(livro: { id: string; titulo: string; autor: string; c
   const suave = !useModoEscuro();
   return useMemo(() => {
     const v = (cores ? coresVivas(cores, suave) : null) ?? coresVivas(corDoLivro(livro.id), suave) ?? coresVivas("#75132c", suave)!;
-    return { "--fundo": v.fundo, "--tinta": v.claro ? v.tinta : "#f8f0e2" } as CSSProperties;
+    return { "--fundo": v.fundo, "--tinta": v.claro ? v.tinta : "#f8f0e2", "--marca": v.base } as CSSProperties;
   }, [cores, suave, livro.id]);
 }
