@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { AdicionarLido } from "@/components/clube/Estante";
 import { LidosSemMim } from "@/components/clube/LidosSemMim";
 import { useAmados } from "@/components/clube/OQueAmamos";
@@ -12,20 +11,7 @@ import { Titulo } from "@/components/ui/Titulo";
 
 /** A aba "livros": o que vem depois e as pastas do que o clube já leu e quer ler. */
 export default function LivrosPage() {
-  const [versao, setVersao] = useState("junto");
-  const [aba, setAba] = useState<"proximo" | "estante">("proximo");
-  useEffect(() => { const q = new URLSearchParams(window.location.search); setVersao(q.get("v") ?? "junto"); if (q.get("a") === "estante") setAba("estante"); }, []);
-  if (versao === "junto") return <div className="min-w-0 space-y-10 px-4 pt-4 lg:px-0"><OProximo /><Pastas /></div>;
-  return (
-    <div className="min-w-0 px-4 pt-3 lg:px-0">
-      <div role="group" aria-label="o que ver" className="mx-auto mb-4 flex max-w-[360px] rounded-full bg-papel p-1">
-        {([["proximo", "o próximo"], ["estante", "a estante"]] as const).map(([id, nome]) => (
-          <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className={`min-h-10 flex-1 rounded-full text-[13px] font-semibold ${aba === id ? "bg-creme-quente text-ameixa shadow-sm" : "text-cinza"}`}>{nome}</button>
-        ))}
-      </div>
-      {aba === "proximo" ? <OProximo /> : <Pastas />}
-    </div>
-  );
+  return <div className="min-w-0 space-y-10 px-4 pt-4 lg:px-0"><OProximo /><Pastas /></div>;
 }
 
 function Pastas() {

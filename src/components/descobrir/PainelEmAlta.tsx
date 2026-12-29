@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { usePintura } from "@/components/comunidade/cores";
 import { ListasEmAlta } from "@/components/descobrir/ListasEmAlta";
 import { Avatar } from "@/components/social/Pessoas";
 import { Titulo } from "@/components/ui/Titulo";
@@ -54,32 +55,32 @@ async function montar() {
 type EmAlta = Awaited<ReturnType<typeof montar>>["semana"];
 /** o número grande que fica ao lado da capa, um pouco por trás dela */
 function Lugar({ n, primeiro = false }: { n: number; primeiro?: boolean }) {
-  return <span aria-hidden className={`flex-none font-accent leading-[.75] tracking-tighter text-rosa-antigo italic ${primeiro ? "-mr-1 text-[148px] lg:-mr-1 lg:text-[232px]" : "mr-0.5 text-[68px] lg:text-[84px]"}`}>{n}</span>;
+  return <span aria-hidden className={`flex-none font-accent leading-[.75] tracking-tighter italic ${primeiro ? "text-current opacity-30 -mr-1 text-[148px] lg:-mr-1 lg:text-[232px]" : "mr-0.5 text-rosa-antigo text-[68px] lg:text-[84px]"}`}>{n}</span>;
 }
 
-/** o livro mais lido do período: o número, a capa e o que disseram dele, sem moldura */
+/** o livro mais lido do período: o único cartão colorido da tela, na cor da própria capa */
 function Destaque({ destaque, frase, periodo, pessoa }: { destaque: EmAlta["livros"][number]; frase: EmAlta["frase"]; periodo: "semana" | "mes"; pessoa: (id: string) => PessoaResumo }) {
   const abrir = () => lembrarLivros([destaque.livro]);
   return (
-    <section aria-labelledby="destaque-em-alta" className="min-w-0 lg:flex lg:items-center lg:gap-10">
+    <section aria-labelledby="destaque-em-alta" style={{ background: "var(--fundo)", color: "var(--tinta)", ...usePintura(destaque.livro) }} className="min-w-0 rounded-3xl p-6 lg:flex lg:items-center lg:gap-10 lg:p-8">
       <Link href={`/livro/${destaque.livro.id}`} onClick={abrir} aria-label={`1º, ${tituloLimpo(destaque.livro.titulo)}`} className="flex items-end justify-center lg:flex-none">
         <Lugar n={1} primeiro />
         <span className="relative w-36 lg:w-48"><CapaAuto livro={destaque.livro} className="w-full !shadow-[0_20px_32px_-16px_rgba(40,8,18,.6)] [&>span:last-child]:hidden" /></span>
       </Link>
       <div className="mt-5 min-w-0 flex-1 text-center lg:mt-0 lg:text-left">
-        <p className="text-[13px] text-cinza">o livro {periodo === "semana" ? "da semana" : "do mês"}</p>
-        <h2 id="destaque-em-alta" className="mt-1 !text-[22px] !leading-tight !font-semibold tracking-tight [overflow-wrap:anywhere] lg:!text-[34px]"><Link href={`/livro/${destaque.livro.id}`} onClick={abrir}>{tituloLimpo(destaque.livro.titulo)}</Link></h2>
-        <p className="mt-1 text-[13px] text-cinza lg:text-[15px]">{destaque.livro.autor}</p>
+        <p className="text-[13px]">o livro {periodo === "semana" ? "da semana" : "do mês"}</p>
+        <h2 id="destaque-em-alta" className="mt-1 !text-[22px] !leading-tight !font-semibold tracking-tight !text-inherit [overflow-wrap:anywhere] lg:!text-[34px]"><Link href={`/livro/${destaque.livro.id}`} onClick={abrir}>{tituloLimpo(destaque.livro.titulo)}</Link></h2>
+        <p className="mt-1 text-[13px] lg:text-[15px]">{destaque.livro.autor}</p>
         <div className="mt-3 flex items-center justify-center gap-3 text-[13px] lg:justify-start">
-          <span className="flex -space-x-2">{destaque.gente.slice(0, 4).map((id) => { const p = pessoa(id), av = <span className="block rounded-full ring-2 ring-creme"><Avatar pessoa={p} tamanho={32} /></span>; return p.usuario ? <Link key={id} href={`/u/${p.usuario}`} aria-label={`perfil de ${nomeDe(p)}`}>{av}</Link> : <span key={id}>{av}</span>; })}</span>
+          <span className="flex -space-x-2">{destaque.gente.slice(0, 4).map((id) => { const p = pessoa(id), av = <span className="block rounded-full ring-2 ring-white/60"><Avatar pessoa={p} tamanho={32} /></span>; return p.usuario ? <Link key={id} href={`/u/${p.usuario}`} aria-label={`perfil de ${nomeDe(p)}`}>{av}</Link> : <span key={id}>{av}</span>; })}</span>
           <span>{destaque.gente.length} {destaque.gente.length === 1 ? "pessoa" : "pessoas"}</span>
-          {destaque.nota ? <span className="flex items-center gap-1 font-semibold"><Estrela className="size-4 text-bordo" />{destaque.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span> : null}
+          {destaque.nota ? <span className="flex items-center gap-1 font-semibold"><Estrela className="size-4" />{destaque.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span> : null}
         </div>
         {frase ? (
           <SemEntregar resenha={frase}>
-            <Link href={`/atividade/${frase.id}`} className="mt-5 block border-t border-linha pt-4 text-left">
+            <Link href={`/atividade/${frase.id}`} className="mt-5 block border-t border-current/20 pt-4 text-left">
               <p className="line-clamp-3 text-[15px] leading-normal">“{frase.texto}”</p>
-              <p className="mt-1 text-[12px] text-cinza">{nomeDe(pessoa(frase.autor))}</p>
+              <p className="mt-1 text-[12px]">{nomeDe(pessoa(frase.autor))}</p>
             </Link>
           </SemEntregar>
         ) : null}
