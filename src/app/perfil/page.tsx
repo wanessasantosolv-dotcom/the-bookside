@@ -37,7 +37,7 @@ export default function PerfilPage() {
       // links antigos que apontavam para uma seção da jornada continuam valendo
       if (q.get("aba") === "estantes") { window.location.replace("/estantes"); return; }
       if (q.get("aba") === "jornada" || (!q.has("aba") && (q.has("ano") || q.has("ver")))) {
-        if (window.location.hash === "#desafios") { window.location.replace("/desafios"); return; }
+        if (window.location.hash === "#desafios") { window.location.replace("/juntos?ver=desafios"); return; }
         const secao = q.get("secao");
         q.delete("aba"); q.delete("secao");
         if (secao && secao !== "ano") q.set("aba", secao);

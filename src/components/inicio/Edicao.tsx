@@ -253,7 +253,7 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
         <h2 id="t-desafios" className={titulo}>
           {proposta ? "Desafios de leitura" : "desafios literários."}
         </h2>
-        <Link href="/desafios" className="text-[12px] font-semibold text-bordo hover:underline">
+        <Link href="/juntos?ver=desafios" className="text-[12px] font-semibold text-bordo hover:underline">
           {ativos.length ? "todos" : "ver desafios"}
         </Link>
       </div>
@@ -321,7 +321,7 @@ export function DesafiosHome({ proposta = false }: { proposta?: boolean } = {}) 
               </li>
             ))}
           </ul>
-          <Link href="/desafios" className="mt-3 inline-flex h-10 items-center rounded-[8px] bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
+          <Link href="/juntos?ver=desafios" className="mt-3 inline-flex h-10 items-center rounded-[8px] bg-bordo px-4 text-[13px] font-semibold text-creme hover:bg-bordo-suave">
             Encontrar um desafio
           </Link>
         </div>
@@ -385,7 +385,7 @@ export function DesafiosNaJornada() {
   }, []);
   if (!dados) return (
     <section id="desafios" aria-label="Desafios literários" className="scroll-mt-24">
-      <Link href="/desafios" className="inline-flex min-h-11 items-center font-semibold text-bordo underline">Abrir desafios de leitura</Link>
+      <Link href="/juntos?ver=desafios" className="inline-flex min-h-11 items-center font-semibold text-bordo underline">Abrir desafios de leitura</Link>
     </section>
   );
   const meu = (d: Desafio) => dados.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu);
@@ -399,7 +399,7 @@ export function DesafiosNaJornada() {
         <h2 id="t-j-desafios" className={titulo}>
           desafios literários.
         </h2>
-        <Link href="/desafios" className="text-[12px] font-semibold text-bordo hover:underline">
+        <Link href="/juntos?ver=desafios" className="text-[12px] font-semibold text-bordo hover:underline">
           gerenciar
         </Link>
       </div>

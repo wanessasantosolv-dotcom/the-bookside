@@ -612,7 +612,7 @@ export function Atalhos({ children }: { children?: ReactNode }) {
   const carta = useEntrelinhas((s) => s.resultado);
   return (
     <nav aria-label="atalhos" className="flex flex-wrap gap-x-5 gap-y-1 text-[12px]">
-      <Link href="/desafios" data-tour="desafios" className="flex min-h-9 items-center font-semibold text-cinza hover:text-bordo">
+      <Link href="/juntos?ver=desafios" data-tour="desafios" className="flex min-h-9 items-center font-semibold text-cinza hover:text-bordo">
         desafios de leitura →
       </Link>
       {!carta ? (

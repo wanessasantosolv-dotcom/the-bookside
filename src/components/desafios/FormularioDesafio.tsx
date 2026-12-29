@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useModoEscuro } from "@/components/Aparencia";
 import { CapaDesafio, CAPAS_DESAFIO } from "@/components/desafios/CapaDesafio";
@@ -21,6 +20,7 @@ import {
   modelos,
   nomesDeVisibilidade,
   porQueConta,
+  unidade,
   visibilidadeDe,
   type Desafio,
   type DadosDesafio,
@@ -30,7 +30,14 @@ import {
   type EntradaDesafio,
   type CasaPersonalizada,
 } from "@/lib/desafios";
-import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
+import { CapaLivro } from "@/components/CapaLivro";
+import { FUNDOS } from "@/components/desafios/Lista";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { PainelContextual } from "@/components/PainelContextual";
+import { Titulo } from "@/components/ui/Titulo";
+import { CLASSE_VOLTAR, SetaVoltar, Voltar } from "@/components/Voltar";
+import { corDoLivro } from "@/lib/cores";
+import { tirarDoCaminho } from "@/lib/navegacao";
 
 const TIPOS: {
   id: string;
@@ -114,38 +121,38 @@ const TIPOS: {
   },
 ];
 const campos =
-  "mt-2 min-h-11 w-full rounded-xl border border-linha bg-creme-quente px-3 py-2 text-[15px] text-ameixa outline-none focus:border-bordo disabled:opacity-65";
+  "mt-2 min-h-12 w-full rounded-2xl bg-papel px-4 py-3 text-[16px] font-normal text-ameixa outline-none focus:outline-2 focus:outline-bordo disabled:opacity-65";
 function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
-    <label className="block text-[13px] font-semibold text-ameixa">
+    <label className="block text-[15px] font-semibold text-ameixa">
       {rotulo}
       {children}
     </label>
   );
 }
-function Check({
-  checked,
-  onChange,
-  children,
-  disabled = false,
-}: {
-  checked: boolean;
-  onChange: (b: boolean) => void;
-  children: ReactNode;
-  disabled?: boolean;
-}) {
+/** uma escolha de sim ou não, com a chavinha do app */
+function Chave({ ligada, onMudar, children, disabled = false }: { ligada: boolean; onMudar: (b: boolean) => void; children: ReactNode; disabled?: boolean }) {
   return (
-    <label className="flex min-h-11 items-center gap-3 text-[15px]">
-      <input
-        type="checkbox"
-        className="size-5 flex-none accent-bordo"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        disabled={disabled}
-      />
+    <button type="button" role="switch" aria-checked={ligada} disabled={disabled} onClick={() => onMudar(!ligada)} className="flex min-h-12 w-full items-center justify-between gap-4 py-2 text-left text-[15px] leading-snug text-ameixa disabled:opacity-60">
       <span>{children}</span>
-    </label>
+      <span aria-hidden className={`relative h-6 w-10 flex-none rounded-full transition-colors ${ligada ? "bg-bordo" : "bg-linha"}`}><span className={`absolute top-[3px] size-[18px] rounded-full bg-creme transition-all ${ligada ? "left-[19px]" : "left-[3px]"}`} /></span>
+    </button>
   );
+}
+const pilula = (on: boolean) => `min-h-11 rounded-full px-4 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-papel text-ameixa"}`;
+/** de quanto em quanto o + e o − andam */
+const PULO: Partial<Record<TipoDesafio, number>> = { paginas: 50, minutos: 30 };
+const PRAZOS = [["1 semana", 7], ["1 mês", 30], ["3 meses", 90]] as const;
+const diaCurto = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
+/** o nome de quem não escreveu nenhum: "5 autores novos", "desencalhar 3 livros" */
+function nomePadrao(t: (typeof TIPOS)[number], n: number, genero: string) {
+  const livros = `${n} ${n === 1 ? "livro" : "livros"}`;
+  if (t.id === "pilha") return `desencalhar ${livros}`;
+  if (t.id === "autor-novo") return `${n} ${n === 1 ? "autor novo" : "autores novos"}`;
+  if (t.id === "classico") return `${n} ${n === 1 ? "clássico" : "clássicos"}`;
+  if (t.id === "genero") return genero ? `${livros} de ${genero}` : livros;
+  if (t.id === "dias") return `ler por ${n} ${n === 1 ? "dia" : "dias"}`;
+  return `${n} ${unidade[t.tipo][n === 1 ? 0 : 1]}`;
 }
 const defaultCasas = () => casasDoBingo.map((c) => ({ id: c.id, regra: c.id }));
 function tipoInicial(d?: Desafio, modelo?: string) {
@@ -174,7 +181,8 @@ export function FormularioDesafio({
   const modelo = modelos.find((m) => m.id === modeloId);
   const clubes = useConsulta(() => meusClubes(), []);
   const estante = usePerfil((s) => s.livros);
-  const [passo, setPasso] = useState(0),
+  const primeiro = travado ? 2 : 0;
+  const [passo, setPasso] = useState(travado ? 2 : original || modelo ? 1 : 0),
     [tipoId, setTipoId] = useState(tipoInicial(original, modeloId));
   const [meta, setMeta] = useState(String(original?.meta ?? modelo?.meta ?? 4));
   const [inicio, setInicio] = useState(original?.inicio ?? diaHoje());
@@ -188,7 +196,9 @@ export function FormularioDesafio({
   const [tema, setTema] = useState(original?.config?.tema ?? "");
   const [genero, setGenero] = useState(original?.config?.genero ?? "");
   const [lista, setLista] = useState(original?.config?.lista?.join("\n") ?? "");
-  const [livroEscolhido, setLivroEscolhido] = useState("");
+  const [novoTitulo, setNovoTitulo] = useState("");
+  const [casaAberta, setCasaAberta] = useState<number | null>(null);
+  const [outraData, setOutraData] = useState(!!original);
   const [casas, setCasas] = useState<CasaPersonalizada[]>(
     original?.config?.casas ?? defaultCasas(),
   );
@@ -265,7 +275,7 @@ export function FormularioDesafio({
       ? "meu bingo literário"
       : tipoId === "lista"
         ? "minha lista de leitura"
-        : `${Number.isFinite(quantidade) ? quantidade : 0} ${tipo.nome}`);
+        : nomePadrao(tipo, Number.isFinite(quantidade) ? quantidade : 0, genero.trim()));
   const dados: DadosDesafio = {
     titulo,
     descricao,
@@ -313,20 +323,27 @@ export function FormularioDesafio({
       (Number.isInteger(Number(limite)) &&
         Number(limite) >= 1 &&
         Number(limite) <= 10000));
-  const etapas = [
-    "o que ler",
-    "as regras",
-    "a sua identidade",
-    "quem participa",
-    "revisar",
-  ];
-  const podeAvancar = passo === 1 ? regrasOk : passo === 3 ? acessoOk : true;
+  const etapas = ["o que vai contar?", "qual é a meta?", "quem participa?", "que cara ele tem?"];
+  const ultimo = etapas.length - 1;
+  const podeAvancar = passo === 1 ? regrasOk : passo === 2 ? acessoOk : true;
+  const irPara = (p: number) => { setPasso(p); window.scrollTo(0, 0); };
+  const falta = passo === 1 && !regrasOk
+    ? tipoId === "genero" && !genero.trim() ? "escreva o gênero para continuar"
+      : tipoId === "lista" && !titulos.length ? "escolha pelo menos um livro"
+        : tipo.tipo === "dias" && quantidade > duracao ? "a meta tem mais dias do que o prazo"
+          : duracao < 1 ? "o fim precisa ser depois do começo"
+            : bingo ? "escreva o critério das casas em branco" : "confira a meta"
+    : passo === 2 && !acessoOk ? (vis === "clube" && !clubeId ? "escolha o clube" : "confira o limite de pessoas") : "";
+  const casasProntas = casasPara({ casas } as DadosDesafio["config"]);
+  const mudarTitulo = (t: string) => setLista((titulos.includes(t) ? titulos.filter((x) => x !== t) : [...titulos, t]).join("\n"));
+  const capinhas = estante.filter((l) => (l.status === "quero" || l.status === "lendo" || l.status === "pausado") && l.capa).slice(0, 40);
   const trocarTipo = (id: string) => {
     if (travado) return;
     const t = TIPOS.find((x) => x.id === id)!;
     setTipoId(id);
     setMeta(String(t.meta));
     if (!original) setNome("");
+    irPara(1);
   };
   async function salvar() {
     if (!regrasOk || !acessoOk || salvando) return;
@@ -335,6 +352,8 @@ export function FormularioDesafio({
     try {
       const id = original ? original.id : await criarDesafio(dados);
       if (original) await editarDesafio(id, dados, original.codigo);
+      // o formulário já salvo sai do caminho: o voltar do desafio não cai nele
+      tirarDoCaminho(location.pathname + location.search);
       router.replace(`/desafios/${id}`);
       router.refresh();
     } catch {
@@ -344,552 +363,239 @@ export function FormularioDesafio({
       setSalvando(false);
     }
   }
+  const previa = (
+    <div className="overflow-hidden rounded-3xl p-4" style={variante ? { background: variante.superficie, color: variante.texto } : { background: "var(--color-papel)" }}>
+      <CapaDesafio config={config} className="grid min-h-[120px] place-items-center rounded-2xl p-4 lg:min-h-[170px]"><SeloIlustrado d={preview} progresso={0} className="w-20 rotate-3 lg:w-28" /></CapaDesafio>
+      <p className="mt-4 text-[17px] leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] lg:text-[20px]">{titulo}</p>
+      <p className="mt-1 text-[13px]">{quantidade || 0} {bingo ? "casas" : unidade[tipo.tipo][quantidade === 1 ? 0 : 1]} · {Math.max(0, duracao)} {duracao === 1 ? "dia" : "dias"} · {nomesDeVisibilidade[vis]}</p>
+      {descricao ? <p className="mt-3 text-[13px] leading-relaxed break-words">{descricao}</p> : null}
+    </div>
+  );
   return (
-    <main data-sem-mais className="mx-auto w-full max-w-[1050px] px-5 pb-20 pt-5 lg:px-10 lg:pt-8">
-      <header className="mb-5 flex items-center justify-between">
-        <Link
-          href={
-            original
-              ? `/desafios/${original.id}`
-              : clubePedido
-                ? `/clubes/${clubePedido}`
-                : "/desafios"
-          }
-          aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}
-        >
-          <SetaVoltar />
-        </Link>
-        <span className="text-xs text-cinza">
-          {passo + 1} de {etapas.length}
+    <main data-sem-mais className="mx-auto w-full max-w-[1040px] px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-32 lg:px-8 lg:pt-8">
+      <header className="flex min-h-12 items-center gap-1">
+        {passo > primeiro ? (
+          <button type="button" aria-label="passo anterior" onClick={() => irPara(passo - 1)} className={`${CLASSE_VOLTAR} text-ameixa`}><SetaVoltar /></button>
+        ) : <Voltar padrao={original ? `/desafios/${original.id}` : clubePedido ? `/clubes/${clubePedido}` : "/juntos?ver=desafios"} />}
+        <Titulo nivel="tela" className="min-w-0 flex-1">{original ? "editar desafio" : "novo desafio"}</Titulo>
+        <span role="progressbar" aria-label="passos" aria-valuenow={passo + 1} aria-valuemin={1} aria-valuemax={etapas.length} className="flex flex-none items-center gap-1">
+          {etapas.map((e, i) => <span key={e} className={`h-1.5 rounded-full transition-all ${i === passo ? "w-5 bg-bordo" : "w-1.5"} ${i < passo ? "bg-bordo" : i > passo ? "bg-linha" : ""}`} />)}
         </span>
       </header>
-      <div
-        role="progressbar"
-        aria-label="Etapas"
-        aria-valuenow={passo + 1}
-        aria-valuemin={1}
-        aria-valuemax={etapas.length}
-        className="mb-5 flex gap-2"
-      >
-        {etapas.map((e, i) => (
-          <span
-            key={e}
-            className={`h-1.5 flex-1 rounded-full ${i <= passo ? "bg-bordo" : "bg-linha"}`}
-          />
-        ))}
-      </div>
-      <h1 className="font-revista text-[34px] leading-tight text-ameixa">
-        {original ? "editar desafio" : "novo desafio"}
-      </h1>
-      <h2 className="mt-1 font-revista text-xl text-bordo">{etapas[passo]}</h2>
-      {travado ? (
-        <p className="mt-3 rounded-xl bg-rosa-fundo p-3 text-sm text-ameixa">
-          O desafio já tem progresso ou outras pessoas. As regras ficam
-          protegidas; você pode ajustar a apresentação e as permissões.
-        </p>
+      <Titulo className="mt-6">{etapas[passo]}</Titulo>
+      {travado && passo === primeiro ? (
+        <p className="mt-2 max-w-[560px] text-[13px] leading-relaxed text-cinza">a meta e as regras não mudam mais, porque o desafio já começou para alguém. quem participa e o visual você ainda pode mudar.</p>
       ) : null}
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <section className="min-w-0 space-y-4 rounded-2xl border border-linha bg-creme-quente p-4 lg:p-6">
-          {passo === 0 ? (
-            <>
-              <p className="text-sm text-cinza">
-                Escolha o que vai contar. Você pode ajustar as regras na próxima
-                etapa.
-              </p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {TIPOS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    disabled={travado}
-                    aria-pressed={tipoId === t.id}
-                    onClick={() => trocarTipo(t.id)}
-                    className={`min-w-0 rounded-xl border p-3 text-left ${tipoId === t.id ? "border-bordo bg-rosa-fundo" : "border-linha bg-creme"}`}
-                  >
-                    <SeloIlustrado
-                      d={{ tipo: t.tipo, meta: t.meta, filtro: t.filtro }}
-                      className="mb-2 w-12"
-                    />
-                    <span className="block font-semibold text-ameixa">
-                      {t.nome}
-                    </span>
-                    <span className="mt-1 block text-xs leading-snug text-cinza">
-                      {t.descricao}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : null}
-          {passo === 1 ? (
-            <>
-              <fieldset disabled={travado} className="space-y-4">
+
+      {passo === 0 ? (
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+          {TIPOS.map((t, i) => (
+            <button key={t.id} type="button" aria-pressed={tipoId === t.id} onClick={() => trocarTipo(t.id)} className={`${FUNDOS[i % FUNDOS.length]} flex min-w-0 flex-col items-center rounded-3xl p-4 text-center transition-transform duration-150 active:scale-[.98] motion-reduce:transition-none`}>
+              <SeloIlustrado d={{ tipo: t.tipo, meta: t.meta, filtro: t.filtro }} className="w-16 flex-none" />
+              <span className="mt-3 block text-[15px] leading-tight font-semibold">{t.nome}</span>
+              <span className="mt-1 block text-[12px] leading-snug">{t.descricao}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+          <div className="min-w-0 space-y-8">
+            {passo === 1 ? (
+              <>
                 {!bingo && tipoId !== "lista" ? (
-                  <Campo rotulo="Meta">
-                    <input
-                      className={campos}
-                      type="number"
-                      min={1}
-                      max={100000}
-                      value={meta}
-                      onChange={(e) => setMeta(e.target.value)}
-                    />
-                  </Campo>
+                  <div className={`${FUNDOS[TIPOS.indexOf(tipo) % FUNDOS.length]} flex items-center justify-between gap-2 rounded-3xl p-4`}>
+                    <button type="button" aria-label="diminuir a meta" onClick={() => setMeta(String(Math.max(1, (Number(meta) || 0) - (PULO[tipo.tipo] ?? 1))))} className="grid size-12 flex-none place-items-center rounded-full bg-creme-quente/70 text-[22px]">−</button>
+                    <label className="min-w-0 flex-1 text-center">
+                      <input aria-label="meta" type="number" inputMode="numeric" min={1} max={100000} value={meta} onChange={(e) => setMeta(e.target.value)} className="w-full bg-transparent text-center !text-[40px] leading-none font-semibold tracking-tight outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                      <span className="mt-1 block text-[13px]">{tipo.filtro === "autor-novo" ? "autores novos" : tipo.filtro === "classico" ? "clássicos" : unidade[tipo.tipo][Number(meta) === 1 ? 0 : 1]}</span>
+                    </label>
+                    <button type="button" aria-label="aumentar a meta" onClick={() => setMeta(String(Math.min(100000, (Number(meta) || 0) + (PULO[tipo.tipo] ?? 1))))} className="grid size-12 flex-none place-items-center rounded-full bg-creme-quente/70 text-[22px]">+</button>
+                  </div>
                 ) : null}
                 {tipoId === "genero" ? (
-                  <Campo rotulo="Gênero (igual ao gênero cadastrado nos livros)">
-                    <input
-                      className={campos}
-                      maxLength={60}
-                      value={genero}
-                      onChange={(e) => setGenero(e.target.value)}
-                      placeholder="ex.: fantasia"
-                    />
+                  <Campo rotulo="qual gênero?">
+                    <input className={campos} maxLength={60} value={genero} onChange={(e) => setGenero(e.target.value)} placeholder="ex.: fantasia" />
+                    <span className="mt-2 block text-[12px] font-normal text-cinza">do jeito que ele aparece nos seus livros</span>
                   </Campo>
                 ) : null}
                 {tipoId === "lista" ? (
-                  <>
-                    <Campo rotulo="Livros da lista · um título por linha">
-                      <textarea
-                        className={campos}
-                        rows={6}
-                        value={lista}
-                        onChange={(e) => setLista(e.target.value)}
-                        placeholder={
-                          "O título do primeiro livro\nO título do segundo livro"
-                        }
-                      />
-                      <span className="mt-1 block text-xs font-normal text-cinza">
-                        {titulos.length} títulos únicos; o nome deve
-                        corresponder ao da estante.
-                      </span>
-                    </Campo>
-                    <div className="flex gap-2">
-                      <select
-                        aria-label="Escolher da estante"
-                        value={livroEscolhido}
-                        onChange={(e) => setLivroEscolhido(e.target.value)}
-                        className={campos}
-                      >
-                        <option value="">adicionar da minha estante</option>
-                        {estante.map((l) => (
-                          <option key={l.id} value={l.id}>
-                            {l.titulo}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        disabled={!livroEscolhido}
-                        onClick={() => {
-                          const l = estante.find(
-                            (x) => x.id === livroEscolhido,
-                          );
-                          if (l)
-                            setLista((t) =>
-                              [t.trim(), l.titulo].filter(Boolean).join("\n"),
+                  <section aria-label="livros da lista">
+                    {capinhas.length ? (
+                      <>
+                        <p className="text-[15px] font-semibold text-ameixa">toque nos livros da sua estante</p>
+                        <ul className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pt-1 pb-2 [scrollbar-width:none] lg:mx-0 lg:px-1">
+                          {capinhas.map((l) => {
+                            const on = titulos.includes(l.titulo);
+                            return (
+                              <li key={l.id} className="w-20 flex-none">
+                                <button type="button" aria-pressed={on} aria-label={l.titulo} onClick={() => mudarTitulo(l.titulo)} className={`relative block w-full transition-transform ${on ? "-translate-y-1" : ""}`}>
+                                  <CapaLivro titulo={l.titulo} capa={l.capa} cor={corDoLivro(l.id)} className={`w-full ${on ? "" : "opacity-60"}`} />
+                                  {on ? <span aria-hidden className="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full bg-bordo text-[13px] text-creme">✓</span> : null}
+                                </button>
+                              </li>
                             );
-                          setLivroEscolhido("");
-                        }}
-                        className="self-end min-h-11 rounded-full bg-bordo px-3 text-sm font-semibold text-creme disabled:opacity-50"
-                      >
-                        adicionar
-                      </button>
-                    </div>
-                  </>
+                          })}
+                        </ul>
+                      </>
+                    ) : null}
+                    <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); const t = novoTitulo.trim(); if (t && !titulos.includes(t)) mudarTitulo(t); setNovoTitulo(""); }}>
+                      <input aria-label="outro título" value={novoTitulo} onChange={(e) => setNovoTitulo(e.target.value)} placeholder="ou escreva um título" className={`${campos} !mt-0`} />
+                      <button type="submit" disabled={!novoTitulo.trim()} className="min-h-12 flex-none rounded-full bg-papel px-5 text-[13px] font-semibold text-ameixa disabled:opacity-50">incluir</button>
+                    </form>
+                    {titulos.length ? (
+                      <ul className="mt-3 divide-y divide-linha">
+                        {titulos.map((t) => <li key={t} className="flex min-h-12 items-center justify-between gap-3 text-[15px]"><span className="min-w-0 break-words">{t}</span><button type="button" aria-label={`tirar ${t}`} onClick={() => mudarTitulo(t)} className="grid size-11 flex-none place-items-center text-cinza">✕</button></li>)}
+                      </ul>
+                    ) : null}
+                  </section>
                 ) : null}
-                <div className="grid grid-cols-2 gap-3">
-                  <Campo rotulo="Começa">
-                    <input
-                      type="date"
-                      className={campos}
-                      value={inicio}
-                      onChange={(e) => setInicio(e.target.value)}
-                    />
-                  </Campo>
-                  <Campo rotulo="Termina">
-                    <input
-                      type="date"
-                      className={campos}
-                      min={inicio}
-                      value={fim}
-                      onChange={(e) => setFim(e.target.value)}
-                    />
-                  </Campo>
-                </div>
                 {bingo ? (
-                  <>
-                    <h3 className="font-revista text-xl">a sua cartela</h3>
-                    <p className="text-sm text-cinza">
-                      Escolha critérios prontos ou escreva os seus. As casas
-                      livres são confirmadas por quem participa.
-                    </p>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      {casas.map((c, i) => (
-                        <div
-                          key={c.id}
-                          className="rounded-lg border border-linha bg-creme p-2"
-                        >
-                          <Campo rotulo={`Casa ${i + 1}`}>
-                            <select
-                              className={campos}
-                              value={c.regra ?? "livre-personalizada"}
-                              onChange={(e) =>
-                                setCasas((xs) =>
-                                  xs.map((x, j) =>
-                                    j === i
-                                      ? {
-                                          ...x,
-                                          regra:
-                                            e.target.value ===
-                                            "livre-personalizada"
-                                              ? undefined
-                                              : e.target.value,
-                                        }
-                                      : x,
-                                  ),
-                                )
-                              }
-                            >
-                              {casasDoBingo.map((r) => (
-                                <option key={r.id} value={r.id}>
-                                  {r.texto}
-                                </option>
-                              ))}
-                              <option value="livre-personalizada">
-                                critério personalizado
-                              </option>
-                            </select>
-                          </Campo>
-                          {!c.regra ? (
-                            <input
-                              aria-label={`Critério da casa ${i + 1}`}
-                              className={campos}
-                              value={c.texto ?? ""}
-                              onChange={(e) =>
-                                setCasas((xs) =>
-                                  xs.map((x, j) =>
-                                    j === i
-                                      ? { ...x, texto: e.target.value }
-                                      : x,
-                                  ),
-                                )
-                              }
-                              maxLength={100}
-                              placeholder="ex.: capa rosa"
-                            />
-                          ) : null}
-                        </div>
+                  <section aria-label="a cartela">
+                    <p className="text-[13px] text-cinza">toque numa casa para trocar o critério</p>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {casasProntas.map((c, i) => (
+                        <button key={casas[i]?.id ?? c.id} type="button" onClick={() => setCasaAberta(i)} className={`${FUNDOS[i % FUNDOS.length]} grid min-h-24 place-items-center rounded-2xl p-2 text-center text-[12px] leading-snug font-semibold [overflow-wrap:anywhere]`}>{casas[i]?.regra ? c.texto : casas[i]?.texto || "escreva o seu"}</button>
                       ))}
                     </div>
-                    <Check
-                      checked={registro === "misto"}
-                      onChange={(b) => setRegistro(b ? "misto" : "automatico")}
-                    >
-                      Confirmar manualmente cada casa, mesmo as automáticas
-                    </Check>
-                    <Check checked={repetir} onChange={setRepetir}>
-                      O mesmo livro pode preencher mais de uma casa
-                    </Check>
-                  </>
+                    <div className="mt-4">
+                      <Chave ligada={registro === "misto"} onMudar={(b) => setRegistro(b ? "misto" : "automatico")}>confirmar cada casa à mão</Chave>
+                      <Chave ligada={repetir} onMudar={setRepetir}>o mesmo livro vale em mais de uma casa</Chave>
+                    </div>
+                  </section>
                 ) : null}
-                <Check checked={antes} onChange={setAntes}>
-                  Contar leituras feitas desde o início do desafio, mesmo antes
-                  da entrada do participante
-                </Check>
-              </fieldset>
-              {!regrasOk ? (
-                <p role="alert" className="text-sm text-bordo">
-                  Confira a meta, as datas e os critérios obrigatórios.
-                </p>
-              ) : null}
-            </>
-          ) : null}
-          {passo === 2 ? (
-            <>
-              <Campo rotulo="Nome">
-                <input
-                  className={campos}
-                  maxLength={80}
-                  value={nome}
-                  placeholder={titulo}
-                  onChange={(e) => setNome(e.target.value)}
-                />
-              </Campo>
-              <Campo rotulo="Descrição (opcional)">
-                <textarea
-                  className={campos}
-                  rows={4}
-                  maxLength={1000}
-                  value={descricao}
-                  onChange={(e) => setDescricao(e.target.value)}
-                  placeholder="Conte a história ou a proposta do desafio."
-                />
-              </Campo>
-              <h3 className="font-revista text-xl">paleta</h3>
-              <div
-                role="radiogroup"
-                aria-label="Paleta"
-                className="grid grid-cols-3 gap-3 sm:grid-cols-4"
-              >
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={!tema}
-                  onClick={() => setTema("")}
-                  className="rounded-xl border border-linha p-2 text-xs"
-                >
-                  <span className="mb-1 block h-8 rounded-lg bg-linha" />
-                  {vis === "clube" ? "do clube" : "do tipo"}
-                </button>
-                {TEMAS_APP.map((t) => {
-                  const v = t[escuro ? "escuro" : "claro"];
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={tema === t.id}
-                      onClick={() => setTema(t.id)}
-                      className="min-w-0 text-center text-xs"
-                    >
-                      <span
-                        className={`grid h-9 grid-cols-3 overflow-hidden rounded-lg ${tema === t.id ? "outline outline-2 outline-offset-2 outline-bordo" : "border border-linha"}`}
-                      >
-                        {[v.fundo, v.acento, v.primaria].map((c, i) => (
-                          <span key={i} style={{ background: c }} />
-                        ))}
-                      </span>
-                      <span className="mt-1 block">{t.nome}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              <h3 className="font-revista text-xl">capa do desafio</h3>
-              <div role="radiogroup" aria-label="Capa do desafio" className="grid grid-cols-3 gap-3">
-                {CAPAS_DESAFIO.map(c => <button key={c.id} type="button" role="radio" aria-checked={capa === c.id} onClick={() => setCapa(c.id)} className="min-w-0 text-center text-xs">
-                  <CapaDesafio config={{ ...config, capa: c.id }} className={`mb-1 aspect-[3/2] grid place-items-center ${capa === c.id ? "outline outline-2 outline-offset-2 outline-bordo" : "border border-linha"}`}><SeloIlustrado d={preview} progresso={0} className="w-8" /></CapaDesafio>
-                  {c.nome}
-                </button>)}
-              </div>
-              <h3 className="font-revista text-xl">formato do selo</h3>
-              <div role="radiogroup" aria-label="Formato do selo" className="grid grid-cols-3 gap-2">
-                {([["postal", "Postal"], ["etiqueta", "Etiqueta"], ["arco", "Arco"]] as const).map(([valor, rotulo]) => (
-                  <button key={valor} type="button" role="radio" aria-checked={selo === valor}
-                    onClick={() => setSelo(valor)}
-                    className={`rounded-2xl border p-3 text-xs font-semibold ${selo === valor ? "border-bordo bg-bordo/5 text-bordo" : "border-linha text-cinza"}`}>
-                    <SeloIlustrado d={{ ...preview, config: { ...config, selo: valor } }} progresso={Math.max(1, Math.floor(quantidade / 2) || 1)} className="mx-auto mb-2 w-14 sm:w-20" />
-                    {rotulo}
-                  </button>
-                ))}
-              </div>
-              <p className="text-xs text-cinza">A ilustração se completa conforme a leitura. O formato pode ser alterado depois.</p>
-            </>
-          ) : null}
-          {passo === 3 ? (
-            <>
-              <h3 className="font-revista text-xl">quem pode ver e entrar?</h3>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {(["privado", "convite", "clube", "publico"] as const).map(
-                  (v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      aria-pressed={vis === v}
-                      disabled={
-                        travado &&
-                        v !== vis &&
-                        (v === "privado" || v === "clube" || vis === "clube")
-                      }
-                      onClick={() => setVis(v)}
-                      className={`rounded-xl border p-3 text-left disabled:opacity-50 ${vis === v ? "border-bordo bg-rosa-fundo" : "border-linha"}`}
-                    >
-                      <b className="block text-ameixa">
-                        {nomesDeVisibilidade[v]}
-                      </b>
-                      <span className="text-xs text-cinza">
-                        {
-                          {
-                            privado: "só você tem acesso",
-                            convite: "link ou código compartilhado",
-                            clube: "somente membros do clube",
-                            publico: "aparece na comunidade",
-                          }[v]
-                        }
-                      </span>
-                    </button>
-                  ),
-                )}
-              </div>
-              {vis === "clube" ? (
-                <Campo rotulo="Escolher clube">
-                  <select
-                    disabled={travado}
-                    className={campos}
-                    value={clubeId}
-                    onChange={(e) => setClubeId(e.target.value)}
-                  >
-                    <option value="">selecione</option>
-                    {(clubes.dados ?? []).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                      </option>
-                    ))}
-                  </select>
-                </Campo>
-              ) : null}
-              {vis !== "privado" ? (
-                <>
-                  <Campo rotulo="Entrada">
-                    <select
-                      className={campos}
-                      value={entrada}
-                      onChange={(e) =>
-                        setEntrada(e.target.value as EntradaDesafio)
-                      }
-                    >
-                      <option value="livre">livre</option>
-                      <option value="aprovacao">aprovação do criador</option>
-                    </select>
-                  </Campo>
-                  <Campo rotulo="Limite de participantes (vazio = sem limite)">
-                    <input
-                      className={campos}
-                      type="number"
-                      min={1}
-                      max={10000}
-                      value={limite}
-                      onChange={(e) => setLimite(e.target.value)}
-                    />
-                  </Campo>
-                  <Check checked={atrasados} onChange={setAtrasados}>
-                    Permitir entrada após o início
-                  </Check>
-                  <Check checked={ranking} onChange={setRanking}>
-                    Participantes podem ver o progresso uns dos outros
-                  </Check>
-                  {podeSomar ? (
-                    <Check
-                      checked={juntos}
-                      onChange={setJuntos}
-                      disabled={travado}
-                    >
-                      Todos somam em uma única meta
-                    </Check>
-                  ) : null}
-                </>
-              ) : null}
-            </>
-          ) : null}
-          {passo === 4 ? (
-            <>
-              <h3 className="font-revista text-2xl">regulamento</h3>
-              <p className="text-sm leading-relaxed text-cinza">
-                {porQueConta(preview)}
-              </p>
-              <dl className="space-y-2 text-sm">
-                <div className="flex justify-between border-b border-linha pb-2">
-                  <dt>Período</dt>
-                  <dd>
-                    {inicio.split("-").reverse().join("/")} —{" "}
-                    {fim.split("-").reverse().join("/")}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-b border-linha pb-2">
-                  <dt>Visibilidade</dt>
-                  <dd>{nomesDeVisibilidade[vis]}</dd>
-                </div>
-                {vis !== "privado" ? (
-                  <div className="flex justify-between border-b border-linha pb-2">
-                    <dt>Participação</dt>
-                    <dd>{entrada === "livre" ? "livre" : "por aprovação"}</dd>
+                <section aria-label="prazo">
+                  <Titulo>em quanto tempo?</Titulo>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {PRAZOS.map(([n, dias]) => <button key={n} type="button" aria-pressed={!outraData && duracao === dias} onClick={() => { setOutraData(false); setFim(somarDias(inicio, dias - 1)); }} className={pilula(!outraData && duracao === dias)}>{n}</button>)}
+                    <button type="button" aria-pressed={outraData} onClick={() => setOutraData(true)} className={pilula(outraData)}>escolher datas</button>
                   </div>
-                ) : null}
-              </dl>
-              {bingo ? (
-                <div className="grid grid-cols-3 gap-2">
-                  {casasPara(config).map((c) => (
-                    <span
-                      key={c.id}
-                      className="grid min-h-20 place-items-center rounded border border-linha p-2 text-center text-xs"
-                    >
-                      {c.texto}
-                    </span>
+                  {outraData ? (
+                    <div className="mt-4 grid grid-cols-2 gap-3">
+                      <Campo rotulo="começa"><input type="date" className={`${campos} min-w-0 !px-3`} value={inicio} onChange={(e) => setInicio(e.target.value)} /></Campo>
+                      <Campo rotulo="termina"><input type="date" className={`${campos} min-w-0 !px-3`} min={inicio} value={fim} onChange={(e) => setFim(e.target.value)} /></Campo>
+                    </div>
+                  ) : <p className="mt-3 text-[13px] text-cinza">de {diaCurto(inicio)} a {diaCurto(fim)}</p>}
+                </section>
+                <Chave ligada={antes} onMudar={setAntes}>contar também o que cada pessoa leu antes de entrar no desafio</Chave>
+              </>
+            ) : null}
+
+            {passo === 2 ? (
+              <>
+                <div role="radiogroup" aria-label="quem participa" className="grid gap-2 sm:grid-cols-2">
+                  {(["privado", "convite", "clube", "publico"] as const).map((v, i) => (
+                    <button key={v} type="button" role="radio" aria-checked={vis === v} disabled={travado && v !== vis && (v === "privado" || v === "clube" || vis === "clube")} onClick={() => setVis(v)} className={`flex min-h-20 items-center justify-between gap-3 rounded-3xl p-5 text-left disabled:opacity-50 ${vis === v ? FUNDOS[i] : "bg-papel text-ameixa"}`}>
+                      <span>
+                        <span className="block text-[17px] leading-tight font-semibold">{nomesDeVisibilidade[v]}</span>
+                        <span className="mt-1 block text-[13px]">{{ privado: "ninguém mais vê", convite: "entra quem tem o link ou o código", clube: "só quem é do clube", publico: "aparece para todo mundo" }[v]}</span>
+                      </span>
+                      {vis === v ? <Estrela className="size-5 flex-none" /> : null}
+                    </button>
                   ))}
                 </div>
-              ) : null}
-              <p className="text-xs text-cinza">
-                Depois do primeiro progresso ou da entrada de outras pessoas,
-                metas e critérios não podem ser alterados.
-              </p>
-            </>
-          ) : null}
-          {erro ? (
-            <p role="alert" className="text-sm text-bordo">
-              {erro}
-            </p>
-          ) : null}
-          <div className="flex gap-2 pt-2">
-            {passo > 0 ? (
-              <button
-                type="button"
-                onClick={() => setPasso((x) => x - 1)}
-                className="min-h-12 flex-1 rounded-full border border-linha px-4 text-sm font-semibold"
-              >
-                voltar
-              </button>
+                {vis === "clube" ? (
+                  <div role="radiogroup" aria-label="qual clube">
+                    <p className="text-[15px] font-semibold text-ameixa">qual clube?</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {(clubes.dados ?? []).map((c) => <button key={c.id} type="button" role="radio" aria-checked={clubeId === c.id} disabled={travado} onClick={() => setClubeId(c.id)} className={pilula(clubeId === c.id)}>{c.nome}</button>)}
+                      {clubes.dados && !clubes.dados.length ? <p className="text-[13px] text-cinza">você ainda não está em nenhum clube</p> : null}
+                    </div>
+                  </div>
+                ) : null}
+                {vis !== "privado" ? (
+                  <section>
+                    <Titulo className="mb-1">os combinados</Titulo>
+                    <Chave ligada={entrada === "aprovacao"} onMudar={(b) => setEntrada(b ? "aprovacao" : "livre")}>eu aprovo quem entra</Chave>
+                    <Chave ligada={atrasados} onMudar={setAtrasados}>dá para entrar depois que começou</Chave>
+                    <Chave ligada={ranking} onMudar={setRanking}>todo mundo vê o progresso dos outros</Chave>
+                    {podeSomar ? <Chave ligada={juntos} onMudar={setJuntos} disabled={travado}>todos somam para a mesma meta</Chave> : null}
+                    <label className="flex min-h-12 items-center justify-between gap-4 py-2 text-[15px] text-ameixa">
+                      limite de pessoas
+                      <input type="number" inputMode="numeric" min={1} max={10000} value={limite} onChange={(e) => setLimite(e.target.value)} placeholder="sem" className="h-11 w-24 rounded-full bg-papel px-4 text-center text-[16px] outline-none focus:outline-2 focus:outline-bordo" />
+                    </label>
+                  </section>
+                ) : null}
+              </>
             ) : null}
-            <button
-              type="button"
-              disabled={
-                salvando ||
-                !podeAvancar ||
-                (passo === 4 && (!regrasOk || !acessoOk))
-              }
-              onClick={() =>
-                passo < 4 ? setPasso((x) => x + 1) : void salvar()
-              }
-              className="min-h-12 flex-1 rounded-full bg-bordo px-4 text-sm font-semibold text-creme disabled:opacity-50"
-            >
-              {passo < 4
-                ? "continuar"
-                : salvando
-                  ? "salvando…"
-                  : original
-                    ? "salvar alterações"
-                    : "criar desafio"}
+
+            {passo === 3 ? (
+              <>
+                <div className="lg:hidden">{previa}</div>
+                <Campo rotulo="nome"><input className={campos} maxLength={80} value={nome} placeholder={titulo} onChange={(e) => setNome(e.target.value)} /></Campo>
+                <Campo rotulo="descrição, se quiser"><textarea className={`${campos} resize-none`} rows={3} maxLength={1000} value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="conte a ideia do desafio" /></Campo>
+                <section>
+                  <p className="text-[15px] font-semibold text-ameixa">cores</p>
+                  <div role="radiogroup" aria-label="cores" className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-6">
+                    {[{ id: "", nome: vis === "clube" ? "do clube" : "padrão", cores: null as string[] | null }, ...TEMAS_APP.map((t) => { const v = t[escuro ? "escuro" : "claro"]; return { id: t.id, nome: t.nome, cores: [v.fundo, v.acento, v.primaria] as string[] | null }; })].map((t) => (
+                      <button key={t.id || "padrao"} type="button" role="radio" aria-checked={tema === t.id} onClick={() => setTema(t.id)} className="min-w-0 text-center text-[11px] leading-tight text-cinza">
+                        <span className={`mx-auto flex h-11 overflow-hidden rounded-2xl ${tema === t.id ? "outline-2 outline-offset-2 outline-bordo" : ""}`}>
+                          {t.cores ? t.cores.map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />) : <span className="flex-1 bg-linha" />}
+                        </span>
+                        <span className="mt-2 block [overflow-wrap:anywhere]">{t.nome}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <section>
+                  <p className="text-[15px] font-semibold text-ameixa">fundo</p>
+                  <div role="radiogroup" aria-label="fundo do desafio" className="mt-3 grid grid-cols-3 gap-3">
+                    {CAPAS_DESAFIO.map((c) => (
+                      <button key={c.id} type="button" role="radio" aria-checked={capa === c.id} onClick={() => setCapa(c.id)} className="min-w-0 text-center text-[12px] text-cinza">
+                        <CapaDesafio config={{ ...config, capa: c.id }} className={`mb-2 grid aspect-[3/2] place-items-center rounded-2xl ${capa === c.id ? "outline-2 outline-offset-2 outline-bordo" : ""}`}><SeloIlustrado d={preview} progresso={0} className="w-8" /></CapaDesafio>
+                        {c.nome}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <section>
+                  <p className="text-[15px] font-semibold text-ameixa">selo</p>
+                  <div role="radiogroup" aria-label="formato do selo" className="mt-3 grid grid-cols-3 gap-3">
+                    {([["postal", "postal"], ["etiqueta", "etiqueta"], ["arco", "arco"]] as const).map(([valor, rotulo]) => (
+                      <button key={valor} type="button" role="radio" aria-checked={selo === valor} onClick={() => setSelo(valor)} className={`rounded-2xl p-3 text-[12px] font-semibold ${selo === valor ? "bg-rosa-fundo text-bordo" : "bg-papel text-cinza"}`}>
+                        <SeloIlustrado d={{ ...preview, config: { ...config, selo: valor } }} progresso={Math.max(1, Math.floor(quantidade / 2) || 1)} className="mx-auto mb-2 w-14 sm:w-16" />
+                        {rotulo}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <section>
+                  <Titulo>como vai funcionar</Titulo>
+                  <p className="mt-2 text-[13px] leading-relaxed text-cinza">{porQueConta(preview)}</p>
+                  {travado ? null : <p className="mt-2 text-[13px] leading-relaxed text-cinza">quando alguém entrar ou começar a ler, a meta e as regras não mudam mais.</p>}
+                </section>
+              </>
+            ) : null}
+          </div>
+          <aside className="hidden lg:sticky lg:top-8 lg:block">{previa}</aside>
+        </div>
+      )}
+
+      {passo > 0 ? (
+        <div className="fixed inset-x-0 bottom-0 z-20 bg-[linear-gradient(transparent,var(--color-creme)_36%)] px-5 pt-8 pb-[calc(16px+env(safe-area-inset-bottom))] lg:static lg:mt-10 lg:bg-none lg:p-0">
+          <div className="mx-auto max-w-[420px] text-center lg:mx-0">
+            {falta || erro ? <p role="alert" className="mb-2 text-[13px] text-bordo">{erro || falta}</p> : null}
+            <button type="button" disabled={salvando || !podeAvancar || (passo === ultimo && (!regrasOk || !acessoOk))} onClick={() => (passo < ultimo ? irPara(passo + 1) : void salvar())} className="min-h-12 w-full rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme disabled:opacity-50">
+              {passo < ultimo ? "continuar" : salvando ? "salvando…" : original ? "salvar" : "criar desafio"}
             </button>
           </div>
-        </section>
-        <aside className="rounded-2xl border border-linha bg-creme-quente p-4 lg:sticky lg:top-5">
-          <p className="mb-3 text-xs font-semibold text-cinza">
-            prévia do desafio
-          </p>
-          <div
-            className="rounded-xl p-4"
-            style={
-              variante
-                ? { background: variante.superficie, color: variante.texto }
-                : undefined
-            }
-          >
-            <CapaDesafio config={config} className="grid min-h-[140px] place-items-center p-4"><SeloIlustrado d={preview} progresso={0} className="w-24" /></CapaDesafio>
-            <p className="mt-3 text-center font-revista text-2xl leading-tight">
-              {titulo}
-            </p>
-            <p className="mt-2 text-center text-xs">
-              {nomesDeVisibilidade[vis]} · {quantidade || 0}{" "}
-              {bingo ? "casas" : tipo.nome}
-            </p>
-            {descricao ? (
-              <p className="mt-3 text-sm leading-relaxed">{descricao}</p>
-            ) : null}
-          </div>
-          <p className="mt-3 text-xs leading-relaxed text-cinza">
-            {porQueConta(preview)}
-          </p>
-        </aside>
-      </div>
+        </div>
+      ) : null}
+
+      {casaAberta !== null ? (
+        <PainelContextual titulo={`casa ${casaAberta + 1}`} aoFechar={() => setCasaAberta(null)} fecharFora>
+          <form className="flex gap-2 pt-2" onSubmit={(e) => { e.preventDefault(); setCasaAberta(null); }}>
+            <input aria-label="escreva o seu critério" maxLength={100} value={casas[casaAberta]?.regra ? "" : casas[casaAberta]?.texto ?? ""} onChange={(e) => setCasas((xs) => xs.map((x, j) => (j === casaAberta ? { ...x, regra: undefined, texto: e.target.value } : x)))} placeholder="escreva o seu: capa rosa" className={`${campos} !mt-0`} />
+            <button type="submit" className="min-h-12 flex-none rounded-full bg-bordo px-5 text-[13px] font-semibold text-creme">pronto</button>
+          </form>
+          <ul className="mt-3 divide-y divide-linha">
+            {casasDoBingo.map((c) => (
+              <li key={c.id}>
+                <button type="button" aria-pressed={casas[casaAberta]?.regra === c.id} onClick={() => { setCasas((xs) => xs.map((x, j) => (j === casaAberta ? { ...x, regra: c.id } : x))); setCasaAberta(null); }} className={`flex min-h-12 w-full items-center justify-between text-left text-[15px] ${casas[casaAberta]?.regra === c.id ? "font-semibold text-bordo" : "text-ameixa"}`}>{c.texto}{casas[casaAberta]?.regra === c.id ? <Estrela className="size-4" /> : null}</button>
+              </li>
+            ))}
+          </ul>
+        </PainelContextual>
+      ) : null}
     </main>
   );
 }

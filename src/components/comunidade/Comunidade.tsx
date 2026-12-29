@@ -14,7 +14,7 @@ export function Comunidade() {
   // endereços antigos (clubes, ler junto, desafios) levam para onde cada coisa foi
   useEffect(() => {
     const aba = new URLSearchParams(window.location.search).get("aba");
-    if (aba === "desafios") router.replace("/desafios");
+    if (aba === "desafios") router.replace("/juntos?ver=desafios");
     else if (aba === "junto" || aba === "clubes") router.replace("/juntos");
     else setPronto(true);
   }, [router]);

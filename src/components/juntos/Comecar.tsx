@@ -30,7 +30,7 @@ export function Comecar({ aoFechar }: { aoFechar: () => void }) {
     const ir = (href: string) => { aoFechar(); router.push(href); };
     let falhou = false;
     // o desafio mostra as regras antes de entrar; leitura e clube já valem como aceitar o convite
-    try { if (await verConvite(codigo)) return ir(`/desafios?codigo=${codigo}`); } catch { falhou = true; }
+    try { if (await verConvite(codigo)) return ir(`/juntos?ver=desafios&codigo=${codigo}`); } catch { falhou = true; }
     try { const id = await entrarComCodigo(codigo); if (id) return ir(`/co-read/${id}`); } catch { falhou = true; }
     try { const id = await entrarNoClube(codigo); if (id) return ir(`/clubes/${id}/bem-vinda`); } catch (x) {
       if (x instanceof ConviteInvalido) { setErro(x.message); setOcupado(false); return; }

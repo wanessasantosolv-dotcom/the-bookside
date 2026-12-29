@@ -12,9 +12,10 @@ const nextConfig: NextConfig = {
       { source: "/ler-junto/:id", destination: "/co-read/:id", permanent: true },
       // links de listas já compartilhados: descobrir tem página própria (a busca do endereço segue junto)
       { source: "/inicio", has: [{ type: "query", key: "aba", value: "descobrir" }], destination: "/descobrir", permanent: false },
-      // os desafios têm página própria; os endereços de quando eram uma aba continuam valendo
-      { source: "/inicio", has: [{ type: "query", key: "aba", value: "desafios" }], destination: "/desafios", permanent: false },
-      { source: "/comunidade", has: [{ type: "query", key: "aba", value: "desafios" }], destination: "/desafios", permanent: false },
+      // os desafios moram em juntos: convites (?codigo=), favoritos e endereços antigos continuam valendo
+      { source: "/desafios", destination: "/juntos?ver=desafios", permanent: false },
+      { source: "/inicio", has: [{ type: "query", key: "aba", value: "desafios" }], destination: "/juntos?ver=desafios", permanent: false },
+      { source: "/comunidade", has: [{ type: "query", key: "aba", value: "desafios" }], destination: "/juntos?ver=desafios", permanent: false },
       { source: "/perfil/configuracoes", destination: "/configuracoes", permanent: true },
       // o teste antigo deu lugar a nas entrelinhas
       // o editor de story antigo saiu: o endereço leva para a tela atual (tipo, livro e mês seguem juntos)

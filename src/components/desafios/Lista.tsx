@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import lavado from "@/components/ui/Lavado.module.css";
-import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { Titulo } from "@/components/ui/Titulo";
 import { CapaDesafio } from "@/components/desafios/CapaDesafio";
 import { CompartilharSelo } from "@/components/desafios/CompartilharSelo";
@@ -26,11 +25,9 @@ import {
   regraDoDesafio,
   type Desafio,
 } from "@/lib/desafios";
-import { lidosNoAno } from "@/lib/estantes";
 import { usePerfil } from "@/lib/perfil-store";
 import { useConsulta, useMeuId } from "@/lib/social";
 
-const num = (n: number) => n.toLocaleString("pt-BR");
 const data = (iso: string) =>
   new Date(iso).toLocaleDateString("pt-BR", {
     month: "short",
@@ -40,19 +37,12 @@ const mes = (iso: string) =>
   new Date(iso)
     .toLocaleDateString("pt-BR", { month: "short" })
     .replace(".", "");
-type Aba = "meus" | "explorar" | "historico";
-const ABAS: { id: Aba; nome: string }[] = [
-  { id: "meus", nome: "meus" },
-  { id: "explorar", nome: "explorar" },
-  { id: "historico", nome: "concluídos" },
-];
-const FUNDOS = [lavado.laranja, lavado.amarelo, lavado.verde, lavado.rosa, lavado.azul];
+export const FUNDOS = [lavado.laranja, lavado.amarelo, lavado.verde, lavado.rosa, lavado.azul];
 /** os desafios prontos: o selo no meio, num cartão colorido */
-function Modelos({ quais }: { quais?: string[] }) {
-  const lista = quais ? modelos.filter((m) => quais.includes(m.id)) : modelos;
+function Modelos() {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {(lista.length ? lista : modelos.slice(0, 2)).map((m) => (
+      {modelos.map((m) => (
         <li key={m.id}>
           <Link href={`/desafios/novo?modelo=${m.id}`} className={`${FUNDOS[modelos.indexOf(m) % FUNDOS.length]} flex h-full flex-col items-center rounded-3xl p-4 text-center`}>
             <SeloIlustrado d={m} progresso={0} className="w-16 flex-none" />
@@ -65,12 +55,12 @@ function Modelos({ quais }: { quais?: string[] }) {
   );
 }
 
-export function ListaDeDesafios({ abrirCodigo, setAbrirCodigo }: { abrirCodigo: boolean; setAbrirCodigo: (v: boolean) => void }) {
+/** a aba "desafios" de juntos: os meus, os prontos, os da comunidade e os selos que já ganhei */
+export function ListaDeDesafios() {
   const eu = useMeuId(),
     router = useRouter(),
-    livros = usePerfil((s) => s.livros),
-    meta = usePerfil((s) => s.meta);
-  const [aba, setAba] = useState<Aba>("meus"),
+    livros = usePerfil((s) => s.livros);
+  const [abrirCodigo, setAbrirCodigo] = useState(false),
     [codigo, setCodigo] = useState(""),
     [erro, setErro] = useState(""),
     [ocupado, setOcupado] = useState(false),
@@ -85,9 +75,7 @@ export function ListaDeDesafios({ abrirCodigo, setAbrirCodigo }: { abrirCodigo: 
       setCodigo(c.toUpperCase().slice(0, 6));
       setAbrirCodigo(true);
     }
-    if (q.has("concluidos") || q.get("aba") === "concluidos")
-      setAba("historico");
-  }, [setAbrirCodigo]);
+  }, []);
   const consulta = useConsulta(async () => {
     const r = await meusDesafios();
     const novos = await sincronizarMeuProgresso(
@@ -99,8 +87,8 @@ export function ListaDeDesafios({ abrirCodigo, setAbrirCodigo }: { abrirCodigo: 
     return { ...(await meusDesafios()), novos };
   }, [eu, livros]);
   const publicos = useConsulta(
-    () => (aba === "explorar" ? desafiosPublicos() : Promise.resolve(null)),
-    [eu, aba],
+    desafiosPublicos,
+    [eu],
   );
   useEffect(() => {
     const ns = consulta.dados?.novos ?? [];
@@ -208,11 +196,17 @@ export function ListaDeDesafios({ abrirCodigo, setAbrirCodigo }: { abrirCodigo: 
         </ul>
       </section>
     ) : null;
-  const ano = new Date().getFullYear(),
-    lidos = lidosNoAno(livros, ano);
-  const criar = <p className="mt-5 text-center"><Link href="/desafios/novo" className="inline-flex min-h-12 items-center rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">+ criar o meu</Link></p>;
+  // o link "concluídos" da jornada desce até a coleção
+  const pronto = !!dados;
+  useEffect(() => {
+    if (pronto && new URLSearchParams(location.search).has("concluidos")) document.getElementById("selos-dos-desafios")?.scrollIntoView();
+  }, [pronto]);
+  const daComunidade = (publicos.dados?.desafios ?? []).filter((d) => !participo.has(d.id));
+  const achados = daComunidade.filter((d) => `${d.titulo} ${d.descricao ?? ""}`.toLowerCase().includes(busca.trim().toLowerCase()));
+  if (!dados && !consulta.erro) return <div role="status" aria-label="carregando desafios" className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1].map((i) => <div key={i} className="h-44 rounded-3xl bg-papel motion-safe:animate-pulse" />)}</div>;
+  const criar = <p className="text-center"><Link href="/desafios/novo" className="inline-flex min-h-12 items-center rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">+ criar o meu</Link></p>;
   return (
-    <div className="space-y-6 lg:space-y-8">
+    <div className="mt-4 space-y-8">
       {abrirCodigo ? (
         <section className="rounded-3xl bg-creme-quente p-4">
           <h2 className="!text-[17px] !font-semibold">um convite para ler junto</h2>
@@ -289,20 +283,9 @@ export function ListaDeDesafios({ abrirCodigo, setAbrirCodigo }: { abrirCodigo: 
           ) : null}
         </section>
       ) : null}
-      <MenuSecoes rotulo="Seções de desafios" ativa={aba} itens={ABAS.map((a) => ({ ...a, onClick: () => setAba(a.id) }))} />
       {consulta.erro ? (
         <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} />
       ) : null}
-      {aba === "meus" ? (
-        <>
-          <Link href={meta ? "/numeros" : "/perfil/editar"} className={`${lavado.amarelo} block rounded-3xl p-5`}>
-            <span className="flex items-end justify-between gap-3">
-              <span className="text-[15px]"><b className="text-[48px] leading-none font-semibold tracking-tight tabular-nums">{num(lidos)}</b> {meta ? `de ${num(meta)} livros` : lidos === 1 ? "livro" : "livros"}</span>
-              <span className="pb-1 text-[13px] font-semibold">{!meta ? "definir meta" : lidos >= meta ? "✸ batida" : `faltam ${num(meta - lidos)}`}</span>
-            </span>
-            {meta ? <span aria-hidden className="mt-4 block h-1.5 overflow-hidden rounded-full bg-current/20"><span className="block h-full rounded-full bg-current" style={{ width: `${Math.min(100, (100 * lidos) / meta)}%` }} /></span> : null}
-            <span className="mt-3 block text-[13px]">{meta ? `meta de ${ano}` : `quantos livros você quer ler em ${ano}?`}</span>
-          </Link>
           {cards(ativos, "em andamento")}
           {cards(agendados, "agendados")}
           {cards(pendentes, "aguardando aprovação")}
@@ -313,74 +296,25 @@ export function ListaDeDesafios({ abrirCodigo, setAbrirCodigo }: { abrirCodigo: 
             ),
             "criados por você",
           )}
-          {!consulta.carregando && !ativos.length && !agendados.length ? (
+          {criar}
+          <section>
+            <Titulo className="mb-3">desafios prontos</Titulo>
+            <Modelos />
+          </section>
+          {publicos.erro ? <ErroOuFalta erro={publicos.erro} onTentar={publicos.recarregar} /> : null}
+          {daComunidade.length ? (
             <section>
-              <Titulo className="mb-3">que tal começar?</Titulo>
-              <Modelos quais={["zerar-pilha", "habito"]} />
+              <Titulo className="mb-3">da comunidade</Titulo>
+              {daComunidade.length > 6 ? (
+                <input aria-label="Buscar desafios públicos" placeholder="buscar na comunidade…" value={busca} onChange={(e) => setBusca(e.target.value)} className="mb-3 h-12 w-full rounded-full bg-papel px-5 text-[16px] outline-none focus:outline-2 focus:outline-bordo" />
+              ) : null}
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {achados.map((d) => <li key={d.id}><CartaoDesafio d={d} pessoas={[]} livros={livros} eu={eu} participo={false} /></li>)}
+              </ul>
+              {achados.length ? null : <p className="text-[13px] text-cinza">nenhum desafio com esse nome.</p>}
             </section>
           ) : null}
-          {criar}
-        </>
-      ) : aba === "explorar" ? (
-        <>
-          <section>
-            <h2 className="sr-only">desafios do bookside</h2>
-            <Modelos />
-            {criar}
-          </section>
-          <section>
-            <Titulo className="mb-3">da comunidade</Titulo>
-            <input
-              aria-label="Buscar desafios públicos"
-              placeholder="buscar na comunidade…"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              className="mb-3 h-12 w-full rounded-full bg-papel px-5 text-[16px] outline-none focus:outline-2 focus:outline-bordo"
-            />
-            {publicos.erro ? (
-              <ErroOuFalta
-                erro={publicos.erro}
-                onTentar={publicos.recarregar}
-              />
-            ) : null}
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {(publicos.dados?.desafios ?? [])
-                .filter(
-                  (d) =>
-                    !participo.has(d.id) &&
-                    `${d.titulo} ${d.descricao ?? ""}`
-                      .toLowerCase()
-                      .includes(busca.trim().toLowerCase()),
-                )
-                .map((d) => (
-                  <li key={d.id}>
-                    <CartaoDesafio
-                      d={d}
-                      pessoas={[]}
-                      livros={livros}
-                      eu={eu}
-                      participo={false}
-                    />
-                  </li>
-                ))}
-            </ul>
-            {!publicos.carregando &&
-            !publicos.dados?.desafios.some(
-              (d) =>
-                !participo.has(d.id) &&
-                `${d.titulo} ${d.descricao ?? ""}`
-                  .toLowerCase()
-                  .includes(busca.trim().toLowerCase()),
-            ) ? (
-              <p className="text-[13px] text-cinza">
-                nenhum desafio público por aqui.
-              </p>
-            ) : null}
-          </section>
-        </>
-      ) : (
-        <>
-          <section>
+          <section id="selos-dos-desafios" className="scroll-mt-6">
             <Titulo className="mb-3">sua coleção · {concluidos.length}</Titulo>
             {concluidos.length ? (
               <ul className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-7">
@@ -415,8 +349,7 @@ export function ListaDeDesafios({ abrirCodigo, setAbrirCodigo }: { abrirCodigo: 
             )}
           </section>
           {cards(encerrados, "encerrados sem conclusão")}
-        </>
-      )}
+          <p className="text-center"><Link href="/desafios/ajuda" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-cinza">como funcionam os desafios?</Link></p>
       {seloPartilhar && concluidos.some(d => d.id === seloPartilhar.id) ? <CompartilharSelo d={seloPartilhar} fechar={() => setSeloPartilhar(null)} /> : null}
     </div>
   );

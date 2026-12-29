@@ -320,7 +320,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
     const salvo = d ? dados?.participantes.find((p) => p.desafio_id === d.id && p.usuario_id === eu)?.progresso ?? 0 : 0;
     const progresso = d ? progressoDe(d, livros, salvo) : 0;
     return (
-      <Link href={d ? (ativos.length > 1 ? "/desafios" : `/desafios/${d.id}`) : "/desafios"} className={estilos.desafioVitrine}>
+      <Link href={d ? (ativos.length > 1 ? "/juntos?ver=desafios" : `/desafios/${d.id}`) : "/juntos?ver=desafios"} className={estilos.desafioVitrine}>
         <span className={estilos.desafioCabecalho}><span>Desafios{ativos.length > 1 ? ` · ${ativos.length} ativos` : ""}</span><span aria-hidden>↗</span></span>
         <span className={estilos.desafioComposicao}>
           <span className={estilos.desafioTexto}>
@@ -337,7 +337,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
 
   if (!ativos.length)
     return (
-      <Link href="/desafios" className={`flex h-full flex-col rounded-md p-4 ${fundo}`}>
+      <Link href="/juntos?ver=desafios" className={`flex h-full flex-col rounded-md p-4 ${fundo}`}>
         <span className="text-[13px] text-bordo">Desafios</span>
         <span className="mt-2 flex gap-2">
           {modelos.slice(0, 2).map((m, i) => (
@@ -354,7 +354,7 @@ function DesafiosSelos({ novo = false, vitrine = false }: { novo?: boolean; vitr
   const restam = diasRestantes(d.fim);
   const cor = (id: string | null) => modelos.find((m) => m.id === id)?.cor;
   return (
-    <Link href={ativos.length > 1 ? "/desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-md p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
+    <Link href={ativos.length > 1 ? "/juntos?ver=desafios" : `/desafios/${d.id}`} className={`grid h-full grid-rows-[auto_auto_1fr] rounded-md p-4 lg:grid-cols-[auto_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 ${fundo}`}>
       <span className="flex items-baseline justify-between gap-2 text-[13px] text-bordo lg:col-start-2">
         <span>{ativos.length > 1 ? `${ativos.length} desafios ativos` : "Desafio ativo"}</span>
         <span className="hidden sm:inline">{restam > 0 ? `${restam} ${restam === 1 ? "dia" : "dias"}` : "Último dia"}</span>

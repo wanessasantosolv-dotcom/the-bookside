@@ -84,7 +84,7 @@ const RITMO: Item = {
 };
 
 const DESAFIOS: Item = {
-  id: "desafios", href: "/desafios", titulo: "Desafios de leitura", texto: "Entre em um desafio sozinha, com amigas ou com o clube, e desbloqueie um selo a cada meta.", cta: "ver desafios",
+  id: "desafios", href: "/juntos?ver=desafios", titulo: "Desafios de leitura", texto: "Entre em um desafio sozinha, com amigas ou com o clube, e desbloqueie um selo a cada meta.", cta: "ver desafios",
   fundo: "linear-gradient(160deg,#F8D9A4,#F4B8A0)", claro: true,
   arte: (
     <div className="relative h-full w-full bg-[#FFF3D0]">

@@ -34,3 +34,22 @@ export function grupoDaNovidade(iso: string, agora = new Date()) {
   if (data >= semana) return "nos últimos 7 dias";
   return "anteriores";
 }
+
+type Curtida = { id: string; href: string; curtido?: string; pessoa: { id: string } | null };
+/** Quem curtiu a mesma coisa aparece num aviso só, no lugar da curtida mais recente. */
+export function juntarCurtidas<N extends Curtida>(itens: N[]): { n: N; pessoas: N["pessoa"][] }[] {
+  const saida: { n: N; pessoas: N["pessoa"][] }[] = [];
+  const porAlvo = new Map<string, (typeof saida)[number]>();
+  for (const n of itens) {
+    const alvo = n.curtido ? `${n.href}|${n.curtido}` : "";
+    const ja = alvo ? porAlvo.get(alvo) : undefined;
+    if (ja) {
+      if (!ja.pessoas.some((p) => p?.id === n.pessoa?.id)) ja.pessoas.push(n.pessoa);
+      continue;
+    }
+    const novo = { n, pessoas: [n.pessoa] };
+    saida.push(novo);
+    if (alvo) porAlvo.set(alvo, novo);
+  }
+  return saida;
+}

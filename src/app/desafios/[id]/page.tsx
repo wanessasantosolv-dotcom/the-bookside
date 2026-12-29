@@ -15,9 +15,11 @@ import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
 import { paletaDe } from "@/components/compartilhar/paletas";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
+import { PainelContextual } from "@/components/PainelContextual";
+import { Voltar } from "@/components/Voltar";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
-import { tituloLimpo } from "@/components/numeros/jornada/Pecas";
+import { Estrela, tituloLimpo } from "@/components/numeros/jornada/Pecas";
 import { temaApp } from "@/lib/temas";
 import { corDoLivro } from "@/lib/cores";
 import { celebrar } from "@/lib/celebrar";
@@ -60,27 +62,19 @@ const botao =
   "min-h-11 rounded-full bg-bordo px-5 text-sm font-semibold text-creme disabled:opacity-50";
 const secundario =
   "min-h-11 rounded-full border border-linha px-4 text-sm font-semibold text-bordo disabled:opacity-50";
-function Secao({
-  titulo,
-  children,
-  recolhivel,
-}: {
-  titulo: string;
-  children: React.ReactNode;
-  recolhivel?: boolean;
-}) {
+function Secao({ titulo, children, recolhivel }: { titulo: string; children: React.ReactNode; recolhivel?: boolean }) {
   if (recolhivel)
     return (
-      <details className="group rounded-2xl border border-linha bg-creme-quente p-4 lg:p-5">
-        <summary className="flex cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
+      <details className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
           <Titulo>{titulo}</Titulo>
           <span aria-hidden className="text-bordo transition-transform group-open:rotate-90">›</span>
         </summary>
-        <div className="mt-3">{children}</div>
+        <div className="mt-2">{children}</div>
       </details>
     );
   return (
-    <section className="rounded-2xl border border-linha bg-creme-quente p-4 lg:p-5">
+    <section>
       <Titulo className="mb-3">{titulo}</Titulo>
       {children}
     </section>
@@ -88,39 +82,39 @@ function Secao({
 }
 function Regras({ d }: { d: Desafio }) {
   return (
-    <Secao titulo="regulamento" recolhivel>
+    <Secao titulo="como funciona" recolhivel>
       <p className="text-sm leading-relaxed text-cinza">{porQueConta(d)}</p>
       <dl className="mt-3 space-y-2 text-sm">
         <div className="flex justify-between gap-3 border-b border-linha pb-2">
-          <dt>Período</dt>
+          <dt>período</dt>
           <dd>
             {dia(d.inicio)} a {dia(d.fim)}
           </dd>
         </div>
         <div className="flex justify-between gap-3 border-b border-linha pb-2">
-          <dt>Visibilidade</dt>
+          <dt>quem vê</dt>
           <dd>{nomesDeVisibilidade[visibilidadeDe(d)]}</dd>
         </div>
         <div className="flex justify-between gap-3 border-b border-linha pb-2">
-          <dt>Participação</dt>
+          <dt>entrada</dt>
           <dd>{d.entrada === "aprovacao" ? "por aprovação" : "livre"}</dd>
         </div>
         {d.limite_participantes ? (
           <div className="flex justify-between gap-3 border-b border-linha pb-2">
-            <dt>Vagas</dt>
+            <dt>vagas</dt>
             <dd>
               {d.numeroParticipantes ?? 0} de {d.limite_participantes}
             </dd>
           </div>
         ) : null}
         <div className="flex justify-between gap-3 border-b border-linha pb-2">
-          <dt>Entrada após início</dt>
+          <dt>entrar depois do início</dt>
           <dd>{d.aceitar_apos_inicio === false ? "não" : "sim"}</dd>
         </div>
         {d.tipo === "bingo" ? (
           <>
             <div className="flex justify-between gap-3 border-b border-linha pb-2">
-              <dt>Registro</dt>
+              <dt>registro</dt>
               <dd>
                 {d.config?.registro === "misto"
                   ? "por confirmação"
@@ -128,7 +122,7 @@ function Regras({ d }: { d: Desafio }) {
               </dd>
             </div>
             <div className="flex justify-between gap-3 border-b border-linha pb-2">
-              <dt>Reutilizar livro</dt>
+              <dt>repetir livro</dt>
               <dd>{d.config?.permitirRepetir === false ? "não" : "sim"}</dd>
             </div>
           </>
@@ -147,7 +141,7 @@ function Regras({ d }: { d: Desafio }) {
         href="/desafios/ajuda"
         className="mt-3 block text-sm font-semibold text-bordo"
       >
-        Como funcionam os desafios? →
+        tudo sobre os desafios
       </Link>
     </Secao>
   );
@@ -162,7 +156,8 @@ function Detalhe() {
     [feedback, setFeedback] = useState(""),
     [ocupado, setOcupado] = useState(false),
     [copiado, setCopiado] = useState(false),
-    [partilharSelo, setPartilharSelo] = useState(false);
+    [partilharSelo, setPartilharSelo] = useState(false),
+    [menu, setMenu] = useState(false);
   const consulta = useConsulta(async () => {
     const r = await detalheDesafio(id);
     const novos = await sincronizarMeuProgresso(
@@ -210,12 +205,12 @@ function Detalhe() {
   if (!d)
     return (
       <div className="mx-auto max-w-lg p-6">
-        <h1 className="font-revista text-2xl">desafio indisponível</h1>
+        <Titulo nivel="tela">desafio indisponível</Titulo>
         <p className="mt-2 text-sm text-cinza">
           Ele pode ser privado ou você precisa de um convite para entrar.
         </p>
-        <Link href="/desafios" className="mt-4 block font-semibold text-bordo">
-          voltar aos desafios
+        <Link href="/juntos?ver=desafios" className="mt-4 block font-semibold text-bordo">
+          ver os desafios
         </Link>
       </div>
     );
@@ -241,6 +236,8 @@ function Detalhe() {
           acento: variante.primaria,
         }
       : base;
+  const unidadeDaMeta = d.config?.filtro === "autor-novo" ? "autores novos" : unidade[d.tipo][d.meta === 1 ? 0 : 1];
+  const convida = aberto && ((!!d.codigo && dono) || visibilidadeDe(d) === "publico" || visibilidadeDe(d) === "clube");
   const casas = casasPara(d.config),
     selecionada = casas.find((c) => c.id === casa),
     candidatos =
@@ -296,7 +293,7 @@ function Detalhe() {
   async function compartilhar() {
     if (!d) return;
     const url = d.codigo
-      ? `${location.origin}/desafios?codigo=${d.codigo}`
+      ? `${location.origin}/juntos?ver=desafios&codigo=${d.codigo}`
       : `${location.origin}/desafios/${d.id}`;
     try {
       if (navigator.share)
@@ -322,83 +319,31 @@ function Detalhe() {
     (!d.limite_participantes ||
       (d.numeroParticipantes ?? 0) < d.limite_participantes);
   return (
-    <main className="largura-app mx-auto w-full max-w-[1150px] px-5 pb-20 pt-5 lg:px-8 lg:pt-8">
-      <header className="mb-4 flex items-center justify-between">
-        <Link
-          href="/desafios"
-          className="min-h-10 text-sm font-semibold text-bordo"
-        >
-          ← desafios
-        </Link>
-        {dono && !d.cancelado_em ? (
-          <Link
-            href={`/desafios/${id}/editar`}
-            className="min-h-10 text-sm font-semibold text-bordo"
-          >
-            editar desafio
-          </Link>
-        ) : null}
+    <main className="largura-app mx-auto w-full max-w-[1120px] px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-20 lg:px-8 lg:pt-8">
+      <header className="mb-3 flex min-h-12 items-center justify-between">
+        <Voltar padrao="/juntos?ver=desafios" rotulo="desafios" />
+        {participo || dono ? <button type="button" aria-label="opções do desafio" aria-haspopup="dialog" onClick={() => setMenu(true)} className="-mr-3 grid size-11 place-items-center rounded-full text-ameixa"><svg aria-hidden className="size-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg></button> : null}
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-5">
-          <section
-            className="rounded-3xl p-5 lg:p-8"
-            style={{ background: pal.fundo, color: pal.texto }}
-          >
-            <CapaDesafio config={d.config} className="mb-5 grid min-h-[128px] place-items-center p-4 lg:min-h-[180px]">
-              <SeloIlustrado d={d} progresso={concluido ? undefined : total} marcadas={participo ? meu.bingo : undefined} carimbo={concluido ? new Date(d.meuParticipante!.concluido_em!).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") : undefined} apagado={!concluido && !aberto} className="w-[98px] rotate-3 lg:w-[122px]" />
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="min-w-0 space-y-8">
+          <section className="rounded-3xl p-5 lg:p-6" style={{ background: pal.fundo, color: pal.texto }}>
+            <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-center lg:gap-8">
+            <CapaDesafio config={d.config} className="grid min-h-[140px] place-items-center rounded-2xl p-4 lg:min-h-[230px]">
+              <SeloIlustrado d={d} progresso={concluido ? undefined : total} marcadas={participo ? meu.bingo : undefined} carimbo={concluido ? new Date(d.meuParticipante!.concluido_em!).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") : undefined} apagado={!concluido && !aberto} className="w-[92px] rotate-3 lg:w-[122px]" />
             </CapaDesafio>
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              <span className="rounded-full border border-current/30 px-3 py-1">
-                {nomesDeVisibilidade[visibilidadeDe(d)]}
-              </span>
-              <span>
-                {d.config?.juntos
-                  ? "meta coletiva"
-                  : d.visibilidade === "privado"
-                    ? "pessoal"
-                    : "meta individual"}
-              </span>
-            </div>
-            <div className="mt-5 flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <h1 className="break-words font-revista text-[34px] leading-tight lg:text-[42px]">
-                  {d.titulo}
-                </h1>
-                {d.descricao ? (
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">
-                    {d.descricao}
-                  </p>
-                ) : null}
-                <p className="mt-3 text-sm">
-                  {estado === "cancelado"
-                    ? "cancelado"
-                    : estado === "agendado"
-                      ? `começa em ${dia(d.inicio)}`
-                      : estado === "encerrado"
-                        ? `terminou em ${dia(d.fim)}`
-                        : diasRestantes(d.fim) === 0
-                          ? "último dia"
-                          : `até ${dia(d.fim)}`}
-                </p>
-              </div>
-
-            </div>
-            <div className="mt-5 border-t border-current/20 pt-4">
-              <p
-                className="text-[56px] leading-none font-medium tracking-tight"
-                style={{ color: pal.acento }}
-              >
-                {participo ? <>{num(total)}<span className="ml-2 text-[22px] opacity-70">de {num(d.meta)}</span></> : num(d.meta)}
+            <div className="min-w-0">
+              <h1 className="mt-5 !text-[22px] !leading-tight !font-semibold tracking-tight !text-inherit [overflow-wrap:anywhere] lg:mt-0 lg:!text-[28px]">{d.titulo}</h1>
+              <p className="mt-1 text-[13px]">
+                {estado === "cancelado" ? "cancelado" : estado === "agendado" ? `começa em ${dia(d.inicio)}` : estado === "encerrado" ? `terminou em ${dia(d.fim)}` : diasRestantes(d.fim) === 0 ? "último dia" : diasRestantes(d.fim) === 1 ? "falta 1 dia" : `faltam ${diasRestantes(d.fim)} dias`}
+                {" · "}{nomesDeVisibilidade[visibilidadeDe(d)]}
               </p>
-              <p className="mt-1 text-sm">
-                {d.config?.filtro === "autor-novo"
-                  ? "autores novos"
-                  : unidade[d.tipo][d.meta === 1 ? 0 : 1]}{" "}
-                · {d.numeroParticipantes ?? pessoas.length} participante(s)
-                {concluido ? " · concluído" : ""}
+              {d.descricao ? <p className="mt-3 text-[13px] leading-relaxed break-words whitespace-pre-wrap">{d.descricao}</p> : null}
+              <p className="mt-5 text-[40px] leading-none font-semibold tracking-tight" style={{ color: pal.acento }}>
+                {participo ? <>{num(total)}<span className="ml-2 text-[17px] font-normal tracking-normal" style={{ color: pal.texto }}>de {num(d.meta)} {unidadeDaMeta}</span></> : <>{num(d.meta)}<span className="ml-2 text-[17px] font-normal tracking-normal" style={{ color: pal.texto }}>{unidadeDaMeta}</span></>}
               </p>
               {participo ? <Segmentos valor={total} meta={d.meta} cor={pal.acento} className="mt-4" /> : null}
+              {ritmo ? <p className="mt-3 text-[13px]"><b className="font-semibold">{ritmo.ritmo}</b> para terminar a tempo</p> : d.config?.juntos ? <p className="mt-3 text-[13px]">todos somam para a mesma meta</p> : null}
+            </div>
             </div>
             {concluido && participo ? <button type="button" onClick={() => setPartilharSelo(true)} className="mt-4 min-h-11 w-full rounded-full border border-current/40 px-4 text-sm font-semibold">compartilhar minha conquista</button> : null}
             {partilharSelo && concluido && participo ? <CompartilharSelo d={d} fechar={() => setPartilharSelo(false)} /> : null}
@@ -407,7 +352,7 @@ function Detalhe() {
                 {d.solicitacaoPendente ? (
                   <>
                     <p className="text-sm font-semibold">
-                      Sua solicitação está aguardando aprovação.
+                      seu pedido está esperando aprovação
                     </p>
                     <button
                       type="button"
@@ -417,7 +362,7 @@ function Detalhe() {
                       }
                       className="mt-2 min-h-10 text-sm font-semibold underline"
                     >
-                      retirar solicitação
+                      retirar pedido
                     </button>
                   </>
                 ) : podeEntrar ? (
@@ -429,12 +374,12 @@ function Detalhe() {
                     style={{ background: pal.acento, color: pal.fundo }}
                   >
                     {d.entrada === "aprovacao"
-                      ? "solicitar participação"
+                      ? "pedir para entrar"
                       : "participar do desafio"}
                   </button>
                 ) : (
                   <p className="text-sm font-semibold">
-                    Inscrições indisponíveis.
+                    as entradas estão fechadas
                   </p>
                 )}
               </div>
@@ -443,7 +388,7 @@ function Detalhe() {
           {feedback ? (
             <p
               role="status"
-              className="rounded-xl border border-linha bg-creme-quente p-3 text-sm text-bordo"
+              className="rounded-2xl bg-papel p-4 text-[13px] text-bordo"
             >
               {feedback}
             </p>
@@ -451,8 +396,7 @@ function Detalhe() {
           {participo && d.tipo === "bingo" ? (
             <Secao titulo="a sua cartela">
               <p className="mb-3 text-sm text-cinza">
-                Toque em uma casa para ver o critério, livros elegíveis e
-                sugestões.
+                toque numa casa para ver que livros servem
               </p>
               <ul className="grid grid-cols-3 gap-2">
                 {casas.map((c) => {
@@ -465,7 +409,7 @@ function Detalhe() {
                         onClick={() =>
                           setCasa((x) => (x === c.id ? null : c.id))
                         }
-                        className={`relative flex aspect-[.84] w-full flex-col justify-end overflow-hidden rounded-lg border-2 text-left ${casa === c.id ? "border-bordo" : "border-linha"}`}
+                        className={`relative flex aspect-[.84] w-full flex-col justify-end overflow-hidden rounded-2xl bg-papel text-left ${casa === c.id ? "outline-2 outline-offset-2 outline-bordo" : ""}`}
                       >
                         {l ? (
                           <>
@@ -495,8 +439,8 @@ function Detalhe() {
                 })}
               </ul>
               {selecionada ? (
-                <div className="mt-4 rounded-xl border border-linha p-3">
-                  <h3 className="font-revista text-xl">{selecionada.texto}</h3>
+                <div className="mt-4 rounded-3xl bg-papel p-5">
+                  <h3 className="!text-[17px] !font-semibold">{selecionada.texto}</h3>
                   {meu.casas?.[selecionada.id] ? (
                     <p className="mt-1 text-sm text-cinza">
                       Registrado:{" "}
@@ -599,7 +543,7 @@ function Detalhe() {
                 {casas.map((c) => (
                   <p
                     key={c.id}
-                    className="grid min-h-20 place-items-center rounded-lg border border-linha p-2 text-center text-xs"
+                    className="grid min-h-24 place-items-center rounded-2xl bg-papel p-2 text-center text-[12px]"
                   >
                     {c.texto}
                   </p>
@@ -610,153 +554,46 @@ function Detalhe() {
           {participo && d.tipo !== "bingo" ? (
             <Secao titulo="o que já contou">
               {livrosContados.length ? (
-                <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-3 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0">
                   {livrosContados.map((l, i) => (
-                    <li key={`${l.id}-${i}`}>
-                      <Link
-                        href={`/livro/${l.id}`}
-                        aria-label={tituloLimpo(l.titulo)}
-                      >
-                        <CapaLivro
-                          titulo={tituloLimpo(l.titulo)}
-                          capa={l.capa}
-                          cor={corDoLivro(l.id)}
-                          className="w-full"
-                        />
-                        <p className="mt-1 line-clamp-2 text-xs text-cinza">
-                          {tituloLimpo(l.titulo)}
-                        </p>
-                      </Link>
-                    </li>
+                    <li key={`${l.id}-${i}`} className="w-[72px] flex-none lg:w-auto"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link></li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-cinza">
-                  {d.tipo === "dias" || d.tipo === "minutos"
-                    ? "Suas sessões de leitura registradas alimentam este progresso."
-                    : "As leituras elegíveis aparecem aqui conforme você registra."}
-                </p>
+                <p className="text-[13px] text-cinza">{d.tipo === "dias" || d.tipo === "minutos" ? "cada leitura que você registra entra aqui sozinha" : "os livros que você marcar na estante entram aqui sozinhos"}</p>
               )}
+              {ativo && (d.tipo === "minutos" || d.tipo === "dias") ? <Link href="/foco" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-papel px-5 text-[13px] font-semibold text-ameixa">abrir o modo foco</Link> : null}
             </Secao>
           ) : null}
-          {participo && ativo ? (
-            <Secao titulo="registrar progresso">
-              <p className="text-sm leading-relaxed text-cinza">
-                Registre na estante ou no foco; a Bookside atualiza o desafio
-                com os dados que atendem às regras.{" "}
-                {d.tipo === "bingo"
-                  ? "As casas personalizadas são confirmadas na cartela."
-                  : ""}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Link
-                  href="/estantes"
-                  className="inline-flex min-h-11 items-center rounded-full bg-bordo px-4 text-sm font-semibold text-creme"
-                >
-                  abrir estante
-                </Link>
-                <Link
-                  href="/foco"
-                  className="inline-flex min-h-11 items-center rounded-full border border-linha px-4 text-sm font-semibold text-bordo"
-                >
-                  modo foco
-                </Link>
-                <button
-                  type="button"
-                  disabled={ocupado}
-                  onClick={() => void acao(async () => {})}
-                  className={secundario}
-                >
-                  atualizar progresso
-                </button>
-              </div>
-              {sugestoes.length ? (
-                <div className="mt-4">
-                  <p className="text-xs font-semibold text-cinza">
-                    livros da sua estante que podem contar
-                  </p>
-                  {sugestoes.map((l) => (
-                    <Link
-                      key={l.id}
-                      href={`/livro/${l.id}`}
-                      className="mt-2 flex items-center gap-3 text-sm font-semibold text-bordo"
-                    >
-                      <CapaLivro
-                        titulo=""
-                        capa={l.capa}
-                        cor={corDoLivro(l.id)}
-                        className="w-10"
-                      />
-                      <span className="flex-1">{tituloLimpo(l.titulo)}</span>›
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
+          {sugestoes.length ? (
+            <Secao titulo="podem ser os próximos">
+              <ul className="grid grid-cols-4 gap-3 lg:grid-cols-8">
+                {sugestoes.map((l) => <li key={l.id}><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full" /></Link></li>)}
+              </ul>
             </Secao>
           ) : null}
         </div>
-        <aside className="min-w-0 space-y-5">
-          {ritmo ? (
-            <Secao titulo="para terminar a tempo">
-              <p className="font-revista text-2xl text-bordo">{ritmo.ritmo}</p>
-              <p className="mt-1 text-sm text-cinza">{ritmo.como}</p>
-            </Secao>
-          ) : null}
-          <Regras d={d} />
-          {eu && (participo || dono) && visibilidadeDe(d) !== "privado" ? <MuralDesafio key={id + eu} id={id} eu={eu} dono={dono} aberto={aberto} /> : null}
-          {participo && d.config?.juntos ? (
-            <Secao titulo="sua contribuição">
-              <p className="font-revista text-2xl text-bordo">
-                {num(meu.progresso)}
-              </p>
-              <p className="text-sm text-cinza">
-                Outras pessoas contribuíram com {num(d.outros ?? 0)}.
-              </p>
-            </Secao>
-          ) : null}
+        <aside className="min-w-0 space-y-8">
           {participo || dono ? (
-            <Secao
-              titulo={
-                d.mostrar_ranking === false
-                  ? "participantes"
-                  : "quem está lendo junto"
-              }
-            >
+            <Secao titulo="quem está junto">
               {d.mostrar_ranking === false && !dono ? (
-                <p className="text-sm text-cinza">
-                  O progresso individual dos outros participantes é privado.
-                </p>
+                <p className="text-[13px] text-cinza">{num(d.numeroParticipantes ?? pessoas.length)} {(d.numeroParticipantes ?? pessoas.length) === 1 ? "pessoa" : "pessoas"} neste desafio. cada uma vê só o próprio progresso.</p>
               ) : (
-                <ul className="divide-y divide-linha">
+                <ul className="space-y-4">
                   {pessoas.map((p) => (
-                    <li
-                      key={p.usuario_id}
-                      className="flex items-center gap-2 py-2"
-                    >
-                      <Avatar pessoa={p.pessoa ?? null} tamanho={30} />
-                      <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                        {p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}
-                      </span>
-                      <span className="text-xs text-cinza">
-                        {num(p.progresso)} {p.concluido_em ? "✓" : ""}
+                    <li key={p.usuario_id} className="flex items-center gap-3">
+                      <Avatar pessoa={p.pessoa ?? null} tamanho={40} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex justify-between gap-2 text-[13px]"><span className="truncate font-semibold">{p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}</span><span className="flex flex-none items-center gap-1">{p.concluido_em ? <Estrela className="size-4 text-bordo" /> : null}{num(p.progresso)}</span></span>
+                        <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.min(100, (100 * p.progresso) / Math.max(1, d.meta))}%` }} /></span>
                       </span>
                     </li>
                   ))}
                 </ul>
               )}
-              {aberto &&
-              ((d.codigo && dono) ||
-                visibilidadeDe(d) === "publico" ||
-                visibilidadeDe(d) === "clube") ? (
-                <button
-                  type="button"
-                  onClick={() => void compartilhar()}
-                  className={secundario + " mt-3 w-full"}
-                >
-                  {copiado ? "link copiado" : "compartilhar convite"}
-                  {d.codigo && dono ? ` · ${d.codigo}` : ""}
-                </button>
-              ) : null}
+              {participo && d.config?.juntos && d.mostrar_ranking === false ? <p className="mt-3 text-[13px] text-cinza">você somou <b className="font-semibold text-ameixa">{num(meu.progresso)}</b> e os outros, {num(d.outros ?? 0)}</p> : null}
+              {convida ? <button type="button" onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">{copiado ? "link copiado" : "convidar"}</button> : null}
+              {convida && d.codigo && dono ? <p className="mt-2 text-center text-[13px] text-cinza">código <b className="font-semibold tracking-widest text-ameixa">{d.codigo}</b></p> : null}
             </Secao>
           ) : null}
           {dono && solicitacoes.erro ? (
@@ -766,12 +603,12 @@ function Detalhe() {
             />
           ) : null}
           {dono && !!solicitacoes.dados?.length ? (
-            <Secao titulo="solicitações de entrada">
+            <Secao titulo="querem entrar">
               <ul className="space-y-3">
                 {solicitacoes.dados.map((s) => (
                   <li
                     key={s.usuario_id}
-                    className="rounded-xl border border-linha p-3"
+                    className="rounded-2xl bg-papel p-4"
                   >
                     <div className="flex items-center gap-2">
                       <Avatar pessoa={s.pessoa ?? null} tamanho={30} />
@@ -808,15 +645,19 @@ function Detalhe() {
               </ul>
             </Secao>
           ) : null}
-          {participo || dono ? (
-            <Secao titulo="gerenciar desafio">
-              <div className="flex flex-col gap-2">
+          {eu && (participo || dono) && visibilidadeDe(d) !== "privado" ? <MuralDesafio key={id + eu} id={id} eu={eu} dono={dono} aberto={aberto} /> : null}
+          <Regras d={d} />
+        </aside>
+      </div>
+      {menu ? (
+        <PainelContextual titulo="opções do desafio" aoFechar={() => setMenu(false)} fecharFora>
+              <div className="flex flex-col divide-y divide-linha pt-2">
                 {dono && !d.cancelado_em ? (
                   <Link
                     href={`/desafios/${id}/editar`}
-                    className="inline-flex min-h-11 items-center font-semibold text-bordo"
+                    className="flex min-h-14 items-center text-[15px] font-semibold text-ameixa"
                   >
-                    editar informações e permissões →
+                    editar
                   </Link>
                 ) : null}
                 {participo && !dono ? (
@@ -831,10 +672,10 @@ function Detalhe() {
                       )
                         void acao(async () => {
                           await sairDoDesafio(id);
-                          router.push("/desafios");
+                          router.replace("/juntos?ver=desafios");
                         });
                     }}
-                    className="min-h-11 text-left text-sm font-semibold text-bordo"
+                    className="min-h-14 text-left text-[15px] font-semibold text-bordo"
                   >
                     sair do desafio
                   </button>
@@ -849,9 +690,9 @@ function Detalhe() {
                           "cancelar o desafio para todos? o histórico será preservado.", { sim: "cancelar desafio", nao: "manter desafio", perigo: true },
                         )
                       )
-                        void acao(async () => cancelarDesafio(id));
+                        { setMenu(false); void acao(async () => cancelarDesafio(id)); }
                     }}
-                    className="min-h-11 text-left text-sm font-semibold text-bordo"
+                    className="min-h-14 text-left text-[15px] font-semibold text-bordo"
                   >
                     cancelar desafio
                   </button>
@@ -868,25 +709,23 @@ function Detalhe() {
                       )
                         void acao(async () => {
                           await apagarDesafio(id);
-                          router.push("/desafios");
+                          router.replace("/juntos?ver=desafios");
                         });
                     }}
-                    className="min-h-11 text-left text-sm font-semibold text-bordo"
+                    className="min-h-14 text-left text-[15px] font-semibold text-bordo"
                   >
                     apagar definitivamente
                   </button>
                 ) : null}
               </div>
-            </Secao>
-          ) : null}
-        </aside>
-      </div>
+        </PainelContextual>
+      ) : null}
     </main>
   );
 }
 export default function DesafioPage() {
   return (
-    <AppShell aba="inicio" menuCelular={false}>
+    <AppShell aba="juntos" menuCelular={false}>
       <ComConta>
         <Detalhe />
       </ComConta>

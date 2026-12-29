@@ -62,7 +62,7 @@ export default function AjudaDesafios() {
   return (
     <AppShell aba="inicio" menuCelular={false}>
       <main className="largura-app mx-auto w-full max-w-[760px] px-5 pb-20 pt-6 lg:pt-10">
-        <Link href="/desafios" className="text-sm font-semibold text-bordo">
+        <Link href="/juntos?ver=desafios" className="text-sm font-semibold text-bordo">
           ← desafios
         </Link>
         <h1 className="mt-4 font-revista text-3xl text-ameixa">

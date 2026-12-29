@@ -19,6 +19,7 @@ import { pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/so
 import { Comecar } from "./Comecar";
 import { Clube, Convite, Dupla } from "./Cartoes";
 import { ConvitesDeClube } from "./ConvitesDeClube";
+import { ListaDeDesafios } from "@/components/desafios/Lista";
 import { CartaoDesafio } from "@/components/desafios/CartaoDesafio";
 import { esperaDoClube, porAtividade, vivoDaLeitura, vivoDoClube, type Vivo } from "./ordem";
 
@@ -144,18 +145,6 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
       <Vazio gato="espiando" titulo={<>comece um <em className="font-accent">clube</em></>} texto="junte a sua turma para ler o mesmo livro."><Link href="/clubes/novo" className={botao}>criar um clube</Link><button type="button" onClick={comecar} className={discreto}>tenho um código</button></Vazio>
     )}
   </>;
-  if (filtro === "desafios") {
-    const convites = meus.filter((x) => !x.participo && x.d.clube_id);
-    return <>
-      {erros([desafios])}
-      {participando.length ? <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{participando.map(cartaoDoDesafio)}</ul> : desafios.erro ? null : (
-        <Vazio gato="passeio" titulo={<>nenhum desafio <em className="font-accent">aberto</em></>} texto="escolha uma meta e chame os amigos."><Link href="/desafios/novo" className={botao}>criar um desafio</Link></Vazio>
-      )}
-      {convites.length ? <Secao id="dos-clubes" titulo="dos seus clubes"><ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{convites.map(cartaoDoDesafio)}</ul></Secao> : null}
-      <Link href="/desafios" className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-bordo">ver todos os desafios ›</Link>
-    </>;
-  }
-
   const nada = !vivos.length && !blocos.length && !participando.length;
   // lista que falhou ao carregar não é lista vazia: sem convite nesse caso
   const faltam = ([
@@ -214,7 +203,7 @@ export function Juntos() {
         <ComConta>
           <MenuSecoes rotulo="mostrar" ativa={filtro} itens={FILTROS.map((f) => ({ id: f, nome: f, onClick: () => escolher(f) }))} className="-mx-5 mt-2 lg:mx-0" />
           <ConvitesDeClube />
-          <Conteudo filtro={filtro} comecar={() => setComecando(true)} />
+          {filtro === "desafios" ? <ListaDeDesafios /> : <Conteudo filtro={filtro} comecar={() => setComecando(true)} />}
         </ComConta>
       </div>
       {comecando ? <Comecar aoFechar={() => setComecando(false)} /> : null}

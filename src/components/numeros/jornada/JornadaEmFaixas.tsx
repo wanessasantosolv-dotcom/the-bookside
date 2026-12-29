@@ -508,7 +508,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                         : <FaixaDosFormatos formatos={n.porFormato} />}
                     </CartaoDoAssunto>
                   ))}
-                  {cumpridos.length ? <Link href="/desafios?concluidos=1" className={`${papelDoAssunto} flex min-h-36 min-w-0 flex-col rounded-3xl p-4 transition-transform duration-150 active:scale-[.98] motion-reduce:transition-none ${vao(linhas.length)}`}>
+                  {cumpridos.length ? <Link href="/juntos?ver=desafios&concluidos=1" className={`${papelDoAssunto} flex min-h-36 min-w-0 flex-col rounded-3xl p-4 transition-transform duration-150 active:scale-[.98] motion-reduce:transition-none ${vao(linhas.length)}`}>
                     <ConteudoDoAssunto titulo="desafios concluídos" resumo={cumpridos.length === 1 ? cumpridos[0].titulo : `${numero(cumpridos.length)} desafios`}>
                       <span aria-hidden className="flex gap-1">{cumpridos.slice(0, 3).map((d) => <SeloIlustrado key={d.id} d={d} className="w-11" />)}</span>
                     </ConteudoDoAssunto>
@@ -554,7 +554,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           })}
           {/* só o que já foi cumprido; começar um desafio é na comunidade */}
           {cumpridos.length ? (
-            <Link href="/desafios?concluidos=1" className={`${bloco(true)} lg:!min-h-[92px] ${css.desafios}`}>
+            <Link href="/juntos?ver=desafios&concluidos=1" className={`${bloco(true)} lg:!min-h-[92px] ${css.desafios}`}>
               <span className="block pr-32 text-[12px] leading-5 text-[var(--j-sec)] lg:pr-44 lg:text-[13px]">{cumpridos.length === 1 ? "desafio cumprido" : "desafios cumpridos"}</span>
               <span className="mt-1 break-words pr-32 font-sans text-[20px] font-medium leading-[1.2] text-[var(--j-acc)] lg:pr-44 lg:text-[28px]">{cumpridos.length === 1 ? cumpridos[0].titulo : numero(cumpridos.length)}</span>
               <span aria-hidden className="absolute top-1/2 right-4 flex -translate-y-1/2 gap-2">

@@ -149,7 +149,6 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
     <article onClick={abrir} className={`flex gap-3 ${inteira ? "" : "cursor-pointer"}`}>
       <div className="flex flex-none flex-col items-center">
         <Link href={perfil} aria-hidden tabIndex={-1}><Avatar pessoa={pessoa} tamanho={36} /></Link>
-        {inteira ? null : <span aria-hidden className="mt-2 w-px flex-1 bg-linha" />}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex min-h-7 items-center gap-2">

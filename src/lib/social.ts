@@ -1052,6 +1052,14 @@ export type Novidade = {
   contexto?: "juntos";
   /** aviso de spoiler na minha resenha: o livro dela na estante */
   spoilerEm?: string;
+  /** o livro de que o aviso fala, para mostrar a capa */
+  livro?: LivroAtividade;
+  /** o que foi curtido ("sua leitura de Hamnet"): curtidas no mesmo lugar viram um aviso só */
+  curtido?: string;
+  /** o comentário que dá para responder sem sair da tela */
+  responder?: { atividade: string; comentario: string };
+  /** convite para ler junto: a leitura que espera resposta */
+  convite?: string;
 };
 
 /** minhas resenhas que um leitor avisou ter spoiler e que ainda não marquei (o banco nunca diz quem avisou) */
@@ -1082,8 +1090,7 @@ export async function convitesPendentes(): Promise<{ leitura_id: string; convida
 export async function novidades(): Promise<Novidade[]> {
   const eu = meuId();
   if (!eu) return [];
-  const bl = await bloqueados();
-  const convites = await convitesPendentes();
+  const [bl, convites] = await Promise.all([bloqueados(), convitesPendentes()]);
   const curtidasEmMim = (campos: string) =>
     db()
       .from("curtidas")
@@ -1142,26 +1149,34 @@ export async function novidades(): Promise<Novidade[]> {
       texto: "te chamou pra ler junto",
       etiqueta: "convite",
       href: `/co-read/${c.leitura_id}`,
+      convite: c.leitura_id,
     });
+  const capaDe = (l?: LivroAtividade | null) => (l && !ehSolto(l) ? l : undefined);
   type CurtidaMin = { criado_em: string; autor: string; emoji?: string; atividade: AtivMin | AtivMin[] };
   for (const c of (curt.data ?? []) as unknown as CurtidaMin[]) {
     const a = um(c.atividade) as AtivMin;
+    const curtido = ehSolto(a.livro) ? "sua publicação" : `sua ${a.clube_id ? "ficha" : "leitura"} de ${tituloLimpo(a.livro.titulo)}`;
     lista.push({
       id: `c-${a.id}-${c.autor}`,
+      curtido,
+      livro: capaDe(a.livro),
       quando: c.criado_em,
       autor: c.autor,
-      texto: `${c.emoji && c.emoji !== "♥" ? `reagiu ${c.emoji} à` : "curtiu"} ${ehSolto(a.livro) ? "sua publicação" : `sua ${a.clube_id ? "ficha" : "leitura"} de ${tituloLimpo(a.livro.titulo)}`}`,
+      texto: `${c.emoji && c.emoji !== "♥" ? `reagiu ${c.emoji} à` : "curtiu"} ${curtido}`,
       etiqueta: "curtida",
       contexto: a.clube_id ? "juntos" : undefined,
       href: `/atividade/${a.id}`,
     });
   }
+  const naEstante = new Map(usePerfil.getState().livros.map((l) => [l.id, l]));
   for (const r of leituras.data ?? []) {
     lista.push({
+      curtido: `sua leitura de ${tituloLimpo(r.titulo)}`,
+      livro: naEstante.get(r.livro) ?? { id: r.livro, titulo: r.titulo, autor: "" },
       id: `l-${r.livro}-${r.autor}`,
       quando: r.criado_em,
       autor: r.autor,
-      texto: `${r.emoji === "♥" ? "curtiu" : `reagiu ${r.emoji} à`} sua leitura de ${r.titulo}`,
+      texto: `${r.emoji === "♥" ? "curtiu" : `reagiu ${r.emoji} à`} sua leitura de ${tituloLimpo(r.titulo)}`,
       etiqueta: "curtida",
       href: `/livro/${encodeURIComponent(r.livro)}`,
     });
@@ -1172,7 +1187,9 @@ export async function novidades(): Promise<Novidade[]> {
       id: `m-${c.id}`,
       quando: c.criado_em,
       autor: c.autor,
-      texto: ehSolto(a.livro) ? "comentou na sua publicação:" : `comentou em ${tituloLimpo(a.livro.titulo)}:`,
+      texto: ehSolto(a.livro) ? "comentou na sua publicação" : `comentou em ${tituloLimpo(a.livro.titulo)}`,
+      livro: capaDe(a.livro),
+      responder: a.clube_id ? undefined : { atividade: a.id, comentario: c.id },
       citacao: a.clube_id ? undefined : /^\[p:/i.test(c.texto) ? "comentário com spoiler" : c.texto,
       etiqueta: "comentário",
       href: `${a.clube_id ? "/clubes/" + a.clube_id : "/atividade/" + a.id}#comentario-${c.id}`,
@@ -1208,20 +1225,24 @@ export async function novidades(): Promise<Novidade[]> {
       etiqueta: "spoiler",
       href: `/livro/${encodeURIComponent(livro.id)}`,
       spoilerEm: livro.id,
+      livro,
     });
   const desde = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const [conversa, coread] = await Promise.all([db().rpc("novidades_conversa", { desde, limite: 60 }), db().rpc("novidades_coread", { desde, limite: 60 })]);
   const idsConversa: string[] = (conversa.data ?? []).map((c: { atividade_id: string }) => c.atividade_id);
-  const metas = idsConversa.length ? await db().from("atividades").select("id,clube_id").in("id", idsConversa) : { data: [] };
+  const metas = idsConversa.length ? await db().from("atividades").select("id,clube_id,livro").in("id", idsConversa) : { data: [] };
   const clubes = new Map((metas.data ?? []).map(c => [c.id, c.clube_id]));
+  const livrosDasMetas = new Map((metas.data ?? []).map(c => [c.id, capaDe(c.livro as LivroAtividade)]));
   for (const c of (conversa.data ?? []) as { id: string; criado_em: string; autor: string; tipo: string; atividade_id: string; comentario_id: string | null }[]) {
-    lista.push({ id: c.id, quando: c.criado_em, autor: c.autor,
+    lista.push({ id: c.id, quando: c.criado_em, autor: c.autor, livro: livrosDasMetas.get(c.atividade_id),
+      curtido: c.tipo === "curtida" ? "sua resposta" : undefined,
+      responder: c.tipo !== "curtida" && c.comentario_id && !clubes.get(c.atividade_id) ? { atividade: c.atividade_id, comentario: c.comentario_id } : undefined,
       texto: c.tipo === "curtida" ? "curtiu sua resposta" : c.tipo === "resposta" ? "respondeu seu comentário" : "mencionou você",
       etiqueta: c.tipo === "curtida" ? "curtida" : c.tipo === "resposta" ? "resposta" : "menção",
       href: clubes.get(c.atividade_id) ? `/clubes/${clubes.get(c.atividade_id)}#${c.comentario_id ? "comentario-" + c.comentario_id : "atividade-" + c.atividade_id}` : `/atividade/${c.atividade_id}${c.comentario_id ? "#comentario-" + c.comentario_id : ""}` });
   }
   for (const c of (coread.data ?? []) as { id: string; criado_em: string; autor: string; tipo: string; leitura_id: string; recado_id: string }[]) {
-    lista.push({ id: c.id, quando: c.criado_em, autor: c.autor,
+    lista.push({ id: c.id, quando: c.criado_em, autor: c.autor, curtido: c.tipo === "curtida" ? "seu recado no ler junto" : undefined,
       texto: c.tipo === "curtida" ? "curtiu seu recado no ler junto" : c.tipo === "resposta" ? "respondeu seu recado no ler junto" : "mencionou você no ler junto",
       etiqueta: "ler junto", href: `/co-read/${c.leitura_id}#recado-${c.recado_id}` });
   }
