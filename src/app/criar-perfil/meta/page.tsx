@@ -35,12 +35,12 @@ export default function MetaPage() {
 
   return (
     <Passo
-      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/objetivo", rotulo: "objetivo" }}
+      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/nome", rotulo: "perfil" }}
       passo={concluido ? undefined : 3}
       totalPassos={9}
       titulo={`quantos livros em *${ano}*?`}
       descricao="sem cobrança: dá pra mudar quando quiser."
-      rodape={<><BotaoLink href={concluido ? "/perfil/editar" : "/criar-perfil/gostos"} onClick={() => atualizar({ meta: n })}>definir meta</BotaoLink><BotaoLink className="mt-2" variante="contorno" href={concluido ? "/perfil/editar" : "/criar-perfil/gostos"} onClick={() => atualizar({ meta: null })}>sem meta por agora</BotaoLink></>}
+      rodape={<><BotaoLink href={concluido ? "/perfil/editar" : "/criar-perfil/nome"} onClick={() => atualizar({ meta: n })}>definir meta</BotaoLink><BotaoLink className="mt-2" variante="contorno" href={concluido ? "/perfil/editar" : "/criar-perfil/nome"} onClick={() => atualizar({ meta: null })}>sem meta por agora</BotaoLink></>}
     >
       <Pilha n={n} legenda={legenda} />
       <div className="mt-3 flex items-center justify-between px-2" aria-live="polite">

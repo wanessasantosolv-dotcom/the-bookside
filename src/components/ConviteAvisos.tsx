@@ -42,7 +42,7 @@ export function ComoInstalar() {
 /** para quem já tem conta: aparece uma vez, ao abrir o início */
 export function ConviteAvisos() {
   const eu = useMeuId();
-  const pronto = usePerfil((s) => s.onboardingConcluido && s.tourVisto);
+  const pronto = usePerfil((s) => s.onboardingConcluido);
   const [situacao, setSituacao] = useState<Situacao | null>(null);
   const fechar = () => { marcarConviteVisto(); setSituacao(null); };
   const { ligar, ocupado, erro } = useLigarAvisos(fechar);

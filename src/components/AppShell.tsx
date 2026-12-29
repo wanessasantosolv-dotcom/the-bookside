@@ -5,7 +5,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { AlternarAparencia } from "@/components/Aparencia";
 import { ExigeConta } from "@/components/ExigeConta";
 import { NavInferior, type Aba } from "@/components/NavInferior";
-import { TourApp } from "@/components/TourApp";
 import { SeloNovidades, VigiaNovidades } from "@/components/social/AvisoNovidades";
 
 /**
@@ -43,7 +42,6 @@ export function AppShell({
     >
       {/* o conteúdo rola por baixo do relógio do celular: uma faixa lisa segura */}
       {!imersivo && (faixaDoRelogio || ["perfil", "comunidade", "descobrir", "listas"].includes(aba)) ? <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-[var(--papel,var(--color-creme))] lg:hidden" /> : null}
-      <TourApp />
       <VigiaNovidades />
       <VigiaGeneros />
       <main className="topo-seguro relative mx-auto flex min-h-dvh w-full max-w-[720px] flex-col bg-creme text-ameixa sm:border-x sm:border-linha lg:max-w-none lg:border-x-0">

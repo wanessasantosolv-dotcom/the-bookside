@@ -28,14 +28,14 @@ export default function GostosPage() {
   return (
     <Passo
       tipoArte="gostos"
-      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/meta", rotulo: "meta anual" }}
+      voltar={concluido ? { href: "/perfil/editar", rotulo: "editar perfil" } : { href: "/criar-perfil/nome", rotulo: "meta anual" }}
       passo={concluido ? undefined : 4}
       totalPassos={9}
       titulo="o que te prende num *livro*?"
       descricao="marque quantos quiser. isso muda o que a gente sugere."
-      pular={concluido ? undefined : "/criar-perfil/estante"}
+      pular={concluido ? undefined : "/criar-perfil/nome"}
       rodape={
-        <BotaoLink href={concluido ? "/perfil/editar" : "/criar-perfil/estante"}>
+        <BotaoLink href={concluido ? "/perfil/editar" : "/criar-perfil/nome"}>
           {concluido ? "voltar ao perfil" : "continuar"}
         </BotaoLink>
       }

@@ -117,7 +117,6 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
     router.push("/entrar");
   }
   function passeio() {
-    atualizar({ tourVisto: false });
     router.push("/bem-vinda/como-usar");
   }
 

@@ -25,7 +25,11 @@ export const useNuvem = create<Nuvem>(() => ({
   erro: null,
 }));
 
-const CAMPOS = Object.keys(perfilInicial).filter((k) => k !== "email") as (keyof Perfil)[];
+/** campos sem valor inicial: precisam ser citados, senão nunca sobem para a nuvem (era o caso das metas de cada ano) */
+const SEM_VALOR_INICIAL = ["metaAno", "metasPorAno", "fichaPadrao"] as const satisfies readonly (keyof Perfil)[];
+const CAMPOS = [...Object.keys(perfilInicial).filter((k) => k !== "email"), ...SEM_VALOR_INICIAL] as (keyof Perfil)[];
+/** o perfil em branco, para trocar de conta: também esvazia o que não tem valor inicial */
+const EM_BRANCO: Partial<Perfil> = { ...perfilInicial, metaAno: undefined, metasPorAno: undefined, fichaPadrao: undefined };
 
 function dadosDoStore(): Partial<Perfil> {
   const s = usePerfil.getState();
@@ -306,11 +310,11 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
       } else if (local) removerPendente();
     } catch {
       // Ainda assim esconde os dados anteriores: nunca os entrega à outra conta.
-      try { aplicar({ ...perfilInicial }); } catch { /* store em memória já foi limpo */ }
+      try { aplicar({ ...EM_BRANCO }); } catch { /* store em memória já foi limpo */ }
       useNuvem.setState({ estado: "erro", erro: "não conseguimos preservar o perfil anterior neste navegador." });
       return usePerfil.getState();
     }
-    aplicar({ ...perfilInicial });
+    aplicar({ ...EM_BRANCO });
   }
   // este aparelho já tem a versão que está na nuvem? então basta perguntar a versão (poucos bytes)
   const anotado = emDia();
@@ -331,7 +335,7 @@ export async function carregarPerfil(user: User): Promise<Perfil> {
     const chave = `bookside-perfil-anterior-${user.id}`;
     const copia = JSON.parse(localStorage.getItem(chave) ?? "null");
     if (copia?.pendente?.usuario === user.id) {
-      aplicar({ ...perfilInicial, ...copia.dados });
+      aplicar({ ...EM_BRANCO, ...copia.dados });
       localStorage.setItem(PENDENTE, JSON.stringify(copia.pendente));
       localStorage.removeItem(chave);
     }
@@ -396,10 +400,10 @@ function limparSessaoLocal() {
     }
     removerPendente();
     localStorage.removeItem(DONO);
-    aplicar({ ...perfilInicial });
+    aplicar({ ...EM_BRANCO });
   } catch {
     // Mesmo que o armazenamento esteja cheio, não exponha o perfil após sair.
-    try { aplicar({ ...perfilInicial }); } catch { /* memória já limpa */ }
+    try { aplicar({ ...EM_BRANCO }); } catch { /* memória já limpa */ }
     useNuvem.setState({ estado: "erro", usuario: null, erro: "não conseguimos arquivar as mudanças deste navegador." });
     return;
   }

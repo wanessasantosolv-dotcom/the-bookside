@@ -369,7 +369,8 @@ function avisarTermino(antigo: LivroSalvo | undefined, novo: LivroSalvo, get: ()
     });
   }
   if (novo.status !== "lido") {
-    if (!opcoes.silenciarProgresso) queueMicrotask(() => celebrarAndamento(antigo, novo));
+    // no cadastro, a última tela já conta que o livro entrou na estante
+    if (!opcoes.silenciarProgresso && get().onboardingConcluido) queueMicrotask(() => celebrarAndamento(antigo, novo));
     return;
   }
   const releitura = (novo.releituras?.length ?? 0) > (antigo?.releituras?.length ?? 0);

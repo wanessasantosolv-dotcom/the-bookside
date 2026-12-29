@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
       { source: "/desafios", destination: "/juntos?ver=desafios", permanent: false },
       { source: "/inicio", has: [{ type: "query", key: "aba", value: "desafios" }], destination: "/juntos?ver=desafios", permanent: false },
       { source: "/comunidade", has: [{ type: "query", key: "aba", value: "desafios" }], destination: "/juntos?ver=desafios", permanent: false },
+      // o cadastro antigo tinha nove passos: quem parou no meio cai no único que ficou
+      { source: "/criar-conta", destination: "/entrar?passo=8", permanent: false },
+      { source: "/criar-perfil/:passo(dados|objetivo|privacidade|gente|cara|avisos)", destination: "/criar-perfil/nome", permanent: false },
+      { source: "/criar-perfil/estante/:resto*", destination: "/criar-perfil/nome", permanent: false },
+      { source: "/bem-vinda/:passo(clube|primeiro-livro)", destination: "/inicio", permanent: false },
       { source: "/perfil/configuracoes", destination: "/configuracoes", permanent: true },
       // o teste antigo deu lugar a nas entrelinhas
       // o editor de story antigo saiu: o endereço leva para a tela atual (tipo, livro e mês seguem juntos)

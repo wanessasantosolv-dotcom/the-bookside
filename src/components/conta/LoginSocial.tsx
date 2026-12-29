@@ -11,7 +11,7 @@ type Provedor = "google" | "apple";
  * que estão ativadas no Supabase (Authentication → Providers), para nunca
  * levar a pessoa a uma página de erro.
  */
-export function LoginSocial({ texto = "continuar", permitido = true }: { texto?: string; permitido?: boolean }) {
+export function LoginSocial({ texto = "continuar", permitido = true, antes = false }: { texto?: string; permitido?: boolean; /** os botões vêm antes do formulário: o "ou" fica embaixo deles */ antes?: boolean }) {
   const [ativos, setAtivos] = useState<Provedor[]>([]);
   const [indo, setIndo] = useState<Provedor | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -43,13 +43,13 @@ export function LoginSocial({ texto = "continuar", permitido = true }: { texto?:
   const botao =
     "flex min-h-12 w-full items-center justify-center gap-3 rounded-pill border text-[15px] font-semibold transition-colors disabled:opacity-60";
   return (
-    <div className="mt-5">
+    <div className={`mt-5 flex gap-4 ${antes ? "flex-col-reverse" : "flex-col"}`}>
       <div className="flex items-center gap-3 text-[11px] text-cinza">
         <span className="h-px flex-1 bg-linha" />
         ou
         <span className="h-px flex-1 bg-linha" />
       </div>
-      <div className="mt-4 space-y-3">
+      <div className="space-y-3">
         {ativos.includes("apple") ? (
           <button
             type="button"
@@ -88,12 +88,12 @@ export function LoginSocial({ texto = "continuar", permitido = true }: { texto?:
             {indo === "google" ? "abrindo…" : `${texto} com Google`}
           </button>
         ) : null}
-      </div>
       {erro ? (
         <p role="alert" className="mt-2 text-center text-xs text-bordo">
           {erro}
         </p>
       ) : null}
+      </div>
     </div>
   );
 }

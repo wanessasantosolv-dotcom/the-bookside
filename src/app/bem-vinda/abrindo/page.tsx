@@ -1,52 +1,47 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
+import css from "@/components/boasvindas/BoasVindas.module.css";
+import { Moldura } from "@/components/boasvindas/Moldura";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { usePerfil } from "@/lib/perfil-store";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 
-const LOMBADAS: [number, number, string][] = [
-  [22, 92, "#d9839a"], [16, 114, "#52664e"], [26, 100, "#8297d1"], [18, 124, "#75132c"], [22, 86, "#e9b84a"], [16, 108, "#a96c47"], [24, 118, "#ecaabb"],
-];
-
-/** Última tela do cadastro: guarda que o perfil está pronto e leva ao passo a passo. */
+/** Última tela do cadastro: guarda que o perfil está pronto e abre o app. */
 export default function AbrindoPage() {
   const nome = usePerfil((s) => s.nome);
   const usuario = usePerfil((s) => s.usuario);
+  const livros = usePerfil((s) => s.livros);
   const atualizar = usePerfil((s) => s.atualizar);
   const hidratado = useHidratado();
   const router = useRouter();
+  const [depois, setDepois] = useState<string | null>(null);
+  const lendo = useMemo(() => livros.find((l) => l.status === "lendo"), [livros]);
+  const primeiro = nome.trim().split(" ")[0];
 
   useEffect(() => {
+    setDepois(new URLSearchParams(window.location.search).get("depois"));
     if (!hidratado) return;
     if (!nome.trim() || !usuario.trim()) {
       router.replace("/criar-perfil/nome");
       return;
     }
-    atualizar({ onboardingConcluido: true });
+    // os vídeos já apresentaram o app: o passeio antigo não precisa aparecer
+    if (!usePerfil.getState().onboardingConcluido) atualizar({ onboardingConcluido: true, tourVisto: true });
   }, [atualizar, hidratado, nome, router, usuario]);
 
+  const trazer = depois === "foto" ? "fotografar minha estante" : depois === "importar" ? "importar meus livros" : null;
   return (
-    <div className="min-h-dvh bg-creme">
-      <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-creme px-6 pt-[env(safe-area-inset-top)] pb-[max(28px,env(safe-area-inset-bottom))] text-ameixa lg:max-w-[980px] lg:justify-center lg:py-16">
-        <div className="flex flex-1 flex-col items-center justify-center gap-10 lg:flex-none lg:gap-16">
-          <div aria-hidden className="flex h-[132px] items-end gap-[5px] rounded-[4px] border-b-[10px] border-[#b98562] px-[18px]">
-            {LOMBADAS.map(([w, h, c], i) => (
-              <span key={i} className="livro-pula block rounded-t-[4px]" style={{ width: w, height: h, background: c, animationDelay: `${i * 0.12}s` }} />
-            ))}
-          </div>
-          <div className="px-8 text-center">
-            <h1 className="font-revista !text-[34px] !leading-[1.15] text-ameixa lg:!text-[52px]">
-              arrumando a sua <em className="font-accent font-semibold text-bordo italic">estante</em>…
-            </h1>
-            <p role="status" className="mt-4 text-[15px] text-cinza">preparando seu perfil e sua biblioteca.</p>
-          </div>
-        </div>
-        <Link href="/bem-vinda/como-usar" className="inline-flex h-[54px] items-center justify-center rounded-pill bg-bordo text-[15px] font-bold text-creme lg:mx-auto lg:mt-12 lg:w-[360px]">
-          entrar no bookside
-        </Link>
-      </main>
-    </div>
+    <Moldura cores={["#fbe3a6", "#eac6dc"]}
+      rodape={trazer
+        ? <><button type="button" className={css.cheio} onClick={() => router.push(`/estantes/importar?de=cadastro${depois === "foto" ? "&foto=1" : ""}`)}>{trazer}</button><button type="button" className={css.leve} onClick={() => router.push("/inicio")}>ir para o início</button></>
+        : <button type="button" className={css.cheio} onClick={() => router.push("/inicio")}>abrir o bookside</button>}>
+      <div className={css.rolo} style={{ textAlign: "center", paddingTop: "9dvh" }}>
+        <span role="img" aria-label="o gato do bookside lendo" className="mx-auto block h-[min(250px,34dvh)] bg-contain bg-center bg-no-repeat" style={{ backgroundImage: "url(/brand/gato-lendo-livro-manteiga.webp)" }} />
+        <h1 className={css.titulo} style={{ fontSize: 36, marginTop: 22 }}>pode entrar{primeiro ? <>, <em>{primeiro}</em></> : null}</h1>
+        <p className={css.texto} style={{ fontSize: 18 }}>{lendo ? `${tituloLimpo(lendo.titulo)} já está na sua estante.` : "sua estante está pronta."}</p>
+      </div>
+    </Moldura>
   );
 }

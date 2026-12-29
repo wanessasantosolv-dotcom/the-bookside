@@ -1,7 +1,6 @@
 import type { Perfil } from "@/lib/perfil-store";
 
-export function destinoDoPerfil(perfil: Pick<Perfil, "onboardingConcluido" | "nome" | "usuario" | "tratamento">) {
-  if (perfil.onboardingConcluido) return "/inicio";
-  if (!perfil.nome.trim() || !perfil.usuario.trim()) return "/criar-perfil/nome";
-  return perfil.tratamento ? "/criar-perfil/objetivo" : "/criar-perfil/dados";
+/** depois de entrar: quem já terminou o cadastro vai para o início; os outros, para o único passo que falta */
+export function destinoDoPerfil(perfil: Pick<Perfil, "onboardingConcluido">) {
+  return perfil.onboardingConcluido ? "/inicio" : "/criar-perfil/nome";
 }

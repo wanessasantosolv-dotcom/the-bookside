@@ -584,8 +584,8 @@ export default function ImportarPage() {
       <div data-topo-proprio className="flex flex-1 flex-col px-5 pt-[calc(env(safe-area-inset-top,0px)+8px)] pb-10 lg:px-0 lg:pt-0">
         {doCadastro ? (
           <div className="flex items-center justify-between">
-            <Link href="/criar-perfil/estante" aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}><SetaVoltar /></Link>
-            <Link href="/criar-perfil/privacidade" className="flex min-h-11 items-center px-2 text-[13px] font-bold text-bordo">continuar o cadastro ›</Link>
+            <Link href="/estantes" aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}><SetaVoltar /></Link>
+            <Link href="/inicio" className="flex min-h-11 items-center px-2 text-[13px] font-bold text-bordo">ir para o início ›</Link>
           </div>
         ) : <Voltar padrao="/estantes" rotulo="estantes" />}
         <div className="mt-3 max-w-[560px]">
