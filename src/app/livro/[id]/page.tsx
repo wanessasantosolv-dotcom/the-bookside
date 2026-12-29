@@ -37,7 +37,6 @@ import { DesafiosDoLivro } from "@/components/desafios/DesafiosDoLivro";
 import { Margens } from "@/components/livro/Margens";
 import {
   EntreLeitores,
-  NaSuaRede,
   notasDoApp,
   OQueAcharam,
   OQueDisseram,
@@ -503,8 +502,7 @@ export default function LivroPage() {
           </div>
 
           <div {...painelDe("avaliacoes")} className="mt-5 space-y-8">
-            <EntreLeitores c={comunidade} />
-            {comunidade.amigas?.length ? <NaSuaRede c={comunidade} /> : null}
+            <EntreLeitores c={comunidade} livro={livro} />
             <OQueDisseram c={comunidade} livro={livro} />
             {clubes?.length ? <ClubesDoLivro lista={clubes} /> : null}
           </div>

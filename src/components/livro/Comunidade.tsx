@@ -2,6 +2,7 @@
 
 import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { Titulo } from "@/components/ui/Titulo";
+import { usePintura } from "@/components/comunidade/cores";
 import { pareceSpoiler } from "@/lib/spoilers";
 import css from "./Livro.module.css";
 import Link from "next/link";
@@ -95,76 +96,6 @@ export function notasDoApp(c: Comunidade) {
 
 // ───────── entre leitores ─────────
 
-export function EntreLeitores({ c }: { c: Comunidade }) {
-  const carregando = c.opinioes === null || c.amigas === null;
-  const notas = notasDoApp(c);
-  const media = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
-  // cada faixa junta a nota inteira e a meia acima dela (4 e 4,5 → "4")
-  const faixas = [5, 4, 3, 2, 1].map((f) => {
-    const qtd = notas.filter((n) => Math.floor(n) === f || (f === 1 && n < 1)).length;
-    return { f, qtd, parte: notas.length ? qtd / notas.length : 0 };
-  });
-  const externa = (c.externas ?? []).filter((x) => x.total > 0).sort((a, b) => b.total - a.total)[0];
-  return (
-    <div>
-      <Titulo>entre leitores</Titulo>
-      {carregando ? (
-        <div aria-hidden className="mt-4 h-[120px] animate-pulse rounded-[12px] bg-linha/50" />
-      ) : notas.length ? (
-        <div className="mt-4 grid items-center gap-6 sm:grid-cols-[auto_1fr] sm:gap-10">
-          <div>
-            <p className="font-display text-[58px] leading-none font-semibold text-bordo tabular-nums lg:font-revista lg:text-[64px] lg:font-normal">
-              {nota1(media!)}
-            </p>
-            <p className="mt-2 text-[17px] tracking-[2px] text-ouro" aria-label={`média ${nota1(media!)} de 5`}>
-              {estrelas(media!)}
-            </p>
-            <p className="mt-1 text-[13px] text-tinta-suave">
-              {notas.length} {notas.length === 1 ? "avaliação" : "avaliações"} no the bookside
-            </p>
-          </div>
-          {/* com uma ou duas notas, a distribuição não diz nada */}
-          {notas.length > 2 ? <ul className="space-y-2" aria-label="distribuição das notas">
-            {faixas.map((x) => (
-              <li key={x.f} className="flex items-center gap-3 text-[12px]">
-                <span className="w-7 flex-none text-tinta-suave tabular-nums">
-                  {x.f} <span className="text-ouro">★</span>
-                </span>
-                <span className="h-[6px] flex-1 overflow-hidden rounded-full bg-linha/60">
-                  <span className="block h-full rounded-full bg-progresso" style={{ width: `${x.parte * 100}%` }} />
-                </span>
-                <span className="w-9 flex-none text-right text-cinza tabular-nums">
-                  {Math.round(x.parte * 100)}%
-                </span>
-              </li>
-            ))}
-          </ul> : null}
-        </div>
-      ) : (
-        <p className="mt-3 font-accent text-sm italic text-cinza">
-          ninguém avaliou este livro ainda.
-        </p>
-      )}
-      {!carregando && notas.length > 0 && <details className="mt-4 rounded-xl border border-linha px-3">
-        <summary className="cursor-pointer py-3 text-[15px] font-semibold text-bordo">ver quem avaliou ({notas.length})</summary>
-        <ul className="divide-y divide-linha">{pessoasQueAvaliaram(c).map(({pessoa, nota}) => <li key={pessoa.id} className="flex items-center gap-3 py-3">
-          <Avatar pessoa={pessoa} tamanho={32} />
-          {pessoa.id === c.minha?.pessoa.id ? <span className="min-w-0 flex-1 break-words text-sm font-semibold text-bordo">você</span> : pessoa.usuario ? <Link href={`/u/${pessoa.usuario}`} className="min-w-0 flex-1 break-words text-sm font-semibold text-ameixa">{nomeDe(pessoa)}</Link> : <span className="min-w-0 flex-1 break-words text-sm">{nomeDe(pessoa)}</span>}
-          <span className="flex-none text-sm font-semibold text-ouro" aria-label={`${nota1(nota)} de 5`}>★ {nota1(nota)}</span>
-        </li>)}</ul>
-      </details>}
-      {externa ? (
-        <p className="mt-4 text-[12px] text-cinza">
-          fora daqui: {nota1(externa.media)} ★ no {externa.fonte} ({numero(externa.total)}{" "}
-          {externa.total === 1 ? "avaliação" : "avaliações"})
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-// ───────── na sua rede ─────────
-
 const verbo: Record<string, string> = {
   lido: "leu",
   lendo: "está lendo",
@@ -174,69 +105,97 @@ const verbo: Record<string, string> = {
   tenho: "tem em casa",
 };
 
-export function NaSuaRede({ c }: { c: Comunidade }) {
-  const [aberta, setAberta] = useState(false);
-  const lista = c.amigas;
-  const leram = (lista ?? []).filter((a) => a.livro.status === "lido").length;
-  const lendo = (lista ?? []).filter((a) => !a.livro.status || a.livro.status === "lendo").length;
+type Leitor = { pessoa: PessoaResumo; nota: number | null; status: string; segue: boolean; eu: boolean };
+
+/** todo mundo que tem a ver com este livro, uma vez só: eu, quem eu sigo e quem avaliou */
+function leitoresDoLivro(c: Comunidade): Leitor[] {
+  const valida = (n: unknown) => (Number(n) >= 0.5 && Number(n) <= 5 ? Number(n) : null);
+  const mapa = new Map<string, Leitor>();
+  for (const o of c.opinioes ?? []) mapa.set(o.id, { pessoa: { id: o.id, usuario: o.usuario, nome: o.nome, foto: o.foto }, nota: valida(o.nota), status: o.status ?? "lido", segue: false, eu: false });
+  for (const a of c.amigas ?? []) mapa.set(a.pessoa.id, { pessoa: a.pessoa, nota: valida(a.livro.nota), status: a.livro.status ?? "lendo", segue: true, eu: false });
+  if (c.minha) mapa.set(c.minha.pessoa.id, { pessoa: c.minha.pessoa, nota: valida(c.minha.livro.nota), status: c.minha.livro.status ?? "lendo", segue: false, eu: true });
+  // eu, depois quem leu, e dentro disso quem eu sigo primeiro
+  const ordem = (l: Leitor) => (l.eu ? 0 : 4) + (leu(l) ? 0 : 2) + (l.segue ? 0 : 1);
+  return [...mapa.values()].sort((a, b) => ordem(a) - ordem(b));
+}
+const leu = (l: Leitor) => l.status === "lido" || l.nota !== null;
+const VISIVEIS = 6;
+
+export function EntreLeitores({ c, livro }: { c: Comunidade; livro: { id: string; titulo: string; autor: string; capa?: string } }) {
+  const [filtro, setFiltro] = useState<"todos" | "leram" | "estante">("todos");
+  const [todas, setTodas] = useState(false);
+  const pintura = usePintura(livro);
+  const carregando = c.opinioes === null || c.amigas === null;
+  const notas = notasDoApp(c);
+  const media = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
+  // cada faixa junta a nota inteira e a meia acima dela (4 e 4,5 → "4")
+  const faixas = [5, 4, 3, 2, 1].map((f) => {
+    const qtd = notas.filter((n) => Math.floor(n) === f || (f === 1 && n < 1)).length;
+    return { f, qtd, parte: notas.length ? qtd / notas.length : 0 };
+  });
+  const externa = (c.externas ?? []).filter((x) => x.total > 0).sort((a, b) => b.total - a.total)[0];
+  const leitores = leitoresDoLivro(c);
+  const leram = leitores.filter(leu);
+  const estante = leitores.filter((l) => !leu(l));
+  const lista = filtro === "leram" ? leram : filtro === "estante" ? estante : leitores;
+  const mostradas = todas ? lista : lista.slice(0, VISIVEIS);
   return (
     <div>
-      <h3 className="font-display text-[20px] leading-tight font-semibold text-bordo lg:font-revista lg:text-[22px] lg:font-normal lg:text-tinta">
-        na sua rede
-      </h3>
-      {lista === null ? (
-        <div aria-hidden className="mt-4 h-[60px] animate-pulse rounded-[12px] bg-linha/50" />
-      ) : !lista.length ? (
-        <p className="mt-3 font-accent text-sm italic text-cinza">
-          ninguém que você segue tem este livro ainda.
-        </p>
-      ) : (
-        <>
-          <div className="mt-4 flex items-center gap-4">
-            <span className="flex flex-none -space-x-3">
-              {lista.slice(0, 4).map((a) => (
-                <Avatar key={a.pessoa.id} pessoa={a.pessoa} tamanho={44} className="ring-2 ring-creme" />
-              ))}
-            </span>
-            <p className="text-[13px] leading-snug text-tinta-suave">
-              {[
-                leram ? `${leram} ${leram === 1 ? "pessoa que você segue leu" : "pessoas que você segue leram"}` : null,
-                lendo ? `${lendo} ${lendo === 1 ? "está lendo" : "estão lendo"}` : null,
-                !leram && !lendo ? `${lista.length} ${lista.length === 1 ? "pessoa que você segue tem" : "pessoas que você segue têm"} na estante` : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              .
-            </p>
-          </div>
-          <button
-            type="button"
-            aria-expanded={aberta}
-            onClick={() => setAberta((v) => !v)}
-            className="mt-4 flex h-11 w-full items-center justify-center rounded-pill bg-rosa-fundo text-[13px] font-semibold text-bordo hover:bg-rosa-claro/60"
-          >
-            {aberta ? "esconder" : "ver quem leu"}
-          </button>
-          {aberta ? (
-            <ul className="mt-3 divide-y divide-linha">
-              {lista.map(({ pessoa, livro }) => (
-                <li key={pessoa.id}>
-                  <Link href={pessoa.usuario ? `/u/${pessoa.usuario}` : "#"} className="flex items-center gap-3 py-3">
-                    <Avatar pessoa={pessoa} tamanho={32} />
-                    <span className="min-w-0 flex-1 text-[13px]">
-                      <b className="font-semibold text-ameixa">{nomeDe(pessoa)}</b>{" "}
-                      <span className="text-cinza">{verbo[livro.status ?? "lendo"] ?? "tem na estante"}</span>
-                    </span>
-                    {livro.nota ? (
-                      <span className="flex-none text-[12px] text-bordo tabular-nums">{nota1(livro.nota)} ★</span>
-                    ) : null}
-                  </Link>
+      <Titulo>entre leitores</Titulo>
+      {carregando ? (
+        <div aria-hidden className="mt-4 h-32 animate-pulse rounded-3xl bg-linha/50" />
+      ) : <>
+        {media !== null ? (
+          <div style={{ background: "var(--fundo)", color: "var(--tinta)", ...pintura }} className="mt-4 flex items-center gap-6 rounded-3xl p-5 lg:gap-12 lg:p-6">
+            <div className="flex-none">
+              <p className="text-[48px] leading-none font-semibold tracking-[-.04em] tabular-nums">{nota1(media)}</p>
+              <p className="mt-2 text-[15px] leading-none tracking-[1px]" aria-label={`média ${nota1(media)} de 5`}>{estrelas(media)}</p>
+              <p className="mt-2 text-[12px]">{notas.length} {notas.length === 1 ? "avaliação" : "avaliações"}</p>
+            </div>
+            {/* com uma ou duas notas, a distribuição não diz nada */}
+            {notas.length > 2 ? <ul className="min-w-0 flex-1 space-y-2" aria-label="distribuição das notas">
+              {faixas.map((x) => (
+                <li key={x.f} className="flex items-center gap-2 text-[11px] leading-none tabular-nums">
+                  <span className="w-2 flex-none">{x.f}</span>
+                  <span aria-hidden className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-current/15"><span className="block h-full rounded-full bg-current" style={{ width: `${x.parte * 100}%` }} /></span>
+                  <span className="w-8 flex-none text-right">{Math.round(x.parte * 100)}%</span>
                 </li>
               ))}
-            </ul>
-          ) : null}
-        </>
-      )}
+            </ul> : null}
+          </div>
+        ) : null}
+
+        {leram.length && estante.length ? (
+          <div role="group" aria-label="quem mostrar" className="mt-4 flex flex-wrap gap-2">
+            {([["todos", "todos", leitores.length], ["leram", "leram", leram.length], ["estante", "na estante", estante.length]] as const).map(([id, nome, qtd]) => (
+              <button key={id} type="button" aria-pressed={filtro === id} onClick={() => { setFiltro(id); setTodas(false); }} className="min-h-10 rounded-full bg-papel px-4 text-[13px] font-semibold text-ameixa aria-pressed:bg-bordo aria-pressed:text-creme">{nome} {numero(qtd)}</button>
+            ))}
+          </div>
+        ) : null}
+
+        {lista.length ? (
+          <ul className="mt-2 divide-y divide-linha">
+            {mostradas.map((l) => {
+              const conteudo = <>
+                <Avatar pessoa={l.pessoa} tamanho={36} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex min-w-0 items-center gap-2"><b className="truncate text-[15px] font-semibold text-ameixa">{l.eu ? "você" : nomeDe(l.pessoa)}</b>{l.segue ? <span className="flex-none rounded-full bg-rosa-fundo px-2 py-1 text-[11px] leading-none font-semibold text-bordo">você segue</span> : null}</span>
+                  <span className="mt-1 block text-[12px] leading-none text-cinza">{verbo[l.status] ?? "tem na estante"}</span>
+                </span>
+                {l.nota ? <span className="flex-none text-[13px] tracking-[1px] text-ouro" role="img" aria-label={`${nota1(l.nota)} de 5`}>{estrelas(l.nota)}</span> : null}
+              </>;
+              return <li key={l.pessoa.id}>{l.pessoa.usuario && !l.eu ? <Link href={`/u/${l.pessoa.usuario}`} className="flex min-h-16 items-center gap-3 py-3">{conteudo}</Link> : <div className="flex min-h-16 items-center gap-3 py-3">{conteudo}</div>}</li>;
+            })}
+          </ul>
+        ) : <p className="mt-3 font-accent text-sm italic text-cinza">ninguém avaliou este livro ainda.</p>}
+        {lista.length > VISIVEIS ? <button type="button" onClick={() => setTodas((v) => !v)} className="min-h-11 text-[13px] font-semibold text-bordo">{todas ? "mostrar menos" : `ver as ${numero(lista.length)} pessoas`}</button> : null}
+      </>}
+      {externa ? (
+        <p className="mt-3 text-[12px] text-cinza">
+          fora daqui: {nota1(externa.media)} ★ no {externa.fonte} ({numero(externa.total)}{" "}
+          {externa.total === 1 ? "avaliação" : "avaliações"})
+        </p>
+      ) : null}
     </div>
   );
 }
