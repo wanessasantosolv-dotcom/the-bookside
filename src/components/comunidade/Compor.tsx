@@ -123,7 +123,7 @@ export function Compor({ aoFechar, onPublicado }: { aoFechar: () => void; onPubl
   }
 
   // o texto aparece com a mesma cara que terá na lista
-  const letra = tipo === "trecho" ? "font-accent text-[17px] leading-[1.6] italic" : tipo === "livro" ? "text-[16px] leading-normal" : "text-[17px] leading-snug font-semibold";
+  const letra = `text-[16px] leading-normal ${tipo === "trecho" ? "font-accent italic" : tipo === "livro" ? "" : "font-semibold"}`;
   const pintura = usePintura(livro ?? { id: "sem-livro", titulo: "", autor: "" });
 
   return (

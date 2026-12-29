@@ -21,12 +21,15 @@ export function AppShell({
   style,
   menuCelular = true,
   imersivo = false,
+  faixaDoRelogio = false,
 }: {
   aba: Aba;
   /** false: telas com botão fixo embaixo não mostram o menu inferior no celular */
   menuCelular?: boolean;
   /** Experiências em tela cheia têm navegação própria. */
   imersivo?: boolean;
+  /** a faixa lisa atrás do relógio, nas telas que rolam texto por ali */
+  faixaDoRelogio?: boolean;
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -39,7 +42,7 @@ export function AppShell({
       } ${className}`}
     >
       {/* o conteúdo rola por baixo do relógio do celular: uma faixa lisa segura */}
-      {!imersivo && ["perfil", "comunidade", "descobrir", "listas"].includes(aba) ? <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-[var(--papel,var(--color-creme))] lg:hidden" /> : null}
+      {!imersivo && (faixaDoRelogio || ["perfil", "comunidade", "descobrir", "listas"].includes(aba)) ? <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[15] h-[env(safe-area-inset-top)] bg-[var(--papel,var(--color-creme))] lg:hidden" /> : null}
       <TourApp />
       <VigiaNovidades />
       <VigiaGeneros />

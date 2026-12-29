@@ -310,7 +310,7 @@ export default function PerfilDeOutraPage() {
   const [fundo, setFundo] = useState<{ usuario: string; papel?: string } | null>(null);
   const onPapel = useCallback((papel?: string) => setFundo({ usuario: nomeUsuario, papel }), [nomeUsuario]);
   return (
-    <AppShell aba="inicio"
+    <AppShell faixaDoRelogio aba="inicio"
       className="[&_main]:!bg-[var(--papel,var(--color-creme))]"
       style={{ "--papel": fundo?.usuario === nomeUsuario ? fundo.papel : undefined } as CSSProperties}>
       <ComConta>

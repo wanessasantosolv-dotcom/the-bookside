@@ -5,31 +5,34 @@ import { createPortal } from "react-dom";
 import { useCapaDoLivro } from "@/lib/catalogo";
 import { coresVivas, useCores } from "@/lib/corDaCapa";
 import { corDoLivro } from "@/lib/cores";
+import { useModoEscuro } from "@/lib/modo-escuro";
 import css from "./TelaViva.module.css";
 import { useFocoFesta } from "./useFocoFesta";
 
 export type LivroDaTela = { id: string; titulo: string; autor: string; capa?: string };
 
-/** as cores vivas da capa, iguais de dia e no escuro (como no alto da página do livro) */
-function usePinturaViva(livro: LivroDaTela): CSSProperties {
+/** as cores da capa: clarinhas e lavadas no creme de dia, como no início e no Juntos; vivas no escuro */
+function usePinturaDaTela(livro: LivroDaTela): CSSProperties {
   const cores = useCores(useCapaDoLivro(livro));
+  const suave = !useModoEscuro();
   return useMemo(() => {
-    const v = (cores ? coresVivas(cores) : null) ?? coresVivas(corDoLivro(livro.id)) ?? coresVivas("#75132c")!;
+    const v = (cores ? coresVivas(cores, suave) : null) ?? coresVivas(corDoLivro(livro.id), suave) ?? coresVivas("#75132c", suave)!;
     return {
       "--fundo": v.fundo,
-      "--tinta": v.claro ? v.tinta : "#fff8f0",
-      "--realce": v.claro ? v.tinta : "#fbdb91",
-      "--sobre": v.sobreTinta,
-      "--veu": v.claro ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.17)",
-      "--festa": v.claro ? "#a8412f" : "#f3a9b4",
+      "--tinta": suave ? "#4a0d1c" : v.claro ? v.tinta : "#fff8f0",
+      "--realce": suave ? "#75132c" : v.claro ? v.tinta : "#fbdb91",
+      "--sobre": suave ? "#fffaf0" : v.sobreTinta,
+      "--veu": suave ? "rgba(255,255,255,.6)" : v.claro ? "rgba(255,255,255,.45)" : "rgba(255,255,255,.17)",
+      "--festa": suave ? "#e0a63a" : v.claro ? "#a8412f" : "#f3a9b4",
+      "--papelzinho": suave ? "#ecaabb" : "#fff8f0",
       "--esquema": v.claro ? "light" : "dark",
     } as CSSProperties;
-  }, [cores, livro.id]);
+  }, [cores, suave, livro.id]);
 }
 
 /** a tela com as cores da capa: terminar o livro e comemorar são a mesma janela */
 export function TelaViva({ livro, rotulo, aoFechar, entra = false, children }: { livro: LivroDaTela; rotulo: string; aoFechar?: () => void; entra?: boolean; children?: ReactNode }) {
-  const pintura = usePinturaViva(livro);
+  const pintura = usePinturaDaTela(livro);
   const caixa = useRef<HTMLDivElement>(null);
   // quem abre costuma passar uma função nova a cada desenho; o foco não pode pular por isso
   const fechar = useRef(aoFechar);

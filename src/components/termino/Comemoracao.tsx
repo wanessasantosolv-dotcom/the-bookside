@@ -16,7 +16,7 @@ import css from "./TelaViva.module.css";
 const num = (n: number) => n.toLocaleString("pt-BR");
 // [esquerda %, alto px, tamanho, giro]: em volta da capa, nunca por cima do botão de fechar
 const ESTRELAS = [[24, 30, 12, 10], [36, 58, 8, 30], [57, 22, 18, 12], [70, 46, 10, 40], [86, 24, 13, 20], [92, 84, 8, 0], [80, 108, 18, 25], [95, 150, 11, 8], [84, 186, 9, 35], [77, 238, 14, 15], [93, 262, 17, 28], [5, 104, 10, 14], [16, 134, 15, 32], [7, 182, 8, 5], [19, 212, 12, 22], [6, 258, 18, 18], [20, 292, 9, 40], [88, 316, 10, 12]];
-const CORES = ["var(--realce)", "#fff8f0", "var(--festa)"];
+const CORES = ["var(--realce)", "var(--papelzinho)", "var(--festa)"];
 
 function Festa() {
   return (

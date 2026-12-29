@@ -213,7 +213,7 @@ function Estante({ usuario }: { usuario: string }) {
 export default function EstanteDeOutraPage() {
   const { usuario } = useParams<{ usuario: string }>();
   return (
-    <AppShell aba="inicio">
+    <AppShell faixaDoRelogio aba="inicio">
       <div className="largura-app flex flex-1 flex-col lg:bg-jornal lg:px-12 lg:py-8">
         <div className="lg:max-w-[900px] lg:max-w-none lg:mx-0">
           <ComConta>

@@ -9,6 +9,7 @@ import { chaveDeTitulo, guardado, livrosDe, resumoDe } from "@/lib/estantes-publ
 import { useCallback, useEffect, useState } from "react";
 import { nuvemPronta, useNuvem } from "@/lib/nuvem";
 import { usePerfil, type LivroSalvo, type Perfil } from "@/lib/perfil-store";
+import { avaliacaoDaEstante, umaAvaliacaoPorLivro } from "@/lib/avaliacoes-publicadas";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -272,6 +273,31 @@ export async function levaDoFeed(quem: "todos" | "amigos", filtro: FiltroComunid
   return quem === "todos" ? levaDeTodos(limite, filtro, antes) : levaDeAmigas(undefined, limite, filtro, antes);
 }
 
+const arrumar = (lista: Atividade[]) => acertarMinhas(umaAvaliacaoPorLivro(semLivrosTirados(lista)));
+
+/** já conferidas nesta visita: cada publicação é acertada no banco uma vez só */
+const acertadas = new Set<string>();
+/**
+ * As minhas avaliações mostram o que está na estante agora. Se a resenha foi escrita depois da nota (ou o app
+ * fechou antes de publicar), a publicação que já existe é completada, sem subir de novo no feed.
+ */
+function acertarMinhas(lista: Atividade[]): Atividade[] {
+  const eu = meuId();
+  if (!eu || !nuvemPronta()) return lista;
+  const { livros, publicarNoFeed } = usePerfil.getState();
+  if (publicarNoFeed === false) return lista;
+  return lista.map((a) => {
+    const agora = a.autor === eu ? avaliacaoDaEstante(a, livros) : null;
+    if (!agora) return a;
+    const nova = { ...a, nota: agora.nota, texto: agora.texto, livro: { ...a.livro, spoiler: agora.spoiler || undefined } };
+    if (!acertadas.has(a.id)) {
+      acertadas.add(a.id);
+      void db().from("atividades").update({ nota: nova.nota, texto: nova.texto, livro: nova.livro }).eq("id", a.id).then(() => {}, () => {});
+    }
+    return nova;
+  });
+}
+
 /** O feed: o que as amigas e você mesma andam lendo. */
 export async function feedDeAmigas(autor?: string, limite = 60, filtro: FiltroComunidade = "todas"): Promise<Atividade[]> {
   return (await levaDeAmigas(autor, limite, filtro, null)).atividades;
@@ -316,7 +342,7 @@ async function levaDeAmigas(autor: string | undefined, limite: number, filtro: F
   const bl = await bloqueados();
   // as que subiram por causa de um comentário novo já vieram na primeira leva
   const comConversa = antes ? lista : await comConversaRecente(lista, !autor || autor === eu);
-  return { atividades: semLivrosTirados(comConversa.filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor))), proxima: continuaEm(lista, limite) };
+  return { atividades: arrumar(comConversa.filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor))), proxima: continuaEm(lista, limite) };
 }
 
 /** o feed de todo mundo: o que é público no app (nada de dentro dos clubes), do mais novo ao mais antigo */
@@ -338,7 +364,7 @@ async function levaDeTodos(limite: number, filtro: FiltroComunidade, antes: stri
   if (error) throw error;
   const bl = await bloqueados();
   const lista = (data ?? []) as unknown as Atividade[];
-  return { atividades: semLivrosTirados(lista.filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor))), proxima: continuaEm(lista, limite) };
+  return { atividades: arrumar(lista.filter(a => atendeFiltro(a, filtro) && !bl.has(a.autor))), proxima: continuaEm(lista, limite) };
 }
 
 /**
@@ -463,7 +489,7 @@ export async function atividadesDe(
     .order("criado_em", { ascending: false })
     .limit(limite);
   if (error) throw error;
-  return semLivrosTirados((data ?? []) as unknown as Atividade[]);
+  return arrumar((data ?? []) as unknown as Atividade[]);
 }
 
 /** o que a pessoa escreveu na comunidade: sem progresso, "quer ler" e livros abertos ou terminados sem uma palavra */
@@ -474,7 +500,7 @@ export async function postsDe(autor: string, limite = 100): Promise<Atividade[]>
     .in("tipo", ["post", "avaliou", "ficha", "trecho", "terminou"])
     .order("criado_em", { ascending: false }).limit(limite);
   if (error) throw error;
-  return ((data ?? []) as unknown as Atividade[]).filter((a) => a.tipo !== "terminou" || a.nota || a.texto?.trim());
+  return acertarMinhas(umaAvaliacaoPorLivro(((data ?? []) as unknown as Atividade[]).filter((a) => a.tipo !== "terminou" || a.nota || a.texto?.trim())));
 }
 
 /** publicações pelo id; as que a pessoa não pode ver não voltam do banco */
@@ -797,6 +823,40 @@ export async function publicarAtividade(a: {
   return r.data.id as string;
 }
 
+/**
+ * A avaliação de um livro é uma publicação só: mudar a nota ou escrever a resenha depois atualiza a que já existe,
+ * com as curtidas e os comentários dela. Uma releitura é uma avaliação nova.
+ */
+async function publicarAvaliacao(l: LivroSalvo, releitura: boolean) {
+  const eu = meuId();
+  if (!supabase || !eu || usePerfil.getState().publicarNoFeed === false || l.oculto) return;
+  const nota = l.nota ?? null;
+  const texto = (l.resenha ?? l.anotacao)?.trim().slice(0, 4000) || null;
+  const nova = () => publicarAtividade({ tipo: "avaliou", livro: l.resenha && l.resenhaSpoiler ? { ...l, spoiler: true } : l, nota, texto });
+  if (releitura) return void (await nova());
+  const { data, error } = await supabase.from("atividades").select("id,criado_em,texto,curtidas(autor),comentarios(count)")
+    .eq("autor", eu).eq("tipo", "avaliou").is("clube_id", null).eq("livro->>id", l.id).order("criado_em", { ascending: false });
+  if (error) throw error;
+  type Linha = { id: string; criado_em: string; texto: string | null; curtidas: unknown[]; comentarios: { count: number }[] };
+  const minhas = (data ?? []) as Linha[];
+  if (!minhas.length) return void (await nova());
+  const temConversa = (a: Linha) => a.curtidas.length > 0 || (a.comentarios[0]?.count ?? 0) > 0;
+  const atual = minhas.find(temConversa) ?? minhas[0];
+  const livro = { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa?.startsWith("data:") ? undefined : l.capa, ...(l.resenha && l.resenhaSpoiler ? { spoiler: true } : {}) };
+  // a primeira resenha é novidade e sobe; corrigir a nota ou uma palavra fica onde está
+  const criado_em = texto && !atual.texto ? new Date().toISOString() : atual.criado_em;
+  const mudou = await supabase.from("atividades").update({ nota, texto, livro, criado_em }).eq("id", atual.id).select("id");
+  let certa = atual.id;
+  if (mudou.error || !mudou.data?.length) {
+    // banco ainda sem a permissão de editar: entra uma no lugar da outra
+    const r = await supabase.from("atividades").insert({ autor: eu, tipo: "avaliou", livro, nota, texto, clube_id: null, criado_em }).select("id").single();
+    if (r.error) throw r.error;
+    certa = r.data.id as string;
+  }
+  const sobram = minhas.filter((a) => a.id !== certa && !temConversa(a)).map((a) => a.id);
+  if (sobram.length) await supabase.from("atividades").delete().in("id", sobram).eq("autor", eu);
+}
+
 const prioridade: Record<TipoAtividade, number> = {
   quer: 1,
   comecou: 2,
@@ -832,6 +892,8 @@ export function iniciarAtividades() {
   /** livros com progresso novo e com trecho novo (publicados à parte) */
   const progresso = new Set<string>();
   const trechos = new Set<string>();
+  /** livros com uma releitura recém-concluída */
+  const releituras = new Set<string>();
   let espera: ReturnType<typeof setTimeout> | undefined;
 
   /** um só cartão de progresso/trecho por livro: o novo substitui o anterior */
@@ -889,12 +951,8 @@ export function iniciarAtividades() {
       const l = livros.find((x) => x.id === id);
       if (!l) continue;
       try {
-        await publicarAtividade({
-          tipo,
-          livro: tipo === "avaliou" && l.resenha && l.resenhaSpoiler ? { ...l, spoiler: true } : l,
-          nota: tipo === "avaliou" ? (l.nota ?? null) : null,
-          texto: tipo === "avaliou" ? (l.resenha ?? l.anotacao ?? null) : null,
-        });
+        if (tipo === "avaliou") await publicarAvaliacao(l, releituras.delete(id));
+        else await publicarAtividade({ tipo, livro: l });
       } catch {
         /* sem tabela social ou sem internet: o feed só não recebe esta */
       }
@@ -903,7 +961,15 @@ export function iniciarAtividades() {
 
   const apagar = new Map<string, ReturnType<typeof setTimeout>>();
 
-  return usePerfil.subscribe((s, antes) => {
+  // fechou ou trocou de app antes dos 4 segundos: publica já, para a resenha não ficar para trás
+  const aoSair = () => {
+    if (document.visibilityState !== "hidden" || !(pendentes.size || progresso.size || trechos.size)) return;
+    clearTimeout(espera);
+    void enviar();
+  };
+  document.addEventListener("visibilitychange", aoSair);
+
+  const desligar = usePerfil.subscribe((s, antes) => {
     if (
       silencio ||
       !nuvemPronta() ||
@@ -942,6 +1008,7 @@ export function iniciarAtividades() {
       }
       if ((l.citacao ?? "").trim() && (l.citacao ?? "") !== (a?.citacao ?? ""))
         trechos.add(l.id);
+      if (a && l.status === "lido" && (l.releituras?.length ?? 0) > (a.releituras?.length ?? 0)) releituras.add(l.id);
       let tipo: TipoAtividade | null = null;
       if (
         l.nota &&
@@ -966,6 +1033,10 @@ export function iniciarAtividades() {
     clearTimeout(espera);
     espera = setTimeout(() => void enviar(), 4000);
   });
+  return () => {
+    document.removeEventListener("visibilitychange", aoSair);
+    desligar();
+  };
 }
 
 // ───────── novidades ─────────

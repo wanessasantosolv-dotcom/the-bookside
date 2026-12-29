@@ -139,7 +139,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
   }
 
   const verMais = cortado || lerTudo ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza">{lerTudo ? "ver menos" : "ver mais"}</button> : null;
-  const corpo = texto ? <><p ref={setCaixa} className={`break-words whitespace-pre-line ${solta && !longo ? "text-[15px] leading-snug font-semibold" : "text-[13px] leading-normal"} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
+  const corpo = texto ? <><p ref={setCaixa} className={`break-words whitespace-pre-line text-[13px] leading-normal ${solta && !longo ? "font-semibold" : ""} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
   const botao = "flex h-11 min-w-11 items-center gap-2 text-[13px] font-semibold";
   const faixa = <FaixaDoLivro a={a} />;
 
@@ -201,7 +201,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, resposta
 function Citacao({ a, texto, lerTudo, verMais, pintura, medir }: { a: Atividade; texto: string; lerTudo: boolean; verMais: ReactNode; pintura: CSSProperties; medir: (el: HTMLElement | null) => void }) {
   return (
     <div className="mt-1">
-      <p ref={medir} style={pintura} className={`font-accent leading-[1.6] break-words whitespace-pre-line italic ${texto.length > 120 ? "text-[15px]" : "text-[17px]"} ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
+      <p ref={medir} style={pintura} className={`font-accent text-[13px] leading-normal break-words whitespace-pre-line italic ${lerTudo ? "" : "line-clamp-6"}`}><span className={css.grifo}>{texto}</span></p>
       {verMais}
       <FaixaDoLivro a={a} />
     </div>

@@ -14,6 +14,7 @@ import { Vazio } from "@/components/ui/Vazio";
 import { lembrarLivros } from "@/lib/catalogo";
 import { semMarca } from "@/lib/conversa";
 import { GRUPOS_DE_TAGS, normalizarFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
+import { umaAvaliacaoPorLivro } from "@/lib/avaliacoes-publicadas";
 import { idsQueSigo, levaDoFeed, pessoasPorId, reacoesDe, useConsulta, useMeuId, type Atividade, type PessoaResumo } from "@/lib/social";
 
 const PORCAO = 12;
@@ -53,7 +54,8 @@ async function lerLeva(quem: "todos" | "amigos", filtro: FiltroComunidade, antes
 type Dados = { atividades: Atividade[]; conversa: { respostas: { atividade_id: string }[] } };
 /** os movimentos pequenos sobem para a fileira de capas; o resto é a lista. "quer ler" só aparece pelo filtro */
 function separar(dados: Dados | undefined, filtro: FiltroComunidade) {
-  const todas = dados?.atividades ?? [];
+  // cada leva já vem sem repetição; aqui é entre uma leva e outra
+  const todas = umaAvaliacaoPorLivro(dados?.atividades ?? []);
   const comResposta = new Set(dados?.conversa.respostas.map((r) => r.atividade_id));
   // com um filtro escolhido, cada publicação aparece inteira
   if (filtro !== "todas") return { movimentos: [], publicacoes: todas };

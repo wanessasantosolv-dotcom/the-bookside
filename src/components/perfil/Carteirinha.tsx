@@ -88,17 +88,12 @@ export function Frente({ p, escuro, sub, proprio, estatica, toque, historico, ac
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-[16px]" style={{ background: p.capaImagem ? cor.fundo : `linear-gradient(${c.capa} 40px, ${cor.fundo} 40px)`, color: cor.texto }}>
       <FaixaDaCapa p={p} cor={c.capa} className={estatica ? "h-[64px] flex-none" : p.capaImagem ? styles.capaPerfil : styles.capaLisa} />
-      {c.estrela ? (
-        <svg aria-hidden viewBox="0 0 40 40" className="pointer-events-none absolute -right-[46px] -bottom-[62px] size-[240px]" style={{ fill: c.estrela }}>
-          <polygon points="20,1 24,12 35,8 30,19 39,25 26,27 28,39 20,31 12,39 14,27 1,25 10,19 5,8 16,12" />
-        </svg>
-      ) : null}
       {toque}
       {toque ? (
-        <span aria-hidden className={`pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-2 rounded-full ${c.estrela && !p.capaImagem ? "bg-white/15" : "bg-black/45"} px-3 text-[13px] font-semibold text-white`}><IconeVirar tamanho={14} className="flex-none" />virar</span>
+        <span aria-hidden className={`pointer-events-none absolute top-3 right-3 flex h-8 items-center gap-2 rounded-full ${c.avatar && !p.capaImagem ? "bg-white/15" : "bg-black/45"} px-3 text-[13px] font-semibold text-white`}><IconeVirar tamanho={14} className="flex-none" />virar</span>
       ) : null}
       {onCompartilhar && !estatica ? (
-        <button type="button" aria-label="compartilhar meu cartão" onClick={onCompartilhar} className={`absolute top-3 right-[92px] z-10 grid size-8 place-items-center rounded-full ${c.estrela && !p.capaImagem ? "bg-white/15" : "bg-black/45"} text-white after:absolute after:-inset-1.5`}>
+        <button type="button" aria-label="compartilhar meu cartão" onClick={onCompartilhar} className={`absolute top-3 right-[92px] z-10 grid size-8 place-items-center rounded-full ${c.avatar && !p.capaImagem ? "bg-white/15" : "bg-black/45"} text-white after:absolute after:-inset-1.5`}>
           <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8" /></svg>
         </button>
       ) : null}

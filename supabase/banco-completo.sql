@@ -401,6 +401,9 @@ create policy "publicar atividade" on public.atividades for insert to authentica
   with check (autor = auth.uid() and (clube_id is null or public.e_membro(clube_id)));
 drop policy if exists "apagar a própria atividade" on public.atividades;
 create policy "apagar a própria atividade" on public.atividades for delete to authenticated using (autor = auth.uid());
+drop policy if exists "editar a própria atividade" on public.atividades;
+create policy "editar a própria atividade" on public.atividades for update to authenticated
+  using (autor = auth.uid()) with check (autor = auth.uid() and (clube_id is null or public.e_membro(clube_id)));
 
 create table if not exists public.curtidas (
   atividade_id uuid not null references public.atividades (id) on delete cascade,
