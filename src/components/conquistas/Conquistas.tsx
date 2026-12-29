@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useImportacao } from "@/lib/importacao";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
-import { useFocoFesta } from "@/components/Celebracao";
+import { useFocoFesta } from "@/components/termino/useFocoFesta";
 import { acaoPrincipal, acaoTexto, TelaFesta } from "@/components/TelaFesta";
 import { Figurinha } from "@/components/conquistas/Figurinha";
 import { imagemDoMural, imagemDosSelos, Mural } from "@/components/conquistas/Mural";

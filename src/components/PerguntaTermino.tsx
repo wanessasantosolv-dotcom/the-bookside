@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CapaLivro } from "@/components/CapaLivro";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CapaAuto } from "@/components/CapaAuto";
 import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
-import { corDoLivro } from "@/lib/cores";
+import { TelaViva } from "@/components/termino/TelaViva";
+import css from "@/components/termino/TelaViva.module.css";
+import { abrirCortina } from "@/lib/celebrar";
 import { dataDoDia, diaDaData, diaLocal, ontem } from "@/lib/datas";
-import { retratoDaConclusao } from "@/lib/leituras";
 import { formatos } from "@/lib/formatos";
+import { retratoDaConclusao } from "@/lib/leituras";
 import type { FormatoLivro, LivroSalvo } from "@/lib/perfil-store";
 
 /** o que a pessoa responde ao registrar uma leitura concluída */
@@ -39,11 +41,13 @@ export function dadosDoTermino(t: Termino): Partial<LivroSalvo> {
 
 type Precisao = "hoje" | "ontem" | "dia" | "mes" | "ano" | "nenhuma";
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const OPCOES: [Precisao, string][] = [["hoje", "hoje"], ["ontem", "ontem"], ["dia", "outro dia"], ["mes", "mês e ano"], ["ano", "só o ano"], ["nenhuma", "não lembro"]];
+/** o tempo de ver a estrela acender (e de corrigir um toque errado) antes de guardar */
+const RESPIRO = 750;
 
 /**
- * "leitura concluída" — a ficha rápida de leitura concluída, a mesma em todo
- * o app. Data com a precisão que a pessoa lembra, nota e formato opcionais,
- * detalhes (início, releitura) recolhidos. Uma ação principal só.
+ * Terminou o livro: a capa, as estrelas e pronto. Tocar na nota já guarda e abre a comemoração;
+ * a data e o formato ficam em duas pílulas, para quem quiser mudar. É a mesma em todo o app.
  */
 export function PerguntaTermino({
   titulo,
@@ -78,37 +82,46 @@ export function PerguntaTermino({
   const [ano, setAno] = useState(() => Number((diaDaData(inicial) ?? hoje).slice(0, 4)));
   const [nota, setNota] = useState(anterior?.nota ?? notaInicial ?? 0);
   const [formato, setFormato] = useState<FormatoLivro | undefined>(formatoInicial ?? anterior?.formato);
-  const [detalhes, setDetalhes] = useState(false);
   const [inicio, setInicio] = useState(diaDaData(anterior?.status === "lendo" ? anterior.iniciadoEm : undefined) ?? "");
   const [releitura, setReleitura] = useState(false);
+  const [painel, setPainel] = useState<"data" | "formato" | null>(null);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const caixa = useRef<HTMLDivElement>(null);
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const teclado = useRef(false);
+  const livro = { id: anterior?.id ?? titulo, titulo, autor: autor ?? "", capa };
+  useEffect(() => () => clearTimeout(espera.current), []);
 
-  useEffect(() => {
-    caixa.current?.querySelector<HTMLButtonElement>("[data-foco]")?.focus();
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onCancelar();
-    document.addEventListener("keydown", esc);
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", esc);
-      document.body.style.overflow = antes;
-    };
-  }, [onCancelar]);
+  function recusar(motivo: string) {
+    setPainel("data");
+    setErro(motivo);
+  }
+  function abrir(qual: "data" | "formato") {
+    clearTimeout(espera.current);
+    setPainel((p) => (p === qual ? null : qual));
+  }
+  function darNota(n: number) {
+    setNota(n);
+    clearTimeout(espera.current);
+    // quem corrige um livro já lido, mexe na data ou escolhe pelo teclado guarda no botão
+    if (!jaLido && !painel && !teclado.current) espera.current = setTimeout(() => confirmar(n), RESPIRO);
+  }
 
   /** o fim escolhido, como dia (AAAA-MM-DD) para comparar com o início */
   const fimDia = precisao === "hoje" ? hoje : precisao === "ontem" ? ontem() : precisao === "dia" ? dia : precisao === "mes" ? `${ano}-${String(mes).padStart(2, "0")}-01` : precisao === "ano" ? `${ano}-01-01` : null;
 
-  function confirmar() {
+  function confirmar(notaDada = nota) {
+    clearTimeout(espera.current);
     if (enviando) return;
-    if (precisao === "dia" && !dia) return setErro("Escolha a data em que terminou.");
-    if (fimDia && fimDia > hoje) return setErro("A data de conclusão não pode estar no futuro.");
-    if ((precisao === "mes" || precisao === "ano") && (ano < 1900 || ano > anoHoje)) return setErro(`Informe um ano entre 1900 e ${anoHoje}.`);
-    if (inicio && inicio > hoje) return setErro("A data de início não pode estar no futuro.");
-    if (inicio && fimDia && precisao !== "mes" && precisao !== "ano" && inicio > fimDia) return setErro("O início precisa ser antes da conclusão.");
+    if (precisao === "dia" && !dia) return recusar("Escolha a data em que terminou.");
+    if (fimDia && fimDia > hoje) return recusar("A data de conclusão não pode estar no futuro.");
+    if ((precisao === "mes" || precisao === "ano") && (ano < 1900 || ano > anoHoje)) return recusar(`Informe um ano entre 1900 e ${anoHoje}.`);
+    if (inicio && inicio > hoje) return recusar("A data de início não pode estar no futuro.");
+    if (inicio && fimDia && precisao !== "mes" && precisao !== "ano" && inicio > fimDia) return recusar("O início precisa ser antes da conclusão.");
     setErro("");
     setEnviando(true);
+    // correção de um livro já lido não comemora
+    if (!jaLido || releitura) abrirCortina(livro);
     const lidoEm =
       precisao === "nenhuma"
         ? undefined
@@ -121,7 +134,7 @@ export function PerguntaTermino({
       lidoEm,
       lidoSoAno: precisao === "ano",
       lidoSoMes: precisao === "mes",
-      nota: nota || undefined,
+      nota: notaDada || undefined,
       formato,
       iniciadoEm: inicio ? dataDoDia(inicio) : undefined,
       // releitura: a leitura anterior vai para o histórico, sem apagar nota nem datas
@@ -132,154 +145,75 @@ export function PerguntaTermino({
     });
   }
 
-  const opcao = (id: Precisao, rotulo: string) => (
-    <button
-      key={id}
-      type="button"
-      aria-pressed={precisao === id}
-      onClick={() => (setPrecisao(id), setErro(""))}
-      className={`min-h-10 rounded-[8px] border px-3 text-[13px] ${precisao === id ? "border-[#692536] bg-[#E8D2D8] font-semibold text-[#692536]" : "border-[#DCCDC8] text-ameixa hover:border-bege"}`}
-    >
-      {rotulo}
-    </button>
+  const nomeDaData =
+    precisao === "hoje" ? "hoje" : precisao === "ontem" ? "ontem" : precisao === "nenhuma" ? "não lembro quando" : precisao === "ano" ? String(ano)
+      : precisao === "mes" ? `${MESES[mes - 1].slice(0, 3)} de ${ano}`
+        : dia ? new Date(`${dia}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "short", ...(dia.startsWith(String(anoHoje)) ? {} : { year: "numeric" }) }).replace(/\./g, "") : "que dia?";
+  const f = formatos.find((x) => x.id === formato);
+  const campo = `${css.campo} h-11 min-w-0 rounded-full px-4 text-[16px]`;
+  const pilula = (on: boolean, nome: string, aoTocar: () => void, icone?: string) => (
+    <button key={nome} type="button" aria-pressed={on} onClick={aoTocar} className={`${css.veu} flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold`}>{icone ? <Icone d={icone} /> : null}{nome}</button>
   );
-  const campo = "h-11 min-w-0 rounded-[8px] border border-[#DCCDC8] bg-creme-quente px-3 text-[15px] text-ameixa outline-none focus:border-[#692536]";
-  const rotulo = "mb-2 block text-[13px] font-semibold text-ameixa";
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[#38252C]/50 backdrop-blur-[3px] sm:items-center sm:p-4" onClick={(e) => e.target === e.currentTarget && onCancelar()}>
-      <div ref={caixa} role="dialog" aria-modal="true" aria-labelledby="pergunta-termino" className="relative flex max-h-[92dvh] w-full max-w-[440px] animate-subir flex-col rounded-t-[12px] bg-creme sm:rounded-[12px]">
-        <div className="overflow-y-auto px-5 pt-5 pb-3 sm:px-6">
-          <button type="button" onClick={onCancelar} aria-label="fechar" className="absolute top-2.5 right-2.5 grid size-10 place-items-center rounded-full text-cinza hover:bg-rosa-fundo">
-            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-          <h2 id="pergunta-termino" className="text-[22px] leading-none font-medium text-ameixa">
-            leitura concluída
-          </h2>
+    <TelaViva entra livro={livro} rotulo={`terminei ${titulo}`} aoFechar={onCancelar}>
+      <div className="my-auto flex flex-col items-center py-4 text-center">
+        <CapaAuto livro={livro} className={`${painel ? "w-20" : "w-[clamp(80px,calc(30dvh-72px),160px)]"} !shadow-[0_20px_34px_-16px_rgba(20,0,10,.75)] transition-[width] duration-200 motion-reduce:transition-none [&>span:last-child]:hidden`} />
+        <h2 className="mt-5 line-clamp-3 max-w-[340px] text-[28px] leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">{titulo}</h2>
+        {autor ? <p className="mt-1 max-w-[340px] truncate text-[15px]">{autor}</p> : null}
+        <div className={`${css.estrelas} mt-6`} onKeyDownCapture={() => { teclado.current = true; }} onPointerDownCapture={() => { teclado.current = false; }}>
+          <EstrelasEscolha valor={nota} onMudar={darNota} rotulo="Sua nota" tamanho={44} />
+        </div>
+        <p className="mt-2 min-h-6 text-[13px]">{nota ? `${nota.toLocaleString("pt-BR")} de 5` : "que nota ele merece?"}</p>
 
-          <div className="mt-4 flex items-center gap-4">
-            <CapaLivro titulo={titulo} capa={capa} cor={corDoLivro(titulo)} className="w-[58px] flex-none [&>span:last-child]:hidden" />
-            <div className="min-w-0">
-              <p className="line-clamp-2 font-revista text-[17px] leading-tight text-ameixa">{titulo}</p>
-              {autor ? <p className="truncate text-[13px] text-cinza">{autor}</p> : null}
-            </div>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <button type="button" aria-expanded={painel === "data"} onClick={() => abrir("data")} className={`${css.veu} flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold`}><Icone d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4" />{nomeDaData}<Seta /></button>
+          <button type="button" aria-expanded={painel === "formato"} onClick={() => abrir("formato")} className={`${css.veu} flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold`}>{f ? <Icone d={f.icone} /> : null}{f?.nome ?? "como leu?"}<Seta /></button>
+          {jaLido ? pilula(releitura, "é uma releitura", () => {
+            const nova = !releitura;
+            setReleitura(nova);
+            setPrecisao(nova ? "hoje" : inicial ? anterior?.lidoSoAno ? "ano" : anterior?.lidoSoMes ? "mes" : "dia" : "nenhuma");
+            setNota(nova ? 0 : anterior?.nota ?? 0);
+            setInicio("");
+          }) : null}
+        </div>
+
+        {painel === "formato" ? (
+          <div role="group" aria-label="como você leu" className="mt-4 flex flex-wrap justify-center gap-2">
+            {formatos.map((x) => pilula(formato === x.id, x.nome, () => { setFormato(formato === x.id ? undefined : x.id); setPainel(null); }, x.icone))}
           </div>
-
-          <div className="mt-5 flex flex-col items-center">
-            <EstrelasEscolha valor={nota} onMudar={setNota} rotulo="Sua nota" tamanho={40} />
-            {nota ? (
-              <button type="button" onClick={() => setNota(0)} className="min-h-9 text-[13px] text-cinza">
-                {nota.toLocaleString("pt-BR")} de 5 · <span className="underline">limpar</span>
-              </button>
-            ) : (
-              <p className="flex min-h-9 items-center text-[13px] text-cinza">Toque para dar a nota, se quiser</p>
-            )}
-          </div>
-
-          <fieldset className="mt-5">
-            <legend className={rotulo}>Quando você terminou?</legend>
-            <div className="flex flex-wrap gap-2">
-              {opcao("hoje", "Hoje")}
-              {opcao("ontem", "Ontem")}
-              {opcao("dia", "Data exata")}
-              {opcao("mes", "Mês e ano")}
-              {opcao("ano", "Só o ano")}
-              {opcao("nenhuma", "Não lembro")}
+        ) : null}
+        {painel === "data" ? (
+          <div className="mt-4 w-full max-w-[360px]">
+            <div role="group" aria-label="quando você terminou" className="flex flex-wrap justify-center gap-2">
+              {OPCOES.map(([id, nome]) => pilula(precisao === id, nome, () => { setPrecisao(id); setErro(""); }))}
             </div>
-            {precisao === "dia" ? (
-              <input type="date" value={dia} max={hoje} onChange={(e) => setDia(e.target.value)} aria-label="data de conclusão" className={`${campo} mt-3 block w-full appearance-none`} />
-            ) : precisao === "mes" ? (
-              <div className="mt-3 flex gap-2">
-                <select value={mes} onChange={(e) => setMes(Number(e.target.value))} aria-label="mês" className={`${campo} flex-[3]`}>
-                  {MESES.map((m, i) => (
-                    <option key={m} value={i + 1} disabled={ano === anoHoje && i + 1 > Number(hoje.slice(5, 7))}>
-                      {m}
-                    </option>
-                  ))}
+            <div className="mt-3 flex justify-center gap-2">
+              {precisao === "dia" ? <input type="date" value={dia} max={hoje} onChange={(e) => setDia(e.target.value)} aria-label="data de conclusão" className={`${campo} w-48 appearance-none`} /> : null}
+              {precisao === "mes" ? (
+                <select value={mes} onChange={(e) => setMes(Number(e.target.value))} aria-label="mês" className={campo}>
+                  {MESES.map((m, i) => <option key={m} value={i + 1} disabled={ano === anoHoje && i + 1 > Number(hoje.slice(5, 7))}>{m}</option>)}
                 </select>
-                <input type="number" inputMode="numeric" min={1900} max={anoHoje} value={ano} onChange={(e) => setAno(Number(e.target.value) || ano)} aria-label="ano" className={`${campo} flex-[2]`} />
-              </div>
-            ) : precisao === "ano" ? (
-              <input type="number" inputMode="numeric" min={1900} max={anoHoje} value={ano} onChange={(e) => setAno(Number(e.target.value) || ano)} aria-label="ano" className={`${campo} mt-3 w-32`} />
-            ) : null}
-            <p className="mt-2 text-[12px] text-cinza">
-              {precisao === "mes"
-                ? "Conta no mês e no ano (e no diário daquele mês), sem um dia específico."
-                : precisao === "ano"
-                  ? "Conta no ano, sem mês nem dia."
-                  : precisao === "nenhuma"
-                    ? "Entra nos lidos e no histórico, mas em nenhum mês nem na meta de um ano. Dá para pôr a data depois."
-                    : null}
-            </p>
-          </fieldset>
-
-          <div className="mt-4 border-t border-[#DCCDC8]">
-            <button type="button" aria-expanded={detalhes} onClick={() => setDetalhes((v) => !v)} className="flex min-h-11 w-full items-center justify-between text-[13px] font-semibold text-bordo">
-              Formato e mais detalhes
-              <span aria-hidden className={`transition-transform ${detalhes ? "rotate-180" : ""}`}>▾</span>
-            </button>
-            {detalhes ? (
-              <div className="space-y-3 pb-2">
-          <fieldset className="mt-1">
-            <legend className={rotulo}>
-              Formato <span className="font-normal text-cinza">· opcional</span>
-            </legend>
-            <div className="grid grid-cols-3 gap-2">
-              {formatos.map((f) => {
-                const on = formato === f.id;
-                return (
-                  <button key={f.id} type="button" aria-pressed={on} onClick={() => setFormato(on ? undefined : f.id)} className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-[8px] border text-[12px] ${on ? "border-[#692536] bg-[#E8D2D8] font-semibold text-[#692536]" : "border-[#DCCDC8] text-ameixa hover:border-bege"}`}>
-                    <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                      {f.icone.split(" M").map((d, i) => (
-                        <path key={i} d={i ? `M${d}` : d} />
-                      ))}
-                    </svg>
-                    {f.nome}
-                  </button>
-                );
-              })}
+              ) : null}
+              {precisao === "mes" || precisao === "ano" ? <input type="number" inputMode="numeric" min={1900} max={anoHoje} defaultValue={ano} onChange={(e) => setAno(Number(e.target.value))} aria-label="ano" className={`${campo} w-24 text-center`} /> : null}
             </div>
-          </fieldset>
-
-                <label className="block">
-                  <span className="mb-1 block text-[12px] text-tinta-suave">Data de início</span>
-                  <input type="date" value={inicio} max={fimDia && precisao !== "mes" && precisao !== "ano" ? fimDia : hoje} onChange={(e) => setInicio(e.target.value)} className={`${campo} block w-full appearance-none`} />
-                </label>
-                {jaLido ? (
-                  <label className="flex items-start gap-3 text-[13px] text-ameixa">
-                    <input type="checkbox" checked={releitura} onChange={(e) => {
-                      const nova = e.target.checked;
-                      setReleitura(nova);
-                      setPrecisao(nova ? "hoje" : inicial ? anterior?.lidoSoAno ? "ano" : anterior?.lidoSoMes ? "mes" : "dia" : "nenhuma");
-                      setNota(nova ? 0 : anterior?.nota ?? 0);
-                      setInicio("");
-                    }} className="mt-1 size-4 accent-[var(--color-bordo)]" />
-                    <span>
-                      É uma releitura
-                      <span className="block text-[12px] text-cinza">a leitura anterior{anterior?.lidoEm ? ` (${new Date(anterior.lidoEm).getFullYear()})` : ""} fica guardada no histórico, com nota e datas.</span>
-                    </span>
-                  </label>
-                ) : null}
-              </div>
-            ) : null}
+            {precisao === "nenhuma" ? <p className="text-[13px] leading-snug">entra nos seus lidos, sem contar em nenhum mês nem na meta.</p> : null}
+            <label className="mt-3 flex items-center justify-center gap-3 text-[13px]">comecei em<input type="date" value={inicio} max={fimDia && precisao !== "mes" && precisao !== "ano" ? fimDia : hoje} onChange={(e) => setInicio(e.target.value)} className={`${campo} w-44 appearance-none`} /></label>
           </div>
-          {erro ? (
-            <p role="alert" className="mt-2 text-[13px] font-semibold text-bordo">
-              {erro}
-            </p>
-          ) : null}
-        </div>
-        <div className="border-t border-[#DCCDC8] px-5 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] sm:px-6">
-          <button type="button" data-foco onClick={confirmar} disabled={enviando} className="flex h-12 w-full items-center justify-center rounded-[8px] bg-bordo text-[15px] font-semibold text-creme hover:bg-bordo-suave disabled:opacity-60">
-            {enviando ? "Registrando…" : jaLido && !releitura ? "Atualizar leitura" : "Registrar leitura"}
-          </button>
-          <button type="button" onClick={onCancelar} className="mt-1 min-h-10 w-full text-[13px] text-cinza hover:text-bordo">
-            cancelar
-          </button>
-        </div>
+        ) : null}
+        {erro ? <p role="alert" className="mt-3 text-[13px] font-semibold">{erro}</p> : null}
+        {releitura ? <p className="mt-3 max-w-[320px] text-[13px] leading-snug">a leitura anterior{anterior?.lidoEm ? ` (${new Date(anterior.lidoEm).getFullYear()})` : ""} fica guardada no histórico, com nota e datas.</p> : null}
       </div>
-    </div>
+      <button type="button" data-foco onClick={() => confirmar()} disabled={enviando} className={`${nota || painel || jaLido ? css.cheio : ""} min-h-13 w-full flex-none rounded-full text-[15px] font-semibold disabled:opacity-60`}>
+        {enviando ? "guardando…" : jaLido && !releitura ? "atualizar leitura" : nota ? "guardar" : "guardar sem nota"}
+      </button>
+    </TelaViva>
   );
+}
+
+function Icone({ d }: { d: string }): ReactNode {
+  return <svg aria-hidden className="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+}
+function Seta(): ReactNode {
+  return <svg aria-hidden className="size-3 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>;
 }

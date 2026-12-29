@@ -94,7 +94,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     await page.getByRole("button", { name: "começar uma releitura" }).click();
     await page.getByRole("button", { name: "começar releitura", exact: true }).click();
     await page.getByRole("button", { name: "terminei", exact: true }).click();
-    await page.getByRole("button", { name: "Registrar leitura", exact: true }).click();
+    await page.getByRole("button", { name: /^guardar/  }).click();
     const celebracao = page.getByRole("dialog").filter({ hasText: "Uma obra" });
     await celebracao.waitFor();
     await page.keyboard.press("Escape");

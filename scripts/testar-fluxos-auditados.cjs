@@ -77,7 +77,7 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4397}`;
     await page.goto(base + "/buscar?estante=lidos" + q);
     await page.getByRole("button", { name: /^\+ / }).first().click();
     await page.getByText("Não lembro", { exact: true }).click();
-    await page.getByRole("button", { name: "Registrar leitura", exact: true }).click();
+    await page.getByRole("button", { name: /^guardar/  }).click();
     const depois = await lerPerfil();
     assert.equal(depois.livros.length, 2);
     assert.equal(depois.livros[1].lidoEm, undefined);

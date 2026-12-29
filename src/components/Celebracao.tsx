@@ -5,9 +5,10 @@ import { MascoteCelebracao } from "@/components/MascoteCelebracao";
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { CapaLivro } from "@/components/CapaLivro";
-import { corDoLivro } from "@/lib/cores";
 import { useCelebracao } from "@/lib/celebrar";
+import { Comemoracao } from "@/components/termino/Comemoracao";
+import { TelaViva } from "@/components/termino/TelaViva";
+import { useFocoFesta } from "@/components/termino/useFocoFesta";
 import { arteDaCelebracao } from "@/lib/artes-celebracao";
 import festa from "@/components/conquistas/mural.module.css";
 import { acaoPrincipal, acaoTexto, TelaFesta } from "@/components/TelaFesta";
@@ -22,29 +23,6 @@ export function FecharFesta({ fechar }: { fechar: () => void }) {
   return <button type="button" className={css.fechar} onClick={fechar} aria-label="Fechar"><svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>;
 }
 
-/** Mantém Tab e Escape dentro da recompensa, sem perder o foco de volta à página. */
-export function useFocoFesta(ativo: boolean | number, fechar: () => void, caixa: React.RefObject<HTMLDivElement | null>) {
-  useEffect(() => {
-    if (!ativo) return;
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const foco = document.activeElement as HTMLElement | null;
-    const list = () => Array.from(caixa.current?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],[tabindex="0"]') ?? []);
-    (caixa.current?.querySelector<HTMLElement>("[data-foco]") ?? list()[0])?.focus();
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); fechar(); }
-      if (e.key !== "Tab") return;
-      const itens = list();
-      if (!itens.length) return;
-      const i = itens.indexOf(document.activeElement as HTMLElement);
-      if (e.shiftKey && i <= 0) { e.preventDefault(); itens.at(-1)?.focus(); }
-      else if (!e.shiftKey && (i < 0 || i === itens.length - 1)) { e.preventDefault(); itens[0].focus(); }
-    };
-    document.addEventListener("keydown", tecla);
-    return () => { document.body.style.overflow = antes; document.removeEventListener("keydown", tecla); if (foco?.isConnected) foco.focus(); };
-  }, [ativo, fechar, caixa]);
-}
-
 export function Celebracao() {
   const atual = useCelebracao((s) => s.atual);
   const fechar = useCelebracao((s) => s.fechar);
@@ -56,7 +34,10 @@ export function Celebracao() {
   useEffect(() => {
     if (chave) navigator.vibrate?.([14, 60, 22]);
   }, [chave]);
-  const grande = !!atual && !pequeno && !breve;
+  // terminou um livro (ou bateu a meta com ele): a tela viva, com as cores da capa
+  const viva = !!atual?.livroId && (atual.tipo === "livro" || atual.tipo === "meta");
+  const grande = !!atual && !pequeno && !breve && !viva;
+  const cortina = useCelebracao((s) => s.cortina);
   useFocoFesta(grande ? atual!.id : false, fechar, caixa);
   useEffect(() => {
     if (!atual || (!pequeno && !breve)) return;
@@ -64,7 +45,9 @@ export function Celebracao() {
     return () => clearTimeout(t);
   }, [atual, fechar, pequeno, breve]);
 
-  if (!atual || typeof document === "undefined") return null;
+  // entre dar a nota e a comemoração abrir, a tela continua viva em vez de piscar
+  if (!atual) return cortina ? <TelaViva livro={cortina} rotulo="guardando sua leitura" /> : null;
+  if (viva) return <Comemoracao key={atual.id} c={atual} fechar={fechar} />;
   if (pequeno) return createPortal(<div className={`${css.mini} celebra-cartao`} role="status" key={atual.id}><EstrelaFesta className="size-4 shrink-0" />livro favoritado!</div>, document.body);
 
   if (breve) {
@@ -82,7 +65,6 @@ export function Celebracao() {
   }
 
   const meta = atual.meta;
-  const comLivro = !!atual.livroId && atual.tipo !== "lote";
   const pct = meta ? Math.min(100, Math.round((meta.lidos / meta.meta) * 100)) : 0;
   const momento = atual.momento ?? (atual.tipo === "meta" ? "meta" : atual.tipo === "desafio" ? "desafio" : atual.tipo === "lote" ? "lote" : "livro");
   const titulo = tituloLimpo(atual.titulo);
@@ -103,27 +85,16 @@ export function Celebracao() {
       antes={antes}
       destaque={destaque}
       cena={
-        // terminou um livro: a capa é a estrela, com o gato ao lado
-        comLivro && atual.tipo === "livro" ? (
-          <div aria-hidden className="relative mx-auto h-[236px] w-[250px]">
-            <CapaLivro titulo={titulo} capa={atual.capa} cor={corDoLivro(atual.livroId ?? atual.titulo)} carregarLogo className={`${festa.leque} !absolute top-1 left-[34px] w-[150px] -rotate-3 !shadow-[0_14px_28px_rgba(60,20,30,.32)] [&>span:last-child]:text-[15px]`} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={arteDaCelebracao(momento, atual.variante)} alt="" className={`${festa.leque} absolute right-0 bottom-0 w-[128px]`} style={{ animationDelay: "220ms" }} />
-          </div>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={arteDaCelebracao(momento, atual.variante)} alt="" className={`${festa.leque} mx-auto h-[230px] w-auto max-w-full object-contain`} />
-        )
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={arteDaCelebracao(momento, atual.variante)} alt="" className={`${festa.leque} mx-auto h-[230px] w-auto max-w-full object-contain`} />
       }
       acoes={
         <>
           {atual.tipo === "meta" ? <Link href="/numeros" onClick={fechar} className={acaoPrincipal} data-foco>ver minha jornada</Link>
             : atual.tipo === "desafio" && atual.desafioId ? <Link href={`/desafios/${encodeURIComponent(atual.desafioId)}`} className={acaoPrincipal} data-foco onClick={fechar}>ver meu desafio</Link>
               : atual.tipo === "lote" ? <Link href="/estantes" onClick={fechar} className={acaoPrincipal} data-foco>ver minha estante</Link>
-                : comLivro ? <Link href={`/livro/${atual.livroId}/avaliar`} onClick={fechar} className={acaoPrincipal} data-foco>escrever minha resenha</Link> : null}
+                : null}
           <div className="mt-1 flex flex-wrap justify-center">
-            {atual.tipo === "meta" && comLivro ? <Link href={`/livro/${atual.livroId}/avaliar`} onClick={fechar} className={acaoTexto}>escrever resenha</Link> : null}
-            {comLivro ? <Link href={`/story?tipo=terminei&livro=${encodeURIComponent(atual.livroId!)}`} onClick={fechar} className={acaoTexto}>compartilhar</Link> : null}
             <button type="button" className={acaoTexto} onClick={fechar}>continuar</button>
           </div>
         </>

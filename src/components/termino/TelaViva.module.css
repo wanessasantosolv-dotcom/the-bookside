@@ -1,0 +1,23 @@
+/* a janela com as cores da capa: tela inteira no celular, um cartão no meio no computador */
+.fora { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: rgb(17 13 17 / 60%); }
+.tela { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden auto; overscroll-behavior: contain; background: var(--fundo); color: var(--tinta); padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+.tela :is(button, a, input, select):focus-visible { outline: 2px solid var(--realce); outline-offset: 2px; }
+@media (min-width: 640px) { .tela { width: 440px; height: min(760px, 94dvh); border-radius: 28px; padding: 20px; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 60%); } }
+.fora[data-entra] { animation: aparece .22s ease-out; }
+@keyframes aparece { from { opacity: 0; } }
+
+.veu { background: var(--veu); color: var(--tinta); }
+.veu[aria-pressed="true"], .veu[aria-expanded="true"] { background: var(--realce); color: var(--sobre); }
+.cheio { background: var(--realce); color: var(--sobre); }
+.campo { background: var(--veu); color: var(--tinta); color-scheme: var(--esquema); border: 0; outline-offset: 2px; }
+.campo option { color: #2b1420; background: #fffcf8; }
+/* as estrelas usam a cor de destaque da capa */
+.estrelas { --color-bordo: var(--realce); }
+.estrelas polygon:first-of-type { fill-opacity: .18; stroke-opacity: .6; }
+
+.chega { animation: chega .5s cubic-bezier(.2, .9, .3, 1.1) backwards; }
+@keyframes chega { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+.festa { position: absolute; inset: 0 0 auto; height: 420px; overflow: hidden; pointer-events: none; }
+.festa svg { position: absolute; top: var(--y); left: var(--x); width: var(--t); height: var(--t); transform: rotate(var(--r)); animation: cai 1.5s cubic-bezier(.2, .7, .3, 1) var(--d) backwards; }
+@keyframes cai { from { opacity: 0; transform: translateY(-260px) rotate(-160deg); } }
+@media (prefers-reduced-motion: reduce) { .fora[data-entra], .chega, .festa svg { animation: none; } }

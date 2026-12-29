@@ -41,8 +41,12 @@ export type Celebracao = {
   variante?: number;
 };
 
+/** o livro que acabou de ser guardado, enquanto a comemoração não abre */
+export type Cortina = { id: string; titulo: string; autor: string; capa?: string };
+
 type Estado = {
   atual: Celebracao | null;
+  cortina: Cortina | null;
   pendentes: Celebracao[];
   celebrar: (c: Omit<Celebracao, "id">) => void;
   fechar: () => void;
@@ -52,19 +56,29 @@ let sequencia = 0;
 const variantes = new Map<string, number>();
 export const useCelebracao = create<Estado>((set) => ({
   atual: null,
+  cortina: null,
   pendentes: [],
   celebrar: (c) => set((s) => {
     const chave = c.momento ?? c.tipo;
     const variante = variantes.get(chave) ?? 0;
     variantes.set(chave, variante + 1);
     const evento = { ...c, id: ++sequencia, variante };
-    return s.atual ? { pendentes: [...s.pendentes, evento] } : { atual: evento };
+    return s.atual ? { pendentes: [...s.pendentes, evento] } : { atual: evento, cortina: null };
   }),
   fechar: () => set((s) => ({
     atual: s.pendentes[0] ?? null,
     pendentes: s.pendentes.slice(1),
   })),
 }));
+
+let cortinaAberta: ReturnType<typeof setTimeout> | undefined;
+/** segura a tela com as cores da capa até a comemoração chegar (ou desiste: nem toda leitura guardada comemora) */
+export function abrirCortina(livro: Cortina) {
+  if (pausadas) return;
+  clearTimeout(cortinaAberta);
+  useCelebracao.setState({ cortina: livro });
+  cortinaAberta = setTimeout(() => useCelebracao.setState({ cortina: null }), 1200);
+}
 
 // o mesmo evento nunca abre duas celebrações (ex.: duas telas reagindo à mesma conclusão)
 const recentes = new Map<string, number>();
