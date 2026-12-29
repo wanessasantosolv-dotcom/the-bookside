@@ -2,7 +2,7 @@
 
 import { confirmar } from "@/components/ui/Confirmacao";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { RegistrarLeitura } from "@/components/leituras/FolhaDeRegistro";
 import { CapaLivro } from "@/components/CapaLivro";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
@@ -188,7 +188,7 @@ export function Lendo() {
 }
 
 /** um livro por vez: desliza com o dedo; as bolinhas e, no computador, as setas também passam */
-function Carrossel({ lendo, junto }: { lendo: LivroSalvo[]; junto: Map<string, ContextoLeitura[]> }) {
+export function Carrossel({ lendo, junto, cartao }: { lendo: LivroSalvo[]; junto?: Map<string, ContextoLeitura[]>; /** no perfil de outra pessoa: o cartão sem as ações */ cartao?: (l: LivroSalvo) => ReactNode }) {
   const trilho = useRef<HTMLUListElement>(null);
   const [posicao, setPosicao] = useState(0);
   const atual = Math.min(posicao, lendo.length - 1);
@@ -210,7 +210,7 @@ function Carrossel({ lendo, junto }: { lendo: LivroSalvo[]; junto: Map<string, C
       >
         {lendo.map((l, i) => (
           <li key={l.id} aria-label={`${i + 1} de ${lendo.length}`} inert={i !== atual} className="flex w-full flex-none snap-center snap-always px-4 lg:px-0">
-            <Cartao l={l} cor={CORES[i % 3]} junto={junto.get(l.id)} />
+            {cartao ? cartao(l) : <Cartao l={l} cor={CORES[i % 3]} junto={junto?.get(l.id)} />}
           </li>
         ))}
       </ul>

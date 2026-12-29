@@ -12,6 +12,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import vivo from "@/components/comunidade/Comunidade.module.css";
 import { DesafioEmUmaLinha } from "@/components/inicio/novo/DesafioEmUmaLinha";
 import { LembreteEmprestado } from "@/components/inicio/novo/Emprestados";
+import { Carrossel, Lendo } from "@/components/inicio/novo/Lendo";
 import { ParaLerDepois } from "@/components/inicio/novo/ParaLerDepois";
 import { SeusDias } from "@/components/inicio/novo/SeusDias";
 import { ComConta } from "@/components/social/Estados";
@@ -100,42 +101,24 @@ function Identificacao({ usuario, numeros, base, selo }: { usuario?: string; num
 /** o livro da vez num cartão com a cor da capa; os outros em uma linha cada */
 function LendoAgora({ lendo, proprio }: { lendo: LivroSalvo[]; proprio: boolean }) {
   if (!lendo.length) return proprio ? <Secao id="t-lendo" nome="lendo agora"><Convite href="/descobrir" texto="escolher o próximo livro" /></Secao> : null;
-  const [destaque, ...outros] = lendo.slice(0, 4);
+  // o mesmo carrossel do início: um livro por vez, desliza para o lado
   return (
-    <section aria-labelledby="t-lendo">
-      <LivroDaVez l={destaque} proprio={proprio} />
-      {outros.length ? (
-        <ul className="mt-2 divide-y divide-[var(--linha)] px-2">
-          {outros.map((l) => {
-            const p = percentualDoLivro(l);
-            return (
-              <li key={l.id}>
-                <Link href={proprio ? `/livro/${l.id}/progresso` : `/livro/${l.id}`} aria-label={proprio ? `registrar leitura de ${tituloLimpo(l.titulo)}` : undefined} className="flex min-h-11 items-center justify-between gap-3 text-[15px]">
-                  <span className="truncate">{tituloLimpo(l.titulo)}</span>
-                  {p !== null ? <span className="flex-none text-[13px] font-semibold text-[var(--acc)]">{p}%</span> : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-    </section>
+    <Secao id="t-lendo" nome="lendo agora">
+      <div className="-mx-5 lg:mx-0">{proprio ? <Lendo /> : <Carrossel lendo={lendo} cartao={(l) => <LivroDaVez l={l} />} />}</div>
+    </Secao>
   );
 }
 
-function LivroDaVez({ l, proprio }: { l: LivroSalvo; proprio: boolean }) {
+/** o livro que outra pessoa está lendo */
+function LivroDaVez({ l }: { l: LivroSalvo }) {
   const pct = percentualDoLivro(l);
   return (
-    <div style={usePintura(l)} className={`${vivo.vivo} flex items-center gap-4 rounded-3xl p-4`}>
+    <div style={usePintura(l)} className={`${vivo.vivo} flex w-full items-center gap-4 rounded-3xl p-4`}>
       <Link href={`/livro/${l.id}`} tabIndex={-1} aria-hidden className="w-20 flex-none"><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></Link>
       <div className="min-w-0 flex-1">
-        <h2 id="t-lendo" className="!text-[12px] !font-normal">lendo agora</h2>
-        <h3 className="mt-1 line-clamp-2 !text-[17px] !leading-tight !font-semibold"><Link href={`/livro/${l.id}`}>{tituloLimpo(l.titulo)}</Link></h3>
+        <h3 className="line-clamp-2 !text-[17px] !leading-tight !font-semibold"><Link href={`/livro/${l.id}`}>{tituloLimpo(l.titulo)}</Link></h3>
         {pct !== null ? <span aria-hidden className="mt-3 block h-1.5 overflow-hidden rounded-full bg-current/20"><span className="block h-full rounded-full bg-current" style={{ width: `${pct}%` }} /></span> : <p className="mt-1 truncate text-[13px]">{l.autor}</p>}
-        <div className="mt-3 flex min-h-10 items-center justify-between gap-3">
-          <span className="text-[15px] font-semibold tabular-nums">{pct !== null ? `${pct}%` : ""}</span>
-          {proprio ? <Link href={`/livro/${l.id}/progresso`} aria-label={`registrar leitura de ${tituloLimpo(l.titulo)}`} className="flex min-h-11 items-center rounded-full bg-bordo px-5 text-[13px] font-semibold text-creme">registrar</Link> : null}
-        </div>
+        {pct !== null ? <p className="mt-2 text-[15px] font-semibold tabular-nums">{pct}%</p> : null}
       </div>
     </div>
   );
@@ -505,8 +488,8 @@ export function PerfilEditorial({
             <div className="pt-5">
               <div className="mx-auto grid max-w-[900px] gap-6 lg:max-w-none lg:grid-cols-2 lg:gap-x-8 [&>*]:min-w-0">
                 {!proprio && match ? <div className="lg:col-span-2"><Afinidade match={match} favoritosDela={favoritos} pessoa={p} /></div> : null}
-                <div className="empty:hidden"><LendoAgora lendo={lendo} proprio={proprio} /></div>
-                {proprio ? <div className="self-center empty:hidden"><MetaDoAno livros={p.livros} lidos={lidos} meta={p.meta} /></div> : null}
+                <div className="empty:hidden lg:col-span-2"><LendoAgora lendo={lendo} proprio={proprio} /></div>
+                {proprio ? <div className="empty:hidden lg:col-span-2"><MetaDoAno livros={p.livros} lidos={lidos} meta={p.meta} /></div> : null}
                 <div className="lg:col-span-2"><UltimasLeituras lidos={lidos} href={proprio ? "/estantes/lidos" : `${base}/estantes/lidos`} /></div>
                 {proprio || cadernoPublico(p.caderno) ? <div className="lg:col-span-2"><ProtegeCardCaderno href={proprio ? "/caderno" : `${base}/caderno`}><CardCaderninho p={p} proprio={proprio} base={base} /></ProtegeCardCaderno></div> : null}
                 {proprio ? <><div className="empty:hidden"><SeusDias sempreMes /></div><div className="flex flex-col gap-4 empty:hidden"><ComConta carregando={<></>}><DesafioEmUmaLinha /></ComConta><LembreteEmprestado /><ParaLerDepois /></div></> : null}
