@@ -2,13 +2,10 @@
 
 import { PerguntaOcultos, EscolhaOcultos, useContarOcultos } from "@/components/livro/ContarOcultos";
 import { metaDoAno } from "@/lib/meta-anual";
-import { BannerAno } from "@/components/retrospectiva/BannerAno";
 import { usePreparoDoAno } from "@/lib/anos-de-publicacao";
 import { diaDaData } from "@/lib/datas";
 import Link from "next/link";
 import { MinhaEstrela } from "@/components/numeros/MinhaEstrela";
-import { useModoEscuro } from "@/components/Aparencia";
-import { paletaDe, type IdCor } from "@/components/compartilhar/paletas";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { useHidratado } from "@/components/PerfilHidratacao";
@@ -29,7 +26,8 @@ import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { Compartilhar } from "./Compartilhar";
 import { Corrigir } from "./Corrigir";
 import { DetalhePaises, marcantesDoAno, type GeneroLido, type PaisLido } from "./Detalhes";
-import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheMeses } from "./Composicoes";
+import lavado from "@/components/ui/Lavado.module.css";
+import { DetalheAno, DetalheFormatos, DetalheGeneros, DetalheMarcantes, DetalheMeses, useFundoDoMes } from "./Composicoes";
 import { contar, Estrela, juntar, mesDe, tituloLimpo, Parede } from "./Pecas";
 import { EstanteDoAno } from "./EstanteDoAno";
 import { SemPaginas } from "./SemPaginas";
@@ -47,79 +45,80 @@ type Id = "favoritados" | "ano" | "meses" | "generos" | "marcantes" | "paises" |
 type AbaJornada = "ano" | "ritmo" | "memorias";
 const ABAS_JORNADA = [{ id: "ano", nome: "meu ano" }, { id: "ritmo", nome: "meu ritmo" }, { id: "memorias", nome: "memórias" }] as const;
 const ROTULOS: Record<Id, string> = { favoritados: "favoritados do ano", ano: "livros do ano", meses: "mês a mês", generos: "gêneros e autoria", marcantes: "livros marcantes", paises: "nacionalidades", formatos: "formatos de leitura" };
-function SetaJornada() {
-  return <svg aria-hidden viewBox="0 0 24 24" className="size-4 flex-none text-[var(--j-sec)]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>;
+/** a capa de uma revista do mês: o fundo desfocado vem das capas dos livros que ela conta */
+function Revista({ chave, livros, previa }: { chave: string; livros: LivroSalvo[]; previa: boolean }) {
+  const e = lerChave(chave)!;
+  return (
+    <Link href={`/retrospectivas/${chave}`} style={{ background: useFundoDoMes(livros, "color-mix(in srgb, var(--color-creme-quente) 62%, transparent)") }} className="group relative flex aspect-[3/4] flex-col overflow-hidden rounded-3xl p-4 text-ameixa transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none">
+      <span className="font-accent text-[22px] leading-tight italic">{e.nome}</span>
+      <span className="mt-1 text-[12px]">{previa ? "prévia" : contar(livros.length)}</span>
+      <span aria-hidden className="absolute inset-x-0 bottom-0 flex translate-y-[14%] justify-center transition-transform duration-300 group-hover:translate-y-[8%] motion-reduce:transition-none">
+        {livros.slice(0, 3).map((l, i) => (
+          <span key={`${l.id}-${i}`} className={`w-[44%] flex-none ${i === 0 ? "z-10" : i === 1 ? "order-first -mr-[24%] translate-y-[10%] -rotate-6" : "-ml-[24%] translate-y-[10%] rotate-6"}`}>
+            <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full !shadow-[0_14px_24px_-12px_rgba(30,5,15,.6)] [&>span:last-child]:hidden" />
+          </span>
+        ))}
+      </span>
+    </Link>
+  );
 }
-const CORES_REVISTAS: IdCor[] = ["azul", "oliva", "areia", "amarelo"];
 
 function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; atual: number; total: number; livros: LivroSalvo[]; meses: string[] }) {
   const edicoes = usePerfil((s) => s.edicoes);
-  const escuro = useModoEscuro();
   const revistas = meses.filter((m) => m.startsWith(String(ano)));
   const { pronto } = usePreparoDoAno(ano, true);
+  const aMostra = (lista: LivroSalvo[]) => lista.filter((l) => !livros.some((x) => x.id === l.id && x.oculto));
+  const doAno = aMostra(leiturasConcluidas(livros).filter((l) => l.lidoEm?.startsWith(String(ano)))).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)).slice(0, 5);
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-5 lg:gap-y-6">
-      {pronto ? <BannerAno href={`/retrospectivas/${ano}`} inicio={`seu ${ano}`} rotulo={ano === atual ? "ver retrospectiva · até agora" : "ver retrospectiva"} className="min-h-[72px] self-start lg:hidden" /> : null}
-      {pronto ? <Link href={`/retrospectivas/${ano}`} className="group relative hidden min-h-[158px] min-w-0 flex-col justify-between overflow-hidden rounded-[16px] bg-[#232b48] p-6 text-[#f6f0e5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1dfa0] lg:col-start-1 lg:row-start-1 lg:flex">
-        <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-8 -top-8 size-[200px] opacity-[.12]" />
-        <span aria-hidden className="pointer-events-none absolute inset-0">
-          {[[78,48],[91,74],[55,10],[92,29],[67,85],[37,69]].map(([x,y],i) => <span key={i} className="absolute rounded-full bg-[#f1dfa0]" style={{left:`${x}%`,top:`${y}%`,width:i%2?2:4,height:i%2?2:4,opacity:.45}} />)}
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-5">
+      {pronto ? (
+        <Link href={`/retrospectivas/${ano}`} className="group relative flex min-h-60 min-w-0 flex-col justify-between overflow-hidden rounded-3xl bg-[#241a3a] bg-[image:radial-gradient(120%_120%_at_100%_0%,#6b2148,transparent_60%),radial-gradient(120%_120%_at_0%_100%,#33447e,transparent_60%)] p-6 text-[#fbf2e6] lg:min-h-72 lg:p-8">
+          <span className="relative z-10">
+            <span className="flex items-center gap-2 text-[13px] text-[#fbdb91]"><Estrela className="size-4 flex-none" />retrospectiva{ano === atual ? " até agora" : ""}</span>
+            <span className="mt-2 block text-[28px] leading-tight font-semibold tracking-tight lg:text-[34px]">seu {ano}<br /><i className="font-accent font-normal text-[#fbdb91]">em livros</i></span>
+          </span>
+          <span className="relative z-10 flex items-center gap-4">
+            <span className="flex min-h-11 items-center rounded-full bg-[#fbdb91] px-5 text-[13px] font-semibold text-[#241a3a]">ver retrospectiva</span>
+            <span className="text-[13px]">{contar(total)}</span>
+          </span>
+          {/* as mais bem avaliadas do ano, em pé, saindo da borda */}
+          <span aria-hidden className="absolute top-8 -right-4 flex transition-transform duration-500 group-hover:-translate-x-2 motion-reduce:transition-none lg:top-10 lg:right-8">
+            {doAno.slice(0, 4).map((l, i) => <span key={l.id} className={`w-20 flex-none lg:w-32 ${i ? "-ml-12 lg:-ml-16" : ""} ${i > 1 ? "max-lg:hidden" : ""}`} style={{ transform: `translateY(${i * 10}px) rotate(${-4 + i * 4}deg)`, zIndex: 4 - i }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full !shadow-[0_20px_30px_-14px_rgba(0,0,0,.8)] [&>span:last-child]:hidden" /></span>)}
+          </span>
+        </Link>
+      ) : null}
+      <Link href={`/caderno?ano=${ano}`} className={`${lavado.azul} group relative flex min-h-52 min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-6 lg:min-h-72 lg:p-8 ${pronto ? "" : "lg:col-span-2"}`}>
+        <span className="relative z-10 max-w-[56%]">
+          <span className="block text-[22px] leading-tight font-semibold tracking-tight">meu <i className="font-accent font-normal">caderninho</i></span>
+          <span className="mt-2 block text-[13px] leading-snug">rejeite a modernidade, abrace a tradição</span>
         </span>
-        <span className="relative flex items-center gap-2 text-[13px] text-[#f1dfa0]"><Estrela className="size-4 shrink-0" /> Retrospectiva {ano === atual ? "· até agora" : ano}</span>
-        <span className="relative my-2 block font-revista text-[clamp(29px,3.6vw,42px)] leading-[1.08] tracking-tight">seu {ano} <i className="text-[#f1dfa0]">em livros.</i></span>
-        <span className="relative flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[13px] text-[#f6f0e5]/85">{contar(total)}</span>
-          <span className="flex items-center gap-2 text-[13px] font-semibold text-[#f1dfa0]">ver retrospectiva <span aria-hidden className="grid size-9 place-items-center rounded-full bg-[#f1dfa0] text-[20px] text-[#232b48] transition-transform group-hover:translate-x-0.5">→</span></span>
-        </span>
-      </Link> : null}
-      <section aria-label="revistas literárias" className="min-w-0 lg:col-span-2 lg:row-start-2">
-        <div className="mb-3 flex items-center justify-between gap-2 lg:mb-3">
-          <h2 className="text-[17px] font-semibold text-[var(--j-texto)] lg:text-[20px]">revistas literárias</h2>
-          <Link href={`/journal?ano=${ano}`} className="flex min-h-11 shrink-0 items-center gap-1 text-[13px] font-semibold text-[var(--j-acc)]">ver todas <SetaJornada /></Link>
-        </div>
-        {revistas.length ? <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-5 lg:gap-4">
-          {revistas.map((chave, i) => {
-            const e = lerChave(chave)!;
-            const previa = estadoDaEdicao(chave) === "previa";
-            const todos = (!previa && edicoes?.[chave]?.livros) || livrosDoMes(livros, chave);
-            const lidos = todos.filter((l) => l.concluido);
-            const pal = paletaDe(CORES_REVISTAS[e.mes % CORES_REVISTAS.length], escuro ? "escuro" : "claro");
-            return <li key={chave} className={`min-w-0 ${i >= 3 ? "hidden lg:list-item" : ""}`}>
-              <Link href={`/retrospectivas/${chave}`} className="group flex aspect-[3/4] min-h-[116px] max-h-[220px] flex-col justify-between overflow-hidden rounded-md p-3 pb-0 sm:p-3 sm:pb-0 lg:max-h-none lg:rounded-[12px] lg:p-4 lg:shadow-[0_6px_16px_-10px_#2b142066] lg:transition-transform lg:hover:-translate-y-1 lg:focus-visible:-translate-y-1" style={{ background: pal.fundo, color: pal.texto }}>
-                <span className="text-[11px] font-semibold">bookside</span>
-                <span className="min-w-0">
-                  <span className="block break-words font-revista text-[clamp(13px,4vw,23px)] leading-tight italic lg:text-[22px]">{e.nome}</span>
-                  <span className="block text-[11px] opacity-80">{previa ? "prévia" : contar(lidos.length)}</span>
-                </span>
-                <span aria-hidden className="flex min-h-6 items-end -mb-3 lg:mb-0 lg:justify-start">
-                  {(lidos.length ? lidos : todos).filter((l) => !livros.some((x) => x.id === l.id && x.oculto)).slice(0, 3).map((l, i) => <CapaLivro key={`${l.id}-${i}`} titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className={`w-[38%] shrink-0 lg:w-[35%] ${i ? "-ml-2 lg:-ml-2" : ""}`} />)}
-                </span>
-              </Link>
-            </li>;
-          })}
-        </ul> : <p className="py-4 text-sm text-[var(--j-sec)]">Nenhuma edição registrada neste ano.</p>}
-      </section>
-      <Link href={`/caderno?ano=${ano}`} className="group relative block min-h-[132px] overflow-hidden rounded-[24px] bg-[linear-gradient(150deg,#BFC8EE,#E6EAFA)] px-5 py-4 text-[#4d1526] shadow-[0_10px_22px_-14px_rgba(89,23,42,.55)] transition-transform active:scale-[.985] motion-reduce:transition-none lg:col-start-2 lg:row-start-1 lg:min-h-[158px] lg:rounded-[16px] lg:px-5 lg:py-5">
-        <span aria-hidden className="pointer-events-none absolute -bottom-10 -left-8 size-32 rounded-full bg-white/25" />
-        <span className="relative block max-w-[56%]">
-          <span className="block text-[11px] font-bold tracking-[.12em] uppercase opacity-70">suas anotações</span>
-          <span className="mt-1 block font-revista text-[28px] leading-[1.05] italic">meu caderninho</span>
-          <span className="mt-2 block text-[13px] leading-snug opacity-85">rejeite a modernidade, abrace a tradição</span>
-          <span className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-[#75132C] px-4 text-[13px] font-semibold text-[#FBF2E6] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">abrir <span aria-hidden className="text-[16px] leading-none">›</span></span>
-        </span>
-        <span aria-hidden className="absolute top-4 right-5 bottom-[-18px] w-[132px]">
-          {[["mês", "#C9D0EE", 10], ["lidos", "#F4B8C6", 46], ["quero ler", "#D4DC8C", 82]].map(([t, c, y]) => (
-            <span key={t as string} className="absolute -right-[7px] flex h-[34px] w-[20px] items-center justify-center rounded-r-[4px] text-[11px] font-semibold [writing-mode:vertical-rl]" style={{ top: y as number, background: c as string, boxShadow: "1px 2px 3px #2a0b1535" }}>{t}</span>
-          ))}
-          <span className="absolute inset-y-0 right-[6px] left-0 z-[1] rotate-[4deg] rounded-[4px_9px_9px_4px] bg-[#75132C] bg-[repeating-linear-gradient(90deg,rgba(255,255,255,.07)_0_2px,transparent_2px_9px)] shadow-[0_14px_20px_-10px_rgba(40,10,25,.7)] transition-transform duration-300 group-hover:rotate-[2deg] motion-reduce:transition-none">
-            <span className="absolute top-3 bottom-3 -left-[6px] w-[11px] bg-[radial-gradient(circle,#2f2a27_0_2px,#C9A24B_2.4px_3.4px,transparent_3.8px)] bg-[length:11px_14px]" />
-            <span className="font-accent absolute inset-x-3 top-7 bg-[#F6F0E5] px-2 py-3 text-center text-[11px] leading-tight text-[#75132C] italic shadow-sm outline outline-1 -outline-offset-4 outline-[#75132C]/40">meu caderninho<b className="font-revista mt-1 block text-[20px] leading-none font-light not-italic">{ano}</b></span>
+        <span className="relative z-10 flex min-h-11 items-center self-start rounded-full bg-creme-quente/75 px-5 text-[13px] font-semibold text-ameixa">abrir</span>
+        <span aria-hidden className="absolute top-8 right-5 bottom-[-24px] w-24 min-[375px]:w-32 lg:right-6 lg:w-36">
+          {[["mês", "#C9D0EE", 12], ["lidos", "#F4B8C6", 52], ["quero", "#D4DC8C", 92]].map(([t, c, y]) => <span key={t as string} className="absolute -right-2 flex h-9 w-5 items-center justify-center rounded-r-[4px] text-[11px] font-semibold text-[#4d1526] [writing-mode:vertical-rl]" style={{ top: y as number, background: c as string }}>{t}</span>)}
+          <span className="absolute inset-y-0 right-1 left-0 rotate-[4deg] rounded-[4px_12px_12px_4px] bg-[#75132C] bg-[linear-gradient(90deg,rgba(0,0,0,.28)_0_10px,transparent_12px),linear-gradient(150deg,rgba(255,255,255,.14),transparent_55%)] shadow-[0_22px_30px_-14px_rgba(40,10,25,.75)] transition-transform duration-500 group-hover:rotate-[1deg] motion-reduce:transition-none">
+            <span className="font-accent absolute top-8 right-2 left-4 rounded-[4px] min-[375px]:right-4 min-[375px]:left-6 bg-[#F6F0E5] px-2 py-3 text-center text-[11px] leading-tight text-[#75132C] italic">meu caderninho<b className="mt-1 block font-sans text-[20px] leading-none font-semibold not-italic">{ano}</b></span>
           </span>
         </span>
       </Link>
+      <section aria-label="revistas literárias" className="mt-4 min-w-0 lg:col-span-2">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <Titulo>revistas literárias</Titulo>
+          <Link href={`/journal?ano=${ano}`} className="flex min-h-11 shrink-0 items-center text-[13px] font-semibold text-[var(--j-acc)]">ver todas</Link>
+        </div>
+        {revistas.length ? <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+          {revistas.map((chave, i) => {
+            const previa = estadoDaEdicao(chave) === "previa";
+            const todos = (!previa && edicoes?.[chave]?.livros) || livrosDoMes(livros, chave);
+            const lidos = todos.filter((l) => l.concluido);
+            const daCapa = aMostra((lidos.length ? lidos : todos) as LivroSalvo[]);
+            return <li key={chave} className={`min-w-0 ${i >= 4 ? "max-lg:hidden" : ""}`}><Revista chave={chave} previa={previa} livros={daCapa} /></li>;
+          })}
+        </ul> : <p className="py-4 text-[15px] text-[var(--j-sec)]">nenhuma edição neste ano ainda.</p>}
+      </section>
     </div>
   );
 }
+
 /** o título da tela aberta no padrão do app: o fim em itálico com serifa, na cor de destaque */
 const DESTAQUES = ["a mês", "e autoria", "marcaram", "de ler", "ano", "leu"];
 function tituloComDestaque(t: string) {

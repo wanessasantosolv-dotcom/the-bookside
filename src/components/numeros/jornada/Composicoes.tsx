@@ -39,21 +39,32 @@ function Capa({ l, className = "", estilo }: { l: LivroSalvo; className?: string
 }
 
 
-/** o primeiro e o último livro do ano, com a seta entre eles */
+/** a linha do ano: uma estrelinha por livro, do primeiro ao mais recente */
 function DoPrimeiroAoUltimo({ lidos }: { lidos: LivroSalvo[] }) {
   const comData = lidos.filter((l) => l.lidoEm && !l.lidoSoAno && !l.lidoSoMes).sort(porData);
   if (comData.length < 2) return null;
   const [a, b] = [comData[0], comData.at(-1)!];
+  const t = (l: LivroSalvo) => Date.parse(diaDaData(l.lidoEm)!);
+  const inicio = t(a), vao = t(b) - inicio;
+  if (!vao) return null;
+  const dias = Math.round(vao / 864e5) + 1;
+  const tempo = dias < 45 ? `${dias} dias` : `${Math.round(dias / 30.4)} meses`;
   return (
-    <div className="flex items-center gap-3">
-      <Capa l={a} className="w-[62px] lg:w-[76px]" />
-      <div className="flex-1 text-center text-[12px] leading-snug lg:text-[13px]">
-        <span className="text-[17px] leading-tight italic text-[var(--acento)] lg:text-[20px]" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>do primeiro<br />ao último</span>
-        <svg aria-hidden viewBox="0 0 120 14" className="mx-auto mt-2 block h-3.5 w-[110px]"><path d="M2 7h112m-6-5 6 5-6 5" fill="none" stroke="var(--acento)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 4" /></svg>
-        <span className="opacity-80">{diaCurto(a.lidoEm!)} · {diaCurto(b.lidoEm!)}</span>
+    <section aria-label="do primeiro ao último livro do ano">
+      <div className="flex items-end justify-between gap-3">
+        <Capa l={a} className="w-16" />
+        <p className="pb-3 text-center text-[13px] leading-snug opacity-80">{contar(comData.length)}<br />em {tempo}</p>
+        <Capa l={b} className="w-16" />
       </div>
-      <Capa l={b} className="w-[62px] lg:w-[76px]" />
-    </div>
+      <div aria-hidden className="relative mx-2 mt-3 h-5">
+        <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-[var(--acento)] opacity-20" />
+        {comData.map((l, i) => {
+          const ponta = i === 0 || i === comData.length - 1;
+          return <span key={`${l.id}-${i}`} className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-[var(--acento)] ${ponta ? "" : "opacity-55"}`} style={{ left: `${((t(l) - inicio) / vao) * 100}%` }}><Estrela className={ponta ? "size-5" : "size-3"} /></span>;
+        })}
+      </div>
+      <p className="mt-1 flex justify-between text-[12px] opacity-75"><span>{diaCurto(a.lidoEm!)}</span><span>{diaCurto(b.lidoEm!)}</span></p>
+    </section>
   );
 }
 
@@ -100,19 +111,20 @@ export function DetalheAno({ n, semData, atual }: { n: Numeros; semData: number;
 
 // ───────── mês a mês: um calendário de capas ─────────
 
-/** a cor do mês: a da capa mais colorida entre as primeiras */
-function useCorDoMes(livros: LivroSalvo[]) {
+/** o fundo desfocado do mês: as cores das primeiras capas misturadas, com um véu por cima para o texto ficar legível */
+export function useFundoDoMes(livros: LivroSalvo[], veu: string) {
   const [a, b, c] = livros;
   const corA = useCorDaCapa(a?.capa), corB = useCorDaCapa(b?.capa), corC = useCorDaCapa(c?.capa);
-  const cores = [a && (corA ?? corDoLivro(a.id)), b && (corB ?? corDoLivro(b.id)), c && (corC ?? corDoLivro(c.id))].filter((x): x is string => !!x).sort((x, y) => croma(y) - croma(x));
-  // capas em preto e branco não têm cor para emprestar: fica o bege do app
-  return cores[0] && croma(cores[0]) >= 0.1 ? cores[0] : "#c9ab8c";
+  // a mais colorida vai para a base; capas em preto e branco não têm cor para emprestar e deixam o bege do app
+  const cores = [a && (corA ?? corDoLivro(a.id)), b && (corB ?? corDoLivro(b.id)), c && (corC ?? corDoLivro(c.id))].filter((x): x is string => !!x && croma(x) >= 0.1).sort((x, y) => croma(y) - croma(x));
+  const [um = "#c9ab8c", dois = um, tres = um] = cores;
+  return `linear-gradient(${veu}, ${veu}), radial-gradient(90% 110% at 0% 0%, ${dois}, transparent 75%), radial-gradient(90% 110% at 100% 100%, ${tres}, transparent 75%), ${um}`;
 }
 
 /** a pastinha de um mês, na cor das capas que saem de dentro dela */
 function Pastinha({ m, livros, maior, aberta, aoTocar }: { m: number; livros: LivroSalvo[]; maior: boolean; aberta: boolean; aoTocar: () => void }) {
   const q = livros.length;
-  const tom = `color-mix(in srgb, ${useCorDoMes(livros)} 42%, #fffaf2)`;
+  const tom = useFundoDoMes(livros, "rgb(255 250 242 / 58%)");
   const vazia = "1px dashed color-mix(in srgb, currentColor 22%, transparent)";
   return (
     <li>
@@ -141,7 +153,7 @@ function LivrosDoMes({ m, livros }: { m: number; livros: LivroSalvo[] }) {
   // o preferido só existe quando um livro ficou mesmo acima dos outros
   const preferido = livros.length > 1 && maior !== null && melhores.length === 1 ? melhores[0].id : null;
   return (
-    <section aria-live="polite" aria-label={`livros de ${MESES[m].toLowerCase()}`} style={{ "--mes": useCorDoMes(livros) } as CSSProperties} className="mt-5 rounded-3xl bg-[color-mix(in_srgb,var(--mes)_20%,var(--color-creme-quente))] p-5 lg:mt-0 lg:p-6">
+    <section aria-live="polite" aria-label={`livros de ${MESES[m].toLowerCase()}`} style={{ background: useFundoDoMes(livros, "color-mix(in srgb, var(--color-creme-quente) 74%, transparent)") }} className="mt-5 rounded-3xl p-5 lg:mt-0 lg:p-6">
       <p className="flex items-baseline justify-between gap-3"><span className="text-[20px] font-semibold tracking-tight">{MESES[m].toLowerCase()}</span><span className="text-[13px] opacity-75">{contar(livros.length)}</span></p>
       <ul className="mt-3">
         {livros.map((l, i) => (

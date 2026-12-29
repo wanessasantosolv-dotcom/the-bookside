@@ -1,6 +1,10 @@
 "use client";
 
-import { Titulo } from "@/components/ui/Titulo";
+import Link from "next/link";
+import { ConvidarPeloApp } from "@/components/clube/ConvidarPeloApp";
+import { tempoJuntos } from "@/components/clube/Topo";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { PainelContextual } from "@/components/PainelContextual";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useState } from "react";
 import { useDadosDoClube } from "@/components/clube/Conquistas";
@@ -10,7 +14,7 @@ import { calcularPlacar, type Periodo } from "@/components/clube/pontos";
 import { RegrasDoRanking } from "@/components/clube/RegrasDoRanking";
 import { Avatar } from "@/components/social/Pessoas";
 
-/** Ranking do clube: a corrida de cometas, por semana, mês ou ano. */
+/** As pessoas do clube, com os pontos de cada uma na semana, no mês ou no ano. */
 
 const PERIODOS: [Periodo, string][] = [["semana", "semana"], ["mes", "mês"], ["ano", "ano"]];
 
@@ -25,19 +29,25 @@ function quandoZera(p: Periodo) {
 const UM: Record<string, string> = { "dias lendo": "dia lendo", recados: "recado", "reações": "reação", "livros terminados": "livro terminado", notas: "nota", resenhas: "resenha", "sugestões": "sugestão", encontros: "encontro", votos: "voto", "calhamaços": "calhamaço" };
 
 export function RankingDoClube() {
-  const { membros, livros, eu } = useClube();
+  const { clube, membros, livros, eu } = useClube();
+  const tempo = tempoJuntos(clube.criado_em);
+  const [convidando, setConvidando] = useState(false);
   const d = useDadosDoClube();
   const fontes = useFontesDoRanking();
   const [periodo, setPeriodo] = useState<Periodo>("semana");
   const placar = d && fontes ? calcularPlacar({ periodo, membros, livros, progresso: d.progresso, fichas: d.fichas, fontes }) : null;
 
   const pessoa = (id: string) => membros.find((m) => m.usuario_id === id)?.pessoa ?? null;
-  const nome = (id: string) => (id === eu ? "você" : (nomeCurto(pessoa(id)?.nome) || "alguém").toLowerCase());
+  const nome = (id: string) => (id === eu ? "você" : nomeCurto(pessoa(id)?.nome) || pessoa(id)?.usuario || "alguém");
   const lider = placar?.[0]?.pontos ?? 0;
 
   return (
-    <section id="ranking" aria-labelledby="titulo-ranking" className="mx-auto w-full max-w-[720px] scroll-mt-16 px-4 pt-2 pb-8 lg:max-w-none lg:px-0 lg:pt-4">
-      <Titulo id="titulo-ranking" destaque="na frente" className="mb-3">quem tá na frente</Titulo>
+    <section id="ranking" aria-labelledby="titulo-ranking" className="mx-auto w-full max-w-[720px] scroll-mt-16 px-4 pt-4 pb-6 lg:max-w-none lg:px-0">
+      <div className="mb-5 text-center">
+        {clube.descricao?.trim() ? <p className="font-accent text-[20px] leading-snug italic [overflow-wrap:anywhere]">{clube.descricao.trim()}</p> : null}
+        <p className="mt-1 text-[13px] text-cinza">{tempo.v} {tempo.r}</p>
+      </div>
+      <h2 id="titulo-ranking" className="sr-only">quem está no clube e os pontos de cada pessoa</h2>
       <div className="flex items-center gap-2">
         {PERIODOS.map(([p, rotulo]) => (
           <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`min-h-10 rounded-full px-4 text-[13px] font-semibold ${periodo === p ? "bg-bordo text-creme" : "bg-papel text-ameixa"}`}>
@@ -70,11 +80,11 @@ export function RankingDoClube() {
               ];
               return (
                 <li key={p.id} className="flex items-start gap-3">
-                  <Avatar pessoa={pessoa(p.id)} tamanho={40} />
+                  {pessoa(p.id)?.usuario ? <Link href={`/u/${pessoa(p.id)!.usuario}`} aria-label={`perfil de ${nome(p.id)}`} className="flex-none"><Avatar pessoa={pessoa(p.id)} tamanho={48} /></Link> : <Avatar pessoa={pessoa(p.id)} tamanho={48} />}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="truncate text-[15px] font-semibold">{nome(p.id)}</p>
-                      <p className="flex-none text-[15px] font-semibold tabular-nums">{p.pontos}<span className="sr-only"> pontos</span></p>
+                      <p className="flex-none text-[15px] font-semibold tabular-nums">{lider && p.posicao === 1 ? <Estrela className="mr-1 inline size-4 align-[-2px] text-bordo" /> : null}{p.pontos}<span className="sr-only"> pontos</span></p>
                     </div>
                     <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-bordo/10"><span className={`block h-full rounded-full ${p.posicao === 1 ? "bg-bordo" : "bg-manteiga"}`} style={{ width: `${lider ? (p.pontos / lider) * 100 : 0}%` }} /></span>
                     {origens.some(([, n]) => n > 0) ? (
@@ -90,6 +100,8 @@ export function RankingDoClube() {
         </section>
       ) : null}
 
+      <button type="button" aria-haspopup="dialog" onClick={() => setConvidando(true)} className="mt-6 min-h-12 w-full rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">convidar</button>
+      {convidando ? <PainelContextual titulo="convidar" aoFechar={() => setConvidando(false)}><ConvidarPeloApp /></PainelContextual> : null}
       <RegrasDoRanking />
     </section>
   );

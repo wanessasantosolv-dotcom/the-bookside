@@ -25,7 +25,7 @@ Module._load = function (id, ...args) {
   if (id === "next/link") return { __esModule: true, default: ({ children, href, ...props }) => e("a", { href, ...props }, children) };
   if (id === "next/navigation") return { usePathname: () => rota, useParams: () => ({ secao }), notFound: () => { throw Error("404"); }, redirect: href => { throw Error("redirect:" + href); } };
   if (id === "@/components/clube/Contexto") return { useClube: () => estado, nomeCurto: n => (n || "").split(" ")[0] };
-  if (id === "@/components/clube/Fases") return { FaseEscolher: () => e("p", null, "CONTROLES DA ESCOLHA"), OrdemDoRodizio: () => e("p", null, "ORDEM DO RODIZIO") };
+  if (id === "@/components/clube/Fases") return { FaseEscolher: () => e("p", null, "CONTROLES DA ESCOLHA"), OrdemDoRodizio: () => e("p", null, "ORDEM DO RODIZIO"), DatasDaLeitura: () => null, daquiA: () => "2026-12-29" };
   if (id === "@/components/clube/BuscarLivro") return { BuscarLivro: () => null };
   if (id === "@/components/clube/Sugestoes") return { SugerirLivro: () => e("p", null, "SUGERIR"), SugestoesPorPessoa: () => e("p", null, "PREFERENCIAS") };
   if (id === "@/components/estantes/Biblioteca") return { CapaDoLivro: ({ livro, altura }) => e("span", { "data-capa": livro.id, "data-altura": altura }) };
@@ -33,6 +33,7 @@ Module._load = function (id, ...args) {
   if (id === "@/components/clube/JornadaDoClube") return { JornadaDoClube: () => e("section", null, "conquistas do clube") };
   if (id === "@/components/clube/RankingDoClube") return { RankingDoClube: () => e("section", { id: "ranking" }, "ranking do clube") };
   if (id === "@/components/CapaAuto") return { CapaAuto: ({ livro }) => e("span", { "data-capa": livro.id }) };
+  if (id === "@/components/PainelContextual") return { PainelContextual: ({ children }) => e("div", null, children) };
   if (id === "@/components/clube/BlocoDaFase") return { BlocoDaFase: () => e("p", null, "LIVRO DA VEZ") };
   if (id === "@/components/ui/Titulo") return { Titulo: ({ children, ...props }) => e("h2", props, children) };
   if (id === "@/components/social/Pessoas") return { Avatar: () => e("span") };
@@ -45,13 +46,14 @@ const RankingPage = require("../src/app/clubes/[id]/ranking/page.tsx").default;
 const EstantePage = require("../src/app/clubes/[id]/estante/page.tsx").default;
 const SecaoPage = require("../src/app/clubes/[id]/estante/[secao]/page.tsx").default;
 const { PrateleirasDoClube } = require("../src/components/clube/PrateleirasDoClube.tsx");
-const EscolhasPage = require("../src/app/clubes/[id]/escolhas/page.tsx").default;
+const { OProximo: EscolhasPage } = require("../src/components/clube/OProximo.tsx");
+const EscolhasAntiga = require("../src/app/clubes/[id]/escolhas/page.tsx").default;
 const { TopoDoClube } = require("../src/components/clube/Topo.tsx");
 const ler = (id, titulo, estado) => ({ id, clube_id: "clube", estado, criado_em: "2026-12-01T12:00:00Z", sugerido_por: "eu", livro: { id, titulo, autor: "Autora" }, votos: [] });
 const a = ler("a","Primeiro livro","sugerido"), b = ler("b","Segundo livro","sugerido");
 const render = C => renderToStaticMarkup(e(C));
 function base() {
-  estado = { clube: {id:"clube", nome:"Clube", criado_em:"2026-01-01", metas:{}}, membros: [], livros:[a,b], eu:"eu", souMembro:true, fase:"escolher", jeito:"rodizio", rodizio:{vez:null}, sugeridos:[a,b], lidos:[], votacao:{aberta:false}, lendo:null };
+  estado = { clube: {id:"clube", nome:"Clube", criado_em:"2026-01-01", metas:{}}, membros: [], livros:[a,b], eu:"eu", souMembro:true, fase:"escolher", jeito:"rodizio", rodizio:{vez:null, lendo:null, ordem:[], escolhas:new Map()}, sugeridos:[a,b], lidos:[], votacao:{aberta:false}, lendo:null };
 }
 test("estante lista todas as sugestões, e o livro escolhido só muda de seção", () => {
   base();
@@ -62,30 +64,41 @@ test("estante lista todas as sugestões, e o livro escolhido só muda de seção
   assert.match(render(EstanteEstamosLendo), /Primeiro livro/);
 });
 test("cada método tem controles de escolha só depois de terminar a leitura anterior", () => {
-  for (const jeito of ["rodizio","votacao","sorteio","moderacao"]) {
+  for (const jeito of ["votacao","sorteio","moderacao"]) {
     base(); estado.jeito = jeito;
     assert.match(render(EscolhasPage), /CONTROLES DA ESCOLHA/);
-    assert.match(render(AtalhoEscolhas), /\/clubes\/clube\/escolhas/);
+    assert.match(render(AtalhoEscolhas), /\/clubes\/clube\/estante/);
     estado.fase = "lendo"; estado.lendo = {...a,estado:"lendo"};
     assert.doesNotMatch(render(EscolhasPage), /CONTROLES DA ESCOLHA/);
-    if (jeito === "rodizio") assert.match(render(EscolhasPage), /ORDEM DO RODIZIO/);
   }
 });
 test("votação aberta não permite nova sugestão a partir da estante", () => {
   base(); estado.jeito = "votacao"; estado.votacao.aberta = true;
   assert.doesNotMatch(render(EstanteQueremos), /\+ sugerir livro/);
 });
-test("quatro abas, clube sem navegação secundária", () => {
-  base(); rota="/clubes/clube/escolhas";
+test("no rodízio, o card mostra o próximo de quem está na vez e as outras ideias", () => {
+  base();
+  const m = (id, nome) => ({ usuario_id: id, papel: "membro", entrou_em: "2026-01-01", pessoa: { nome, usuario: id } });
+  const [eu, ravena] = [m("eu", "Ana"), m("rav", "Ravena")];
+  const dela = { ...ler("d", "Livro da Ravena", "sugerido"), sugerido_por: "rav", preferencia: 1 }, outra = { ...ler("o", "Outra ideia dela", "sugerido"), sugerido_por: "rav", preferencia: 2 };
+  Object.assign(estado, { membros: [eu, ravena], sugeridos: [a, outra, dela], fase: "lendo", lendo: { ...b, estado: "lendo" }, rodizio: { ordem: [eu, ravena], vez: ravena, lendo: eu, escolhas: new Map() } });
+  const html = render(EscolhasPage);
+  assert.match(html, /aria-selected="true"[^>]*>.*Ravena/);
+  assert.match(html, /o próximo livro do clube.*Livro da Ravena.*Ravena também quer ler.*Outra ideia dela/);
+  assert.doesNotMatch(html, /Primeiro livro/);
+  assert.match(html, /\+ sugerir livro/);
+});
+test("três abas, clube sem navegação secundária", async () => {
+  base(); rota="/clubes/clube/estante";
   let html = render(TopoDoClube);
-  assert.match(html,/href="\/clubes\/clube\/escolhas" aria-current="page"/);
-  for (const nome of ["leitura","estante","escolhas","clube"]) assert.match(html,new RegExp(nome+"<"));
+  assert.match(html,/href="\/clubes\/clube\/estante" aria-current="page"/);
+  for (const nome of ["leitura","livros","a gente"]) assert.match(html,new RegExp(nome+"<"));
   for (const caminho of ["jornada", "conquistas", "ranking"]) {
     rota="/clubes/clube/"+caminho; html = render(TopoDoClube);
     assert.match(html, /href="\/clubes\/clube\/jornada" aria-current="page"/);
-    assert.doesNotMatch(html, /aria-label="Sobre o clube"/);
     assert.doesNotMatch(html, />ranking<|>conquistas</);
   }
+  await assert.rejects(() => EscolhasAntiga({ params: Promise.resolve({ id: "clube" }) }), /redirect:\/clubes\/clube\/estante/);
 });
 
 test("índice usa os mesmos cartões da estante pessoal, sem misturar seções", () => {
@@ -117,12 +130,11 @@ test("subseções mantêm a aba estante selecionada e voltam ao índice", () => 
   assert.match(html, /href="\/clubes\/clube\/estante"/);
   assert.match(html, /Primeiro livro/);
   assert.match(render(TopoDoClube), /href="\/clubes\/clube\/estante" aria-current="page"/);
-  assert.match(render(EscolhasPage), /\/clubes\/clube\/estante\/queremos-ler/);
 });
 
 test("conquistas e ranking aparecem juntos na aba clube, com links antigos preservados", async () => {
   const html = render(JornadaPage);
-  assert.match(html, /conquistas do clube.*ranking do clube/);
+  assert.match(html, /ranking do clube.*conquistas do clube/);
   assert.match(html, /id="ranking"/);
   await assert.rejects(() => RankingPage({params: Promise.resolve({id:"clube"})}), /redirect:\/clubes\/clube\/jornada#ranking/);
 });
@@ -142,12 +154,6 @@ test("regras de pontos ficam recolhidas e mantêm todos os valores e limites", (
       if (limite) assert.ok(html.includes(limite));
     }
   }
-});
-
-test("escolhas usa a mesma largura do clube no desktop e mantém margens no celular", () => {
-  base();
-  const html = render(EscolhasPage);
-  assert.match(html, /^<div class="[^"]*w-full[^"]*max-w-\[720px\][^"]*px-4[^"]*lg:max-w-none lg:px-0"/);
 });
 
 test("preferências de todos os membros aparecem numeradas na ordem salva, só o dono pode editar", () => {

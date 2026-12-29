@@ -21,7 +21,7 @@ export function AtalhoEscolhas() {
     : jeito === "votacao" && fase === "escolher" && votacao.aberta ? (votacao.encerrada ? "votação encerrada" : "votação aberta")
     : jeito === "sorteio" ? "escolha por sorteio" : "sugestões do clube";
   return (
-    <Link href={`/clubes/${clube.id}/escolhas`} className={`${lavado.amarelo} flex min-w-0 items-center gap-4 rounded-3xl p-3 pr-4`}>
+    <Link href={`/clubes/${clube.id}/estante`} className={`${lavado.amarelo} flex min-w-0 items-center gap-4 rounded-3xl p-3 pr-4`}>
       <span aria-hidden className="flex min-w-10 flex-none -space-x-3">
         {sugeridos.length ? sugeridos.slice(0, 2).map((l) => <CapaAuto key={l.id} livro={l.livro} className="w-9 [&>span:last-child]:hidden" />) : <Estrela className="m-2 size-6" />}
       </span>
@@ -66,20 +66,20 @@ export function EstanteQueremos({ naAbaEscolhas = false, emPrateleiras = false }
     <section id="queremos-ler" aria-labelledby="titulo-queremos" className="scroll-mt-24">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Titulo id="titulo-queremos">{naAbaEscolhas ? "as ideias" : "queremos ler"}</Titulo>
-        {!naAbaEscolhas ? <Link href={`/clubes/${clube.id}/escolhas`} className="inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo">ver escolhas ›</Link> : <span className="text-[13px] text-cinza">{livros.length} {livros.length === 1 ? "livro" : "livros"}</span>}
+        {!naAbaEscolhas ? <Link href={`/clubes/${clube.id}/estante`} className="inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo">ver escolhas ›</Link> : <span className="text-[13px] text-cinza">{livros.length} {livros.length === 1 ? "livro" : "livros"}</span>}
       </div>
       {livros.length ? (
         emPrateleiras ? <PrateleirasDoClube livros={livros} legenda={legenda} semLink /> :
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">{livros.map((l) => <li key={l.id} className="min-w-0"><FaixaDaIdeia l={l} /></li>)}</ul>
       ) : <p className="mt-2 text-[13px] text-cinza">as próximas histórias começam com uma sugestão.</p>}
-      {!naAbaEscolhas && souMembro && !(jeito === "votacao" && votacao.aberta) && !(jeito === "sorteio" && fase === "escolher" && (clube.metas as { sorteioAtual?: unknown } | null)?.sorteioAtual) ? <Link href={`/clubes/${clube.id}/escolhas#sugerir`} className="mt-3 flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 text-[15px] font-semibold text-bordo">+ sugerir livro</Link> : null}
+      {!naAbaEscolhas && souMembro && !(jeito === "votacao" && votacao.aberta) && !(jeito === "sorteio" && fase === "escolher" && (clube.metas as { sorteioAtual?: unknown } | null)?.sorteioAtual) ? <Link href={`/clubes/${clube.id}/estante#sugerir`} className="mt-3 flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 text-[15px] font-semibold text-bordo">+ sugerir livro</Link> : null}
     </section>
   );
 }
 
 export function EstanteEstamosLendo({ emPrateleiras = false }: { emPrateleiras?: boolean }) {
   const { lendo, clube } = useClube();
-  if (!lendo) return emPrateleiras ? <section><Titulo>estamos lendo</Titulo><p className="mt-4 text-sm text-cinza">Nenhuma leitura em andamento.</p><Link href={`/clubes/${clube.id}/escolhas`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-bordo">ver escolhas ›</Link></section> : null;
+  if (!lendo) return emPrateleiras ? <section><Titulo>estamos lendo</Titulo><p className="mt-4 text-sm text-cinza">Nenhuma leitura em andamento.</p><Link href={`/clubes/${clube.id}/estante`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-bordo">ver escolhas ›</Link></section> : null;
   const agendado = !!lendo.iniciado_em && lendo.iniciado_em.slice(0, 10) > new Date().toLocaleDateString("sv-SE");
   return (
     <section aria-labelledby="titulo-estamos-lendo">

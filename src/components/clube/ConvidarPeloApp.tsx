@@ -10,7 +10,7 @@ import { buscarPessoas, nomeDe, type PessoaResumo } from "@/lib/social";
 
 /** chamar gente para o clube: pelo link (qualquer pessoa), pelo código ou buscando quem já tem conta */
 export function ConvidarPeloApp() {
-  const { clube, recarregar } = useClube();
+  const { clube, organizo, recarregar } = useClube();
   const { id: clubeId, nome, codigo } = clube;
   const vencido = conviteVencido(clube);
   const [gerando, setGerando] = useState(false);
@@ -73,8 +73,8 @@ export function ConvidarPeloApp() {
       {vencido ? (
         <div className={`${lavado.rosa} rounded-3xl p-5`}>
           <p className="text-[17px] font-semibold">o convite venceu</p>
-          <p className="mt-1 text-[13px]">gere um link novo para chamar mais gente.</p>
-          <button type="button" disabled={gerando} onClick={() => void gerar()} className="mt-4 min-h-11 w-full rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-60">{gerando ? "gerando…" : "gerar link"}</button>
+          <p className="mt-1 text-[13px]">{organizo ? "gere um link novo para chamar mais gente." : "peça um link novo a quem organiza o clube."}</p>
+          {organizo ? <button type="button" disabled={gerando} onClick={() => void gerar()} className="mt-4 min-h-11 w-full rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-60">{gerando ? "gerando…" : "gerar link"}</button> : null}
         </div>
       ) : (
         <div className={`${lavado.rosa} rounded-3xl p-5`}>
@@ -90,10 +90,10 @@ export function ConvidarPeloApp() {
       {vencido ? null : (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
           <button type="button" onClick={() => void copiar("codigo")} aria-label={`Copiar o código ${codigo}`} className="min-h-11 text-[13px] text-cinza">código <b className="font-semibold tracking-widest text-ameixa">{codigo}</b> · {copiado === "codigo" ? "copiado" : "copiar"}</button>
-          <button type="button" disabled={gerando} onClick={() => void gerar()} className="min-h-11 text-[13px] font-semibold text-bordo disabled:opacity-60">{gerando ? "gerando…" : "gerar link novo"}</button>
+          {organizo ? <button type="button" disabled={gerando} onClick={() => void gerar()} className="min-h-11 text-[13px] font-semibold text-bordo disabled:opacity-60">{gerando ? "gerando…" : "gerar link novo"}</button> : null}
         </div>
       )}
-      <div className="mt-4">
+      {organizo ? <div className="mt-4">
         <label className="block text-[15px] font-semibold text-ameixa" htmlFor="chamar-no-app">chamar quem já está no app</label>
         <input id="chamar-no-app" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="buscar por nome ou @usuário" autoComplete="off" className="mt-2 h-11 w-full rounded-xl border border-campo bg-creme px-3 text-[16px]" />
         {achadas.length ? (
@@ -111,7 +111,8 @@ export function ConvidarPeloApp() {
           </ul>
         ) : termo.trim().length >= 2 ? <p className="mt-2 text-[13px] text-cinza">ninguém encontrado. quem ainda não tem conta entra pelo link.</p> : null}
         {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
-      </div>
+      </div> : null}
+      {erro && !organizo ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
     </div>
   );
 }

@@ -280,7 +280,7 @@ export function BlocoDaFase() {
           </div>
         )}
         <div className="relative z-20 mt-4 flex items-center gap-2">
-          {escolhendo ? <Link id="minha-acao" href={`/clubes/${clube.id}/escolhas`} className={classeBotao}><Estrela7 className="size-4" />ver as ideias</Link> : (
+          {escolhendo ? <Link id="minha-acao" href={`/clubes/${clube.id}/estante`} className={classeBotao}><Estrela7 className="size-4" />ver as ideias</Link> : (
             <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={painel ? "minha-acao" : undefined} onClick={abrirAcao} className={classeBotao}><Estrela7 className="size-4" />{texto}</button>
           )}
           {organizo && livro && !escolhendo && !fechando ? (

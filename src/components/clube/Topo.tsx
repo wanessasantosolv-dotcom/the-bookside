@@ -76,9 +76,8 @@ export function TopoDoClube() {
   }, [rota]);
   const abas = [
     { href: base, nome: "leitura", ativa: rota === base || /^\/conversa(\/|$)/.test(resto) },
-    { href: `${base}/estante`, nome: "estante", ativa: /\/(estante|livro)(\/|$)/.test(resto) },
-    { href: `${base}/escolhas`, nome: "escolhas", ativa: /^\/escolhas(\/|$)/.test(resto) },
-    { href: `${base}/jornada`, nome: "clube", ativa: /\/(jornada|conquistas|pessoas|ranking|ano)(\/|$)/.test(resto) },
+    { href: `${base}/estante`, nome: "livros", ativa: /^\/(estante|escolhas|livro)(\/|$)/.test(resto) },
+    { href: `${base}/jornada`, nome: "a gente", ativa: /\/(jornada|conquistas|pessoas|ranking|ano)(\/|$)/.test(resto) },
   ];
   // na leitura o alto é o livro da vez; nas outras abas fica só o nome do clube, para o conteúdo aparecer logo
   const naLeitura = abas[0].ativa;
@@ -90,13 +89,13 @@ export function TopoDoClube() {
         <div className="flex items-center gap-2">
           <Link href="/juntos" data-voltar aria-label="Voltar para seus clubes" className={canto}><SetaVoltar /></Link>
           <h1 className="min-w-0 flex-1">
-            <button type="button" aria-haspopup="dialog" aria-label={`${clube.nome}: ver ${membros.length === 1 ? "o membro" : `os ${membros.length} membros`}`} onClick={() => setVendoMembros(true)} className="mx-auto flex min-h-11 max-w-full items-center justify-center gap-2">
+            <Link href={`${base}/jornada`} aria-label={`${clube.nome}: ver ${membros.length === 1 ? "quem está no clube" : `as ${membros.length} pessoas do clube`}`} className="mx-auto flex min-h-11 max-w-full items-center justify-center gap-2">
               <FotoDoClube tamanho={32} />
               <span className="nome-do-clube min-w-0 truncate text-[17px] font-semibold">{clube.nome}</span>
               <span aria-hidden className="flex flex-none -space-x-2">
                 {emOrdem(membros, eu).slice(0, 3).map((m) => <Avatar key={m.usuario_id} pessoa={m.pessoa} tamanho={20} />)}
               </span>
-            </button>
+            </Link>
           </h1>
           <Link href={`${base}/ajustes`} aria-label="Ajustes do clube" className={canto}><svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></Link>
         </div>
