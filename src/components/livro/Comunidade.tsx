@@ -50,7 +50,7 @@ export function useComunidade(livro: { id: string; titulo: string; autor: string
       setAmigas([]);
       setOpinioes([]);
     } else {
-      amigasComLivro(livro.id)
+      amigasComLivro({ id: livro.id, titulo: livro.titulo })
         .then((a) => vivo && setAmigas(a))
         .catch(() => vivo && setAmigas([]));
       opinioesNoApp(livro.id, livro.titulo)

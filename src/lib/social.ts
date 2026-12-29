@@ -609,9 +609,11 @@ export async function estantesDasAmigas(): Promise<{ pessoa: PessoaResumo; livro
   return guardado(`leram|${meuId()}|${resumoDe(sigo)}`, 6 * 3_600_000, () => livrosDeQuemSigo({ campos: ["id", "titulo", "autor", "capa", "status", "nota", "lidoEm"], status: ["lido"] }));
 }
 
-/** quem você segue e tem este livro na estante (para a página do livro) */
-export async function amigasComLivro(livroId: string): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
-  return (await livrosDeQuemSigo({ livros: [{ id: livroId }] })).flatMap(({ pessoa, livros }) => (livros[0] ? [{ pessoa, livro: livros[0] }] : []));
+/** quem você segue e tem este livro na estante, em qualquer edição (o mesmo critério das notas: mesmo id ou mesmo título) */
+export async function amigasComLivro(livro: { id: string; titulo: string }): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
+  // com mais de uma edição na estante, vale a que foi lida e avaliada
+  const peso = (l: LivroSalvo) => (l.nota ? 4 : 0) + (l.status === "lido" ? 2 : 0) + (l.id === livro.id ? 1 : 0);
+  return (await livrosDeQuemSigo({ livros: [livro] })).flatMap(({ pessoa, livros }) => (livros.length ? [{ pessoa, livro: [...livros].sort((a, b) => peso(b) - peso(a))[0] }] : []));
 }
 
 export async function curtir(atividadeId: string, sim: boolean) {
