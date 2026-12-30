@@ -85,8 +85,11 @@ function usePassos(l: LivroSalvo) {
 
 /** um livro em andamento: cartão baixo, com a capa, um fio de progresso e as ações de compartilhar, foco e registro */
 type ContextoLeitura = { href: string; nome: string };
-function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa não tem uma cor viva, ou ainda não carregou */ cor: string; junto?: ContextoLeitura[] }) {
+/** sem as medidas grandes do computador: o cartão cabe na coluna do lado */
+const semGrande = (classes: string) => classes.replace(/\blg:\S+/g, "");
+function Cartao({ l, cor: reserva, junto, compacto = false }: { l: LivroSalvo; compacto?: boolean; /** quando a capa não tem uma cor viva, ou ainda não carregou */ cor: string; junto?: ContextoLeitura[] }) {
   const { registrar, opcoes, folha } = usePassos(l);
+  const c = compacto ? semGrande : (classes: string) => classes;
   const daCapa = useCores(l.capa);
   // sem cor da capa, o fundo desfocado sai da cor de reserva: nenhum cartão fica liso
   const suave = !useModoEscuro();
@@ -98,15 +101,15 @@ function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa n
   const p = bruto !== null && Number.isFinite(bruto) ? Math.max(0, Math.min(100, Math.round(bruto))) : null;
   const rotulo = rotuloDoProgresso(l).replace(/^./, (c) => c.toLowerCase());
   return (
-    <article className="flex w-full gap-4 rounded-3xl p-4 max-[380px]:gap-3 max-[380px]:p-3 lg:gap-[26px] lg:p-[26px]" style={{ background: vivas?.fundo ?? reserva, color: claro ? realce : CREME }}>
-      <Link href={`/livro/${l.id}`} aria-label={`abrir ${tituloLimpo(l.titulo)}`} className="w-[72px] flex-none self-start max-[380px]:w-14 lg:w-[138px]">
+    <article className={c("flex w-full gap-4 rounded-3xl p-4 max-[380px]:gap-3 max-[380px]:p-3 lg:gap-[26px] lg:p-[26px]")} style={{ background: vivas?.fundo ?? reserva, color: claro ? realce : CREME }}>
+      <Link href={`/livro/${l.id}`} aria-label={`abrir ${tituloLimpo(l.titulo)}`} className={c("w-[72px] flex-none self-start max-[380px]:w-14 lg:w-[138px]")}>
         <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} carregarLogo tentarDiretaEmParalelo={capaLenta(l)} className={`w-full ${capaLenta(l) ? "" : capaLisa}`} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[28px]" : "text-[17px] lg:text-[34px]"}`}>{tituloLimpo(l.titulo)}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${tituloLimpo(l.titulo)}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
-        <p className="mt-2 truncate text-[13px] opacity-85 lg:text-[16px]">{l.autor}</p>
+        <div className="flex items-start gap-1"><Link href={`/livro/${l.id}`} className={c(`min-w-0 flex-1 line-clamp-2 font-revista leading-[1.15] ${l.titulo.length > 24 ? "text-[16px] lg:text-[28px]" : "text-[17px] lg:text-[34px]"}`)}>{tituloLimpo(l.titulo)}</Link><button type="button" onClick={opcoes} aria-label={`opções de leitura de ${tituloLimpo(l.titulo)}`} className="grid size-10 -mt-2 -mr-2 shrink-0 place-items-center rounded-full hover:bg-white/15"><svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>
+        <p className={c("mt-2 truncate text-[13px] opacity-85 lg:text-[16px]")}>{l.autor}</p>
         {junto?.length ? <div className="mt-2 flex flex-wrap gap-2">{junto.map((c) => <Link key={c.href} href={c.href} className="max-w-full truncate rounded-full border border-current px-2 py-1 text-[11px] opacity-90">{c.nome}</Link>)}</div> : null}
-        <div className="mt-auto pt-5 lg:pt-6">
+        <div className={c("mt-auto pt-5 lg:pt-6")}>
           {p !== null ? (
             <span role="progressbar" aria-label="progresso da leitura" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} className="relative mx-[7px] block h-[3px] rounded-full" style={{ background: "color-mix(in srgb, currentColor 22%, transparent)" }}>
               <span className="block h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${p}%`, background: realce }} />
@@ -114,10 +117,10 @@ function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa n
               <span aria-hidden className="absolute top-1/2 -translate-1/2 transition-[left] duration-500 motion-reduce:transition-none" style={{ left: `${p}%`, color: realce }}><Estrela className="size-4" /></span>
             </span>
           ) : null}
-          <div className="-mb-2 mt-2 flex min-h-11 flex-wrap lg:mt-3 items-center gap-x-1 text-[12px] font-semibold max-lg:gap-y-0">
-            <p className="shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1" title={rotulo}>{rotulo === "ainda não iniciado" ? rotulo : p !== null ? <span className="text-[15px]" style={{ color: realce }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
-            <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 whitespace-nowrap lg:gap-3">
-              <Link
+          <div className={c("-mb-2 mt-2 flex min-h-11 flex-wrap lg:mt-3 items-center gap-x-1 text-[12px] font-semibold max-lg:gap-y-0")}>
+            <p className={c("shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1")} title={rotulo}>{rotulo === "ainda não iniciado" ? rotulo : p !== null ? <span className="text-[15px]" style={{ color: realce }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
+            <div className={c("ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 whitespace-nowrap lg:gap-3")}>
+              {compacto ? null : <Link
                 href={`/story?tipo=lendo&livro=${encodeURIComponent(l.id)}`}
                 aria-label={`compartilhar progresso de ${tituloLimpo(l.titulo)}`}
                 title="compartilhar progresso"
@@ -127,7 +130,7 @@ function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa n
                 <span className={`grid size-[30px] place-items-center rounded-full transition-colors ${pilula}`}>
                   <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 5h6v6M19 5l-9 9M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" /></svg>
                 </span>
-              </Link>
+              </Link>}
               <Link href={`/foco?livro=${encodeURIComponent(l.id)}`} aria-label={`iniciar foco com ${tituloLimpo(l.titulo)}`} className="group flex h-11 items-center">
                 <span className={`flex h-[30px] items-center gap-1 rounded-full pr-3 pl-2 max-lg:gap-1 max-lg:px-2 max-lg:text-xs transition-colors ${pilula}`}>
                   <svg aria-hidden width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.2c0-.8.9-1.3 1.6-.9l12 7.8c.6.4.6 1.4 0 1.8l-12 7.8c-.7.4-1.6 0-1.6-.9z" /></svg>
@@ -149,15 +152,21 @@ function Cartao({ l, cor: reserva, junto }: { l: LivroSalvo; /** quando a capa n
   );
 }
 
-export function Lendo() {
+/** o que está sendo lido, do começado há menos tempo para o mais antigo */
+function useLendo() {
+  const livros = usePerfil((s) => s.livros);
+  return useMemo(
+    () => livros.filter((l) => l.status === "lendo").sort((a, b) => (b.iniciadoEm ?? b.adicionadoEm ?? "").localeCompare(a.iniciadoEm ?? a.adicionadoEm ?? "")),
+    [livros],
+  );
+}
+
+export function Lendo({ compacto = false }: { /** na coluna do lado, no computador */ compacto?: boolean }) {
   const livros = usePerfil((s) => s.livros);
   const eu = useMeuId();
   const juntas = useConsulta(() => eu ? minhasLeiturasJuntas().catch(() => []) : Promise.resolve([]), [eu]);
   const clubes = useConsulta(() => eu ? meusClubes().catch(() => []) : Promise.resolve([]), [eu]);
-  const lendo = useMemo(
-    () => livros.filter((l) => l.status === "lendo").sort((a, b) => (b.iniciadoEm ?? b.adicionadoEm ?? "").localeCompare(a.iniciadoEm ?? a.adicionadoEm ?? "")),
-    [livros],
-  );
+  const lendo = useLendo();
   const junto = useMemo(() => {
     const m = new Map<string, ContextoLeitura[]>();
     const incluir = (id: string, item: ContextoLeitura) => m.set(id, [...(m.get(id) ?? []), item]);
@@ -184,11 +193,11 @@ export function Lendo() {
       </section>
     );
 
-  return <Carrossel lendo={lendo} junto={junto} />;
+  return <Carrossel lendo={lendo} junto={junto} compacto={compacto} />;
 }
 
 /** um livro por vez: desliza com o dedo; as bolinhas e, no computador, as setas também passam */
-export function Carrossel({ lendo, junto, cartao }: { lendo: LivroSalvo[]; junto?: Map<string, ContextoLeitura[]>; /** no perfil de outra pessoa: o cartão sem as ações */ cartao?: (l: LivroSalvo) => ReactNode }) {
+export function Carrossel({ lendo, junto, cartao, compacto }: { lendo: LivroSalvo[]; compacto?: boolean; junto?: Map<string, ContextoLeitura[]>; /** no perfil de outra pessoa: o cartão sem as ações */ cartao?: (l: LivroSalvo) => ReactNode }) {
   const trilho = useRef<HTMLUListElement>(null);
   const [posicao, setPosicao] = useState(0);
   const atual = Math.min(posicao, lendo.length - 1);
@@ -210,7 +219,7 @@ export function Carrossel({ lendo, junto, cartao }: { lendo: LivroSalvo[]; junto
       >
         {lendo.map((l, i) => (
           <li key={l.id} aria-label={`${i + 1} de ${lendo.length}`} inert={i !== atual} className="flex w-full flex-none snap-center snap-always px-4 lg:px-0">
-            {cartao ? cartao(l) : <Cartao l={l} cor={CORES[i % 3]} junto={junto?.get(l.id)} />}
+            {cartao ? cartao(l) : <Cartao l={l} cor={CORES[i % 3]} junto={junto?.get(l.id)} compacto={compacto} />}
           </li>
         ))}
       </ul>

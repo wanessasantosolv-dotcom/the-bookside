@@ -10,6 +10,7 @@ import { EtiquetaDe, nomeDaTag } from "@/components/comunidade/Selo";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Carregando, ErroOuFalta } from "@/components/social/Estados";
 import { FimDaLista } from "@/components/ui/FimDaLista";
+import { Avatar } from "@/components/social/Pessoas";
 import { Vazio } from "@/components/ui/Vazio";
 import { lembrarLivros } from "@/lib/catalogo";
 import { chaveTitulo } from "@/lib/chave-titulo";
@@ -245,7 +246,7 @@ export function Mural({ noInicio = false, intervalo }: { noInicio?: boolean; int
     if (nova) setExibida(nova);
     setNova(null);
     setLimite(PORCAO);
-    const topo = (caixa.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 24;
+    const topo = (caixa.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 116;
     window.scrollTo({ top: Math.max(0, topo), behavior: "instant" });
   }
   // voltou ao app depois de um tempo: confere se chegou algo
@@ -327,23 +328,21 @@ export function Mural({ noInicio = false, intervalo }: { noInicio?: boolean; int
   return (
     <div ref={caixa} className="space-y-4">
       {noInicio ? <h2 className="sr-only">feed</h2> : <h1 className="sr-only">comunidade</h1>}
-      <div className="flex items-center gap-2">
-        <div role="group" aria-label="de quem ver" className="flex rounded-full bg-linha/60 p-1">
-          {(["todos", "amigos"] as const).map((q) => (
-            <button key={q} type="button" aria-pressed={quem === q} onClick={() => escolher(q)} className={`min-h-9 rounded-full px-4 text-[13px] font-semibold transition-colors ${quem === q ? "bg-creme-quente text-bordo shadow-[0_2px_6px_-2px_rgba(60,10,25,.35)]" : "text-cinza"}`}>{q}</button>
-          ))}
-        </div>
-        <button type="button" onClick={() => setFiltrando(true)} aria-haspopup="dialog" className="ml-auto flex min-h-11 min-w-0 items-center gap-2 rounded-full bg-creme-quente px-4 text-[13px] font-semibold text-bordo">
-          <svg aria-hidden className="size-5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
-          <span className="truncate">{filtro === "todas" ? "tudo" : nomeDaTag(filtro)}</span>
+      <div className="flex items-center gap-1">
+        <button type="button" onClick={() => setCompondo(true)} aria-haspopup="dialog" className="mr-1 flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-creme-quente pr-3 pl-1.5 text-left text-[14px] text-cinza">
+          <Avatar pessoa={eu ? dados?.pessoas.get(eu) ?? null : null} tamanho={32} />
+          <span className="min-w-0 flex-1 truncate">o que está achando do livro?</span>
+        </button>
+        {/* apagado mostra todo mundo; aceso, só quem a pessoa segue */}
+        <button type="button" aria-pressed={quem === "amigos"} aria-label="ver só amigos" title="ver só amigos" onClick={() => escolher(quem === "amigos" ? "todos" : "amigos")} className={`grid size-11 flex-none place-items-center rounded-full transition-colors ${quem === "amigos" ? "bg-bordo text-creme" : "text-cinza"}`}>
+          <svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="9" cy="8" r="3.500" /><path d="M2.500 19.500c.6-3.600 3-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .8 3.200 2.500 3.500 5" /></svg>
+        </button>
+        <button type="button" onClick={() => setFiltrando(true)} aria-haspopup="dialog" aria-label={filtro === "todas" ? "filtrar por tipo" : `filtrando: ${nomeDaTag(filtro)}`} className={`-mr-2 grid size-11 flex-none place-items-center rounded-full transition-colors ${filtro === "todas" ? "text-cinza" : "bg-rosa-fundo text-bordo"}`}>
+          <svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
         </button>
       </div>
-      <button type="button" onClick={() => setCompondo(true)} aria-haspopup="dialog" className="flex min-h-13 w-full items-center gap-3 rounded-full border border-linha bg-creme-quente py-1 pr-2 pl-5 text-left text-[15px] text-cinza">
-        <span className="min-w-0 flex-1 truncate">o que você está achando do livro?</span>
-        <span aria-hidden className="grid size-10 flex-none place-items-center rounded-full bg-bordo text-creme"><svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m4 20 1-4L16 5l3 3L8 19l-4 1ZM14 7l3 3" /></svg></span>
-      </button>
       {nova ? (
-        <button type="button" onClick={verNovas} className="fixed top-[calc(env(safe-area-inset-top)+12px)] left-1/2 z-40 flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-bordo px-5 text-[13px] font-semibold text-creme shadow-[0_10px_24px_-10px_rgba(60,10,25,.6)]">
+        <button type="button" onClick={verNovas} className="fixed top-[calc(env(safe-area-inset-top)+var(--fixo,0px)+12px)] left-1/2 z-40 flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-bordo px-5 text-[13px] font-semibold text-creme shadow-[0_10px_24px_-10px_rgba(60,10,25,.6)]">
           <svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
           novas publicações
         </button>
