@@ -10,7 +10,7 @@ import { ehAdesivo, LUGAR, NOME_DO_ITEM, itensDo, olharDe, type Fundo, type IdMo
 import type { Imagem } from "./Imagem";
 import { ALTURA, type Formato } from "./Painel";
 import { CORES, paletaDe, type Modo } from "./paletas";
-import { Miniatura, XADREZ } from "./Miniatura";
+import { Miniatura, XADREZ, XADREZ_ESCURO } from "./Miniatura";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
 export type Aba = "modelo" | "fundo" | "mostrar";
@@ -62,7 +62,7 @@ function Palco({ formato, solto, vazado, adesivo, escuro, lugar, setLugar, child
       <div
         {...(solto ? { role: "group", tabIndex: 0, "aria-label": "sua arte: arraste o adesivo, ou use as setas e as teclas mais e menos", onKeyDown: tecla, onPointerDown: desce, onPointerMove: anda, onPointerUp: sobe, onPointerCancel: sobe, onWheel: (ev: React.WheelEvent) => setLugar({ ...lugar, s: entre(lugar.s - ev.deltaY * 0.001, 0.6, 1.8) }) } : {})}
         className={`relative overflow-hidden rounded-[22px] outline-offset-4 select-none ${solto ? "cursor-grab touch-none active:cursor-grabbing" : ""}`}
-        style={{ width: Math.floor(360 * e), height: Math.floor(ALTURA[formato] * e), background: vazado ? (escuro && !adesivo ? "#5c504b" : XADREZ) : undefined }}
+        style={{ width: Math.floor(360 * e), height: Math.floor(ALTURA[formato] * e), background: vazado ? (escuro ? XADREZ_ESCURO : XADREZ) : undefined }}
       >
         <div inert className={adesivo ? "absolute top-1/2 left-1/2 w-max" : ""} style={adesivo ? { transform: `translate(-50%, -50%) scale(${e * 1.1})` } : { width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{children}</div>
       </div>
@@ -119,7 +119,7 @@ export function Editor({ tipo, modelos, modelo, setModelo, aba, setAba, fundo, s
             </button>
           ))}
         </div>
-        <Palco formato={adesivo ? "story" : formato} solto={solto} vazado={adesivo || fundo.tipo === "nenhum"} adesivo={adesivo} escuro={modo === "escuro"} lugar={lugar} setLugar={setLugar}>{arte(modelo)}</Palco>
+        <Palco formato={adesivo ? "story" : formato} solto={solto} vazado={adesivo || fundo.tipo === "nenhum"} adesivo={adesivo} escuro={modo === "escuro" && fundo.tipo === "nenhum" && modelo !== "adesivo"} lugar={lugar} setLugar={setLugar}>{arte(modelo)}</Palco>
         {solto && !mexeu ? <p className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-[13px] font-medium text-white [text-shadow:0_1px_4px_rgba(0,0,0,.6)]"><span className="lg:hidden">arraste e aumente com os dedos</span><span className="hidden lg:inline">arraste; a roda do mouse muda o tamanho</span></p> : null}
       </div>
       <div className="flex-none rounded-t-[34px] bg-creme-quente px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
@@ -127,7 +127,7 @@ export function Editor({ tipo, modelos, modelo, setModelo, aba, setAba, fundo, s
         <div className={`${aba === "mostrar" && texto ? "h-[250px]" : aba === "fundo" ? "h-[192px]" : "h-[158px]"} overflow-y-auto py-3 [scrollbar-width:none]`}>
           {aba === "modelo" ? (
             <div ref={trilho} className="-mx-5 flex gap-2.5 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
-              {modelos.map(([m, n]) => <Miniatura key={m} nome={n} on={m === modelo} largura={60} adesivo={ehAdesivo(m)} aoEscolher={() => setModelo(m)}>{arte(m, "story")}</Miniatura>)}
+              {modelos.map(([m, n]) => <Miniatura key={m} nome={n} on={m === modelo} largura={60} adesivo={ehAdesivo(m)} letraClara={modo === "escuro" && m === "semfundo"} aoEscolher={() => setModelo(m)}>{arte(m, "story")}</Miniatura>)}
             </div>
           ) : aba === "fundo" ? (modelo === "adesivo" || modelo === "semfundo" ? <p className="pt-6 text-center text-[14px] text-cinza">este modelo é só o adesivo, sem fundo, para colar na sua foto lá no Instagram.</p> : <>
             <div role="group" aria-label="fundo" className="flex gap-2.5 p-0.5">

@@ -208,7 +208,7 @@ function Compartilhar() {
               </button>
               {tipo === "mes" && temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="text-center" /> : null}
               <div role="group" aria-label="modelos" className="-mx-5 mt-2 flex gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:-mx-7 lg:px-7">
-                {modelos.map(([m, n]) => <Miniatura key={m} nome={m === "foto" && !foto ? "+ sua foto" : n} on={m === modelo} largura={120} adesivo={ehAdesivo(m)} vazado={ehAdesivo(m) || fundoDo(m).tipo === "nenhum"} aoEscolher={() => { setModelo(m); if (fundoDo(m).tipo === "foto" && !foto) pedirFoto(); }}>{arte(m, "story")}</Miniatura>)}
+                {modelos.map(([m, n]) => <Miniatura key={m} nome={m === "foto" && !foto ? "+ sua foto" : n} on={m === modelo} largura={120} adesivo={ehAdesivo(m)} vazado={ehAdesivo(m) || fundoDo(m).tipo === "nenhum"} letraClara={modo === "escuro" && m !== "adesivo" && fundoDo(m).tipo === "nenhum"} aoEscolher={() => { setModelo(m); if (fundoDo(m).tipo === "foto" && !foto) pedirFoto(); }}>{arte(m, "story")}</Miniatura>)}
               </div>
               <div className="mt-4"><Acoes imagem={imagem} adesivo={ehAdesivo(modelo)} impedido={impedido} aoEditar={() => { setAba("modelo"); setTela("editar"); }} /></div>
             </>}
