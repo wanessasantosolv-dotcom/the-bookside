@@ -9,7 +9,7 @@ import { Editor, type Aba } from "@/components/compartilhar/Editor";
 import { EscolherLivro, EscolherMes, type MesParaEscolher } from "@/components/compartilhar/Escolher";
 import { useImagem } from "@/components/compartilhar/Imagem";
 import { Miniatura } from "@/components/compartilhar/Miniatura";
-import { ArteLeitura, favoritoDo, LIMITE_TEXTO, LUGAR, MODELOS, olharDe, type Dados, type Fundo, type IdModelo, type Item, type Lugar, type Mes, type Tipo } from "@/components/compartilhar/Modelos";
+import { ArteLeitura, ehAdesivo, favoritoDo, fundoInicial, ligadosNo, LIMITE_TEXTO, LUGAR, MODELOS, olharDe, type Dados, type Fundo, type IdModelo, type Item, type Lugar, type Mes, type Tipo } from "@/components/compartilhar/Modelos";
 import type { Formato } from "@/components/compartilhar/Painel";
 import type { Modo } from "@/components/compartilhar/paletas";
 import { EscolhaOcultos, PerguntaOcultos, useContarOcultos } from "@/components/livro/ContarOcultos";
@@ -36,8 +36,6 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const TIPOS: { id: Tipo; nome: string }[] = [{ id: "lendo", nome: "lendo" }, { id: "terminei", nome: "lido" }, { id: "mes", nome: "meu mês" }];
 const chaveMes = (a: number, m: number) => `${a}-${String(m + 1).padStart(2, "0")}`;
-/** o que já vem ligado; dias, trecho, nota média e o @ ficam a um toque */
-const LIGADOS: Item[] = ["nota", "autoria", "progresso"];
 const PRIMEIRO: Record<Tipo, IdModelo> = { lendo: "capa", terminei: "capa", mes: "capas" };
 
 function Compartilhar() {
@@ -59,7 +57,7 @@ function Compartilhar() {
   const [escolhidos, setEscolhidos] = useState<Partial<Record<Tipo, IdModelo>>>({});
   const [fundos, setFundos] = useState<Partial<Record<IdModelo, Fundo>>>({});
   const [modo, setModo] = useState<Modo>("claro");
-  const [ligados, setLigados] = useState<Record<Tipo, Item[]>>({ lendo: LIGADOS, terminei: LIGADOS, mes: [...LIGADOS, "paginas"] });
+  const [ligados, setLigados] = useState<Record<string, Item[]>>({});
   const [formato, setFormato] = useState<Formato>("story");
   const [lugar, setLugar] = useState<Lugar>(LUGAR);
   const [textos, setTextos] = useState<Record<string, string>>({});
@@ -124,9 +122,10 @@ function Compartilhar() {
   const pedidoDeModelo = escolhidos[tipo] ?? (foto ? "foto" : PRIMEIRO[tipo]);
   const modelo = modelos.some(([m]) => m === pedidoDeModelo) ? pedidoDeModelo : PRIMEIRO[tipo];
   const setModelo = (m: IdModelo) => setEscolhidos((e) => ({ ...e, [tipo]: m }));
-  const fundoDo = (m: IdModelo): Fundo => (m === "adesivo" ? { tipo: "nenhum" } : fundos[m] ?? { tipo: m === "foto" ? "foto" : "capa" });
+  const fundoDo = (m: IdModelo): Fundo => (m === "adesivo" || m === "semfundo" ? fundoInicial(m) : fundos[m] ?? fundoInicial(m));
   const fundo = fundoDo(modelo);
-  const mostra = ligados[tipo];
+  const mostraNo = (m: IdModelo) => ligados[`${tipo}-${m}`] ?? ligadosNo(tipo, m);
+  const mostra = mostraNo(modelo);
 
   const dados: Dados = {
     livro, progresso: progresso.pct, pagina: progresso.texto, resenha, trecho, foto, posicao, mes,
@@ -145,11 +144,11 @@ function Compartilhar() {
   const parado = vazio || (tipo === "mes" && perguntar);
   const imagem = useImagem({
     chave: [tipo, modelo, chave, livro?.id, livro?.atualizadoEm, mes?.total, progresso.pct, progresso.texto, modo, formato, JSON.stringify(fundo), cores, mostra.join(), modelo === "resenha" ? resenha : "", usaTrecho ? trecho : "", fundo.tipo === "foto" ? `${versaoFoto}-${posicao}` : "", modelo === "foto" ? JSON.stringify(lugar) : ""].join("|"),
-    nome: `${tipo === "mes" ? chave : tipo}-${modelo}${modelo === "adesivo" ? "" : `-${formato}`}`,
+    nome: `${tipo === "mes" ? chave : tipo}-${modelo}${ehAdesivo(modelo) ? "" : `-${formato}`}`,
     impedido: parado || !!impedido,
-    nitidez: modelo === "adesivo" ? 4 : 3,
+    nitidez: ehAdesivo(modelo) ? 4 : 3,
   });
-  const arte = (m: IdModelo, f: Formato = formato) => <ArteLeitura modelo={m} d={dados} modo={modo} fundo={fundoDo(m)} cores={cores} mostra={mostra} formato={f} lugar={lugar} />;
+  const arte = (m: IdModelo, f: Formato = formato) => <ArteLeitura modelo={m} d={dados} modo={modo} fundo={fundoDo(m)} cores={cores} mostra={mostraNo(m)} formato={f} lugar={lugar} />;
 
   async function receberFoto(e: ChangeEvent<HTMLInputElement>) {
     const arquivo = e.target.files?.[0];
@@ -160,7 +159,7 @@ function Compartilhar() {
       setVersaoFoto((v) => v + 1);
       setPosicao(50);
       setAvisoFoto("");
-      if (modelo !== "adesivo") setFundos((x) => ({ ...x, [modelo]: { tipo: "foto" } }));
+      if (!ehAdesivo(modelo)) setFundos((x) => ({ ...x, [modelo]: { tipo: "foto" } }));
     } catch {
       setAvisoFoto("não deu para abrir essa foto. tente uma imagem JPG ou PNG.");
     }
@@ -187,7 +186,7 @@ function Compartilhar() {
       <input ref={entrada} type="file" accept="image/*" tabIndex={-1} aria-label="foto de fundo" className="sr-only" onChange={receberFoto} />
       {tela === "editar" && !parado ? (
         <div className="h-full w-full overflow-hidden lg:max-h-[900px] lg:max-w-[460px] lg:rounded-[34px]">
-          <Editor tipo={tipo} modelos={modelos} modelo={modelo} setModelo={setModelo} aba={aba} setAba={setAba} fundo={fundo} setFundo={(f) => setFundos((x) => ({ ...x, [modelo]: f }))} modo={modo} setModo={setModo} mostra={mostra} setMostra={(i) => setLigados((x) => ({ ...x, [tipo]: i }))} formato={formato} setFormato={setFormato} lugar={lugar} setLugar={setLugar} temFoto={!!foto} pedirFoto={pedirFoto} posicao={posicao} setPosicao={setPosicao} livroDaCapa={daCapa} cores={cores} texto={campoDeTexto} arte={arte} imagem={imagem} impedido={impedido} aoVoltar={() => setTela("folha")} />
+          <Editor tipo={tipo} modelos={modelos} modelo={modelo} setModelo={setModelo} aba={aba} setAba={setAba} fundo={fundo} setFundo={(f) => setFundos((x) => ({ ...x, [modelo]: f }))} modo={modo} setModo={setModo} mostra={mostra} setMostra={(i) => setLigados((x) => ({ ...x, [`${tipo}-${modelo}`]: i }))} formato={formato} setFormato={setFormato} lugar={lugar} setLugar={setLugar} temFoto={!!foto} pedirFoto={pedirFoto} posicao={posicao} setPosicao={setPosicao} livroDaCapa={daCapa} cores={cores} texto={campoDeTexto} arte={arte} imagem={imagem} impedido={impedido} aoVoltar={() => setTela("folha")} />
         </div>
       ) : <>
         <div aria-hidden onClick={() => router.push(voltar)} className="absolute inset-0" />
@@ -209,9 +208,9 @@ function Compartilhar() {
               </button>
               {tipo === "mes" && temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="text-center" /> : null}
               <div role="group" aria-label="modelos" className="-mx-5 mt-2 flex gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:-mx-7 lg:px-7">
-                {modelos.map(([m, n]) => <Miniatura key={m} nome={m === "foto" && !foto ? "+ sua foto" : n} on={m === modelo} largura={120} adesivo={m === "adesivo"} vazado={fundoDo(m).tipo === "nenhum"} aoEscolher={() => { setModelo(m); if (m === "foto" && !foto) pedirFoto(); }}>{arte(m, "story")}</Miniatura>)}
+                {modelos.map(([m, n]) => <Miniatura key={m} nome={m === "foto" && !foto ? "+ sua foto" : n} on={m === modelo} largura={120} adesivo={ehAdesivo(m)} vazado={ehAdesivo(m) || fundoDo(m).tipo === "nenhum"} aoEscolher={() => { setModelo(m); if (fundoDo(m).tipo === "foto" && !foto) pedirFoto(); }}>{arte(m, "story")}</Miniatura>)}
               </div>
-              <div className="mt-4"><Acoes imagem={imagem} adesivo={modelo === "adesivo"} impedido={impedido} aoEditar={() => { setAba("modelo"); setTela("editar"); }} /></div>
+              <div className="mt-4"><Acoes imagem={imagem} adesivo={ehAdesivo(modelo)} impedido={impedido} aoEditar={() => { setAba("modelo"); setTela("editar"); }} /></div>
             </>}
           </>}
         </section>

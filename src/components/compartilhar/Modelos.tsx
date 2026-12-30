@@ -15,21 +15,30 @@ import { CORES, paletaDe, type IdCor, type Modo, type Paleta } from "./paletas";
  */
 
 export type Tipo = "lendo" | "terminei" | "mes";
-export type IdModelo = "foto" | "capa" | "numero" | "trecho" | "nota" | "resenha" | "ficha" | "capas" | "calendario" | "numeros" | "favorito" | "adesivo";
+export type IdModelo = "foto" | "capa" | "numero" | "trecho" | "nota" | "resenha" | "ficha" | "capas" | "calendario" | "numeros" | "favorito" | "adesivo" | "minima" | "destaque" | "revista" | "cartaofoto" | "cartao" | "semfundo";
 export const MODELOS: Record<Tipo, [IdModelo, string][]> = {
-  lendo: [["foto", "na sua foto"], ["capa", "capa"], ["numero", "número"], ["trecho", "trecho"], ["adesivo", "só o adesivo"]],
-  terminei: [["foto", "na sua foto"], ["capa", "capa"], ["nota", "nota"], ["resenha", "resenha"], ["ficha", "ficha"], ["adesivo", "só o adesivo"]],
-  mes: [["foto", "na sua foto"], ["capas", "capas"], ["calendario", "calendário"], ["numeros", "números"], ["favorito", "favorito"], ["adesivo", "só o adesivo"]],
+  lendo: [["foto", "na sua foto"], ["cartaofoto", "foto com cartão"], ["minima", "mínima"], ["destaque", "destaque"], ["capa", "capa"], ["numero", "número"], ["trecho", "trecho"], ["adesivo", "adesivo de vidro"], ["cartao", "adesivo cartão"], ["semfundo", "sem fundo"]],
+  terminei: [["foto", "na sua foto"], ["cartaofoto", "foto com cartão"], ["minima", "mínima"], ["destaque", "destaque"], ["capa", "capa"], ["nota", "nota"], ["resenha", "resenha"], ["ficha", "ficha"], ["adesivo", "adesivo de vidro"], ["cartao", "adesivo cartão"], ["semfundo", "sem fundo"]],
+  mes: [["foto", "na sua foto"], ["cartaofoto", "foto com cartão"], ["capas", "capas"], ["revista", "revista"], ["calendario", "calendário"], ["numeros", "números"], ["favorito", "favorito"], ["adesivo", "adesivo de vidro"], ["cartao", "adesivo cartão"], ["semfundo", "sem fundo"]],
 };
+/** sai só o recorte, com o fundo transparente, para colar num story */
+export const ehAdesivo = (m: IdModelo) => m === "adesivo" || m === "cartao" || m === "semfundo";
+/** os clássicos abrem no fundo neutro, como sempre foram */
+export const fundoInicial = (m: IdModelo): Fundo => (m === "adesivo" || m === "semfundo" ? { tipo: "nenhum" } : m === "foto" || m === "cartaofoto" ? { tipo: "foto" } : ["minima", "destaque", "resenha", "capas", "revista", "calendario", "cartao"].includes(m) ? { tipo: "cor", cor: "neutro" } : { tipo: "capa" });
 export type Item = "nota" | "autoria" | "progresso" | "dias" | "paginas" | "media" | "trecho" | "arroba";
 export const NOME_DO_ITEM: Record<Item, string> = { nota: "nota", autoria: "autoria", progresso: "progresso", dias: "dias", paginas: "páginas", media: "nota média", trecho: "trecho", arroba: "seu @" };
 /** o que dá para ligar e desligar em cada modelo */
 export function itensDo(tipo: Tipo, m: IdModelo): Item[] {
   const vidro = m === "foto" || m === "adesivo";
+  if (m === "minima") return tipo === "lendo" ? ["arroba"] : ["nota", "arroba"];
+  if (m === "destaque") return tipo === "lendo" ? ["autoria", "arroba"] : ["nota", "autoria", "dias", "paginas", "arroba"];
+  if (m === "semfundo") return tipo === "terminei" ? ["nota"] : [];
+  if (m === "cartao" || m === "cartaofoto") return tipo === "mes" ? ["paginas"] : tipo === "lendo" ? [] : ["nota", "dias", "paginas"];
+  if (m === "resenha") return ["nota", "arroba"];
+  if (m === "capas") return ["nota", "arroba"];
   if (tipo === "mes") return m === "favorito" ? ["nota", "autoria", "arroba"] : m === "calendario" ? ["arroba"] : ["paginas", "media", "arroba"];
   if (tipo === "lendo") return m === "numero" || m === "trecho" ? ["autoria", "arroba"] : ["progresso", "autoria", ...(vidro ? ["trecho" as const] : []), "arroba"];
   if (m === "ficha") return ["autoria", "arroba"];
-  if (m === "resenha") return ["nota", "autoria", "arroba"];
   return [...(m === "nota" ? [] : ["nota" as const]), "autoria", "dias", "paginas", ...(vidro ? ["trecho" as const] : []), "arroba"];
 }
 
@@ -79,6 +88,9 @@ export function olharDe(fundo: Fundo, modo: Modo, cores: string | null): Olhar {
   const chao = juntar(base, "#1d0d12", 0.9);
   return { fundo: chao, css: `radial-gradient(110% 60% at 90% 0, ${juntar(base, "#241015", 0.62)}, transparent), radial-gradient(90% 60% at 0 100%, #4a1a28, transparent), ${chao}`, texto: C, acento: M, escura: true };
 }
+
+/** o que já vem ligado em cada modelo */
+export const ligadosNo = (tipo: Tipo, m: IdModelo): Item[] => itensDo(tipo, m).filter((i) => i === "nota" || i === "autoria" || i === "progresso" || (tipo === "mes" ? i === "paginas" || (m === "revista" && i === "media") : ["destaque", "cartao", "cartaofoto"].includes(m) && (i === "dias" || i === "paginas")));
 
 const serif = "var(--font-accent), Georgia, serif";
 const centro: CSSProperties = { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" };
@@ -140,7 +152,7 @@ function caber(q: number, w: number, h: number, vao: number, extra: number, max:
   for (let cols = 1; cols <= q; cols++) {
     const linhas = Math.ceil(q / cols);
     const largura = Math.min(max, (w - vao * (cols - 1)) / cols, ((h - vao * (linhas - 1)) / linhas - extra) / 1.5);
-    if (largura > melhor.largura) melhor = { largura: Math.floor(largura), cols };
+    if (largura >= melhor.largura) melhor = { largura: Math.floor(largura), cols };
   }
   return melhor;
 }
@@ -183,7 +195,7 @@ function Pagina({ p, children, alto = false }: { p: P; children: ReactNode; /** 
 }
 
 /** "9 dias · 352 páginas", só com o que está ligado */
-const detalhe = ({ d, tem }: P) => [tem("dias") ? d.dias : "", tem("paginas") ? d.paginas : ""].filter(Boolean).join(" · ");
+const detalhe = ({ d, tem }: Pick<P, "d" | "tem">) => [tem("dias") ? d.dias : "", tem("paginas") ? d.paginas : ""].filter(Boolean).join(" · ");
 const doMes = ({ d, tem }: P) => [tem("paginas") && d.mes!.paginas ? `${d.mes!.paginas} páginas` : "", tem("media") && d.mes!.media ? `média ${d.mes!.media}` : ""].filter(Boolean).join(" · ");
 const Autoria = ({ p, t = 14 }: { p: P; t?: number }) => (p.tem("autoria") && p.d.livro?.autor ? <p style={{ margin: "5px 0 0", fontSize: t, fontWeight: 500, opacity: 0.85 }}>{p.d.livro.autor}</p> : null);
 const Detalhe = ({ texto }: { texto: string }) => (texto ? <p style={{ margin: "14px 0 0", fontSize: 13, fontWeight: 600 }}>{texto}</p> : null);
@@ -193,8 +205,8 @@ function DaCapa(p: P) {
   const l = p.d.livro!;
   return (
     <Pagina p={p}>
-      <Capa l={l} largura={142} />
-      {nome(l, 23, 28)}
+      <Capa l={l} largura={118} />
+      {nome(l, 20, 24)}
       <Autoria p={p} />
       {l.status !== "lido" ? (p.tem("progresso") ? <>{p.d.progresso !== undefined ? <div style={{ marginTop: 22 }}><Fio p={p.d.progresso} cor={p.olhar.acento} w={190} t={18} /></div> : null}{p.d.pagina ? <Detalhe texto={p.d.pagina} /> : null}</> : null) : p.tem("nota") && l.nota ? <div style={{ marginTop: 18 }}><Nota n={l.nota} cor={p.olhar.acento} t={20} /></div> : null}
       <Detalhe texto={detalhe(p)} />
@@ -202,15 +214,15 @@ function DaCapa(p: P) {
   );
 }
 
-const grande: CSSProperties = { margin: 0, fontSize: 84, lineHeight: 1, fontWeight: 300, letterSpacing: "-.05em" };
+const grande: CSSProperties = { margin: 0, fontSize: 64, lineHeight: 1, fontWeight: 300, letterSpacing: "-.05em" };
 
 /** lendo: quanto já foi */
 function Numero(p: P) {
   const l = p.d.livro!;
   return (
     <Pagina p={p}>
-      {p.d.progresso !== undefined ? <p style={grande}>{p.d.progresso}<span style={{ fontSize: 34 }}>%</span></p> : <p style={{ margin: 0, fontSize: 34, fontWeight: 300 }}>{p.d.pagina ?? "lendo"}</p>}
-      <div style={{ marginTop: 26 }}><Capa l={l} largura={88} /></div>
+      {p.d.progresso !== undefined ? <p style={grande}>{p.d.progresso}<span style={{ fontSize: 27 }}>%</span></p> : <p style={{ margin: 0, fontSize: 34, fontWeight: 300 }}>{p.d.pagina ?? "lendo"}</p>}
+      <div style={{ marginTop: 26 }}><Capa l={l} largura={78} /></div>
       {nome(l, 18, 22)}
       <Autoria p={p} t={13} />
     </Pagina>
@@ -222,8 +234,8 @@ function DaNota(p: P) {
   return (
     <Pagina p={p}>
       <p style={grande}>{vg(l.nota ?? 0)}</p>
-      <div style={{ marginTop: 14 }}><Nota n={l.nota} cor={p.olhar.acento} t={22} /></div>
-      <div style={{ marginTop: 30 }}><Capa l={l} largura={88} /></div>
+      <div style={{ marginTop: 14 }}><Nota n={l.nota} cor={p.olhar.acento} t={18} /></div>
+      <div style={{ marginTop: 30 }}><Capa l={l} largura={78} /></div>
       {nome(l, 18, 22)}
       <Autoria p={p} t={13} />
       <Detalhe texto={detalhe(p)} />
@@ -244,26 +256,6 @@ function Trecho(p: P) {
       <div style={{ marginTop: 34 }}><Capa l={l} largura={70} /></div>
       {nome(l, 15, 18)}
       <Autoria p={p} t={12} />
-    </Pagina>
-  );
-}
-
-function Resenha(p: P) {
-  const l = p.d.livro!;
-  const t = cortar(p.d.resenha.trim(), LIMITE_TEXTO);
-  return (
-    <Pagina p={p}>
-      <div style={{ width: "100%", textAlign: "left" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <Capa l={l} largura={60} />
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <Titulo3Linhas texto={tituloLimpo(l.titulo)} tam={17} style={{ margin: 0, fontWeight: 700, letterSpacing: "-.01em" }} />
-            <Autoria p={p} t={12} />
-            {p.tem("nota") ? <div style={{ marginTop: 8 }}><Nota n={l.nota} cor={p.olhar.acento} t={15} /></div> : null}
-          </div>
-        </div>
-        <p style={{ margin: "26px 0 0", fontSize: t.length < 110 ? 23 : t.length < 240 ? 19 : t.length < 350 ? 17 : 15, lineHeight: 1.45, fontWeight: 500, whiteSpace: "pre-line", maxHeight: 340, overflow: "hidden", overflowWrap: "anywhere" }}>{t || "sua resenha aparece aqui."}</p>
-      </div>
     </Pagina>
   );
 }
@@ -292,18 +284,6 @@ function Ficha(p: P) {
 
 const Parcial = ({ m }: { m: Mes }) => (m.parcial ? <span style={{ opacity: 0.8 }}> até agora</span> : null);
 
-function DasCapas(p: P) {
-  const m = p.d.mes!;
-  return (
-    <Pagina p={p}>
-      <p style={{ margin: "0 0 22px", fontSize: 32, fontWeight: 600, letterSpacing: "-.03em", lineHeight: 1 }}>{m.nome}</p>
-      <Capas livros={m.livros} w={280} h={330} vao={10} max={m.livros.length < 3 ? 130 : 88} pal={p.olhar} />
-      <p style={{ margin: "22px 0 0", fontSize: 14, fontWeight: 600 }}>{contar(total(m))}<Parcial m={m} /></p>
-      {doMes(p) ? <p style={{ margin: "5px 0 0", fontSize: 13, fontWeight: 500, opacity: 0.85 }}>{doMes(p)}</p> : null}
-    </Pagina>
-  );
-}
-
 const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 function Grade({ m, alto, cel }: { m: Mes; alto: number; cel: (dia: number, h: number) => ReactNode }) {
@@ -322,23 +302,6 @@ function Grade({ m, alto, cel }: { m: Mes; alto: number; cel: (dia: number, h: n
 const diaDoFim = (l: LivroSalvo) => (l.lidoSoMes || l.lidoSoAno ? 0 : Number(l.lidoEm?.slice(8, 10)));
 
 
-function Calendario(p: P) {
-  const m = p.d.mes!;
-  return (
-    <Pagina p={p}>
-      <p style={{ margin: "0 0 18px", fontSize: 32, fontWeight: 600, letterSpacing: "-.03em", lineHeight: 1 }}>{m.nome}</p>
-      <div style={{ width: "100%" }}>
-        <Grade m={m} alto={380} cel={(dia, h) => {
-          const fins = m.livros.filter((l) => diaDoFim(l) === dia);
-          if (!fins.length) return <span style={{ opacity: 0.6 }}>{dia}</span>;
-          return <span style={{ position: "relative", display: "block" }}><Capa l={fins[0]} largura={Math.min(36, (h - 5) / 1.5)} sombra={false} />{fins.length > 1 ? <b style={{ position: "absolute", right: -4, bottom: -3, padding: "0 4px", borderRadius: 8, fontSize: 10, lineHeight: "15px", background: p.olhar.acento, color: p.olhar.escura ? "#38101a" : "#fffaf0" }}>+{fins.length - 1}</b> : null}</span>;
-        }} />
-      </div>
-      <p style={{ margin: "14px 0 0", fontSize: 14, fontWeight: 600 }}>{contar(total(m))}<Parcial m={m} /></p>
-    </Pagina>
-  );
-}
-
 function Numeros(p: P) {
   const m = p.d.mes!;
   return (
@@ -346,7 +309,7 @@ function Numeros(p: P) {
       <p style={{ margin: "0 0 14px", fontFamily: serif, fontStyle: "italic", fontSize: 24, lineHeight: 1 }}>{m.nome}</p>
       <p style={grande}>{total(m)}</p>
       <p style={{ margin: "6px 0 0", fontSize: 15, fontWeight: 600 }}>{total(m) === 1 ? "livro" : "livros"}<Parcial m={m} /></p>
-      <div style={{ marginTop: 28 }}><Capas livros={m.livros.slice(0, 14)} w={250} h={130} vao={7} max={44} pal={p.olhar} /></div>
+      <div style={{ marginTop: 28 }}><Capas livros={m.livros.slice(0, 14)} w={250} h={130} vao={7} max={38} pal={p.olhar} /></div>
       {doMes(p) ? <p style={{ margin: "22px 0 0", fontSize: 13, fontWeight: 600 }}>{doMes(p)}</p> : null}
     </Pagina>
   );
@@ -359,8 +322,8 @@ function Favorito(p: P) {
   return (
     <Pagina p={p}>
       <p style={{ margin: "0 0 26px", fontFamily: serif, fontStyle: "italic", fontSize: 22, lineHeight: 1.1 }}>o favorito de {p.d.mes!.nome}</p>
-      <Capa l={l} largura={142} />
-      {nome(l, 22, 26)}
+      <Capa l={l} largura={118} />
+      {nome(l, 19, 22)}
       <Autoria p={com} />
       {p.tem("nota") && l.nota ? <div style={{ marginTop: 16 }}><Nota n={l.nota} cor={p.olhar.acento} t={20} /></div> : null}
     </Pagina>
@@ -424,16 +387,214 @@ function Vidro({ p, lugar, atras }: { p: P; lugar?: Lugar; atras?: ReactNode }) 
   );
 }
 
-const ARTES: Record<Exclude<IdModelo, "foto" | "adesivo">, (p: P) => ReactNode> = { capa: DaCapa, numero: Numero, trecho: Trecho, nota: DaNota, resenha: Resenha, ficha: Ficha, capas: DasCapas, calendario: Calendario, numeros: Numeros, favorito: Favorito };
+// ───────── os modelos clássicos: chapados, com a letra de revista ─────────
+
+/** como os clássicos recebem as escolhas: `solto` é o cartão sozinho, com a cor do fundo escolhido */
+type V = { d: Dados; pal: Paleta; css: string; story: boolean; tem: P["tem"]; naFoto?: boolean; solto?: boolean };
+const revista = "var(--font-revista), Georgia, serif";
+
+/** moldura com a área útil no meio e a marca no pé */
+function Base({ p, children, marca = "centro" }: { p: V; children: ReactNode; marca?: "centro" | "esquerda" }) {
+  return (
+    <div style={{ position: "absolute", inset: 0, boxSizing: "border-box", padding: p.story ? "58px 30px 54px" : "26px 28px 24px", display: "flex", flexDirection: "column" }}>
+      <div style={{ flex: 1, minHeight: 0, position: "relative" }}>{children}</div>
+      <div style={{ display: "flex", justifyContent: marca === "centro" ? "center" : "flex-start", paddingTop: p.story ? 18 : 12 }}><div style={{ display: "flex", flexDirection: "column", alignItems: marca === "centro" ? "center" : "flex-start", gap: 6 }}><Marca pal={p.pal} />{p.tem("arroba") && p.d.arroba ? <span style={{ fontSize: 12, fontWeight: 500, opacity: 0.8 }}>@{p.d.arroba}</span> : null}</div></div>
+    </div>
+  );
+}
+
+function Minima(p: V) {
+  const { d, pal, story } = p;
+  const lendo = d.livro!.status !== "lido";
+  const w = story ? 144 : 120;
+  return (
+    <Base p={p}>
+      <div style={{ ...centro, height: "100%" }}>
+        <Capa l={d.livro!} largura={w} />
+        {lendo && d.progresso !== undefined ? <div style={{ width: w, height: 3, marginTop: 24, background: `${pal.texto}2b` }}><div style={{ width: `${d.progresso}%`, height: 3, background: pal.acento }} /></div> : null}
+        {!lendo && d.livro!.nota && p.tem("nota") ? <div style={{ marginTop: 24 }}><Nota n={d.livro!.nota} cor={pal.acento} t={21} /></div> : null}
+        <p style={{ margin: "14px 0 0", fontSize: 17, fontWeight: 600 }}>{lendo ? (d.progresso !== undefined ? `Lendo, ${d.progresso}%` : d.pagina ? `Lendo, ${d.pagina}` : "Lendo") : "Lido"}</p>
+      </div>
+    </Base>
+  );
+}
+
+function Resenha(p: V) {
+  const { d, pal, story } = p;
+  const limite = (story ? LIMITE_TEXTO : 230);
+  const texto = d.resenha.trim();
+  const curto = texto.length > limite ? `${texto.slice(0, limite).replace(/\s+\S*$/, "")}…` : texto;
+  const tam = story ? (curto.length < 110 ? 27 : curto.length < 240 ? 22 : curto.length < 350 ? 19 : 17) : curto.length < 110 ? 20 : 16;
+  return (
+    <Base p={p} marca="esquerda">
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
+        <Capa l={d.livro!} largura={story ? 92 : 68} />
+        <div style={{ minWidth: 0 }}>
+          <Titulo3Linhas texto={tituloLimpo(d.livro!.titulo)} tam={17} style={{ margin: "0 0 10px", fontWeight: 700 }} />
+          <Nota n={p.tem("nota") ? d.livro!.nota : undefined} cor={pal.acento} t={20} />
+        </div>
+      </div>
+      <p style={{ margin: story ? "28px 0 0" : "18px 0 0", fontFamily: revista, fontSize: tam, lineHeight: 1.38, whiteSpace: "pre-line", maxHeight: story ? 338 : 226, overflow: "hidden", overflowWrap: "anywhere" }}>{curto || "Sua resenha aparece aqui."}</p>
+    </Base>
+  );
+}
+
+const rotuloMini: CSSProperties = { margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase" };
+
+/** capa grande no meio, com o título em letra de revista */
+function Destaque(p: V) {
+  const { d, pal, story } = p;
+  const l = d.livro!;
+  const lendo = l.status !== "lido";
+  const w = story ? 168 : 112;
+  const linha = lendo ? [d.progresso !== undefined ? `${d.progresso}%` : "", d.pagina].filter(Boolean).join(" · ") : detalhe(p);
+  return (
+    <Base p={p}>
+      <div style={{ ...centro, height: "100%", justifyContent: story ? "flex-start" : "center", paddingTop: story ? 8 : 0 }}>
+        <p style={{ ...rotuloMini, color: pal.acento }}>{lendo ? "lendo agora" : "terminei"}</p>
+        <div style={{ marginTop: story ? 30 : 16 }}><Capa l={l} largura={w} /></div>
+        {lendo ? (
+          d.progresso !== undefined ? <div style={{ width: "100%", height: 5, marginTop: story ? 26 : 16, borderRadius: 3, background: `${pal.texto}2b` }}><div style={{ width: `${d.progresso}%`, height: 5, borderRadius: 3, background: pal.acento }} /></div> : null
+        ) : l.nota && p.tem("nota") ? <div style={{ marginTop: story ? 26 : 16 }}><Nota n={l.nota} cor={pal.acento} t={story ? 22 : 18} /></div> : null}
+        <Titulo3Linhas texto={tituloLimpo(l.titulo)} tam={story ? 30 : 22} style={{ margin: story ? "16px 0 0" : "10px 0 0", fontFamily: revista, fontWeight: 500, letterSpacing: "-.02em", textAlign: "center", color: pal.acento, flexShrink: 0, width: "100%" }} />
+        {l.autor && p.tem("autoria") ? <p style={{ margin: "6px 0 0", fontSize: 14 }}>{l.autor}</p> : null}
+        {linha ? <p style={{ margin: story ? "14px 0 0" : "8px 0 0", fontSize: 13, opacity: 0.85 }}>{linha}</p> : null}
+      </div>
+    </Base>
+  );
+}
+
+/** o mês em letra grande, as capas e os números do mês */
+function Revista(p: V) {
+  const { d, pal, story } = p;
+  const m = d.mes!;
+  const fav = [...m.livros].filter((l) => l.nota).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0))[0];
+  const numeros = [{ v: String(m.total ?? m.livros.length), r: (m.total ?? m.livros.length) === 1 ? "livro" : "livros" }, ...(p.tem("paginas") && m.paginas ? [{ v: m.paginas, r: "páginas" }] : []), ...(p.tem("media") && m.media ? [{ v: m.media, r: "nota média" }] : [])];
+  return (
+    <Base p={p} marca="esquerda">
+      <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+        <p style={{ ...rotuloMini, color: pal.acento }}>{m.parcial ? "meu mês até agora" : "meu mês"}</p>
+        <p style={{ margin: "2px 0 0", fontFamily: revista, fontStyle: "italic", fontWeight: 500, fontSize: story ? 58 : 44, lineHeight: 1.02, letterSpacing: "-.03em", color: pal.acento }}>{m.nome}</p>
+        <div style={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", padding: "8px 0" }}><Capas livros={m.livros} w={300} h={story ? 330 : 170} vao={10} max={story ? 132 : 92} pal={pal} /></div>
+        <div style={{ display: "flex", borderTop: `1px solid ${pal.texto}`, paddingTop: 12 }}>
+          {numeros.map((n, i) => <div key={n.r} style={{ flex: 1, minWidth: 0, paddingLeft: i ? 10 : 0, borderLeft: i ? `1px solid ${pal.texto}33` : "none" }}><p style={{ margin: 0, fontFamily: revista, fontSize: 26, lineHeight: 1, color: pal.acento }}>{n.v}</p><p style={{ margin: "3px 0 0", fontSize: 11, opacity: 0.8 }}>{n.r}</p></div>)}
+        </div>
+        {fav ? <p style={{ margin: "12px 0 0", fontSize: 12, opacity: 0.85, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>favorito do mês: <b>{tituloLimpo(fav.titulo)}</b></p> : null}
+      </div>
+    </Base>
+  );
+}
+
+function Calendario(p: V) {
+  const m = p.d.mes!;
+  return (
+    <Base p={p} marca="esquerda">
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", height: p.story ? 66 : 46 }}>
+        <span style={{ fontSize: p.story ? 48 : 34, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: p.pal.acento }}>{m.nome}</span><b style={{ fontSize: 15 }}>{contar(m.total ?? m.livros.length)}{m.parcial ? " até agora" : ""}</b>
+      </div>
+      <Grade m={m} alto={p.story ? 408 : 304} cel={(dia, h) => {
+        const fins = m.livros.filter((l) => diaDoFim(l) === dia);
+        if (!fins.length) return <span style={{ opacity: 0.7 }}>{dia}</span>;
+        const w = Math.min(38, (h - 5) / 1.5);
+        return <span style={{ position: "relative", display: "block" }}><Capa l={fins[0]} largura={w} sombra={false} />{fins.length > 1 ? <b style={{ position: "absolute", right: -4, bottom: -3, padding: "0 4px", borderRadius: 8, fontSize: 10, lineHeight: "15px", background: p.pal.acento, color: p.pal.fundo }}>+{fins.length - 1}</b> : null}</span>;
+      }} />
+    </Base>
+  );
+}
+
+function SoCapas(p: V) {
+  const m = p.d.mes!;
+  return (
+    <Base p={p}>
+      <div style={{ ...centro, height: "100%", justifyContent: "flex-start" }}>
+        <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{m.nome}{m.parcial ? " · até agora" : ""}</p>
+        <div style={{ flex: 1, display: "flex", alignItems: "center" }}><Capas livros={m.livros} w={300} h={p.story ? 430 : 310} vao={14} max={150} notas={p.tem("nota")} pal={p.pal} /></div>
+      </div>
+    </Base>
+  );
+}
+
+/** o cartão sozinho é o adesivo; com a foto atrás, é o modelo Foto */
+function Cartao(p: V) {
+  const { d, pal, story } = p;
+  const m = d.mes;
+  const l = d.livro;
+  const lido = l?.status === "lido";
+  const pe = m ? (p.tem("paginas") && m.paginas ? `${m.paginas} páginas` : "") : lido ? detalhe(p) : d.pagina;
+  return (
+      <div style={{ boxSizing: "border-box", padding: 18, borderRadius: 22, background: p.solto ? p.css : pal.fundo, color: pal.texto }}>
+        {m ? (
+          <>
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14 }}><span style={{ fontSize: 36, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: pal.acento }}>{m.nome}</span><b style={{ fontSize: 15 }}>{contar(m.total ?? m.livros.length)}{m.parcial ? " até agora" : ""}</b></div>
+            <Capas livros={m.livros} w={280} h={story ? 150 : 110} vao={8} max={64} pal={pal} />
+          </>
+        ) : l ? (
+          <div style={{ display: "flex", gap: 16, alignItems: "flex-end" }}>
+            <Capa l={l} largura={story ? 78 : 68} sombra={false} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <b style={{ fontSize: 15 }}>{lido ? "Lido" : "Lendo"}</b>
+              <Titulo3Linhas texto={tituloLimpo(l.titulo)} tam={18} style={{ margin: "4px 0 10px", fontFamily: "var(--font-sans)", fontWeight: 600, letterSpacing: "-.02em" }} />
+              {lido ? <Nota n={p.tem("nota") ? l.nota : undefined} cor={pal.acento} t={22} /> : d.progresso !== undefined ? <span style={{ fontSize: 36, lineHeight: 1, fontWeight: 500, letterSpacing: "-.04em", color: pal.acento }}>{d.progresso}%</span> : null}
+            </div>
+          </div>
+        ) : null}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 15, fontSize: 13, fontWeight: 500 }}><span>{pe}</span><Marca pal={pal} alto={16} /></div>
+      </div>
+  );
+}
+
+function CartaoNaFoto(p: V) {
+  const { d, story, naFoto } = p;
+  return (
+    <>
+      {naFoto ? (d.foto ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={d.foto.inteira} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: `${d.posicao}% ${d.posicao}%` }} />
+      ) : <div style={{ position: "absolute", inset: 0, background: "linear-gradient(200deg, #c9b3a6, #8d6c66)", color: "#fff", ...centro, paddingBottom: 160, fontSize: 17, fontWeight: 600 }}>sua foto</div>) : null}
+      <div style={{ position: "absolute", left: 22, right: 22, bottom: story ? 56 : 22 }}><Cartao {...p} /></div>
+    </>
+  );
+}
+
+/** sem cartão nenhum: só a capa e o texto, para colar em cima da própria foto */
+function SemFundo(p: V) {
+  const { d, pal } = p;
+  const m = d.mes;
+  const l = d.livro;
+  const lido = l?.status === "lido";
+  return (
+    <div style={{ ...centro, padding: "6px 10px", color: pal.texto }}>
+      {m ? (
+        <>
+          <span style={{ fontSize: 40, lineHeight: 1, fontWeight: 500, letterSpacing: "-.05em", color: pal.acento }}>{m.nome}</span>
+          <div style={{ marginTop: 14, width: 296 }}><Capas livros={m.livros} w={296} h={170} vao={8} max={70} pal={pal} /></div>
+          <b style={{ marginTop: 12, fontSize: 15 }}>{contar(m.total ?? m.livros.length)}{m.parcial ? " até agora" : ""}</b>
+        </>
+      ) : l ? (
+        <>
+          <Capa l={l} largura={150} />
+          <Titulo3Linhas texto={tituloLimpo(l.titulo)} tam={20} style={{ margin: "18px 0 8px", fontWeight: 700, letterSpacing: "-.02em", textAlign: "center", maxWidth: 280 }} />
+          {lido ? <Nota n={p.tem("nota") ? l.nota : undefined} cor={pal.acento} t={22} /> : d.progresso !== undefined ? <span style={{ fontSize: 30, lineHeight: 1, fontWeight: 600, letterSpacing: "-.04em", color: pal.acento }}>{d.progresso}%</span> : <b style={{ fontSize: 15 }}>lendo</b>}
+        </>
+      ) : null}
+      <div style={{ marginTop: 14 }}><Marca pal={pal} alto={16} /></div>
+    </div>
+  );
+}
+
+const ARTES: Partial<Record<IdModelo, (p: P) => ReactNode>> = { capa: DaCapa, numero: Numero, trecho: Trecho, nota: DaNota, ficha: Ficha, numeros: Numeros, favorito: Favorito };
+const CLASSICOS: Partial<Record<IdModelo, (p: V) => ReactNode>> = { minima: Minima, destaque: Destaque, resenha: Resenha, capas: SoCapas, revista: Revista, calendario: Calendario, cartaofoto: CartaoNaFoto, cartao: Cartao, semfundo: SemFundo };
 
 type Arte = { modelo: IdModelo; d: Dados; modo: Modo; fundo: Fundo; cores: string | null; mostra: Item[]; formato: Formato; lugar?: Lugar };
 export const ArteLeitura = forwardRef<HTMLDivElement, Arte>(function ArteLeitura({ modelo, d, modo, fundo, cores, mostra, formato, lugar = LUGAR }, ref) {
-  const adesivo = modelo === "adesivo";
   const olhar = olharDe(fundo, modo, cores);
   const p: P = { d, modo, olhar, tem: (i) => mostra.includes(i), story: formato === "story" };
   const letra: CSSProperties = { fontFamily: "var(--font-sans)", lineHeight: 1.2 };
   // só o cartão, com o fundo transparente
-  if (adesivo) return <div ref={ref} style={{ ...letra, width: "max-content" }}><Vidro p={p} /></div>;
+  const Classico = CLASSICOS[modelo];
+  const v: V = { d, pal: olhar, css: olhar.css, story: p.story, tem: p.tem, naFoto: fundo.tipo === "foto" };
+  if (Classico && ehAdesivo(modelo)) return <div ref={ref} style={{ ...letra, width: 316, textAlign: "left" }}><Classico {...v} story solto /></div>;
+  if (modelo === "adesivo") return <div ref={ref} style={{ ...letra, width: "max-content" }}><Vidro p={p} /></div>;
   const alto = ALTURA[formato];
   const foto = (src: string) => (
     // eslint-disable-next-line @next/next/no-img-element
@@ -442,11 +603,14 @@ export const ArteLeitura = forwardRef<HTMLDivElement, Arte>(function ArteLeitura
   const naFoto = fundo.tipo === "foto";
   // fora do story o adesivo se aproxima do meio na mesma proporção
   const onde = { ...lugar, y: (lugar.y * alto) / ALTURA.story };
-  const Conteudo = modelo === "foto" ? null : ARTES[modelo];
+  const Conteudo = ARTES[modelo];
   return (
     <div ref={ref} style={{ ...letra, position: "relative", width: 360, height: alto, overflow: "hidden", background: olhar.css, color: olhar.texto, textAlign: "left" }}>
       {naFoto ? (d.foto ? foto(d.foto.inteira) : <div style={{ position: "absolute", inset: 0, background: "linear-gradient(200deg, #c9b3a6, #8d6c66)" }} />) : null}
-      {Conteudo ? <>
+      {Classico ? <>
+        {naFoto && modelo !== "cartaofoto" ? <div aria-hidden style={{ position: "absolute", inset: 0, background: modo === "claro" ? "rgba(251,244,234,.74)" : "rgba(24,9,14,.6)" }} /> : null}
+        <Classico {...v} />
+      </> : Conteudo ? <>
         {naFoto ? <div aria-hidden style={{ position: "absolute", inset: 0, background: modo === "claro" ? "rgba(251,244,234,.74)" : "rgba(24,9,14,.6)" }} /> : null}
         <Conteudo {...p} />
       </> : (

@@ -6,7 +6,7 @@ import { SetaVoltar } from "@/components/Voltar";
 import { Alternar, pilulaDeFiltro } from "@/components/ui/Alternar";
 import { corDoLivro } from "@/lib/cores";
 import { Acoes } from "./Acoes";
-import { LUGAR, NOME_DO_ITEM, itensDo, olharDe, type Fundo, type IdModelo, type Item, type Lugar, type Tipo } from "./Modelos";
+import { ehAdesivo, LUGAR, NOME_DO_ITEM, itensDo, olharDe, type Fundo, type IdModelo, type Item, type Lugar, type Tipo } from "./Modelos";
 import type { Imagem } from "./Imagem";
 import { ALTURA, type Formato } from "./Painel";
 import { CORES, paletaDe, type Modo } from "./paletas";
@@ -100,7 +100,7 @@ export function Editor({ tipo, modelos, modelo, setModelo, aba, setAba, fundo, s
   impedido?: { rotulo: string; resolver: () => void };
   aoVoltar: () => void;
 }) {
-  const adesivo = modelo === "adesivo";
+  const adesivo = ehAdesivo(modelo);
   const solto = modelo === "foto";
   const chao = olharDe({ tipo: "capa" }, "escuro", cores);
   const mexeu = lugar !== LUGAR;
@@ -119,7 +119,7 @@ export function Editor({ tipo, modelos, modelo, setModelo, aba, setAba, fundo, s
             </button>
           ))}
         </div>
-        <Palco formato={adesivo ? "story" : formato} solto={solto} vazado={fundo.tipo === "nenhum"} adesivo={adesivo} escuro={modo === "escuro"} lugar={lugar} setLugar={setLugar}>{arte(modelo)}</Palco>
+        <Palco formato={adesivo ? "story" : formato} solto={solto} vazado={adesivo || fundo.tipo === "nenhum"} adesivo={adesivo} escuro={modo === "escuro"} lugar={lugar} setLugar={setLugar}>{arte(modelo)}</Palco>
         {solto && !mexeu ? <p className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-[13px] font-medium text-white [text-shadow:0_1px_4px_rgba(0,0,0,.6)]"><span className="lg:hidden">arraste e aumente com os dedos</span><span className="hidden lg:inline">arraste; a roda do mouse muda o tamanho</span></p> : null}
       </div>
       <div className="flex-none rounded-t-[34px] bg-creme-quente px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
@@ -127,22 +127,23 @@ export function Editor({ tipo, modelos, modelo, setModelo, aba, setAba, fundo, s
         <div className={`${aba === "mostrar" && texto ? "h-[250px]" : aba === "fundo" ? "h-[192px]" : "h-[158px]"} overflow-y-auto py-3 [scrollbar-width:none]`}>
           {aba === "modelo" ? (
             <div ref={trilho} className="-mx-5 flex gap-2.5 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
-              {modelos.map(([m, n]) => <Miniatura key={m} nome={n} on={m === modelo} largura={60} adesivo={m === "adesivo"} aoEscolher={() => setModelo(m)}>{arte(m, "story")}</Miniatura>)}
+              {modelos.map(([m, n]) => <Miniatura key={m} nome={n} on={m === modelo} largura={60} adesivo={ehAdesivo(m)} aoEscolher={() => setModelo(m)}>{arte(m, "story")}</Miniatura>)}
             </div>
-          ) : aba === "fundo" ? (adesivo ? <p className="pt-6 text-center text-[14px] text-cinza">este modelo é só o adesivo, sem fundo, para colar na sua foto lá no Instagram.</p> : <>
+          ) : aba === "fundo" ? (modelo === "adesivo" || modelo === "semfundo" ? <p className="pt-6 text-center text-[14px] text-cinza">este modelo é só o adesivo, sem fundo, para colar na sua foto lá no Instagram.</p> : <>
             <div role="group" aria-label="fundo" className="flex gap-2.5 p-0.5">
-              <button type="button" aria-pressed={fundo.tipo === "foto"} onClick={() => (temFoto && fundo.tipo !== "foto" ? setFundo({ tipo: "foto" }) : pedirFoto())} className={botaoFundo(fundo.tipo === "foto")}><svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 8h3l1.500-2h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.200" /></svg>{fundo.tipo === "foto" && temFoto ? "trocar foto" : "foto"}</button>
+              {modelo === "cartao" ? null : <button type="button" aria-pressed={fundo.tipo === "foto"} onClick={() => (temFoto && fundo.tipo !== "foto" ? setFundo({ tipo: "foto" }) : pedirFoto())} className={botaoFundo(fundo.tipo === "foto")}><svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 8h3l1.500-2h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.200" /></svg>{fundo.tipo === "foto" && temFoto ? "trocar foto" : "foto"}</button>}
               <button type="button" aria-pressed={fundo.tipo === "capa"} onClick={() => setFundo({ tipo: "capa" })} className={botaoFundo(fundo.tipo === "capa")}>{livroDaCapa ? <CapaLivro titulo={livroDaCapa.titulo} capa={livroDaCapa.capa} cor={corDoLivro(livroDaCapa.id)} className="w-[22px] flex-none [&>span:last-child]:hidden" /> : null}capa</button>
-              {modelo === "foto" ? null : <button type="button" aria-pressed={fundo.tipo === "nenhum"} onClick={() => setFundo({ tipo: "nenhum" })} className={botaoFundo(fundo.tipo === "nenhum")}><i aria-hidden className="size-[22px] rounded-md" style={{ background: XADREZ, backgroundSize: "11px 11px" }} />nenhum</button>}
+              {modelo === "foto" || modelo === "cartao" || modelo === "cartaofoto" ? null : <button type="button" aria-pressed={fundo.tipo === "nenhum"} onClick={() => setFundo({ tipo: "nenhum" })} className={botaoFundo(fundo.tipo === "nenhum")}><i aria-hidden className="size-[22px] rounded-md" style={{ background: XADREZ, backgroundSize: "11px 11px" }} />nenhum</button>}
             </div>
             {fundo.tipo === "foto" && temFoto ? <label className="mt-1 flex items-center gap-3 text-[13px] font-semibold">posição<input type="range" min={0} max={100} value={posicao} onChange={(ev) => setPosicao(Number(ev.target.value))} className="h-11 min-w-0 flex-1 accent-bordo" /></label> : (
               <div role="group" aria-label="cor do fundo" className="-mx-1 mt-1 flex justify-between">
                 {CORES_DO_FUNDO.map((c) => <button key={c} type="button" aria-label={CORES[c].nome} aria-pressed={fundo.tipo === "cor" && fundo.cor === c} onClick={() => setFundo({ tipo: "cor", cor: c })} className="grid h-11 min-w-0 flex-1 place-items-center"><i className={`size-8 rounded-full border border-black/10 ${fundo.tipo === "cor" && fundo.cor === c ? "outline-2 outline-offset-2 outline-bordo outline-solid" : ""}`} style={{ background: paletaDe(c, modo).fundo }} /></button>)}
               </div>
             )}
-            <Alternar rotulo="formato" cheio={false} valor={formato} aoMudar={setFormato} opcoes={[{ id: "story", nome: "story" }, { id: "post", nome: "post" }]} className="mx-auto mt-1" />
+            {adesivo ? null : <Alternar rotulo="formato" cheio={false} valor={formato} aoMudar={setFormato} opcoes={[{ id: "story", nome: "story" }, { id: "post", nome: "post" }]} className="mx-auto mt-1" />}
           </>) : (
             <>
+              {itensDo(tipo, modelo).length ? null : <p className="pt-6 text-center text-[14px] text-cinza">este modelo já vem com o essencial.</p>}
               <div role="group" aria-label="o que aparece" className="flex flex-wrap gap-2">
                 {itensDo(tipo, modelo).map((i) => <button key={i} type="button" aria-pressed={mostra.includes(i)} onClick={() => setMostra(mostra.includes(i) ? mostra.filter((x) => x !== i) : [...mostra, i])} className={pilulaDeFiltro(mostra.includes(i))}>{NOME_DO_ITEM[i]}</button>)}
               </div>
