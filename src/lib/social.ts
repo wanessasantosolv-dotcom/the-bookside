@@ -34,6 +34,8 @@ export type LivroAtividade = Pick<
   opcoes?: string[];
   /** a resenha publicada junto foi marcada com spoiler */
   spoiler?: boolean;
+  /** a nota é de um livro que a pessoa largou: não conta como "terminou" */
+  abandonou?: boolean;
 };
 /** publicação que não é sobre um livro */
 export const ehSolto = (l?: { id?: string } | null) => !!l?.id?.startsWith("solto-");
@@ -284,10 +286,25 @@ export async function levaDoFeed(quem: "todos" | "amigos", filtro: FiltroComunid
   return quem === "todos" ? levaDeTodos(limite, filtro, antes, CAMPOS_DO_FEED) : levaDeAmigas(undefined, limite, filtro, antes, CAMPOS_DO_FEED);
 }
 
-/** quem começou, avançou ou terminou há pouco: a fileira de capas não depende de quantas publicações o feed trouxe */
+/**
+ * Quem começou, avançou ou terminou há pouco: a fileira de capas não depende de quantas publicações o feed trouxe.
+ * Quem termina dando nota só publica "avaliou"; por isso vêm também as avaliações dessas mesmas pessoas.
+ */
 export async function movimentosRecentes(quem: "todos" | "amigos", limite = 100): Promise<Atividade[]> {
   const tipos = ["comecou", "progresso", "terminou"];
-  return (await (quem === "todos" ? levaDeTodos(limite, "todas", null, CAMPOS_DO_FEED, tipos) : levaDeAmigas(undefined, limite, "todas", null, CAMPOS_DO_FEED, tipos))).atividades;
+  const { atividades } = await (quem === "todos" ? levaDeTodos(limite, "todas", null, CAMPOS_DO_FEED, tipos) : levaDeAmigas(undefined, limite, "todas", null, CAMPOS_DO_FEED, tipos));
+  if (!atividades.length) return [];
+  const autores = [...new Set(atividades.map((a) => a.autor))];
+  const { data } = await db()
+    .from("atividades")
+    .select(CAMPOS_DO_FEED)
+    .eq("tipo", "avaliou")
+    .is("clube_id", null)
+    .in("autor", autores)
+    .gte("criado_em", atividades[atividades.length - 1].criado_em)
+    .order("criado_em", { ascending: false })
+    .limit(200);
+  return [...atividades, ...arrumar((data ?? []) as unknown as Atividade[])].sort((a, b) => b.criado_em.localeCompare(a.criado_em));
 }
 
 const arrumar = (lista: Atividade[]) => acertarMinhas(umaAvaliacaoPorLivro(semLivrosTirados(lista)));
@@ -852,6 +869,7 @@ export async function publicarAtividade(a: {
       ...(a.livro.pedido ? { pedido: a.livro.pedido } : {}),
       ...(a.livro.opcoes ? { opcoes: a.livro.opcoes } : {}),
       ...(a.livro.spoiler ? { spoiler: true } : {}),
+      ...(a.livro.abandonou ? { abandonou: true } : {}),
     },
     nota: a.nota ?? null,
     texto: (a.tipo === "trecho" && a.texto ? trechoCurto(a.texto) : a.texto?.trim()) || null,
@@ -878,7 +896,8 @@ async function publicarAvaliacao(l: LivroSalvo, releitura: boolean) {
   if (!supabase || !eu || usePerfil.getState().publicarNoFeed === false || l.oculto) return;
   const nota = l.nota ?? null;
   const texto = (l.resenha ?? l.anotacao)?.trim().slice(0, 4000) || null;
-  const nova = () => publicarAtividade({ tipo: "avaliou", livro: l.resenha && l.resenhaSpoiler ? { ...l, spoiler: true } : l, nota, texto });
+  const marcas = { ...(l.resenha && l.resenhaSpoiler ? { spoiler: true } : {}), ...(l.status === "abandonado" ? { abandonou: true } : {}) };
+  const nova = () => publicarAtividade({ tipo: "avaliou", livro: { ...l, ...marcas }, nota, texto });
   if (releitura) return void (await nova());
   const { data, error } = await supabase.from("atividades").select("id,criado_em,texto,curtidas(autor),comentarios(count)")
     .eq("autor", eu).eq("tipo", "avaliou").is("clube_id", null).eq("livro->>id", l.id).order("criado_em", { ascending: false });
@@ -888,7 +907,7 @@ async function publicarAvaliacao(l: LivroSalvo, releitura: boolean) {
   if (!minhas.length) return void (await nova());
   const temConversa = (a: Linha) => a.curtidas.length > 0 || (a.comentarios[0]?.count ?? 0) > 0;
   const atual = minhas.find(temConversa) ?? minhas[0];
-  const livro = { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa?.startsWith("data:") ? undefined : l.capa, ...(l.resenha && l.resenhaSpoiler ? { spoiler: true } : {}) };
+  const livro = { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa?.startsWith("data:") ? undefined : l.capa, ...marcas };
   // a primeira resenha é novidade e sobe; corrigir a nota ou uma palavra fica onde está
   const criado_em = texto && !atual.texto ? new Date().toISOString() : atual.criado_em;
   const mudou = await supabase.from("atividades").update({ nota, texto, livro, criado_em }).eq("id", atual.id).select("id");

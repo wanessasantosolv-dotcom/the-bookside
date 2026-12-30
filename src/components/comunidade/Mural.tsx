@@ -12,6 +12,7 @@ import { Carregando, ErroOuFalta } from "@/components/social/Estados";
 import { FimDaLista } from "@/components/ui/FimDaLista";
 import { Vazio } from "@/components/ui/Vazio";
 import { lembrarLivros } from "@/lib/catalogo";
+import { chaveTitulo } from "@/lib/chave-titulo";
 import { semMarca } from "@/lib/conversa";
 import { GRUPOS_DE_TAGS, normalizarFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
 import { umaAvaliacaoPorLivro } from "@/lib/avaliacoes-publicadas";
@@ -44,15 +45,29 @@ function semRepetidas(lista: Atividade[]) {
   });
 }
 
-/** por pessoa e livro, só o mais recente; até 40 capas */
-function soMovimentos(lista: Atividade[]) {
+/**
+ * Por pessoa e livro, só o mais recente; até 40 capas. A nota de quem estava lendo conta como "terminou";
+ * a de um livro lido faz tempo fica só no feed.
+ */
+export function soMovimentos(lista: Atividade[]) {
+  const chave = (a: Atividade) => `${a.autor}|${chaveTitulo(a.livro.titulo) || a.livro.id}`;
+  const lendo = new Map<string, string>();
+  for (const a of lista) if (a.tipo === "comecou" || a.tipo === "progresso") {
+    const antes = lendo.get(chave(a));
+    if (!antes || a.criado_em < antes) lendo.set(chave(a), a.criado_em);
+  }
   const vistos = new Set<string>();
-  return lista.filter((a) => {
-    const chave = `${a.autor}|${a.livro.id}`;
-    if (a.tipo === "quer" || !ehMovimento(a, a.comentarios[0]?.count ?? 0) || vistos.has(chave)) return false;
-    vistos.add(chave);
-    return true;
-  }).slice(0, 40);
+  const saida: Atividade[] = [];
+  for (const a of lista) {
+    const k = chave(a);
+    const abriu = lendo.get(k);
+    const terminou = a.tipo === "avaliou" && !!abriu && abriu < a.criado_em;
+    if (!(terminou || a.tipo === "comecou" || a.tipo === "progresso" || a.tipo === "terminou") || a.livro.id.startsWith("encontro-") || vistos.has(k)) continue;
+    vistos.add(k);
+    if (a.livro.abandonou) continue;
+    saida.push(terminou ? { ...a, tipo: "terminou" } : a);
+  }
+  return saida.slice(0, 40);
 }
 
 type Leva = Awaited<ReturnType<typeof lerLeva>>;
