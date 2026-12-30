@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { avisar as avisarRapido } from "@/lib/aviso";
 
 import { PainelEmAlta } from "@/components/descobrir/PainelEmAlta";
@@ -111,14 +112,11 @@ export function ConteudoDescobrir() {
 
 /** as duas partes do explorar, sempre à vista; a escolha fica no endereço, para o voltar respeitar */
 function AbasDoExplorar({ emAlta }: { emAlta: boolean }) {
-  const aba = (href: string, nome: string, on: boolean) => (
-    <Link href={href} replace scroll={false} aria-current={on ? "page" : undefined} className={`flex min-h-9 flex-1 items-center justify-center rounded-full text-[13px] font-semibold transition-colors ${on ? "bg-creme-quente text-bordo shadow-[0_2px_6px_-2px_rgba(60,10,25,.35)]" : "text-cinza"}`}>{nome}</Link>
-  );
   return (
-    <nav aria-label="partes do explorar" className="mb-3 flex rounded-full bg-linha/60 p-1 lg:mb-0 lg:w-[300px]">
-      {aba("/descobrir", "para você", !emAlta)}
-      {aba("/descobrir?aba=em-alta", "em alta ✦", emAlta)}
-    </nav>
+    <Alternar rotulo="partes do explorar" valor={emAlta ? "alta" : "voce"} className="mb-3 lg:mb-0 lg:w-[300px]" opcoes={[
+      { id: "voce", nome: "para você", href: "/descobrir" },
+      { id: "alta", nome: "em alta ✦", href: "/descobrir?aba=em-alta" },
+    ]} />
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { confirmar } from "@/components/ui/Confirmacao";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -106,20 +107,7 @@ export function MenuConta({ tamanho = 36, abre = "baixo", rotulo }: { tamanho?: 
               <Ic d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
               Aparência
             </p>
-            <div role="radiogroup" aria-labelledby={`${id}-aparencia`} className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-papel p-1">
-              {APARENCIAS.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={aparencia === a.id}
-                  onClick={() => atualizar({ aparencia: a.id })}
-                  className={`h-9 rounded-[8px] text-[12px] ${aparencia === a.id ? "bg-creme-quente font-semibold text-bordo shadow-[0_0_0_1px_var(--color-linha)]" : "text-cinza hover:text-ameixa"}`}
-                >
-                  {a.nome}
-                </button>
-              ))}
-            </div>
+            <Alternar rotulo="aparência" className="mt-2" valor={aparencia} aoMudar={(v) => atualizar({ aparencia: v })} opcoes={APARENCIAS} />
           </div>
           <Link href="/configuracoes" onClick={() => setAberto(false)} className={item}>
             <Ic d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar, DesenhoGrade, DesenhoLista } from "@/components/ui/Alternar";
 import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -32,34 +33,17 @@ function Lista({ usuario }: { usuario: string }) {
   return (
     <>
       <Topo voltar={{ href: `/u/${pessoa.usuario}`, r: pessoa.nome || pessoa.usuario || "perfil" }} />
-      <nav aria-label="seguidores e seguindo" className="mx-6 mt-4 flex overflow-hidden rounded-pill border border-bege lg:mx-0 lg:max-w-[420px]">
-        {[
-          { id: "seguidores", r: `seguidores · ${numeros.seguidores}`, href: base },
-          { id: "seguindo", r: `seguindo · ${numeros.seguindo}`, href: `${base}?aba=seguindo` },
-        ].map((t) => (
-          <Link
-            key={t.id}
-            href={t.href}
-            aria-current={aba === t.id ? "page" : undefined}
-            className={`flex min-h-11 flex-1 items-center justify-center text-xs font-semibold ${
-              aba === t.id ? "rounded-pill bg-bordo text-creme" : "text-cinza"
-            }`}
-          >
-            {t.r}
-          </Link>
-        ))}
-      </nav>
+      <Alternar rotulo="seguidores e seguindo" className="mx-6 mt-4 lg:mx-0 lg:max-w-[420px]" valor={aba} opcoes={[
+        { id: "seguidores", nome: `seguidores · ${numeros.seguidores}`, href: base },
+        { id: "seguindo", nome: `seguindo · ${numeros.seguindo}`, href: `${base}?aba=seguindo` },
+      ]} />
       <div className="px-6 pt-4 pb-8 lg:px-0">
         <div className="mb-4 flex items-center gap-2">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Buscar pessoas</span>
             <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="buscar por nome ou @" className="h-11 w-full rounded-xl border border-campo bg-creme-quente px-3 text-base text-ameixa" />
           </label>
-          <div role="group" aria-label="Visualização" className="flex rounded-xl border border-linha bg-creme-quente p-1">
-            {(["lista", "grade"] as const).map(m => <button key={m} type="button" aria-label={m === "lista" ? "Ver em lista" : "Ver em grade"} aria-pressed={modo === m} onClick={() => setModo(m)} className={`grid size-10 place-items-center rounded-lg ${modo === m ? "bg-bordo text-creme" : "text-cinza"}`}>
-              <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">{m === "lista" ? <><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h1M3 12h1M3 18h1"/></> : <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>}</svg>
-            </button>)}
-          </div>
+            <Alternar rotulo="jeito de ver" cheio={false} soIcones valor={modo} aoMudar={setModo} opcoes={[{ id: "lista", nome: "ver em lista", icone: <DesenhoLista /> }, { id: "grade", nome: "ver em grade", icone: <DesenhoGrade /> }]} />
         </div>
         {visiveis.length ? (
           <ul className={modo === "grade" ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" : "grid gap-2 lg:grid-cols-2"}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { PerguntaOcultos, EscolhaOcultos, useContarOcultos } from "@/components/livro/ContarOcultos";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -171,19 +172,7 @@ function Leitura({ chave }: { chave: string }) {
 
       {!vazia ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12px]">
-          <div role="group" aria-label="como ler a edição" className="flex rounded-full border border-linha p-1 lg:border-fio">
-            {(["rolar", "folhear"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={modo === m}
-                onClick={() => mudarModo(m)}
-                className={`h-8 rounded-full px-4 font-semibold ${modo === m ? "bg-ameixa text-creme" : "text-ameixa hover:text-bordo"}`}
-              >
-                {m === "rolar" ? "ler rolando" : "folhear"}
-              </button>
-            ))}
-          </div>
+          <Alternar rotulo="como ler a edição" cheio={false} valor={modo} aoMudar={mudarModo} opcoes={[{ id: "rolar", nome: "ler rolando" }, { id: "folhear", nome: "folhear" }]} />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href={`/story?tipo=mes&mes=${chave}`} className="font-semibold text-cinza hover:text-bordo">
               Criar story do mês

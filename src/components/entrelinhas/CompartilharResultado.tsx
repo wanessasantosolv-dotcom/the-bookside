@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { useEffect, useState } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { arquivoDaCarta, compartilharArquivo, gerarPeca, salvarArquivo, type FormatoPeca } from "./compartilhar";
@@ -29,9 +30,7 @@ export function CompartilharResultado({ carta, forma, dupla, aoFechar }: { carta
   }, [carta, formato, forma, dupla, chave]);
 
   return <PainelContextual titulo="compartilhar carta" aoFechar={aoFechar}>
-    <div role="group" aria-label="formato da imagem" className="mx-auto mt-3 flex w-fit rounded-full border border-linha p-1">
-      {FORMATOS.map(([id, nome]) => <button type="button" key={id} aria-pressed={formato === id} onClick={() => { setFormato(id); setAviso(""); }} className={`min-h-10 rounded-full px-3 text-[13px] font-semibold ${formato === id ? "bg-bordo text-creme" : "text-cinza"}`}>{nome}</button>)}
-    </div>
+    <Alternar rotulo="formato da imagem" cheio={false} className="mx-auto mt-3" valor={formato} aoMudar={(id) => { setFormato(id); setAviso(""); }} opcoes={FORMATOS.map(([id, nome]) => ({ id, nome }))} />
     <div className="my-4 grid min-h-[220px] place-items-center">
       {atual ? (
         // eslint-disable-next-line @next/next/no-img-element -- PNG gerado no aparelho

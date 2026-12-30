@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -89,14 +90,10 @@ export function PublicacoesDoPerfil({ dono, proprio, fixada }: { dono: string; p
 
   return (
     <div className="mx-auto max-w-[680px]">
-      <div role="group" aria-label="o que ver" className="flex rounded-full bg-linha/60 p-1">
-        {opcoes.map((l) => (
-          <button key={l} type="button" aria-pressed={lista === l} onClick={() => escolher(l)} className={`flex min-h-9 flex-1 items-center justify-center gap-1 rounded-full text-[13px] font-semibold transition-colors ${lista === l ? "bg-creme-quente text-bordo shadow-[0_2px_6px_-2px_rgba(60,10,25,.35)]" : "text-cinza"}`}>
-            {l}
-            {l === "curtidas" ? <svg role="img" aria-label="só você vê" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg> : null}
-          </button>
-        ))}
-      </div>
+      <Alternar rotulo="o que ver" valor={lista} aoMudar={escolher} opcoes={opcoes.map((l) => ({
+        id: l, nome: l,
+        extra: l === "curtidas" ? <svg role="img" aria-label="só você vê" className="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg> : undefined,
+      }))} />
       <div className="mt-5">
         {consulta.erro ? <ErroOuFalta erro={consulta.erro} onTentar={consulta.recarregar} /> : !dados ? <Carregando /> : !total ? <Nada lista={lista} proprio={proprio} /> : (
           <>

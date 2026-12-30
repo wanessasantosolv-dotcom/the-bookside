@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { capasPendentes, souAdminDasCapas } from "@/lib/capas-comunidade";
 import { confirmar } from "@/components/ui/Confirmacao";
 import { Avisos } from "@/components/configuracoes/Avisos";
@@ -224,25 +225,11 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
 function Aparencia() {
   const aparencia = usePerfil((s) => s.aparencia ?? "claro");
   const atualizar = usePerfil((s) => s.atualizar);
-  const segmento = (on: boolean) =>
-    `flex min-h-11 flex-1 items-center justify-center rounded-lg text-[15px] font-semibold ${on ? "bg-creme text-ameixa shadow-[0_1px_3px_rgba(0,0,0,.12)]" : "text-tinta-suave hover:text-ameixa"}`;
   return (
     <div className="space-y-6">
       <section>
         <Titulo>modo do app</Titulo>
-        <div role="radiogroup" aria-label="modo do app" className="mt-3 flex gap-1 rounded-xl bg-papel p-1">
-          {(
-            [
-              ["claro", "Claro"],
-              ["escuro", "Escuro"],
-              ["sistema", "Sistema"],
-            ] as const
-          ).map(([id, nome]) => (
-            <button key={id} type="button" role="radio" aria-checked={aparencia === id} onClick={() => atualizar({ aparencia: id })} className={segmento(aparencia === id)}>
-              {nome}
-            </button>
-          ))}
-        </div>
+        <Alternar rotulo="modo do app" className="mt-3" valor={aparencia} aoMudar={(id) => atualizar({ aparencia: id })} opcoes={[{ id: "claro", nome: "claro" }, { id: "escuro", nome: "escuro" }, { id: "sistema", nome: "sistema" }]} />
         <p className="mt-2 text-[13px] text-cinza">a opção sistema segue o modo claro ou escuro do seu aparelho.</p>
       </section>
       <section>

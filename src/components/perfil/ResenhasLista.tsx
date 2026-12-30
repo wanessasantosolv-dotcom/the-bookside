@@ -1,4 +1,5 @@
 "use client";
+import { Alternar } from "@/components/ui/Alternar";
 import { retirarResenhaDosClubes } from "@/lib/ficha-unificada";
 import { FimDaLista } from "@/components/ui/FimDaLista";
 import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
@@ -229,11 +230,7 @@ export function ResenhasLista() {
         <Link href="/avaliar" aria-label="escrever resenha" className={`${redondo} !bg-bordo !text-creme`}><Icone d="M4 20l1-4L16 5l3 3L8 19z" className="size-5" /></Link>
       </header>
 
-      <div role="group" aria-label="o que mostrar" className="mt-4 flex flex-wrap gap-2">
-        {([["publicadas", "publicadas", resenhas.length], ["pendentes", "sem resenha", pendentes.length]] as const).map(([id, nome, qtd]) => (
-          <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className="min-h-10 rounded-full bg-papel px-4 text-[13px] font-semibold aria-pressed:bg-bordo aria-pressed:text-creme">{nome} {qtd}</button>
-        ))}
-      </div>
+      <Alternar rotulo="o que mostrar" valor={aba} aoMudar={setAba} className="mt-4 lg:max-w-[360px]" opcoes={[{ id: "publicadas", nome: `publicadas ${resenhas.length}` }, { id: "pendentes", nome: `sem resenha ${pendentes.length}` }]} />
 
       {aba === "pendentes" ? (
         pendentes.length ? (

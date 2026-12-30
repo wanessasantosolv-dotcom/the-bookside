@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import {useRef,useState} from "react";
 import type {LivroSalvo} from "@/lib/perfil-store";
 import {registroDoLivro,percentualDoRegistro,atualizarValor,atualizarTotal,tempoTexto,type RegistroProgresso,type UnidadeProgresso} from "@/lib/progresso-modelo";
@@ -20,9 +21,7 @@ function TempoCampo({valor,onChange,label}:{valor:number;onChange:(v:number)=>vo
 /** páginas, capítulos ou audiolivro: a mesma escolha em toda tela de registrar */
 export function SeletorDeFormato({unidade,onTrocar}:{unidade:UnidadeProgresso;onTrocar:(u:UnidadeProgresso)=>void}){
  const modos=[["pagina","Páginas"],["capitulo","Capítulos"],["tempo","Audiolivro"]] as const;
- return <div role="group" aria-label="Tipo de progresso" className="grid grid-cols-3 gap-1 rounded-full border border-[var(--color-linha)] bg-[var(--color-creme)] p-1">
- {modos.map(([id,n])=><button key={id} type="button" onClick={()=>onTrocar(id)} aria-pressed={unidade===id} className="min-h-10 min-w-0 rounded-full px-1 text-[12px] font-semibold text-[var(--color-ameixa)] aria-pressed:bg-[var(--color-bordo)] aria-pressed:text-[var(--color-creme)] sm:text-[13px]">{n}</button>)}
- </div>;
+ return <Alternar rotulo="tipo de progresso" valor={unidade} aoMudar={onTrocar} opcoes={modos.map(([id,nome])=>({id,nome}))}/>;
 }
 
 export function CamposProgresso({livro,registro:r,onChange}:{livro:LivroSalvo;registro:RegistroProgresso;onChange:(r:RegistroProgresso)=>void}){

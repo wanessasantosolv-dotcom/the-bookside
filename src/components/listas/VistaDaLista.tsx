@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar, DesenhoGrade, DesenhoLista } from "@/components/ui/Alternar";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -87,15 +88,7 @@ export function LivrosDaLista({ livros, lidos, guardados, aoGuardar, modo, aoMud
     <div className="largura-app mx-auto w-full px-5 pt-4 pb-8" style={{ maxWidth: 680 }}>
           <div className="flex items-center justify-between gap-3">
             <p className="text-[13px] font-bold">você já leu {quantos} de {livros.length}</p>
-            <span role="group" aria-label="jeito de ver" className="flex rounded-full bg-creme-quente p-1">
-              {([["grade", "ver em grade"], ["lista", "ver em lista"]] as const).map(([v, nome]) => (
-                <button key={v} type="button" aria-label={nome} aria-pressed={modo === v} onClick={() => aoMudarModo(v)} className={`grid h-8 w-10 place-items-center rounded-full ${modo === v ? "bg-bordo text-creme" : "text-bordo"}`}>
-                  <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                    {v === "grade" ? (<><rect x="1" y="1" width="6" height="6" rx="1.5" /><rect x="9" y="1" width="6" height="6" rx="1.5" /><rect x="1" y="9" width="6" height="6" rx="1.5" /><rect x="9" y="9" width="6" height="6" rx="1.5" /></>) : (<><rect x="1" y="2" width="14" height="2.4" rx="1.2" /><rect x="1" y="6.8" width="14" height="2.4" rx="1.2" /><rect x="1" y="11.6" width="14" height="2.4" rx="1.2" /></>)}
-                  </svg>
-                </button>
-              ))}
-            </span>
+            <Alternar rotulo="jeito de ver" cheio={false} soIcones valor={modo} aoMudar={aoMudarModo} opcoes={[{ id: "lista", nome: "ver em lista", icone: <DesenhoLista /> }, { id: "grade", nome: "ver em grade", icone: <DesenhoGrade /> }]} />
           </div>
           <span aria-hidden className="mt-2 block h-1.5 rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${(100 * quantos) / Math.max(1, livros.length)}%` }} /></span>
           <ul className={modo === "grade" ? "mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-5" : "mt-2"}>

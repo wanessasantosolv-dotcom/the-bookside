@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -87,11 +88,7 @@ export function Listas() {
       <div className="largura-app mx-auto w-full max-w-[900px] px-5 pt-2 pb-8 lg:px-8 lg:pt-8">
         <Titulo nivel="tela" className="sr-only lg:not-sr-only lg:mb-4">listas</Titulo>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <div role="group" aria-label="quais listas" className="flex">
-            {([["comunidade", "da comunidade"], ["suas", "suas"]] as const).map(([id, nome]) => (
-              <button key={id} type="button" aria-pressed={aba === id} onClick={() => trocar(id)} className={`h-11 rounded-full px-4 text-[13px] font-bold ${aba === id ? "bg-ameixa text-creme" : "text-cinza"}`}>{nome}</button>
-            ))}
-          </div>
+          <Alternar rotulo="quais listas" valor={aba} aoMudar={trocar} className="flex-1 lg:max-w-[300px]" opcoes={[{ id: "comunidade", nome: "da comunidade" }, { id: "suas", nome: "suas" }]} />
           <Link href="/estantes/nova" aria-label="nova lista" className="grid size-11 flex-none place-items-center rounded-full bg-bordo text-[22px] text-creme">+</Link>
         </div>
         {!hidratado ? null : aba === "suas" ? (

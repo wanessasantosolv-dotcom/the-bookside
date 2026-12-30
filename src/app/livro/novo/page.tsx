@@ -1,5 +1,6 @@
 "use client";
 
+import { pilulaDeFiltro } from "@/components/ui/Alternar";
 import { confirmar } from "@/components/ui/Confirmacao";
 import { EstrelasEscolha } from "@/components/marginalia/Estrelas";
 import { diaLocal } from "@/lib/datas";
@@ -92,10 +93,7 @@ function Cadastro() {
     router.push(`/livro/${l.id}`);
   }
 
-  const pilula = (on: boolean) =>
-    `flex min-h-10 items-center rounded-pill px-4 text-[13px] font-semibold ${
-      on ? "bg-bordo text-creme" : "border border-bege text-ameixa"
-    }`;
+  const pilula = pilulaDeFiltro;
 
   return (
     <form onSubmit={salvar} className="flex flex-1 flex-col">

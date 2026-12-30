@@ -1,5 +1,6 @@
 "use client";
 
+import { pilulaDeFiltro } from "@/components/ui/Alternar";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
@@ -111,8 +112,7 @@ function Criador() {
 
   const rotulo = "mb-2 block text-[13px] font-semibold text-ameixa";
   const campo = "h-12 w-full rounded-xl border border-linha bg-creme px-4 text-[15px] outline-none focus:border-bordo";
-  const chip = (on: boolean) =>
-    `inline-flex h-10 flex-none items-center rounded-pill px-4 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa ring-1 ring-linha hover:ring-bordo"}`;
+  const chip = pilulaDeFiltro;
   const [passo, setPasso] = useState(1);
   const TOTAL = 3;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Filtros } from "@/components/ui/Alternar";
 import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -132,20 +133,7 @@ export function PorAfinidade() {
           por afinidade
         </Titulo>
       </div>
-      <div role="tablist" aria-label="autores que você avaliou bem" className="-mx-6 mb-3 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none] lg:mx-0 lg:px-0">
-        {autores.map((a, j) => (
-          <button
-            key={a}
-            type="button"
-            role="tab"
-            aria-selected={i === j}
-            onClick={() => setI(j)}
-            className={`min-h-9 flex-none rounded-[8px] border px-3 text-[12px] ${i === j ? "border-azul bg-azul/15 font-semibold text-ameixa" : "border-linha text-tinta-suave"}`}
-          >
-            {a}
-          </button>
-        ))}
-      </div>
+      <Filtros rotulo="autores que você avaliou bem" rola className="-mx-6 mb-3 px-6 lg:mx-0 lg:px-0" valor={String(i)} aoMudar={(j) => setI(Number(j))} opcoes={autores.map((a, j) => ({ id: String(j), nome: a }))} />
       {itens === null ? <Carregando /> : itens.length ? <Fileira itens={itens} /> : <p className="text-[13px] text-cinza">Nada novo deste autor no catálogo por enquanto.</p>}
     </section>
   );
@@ -175,20 +163,7 @@ export function Curadorias() {
           ver tudo
         </Link>
       </div>
-      <div role="tablist" aria-label="curadorias" className="-mx-6 mb-3 flex gap-2 overflow-x-auto px-6 [scrollbar-width:none] lg:mx-0 lg:px-0">
-        {CURADORIAS.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            role="tab"
-            aria-selected={atual.id === c.id}
-            onClick={() => setAtual(c)}
-            className={`min-h-9 flex-none rounded-[8px] border px-3 text-[12px] ${atual.id === c.id ? "border-azul bg-azul/15 font-semibold text-ameixa" : "border-linha text-tinta-suave"}`}
-          >
-            {c.nome}
-          </button>
-        ))}
-      </div>
+      <Filtros rotulo="curadorias" rola className="-mx-6 mb-3 px-6 lg:mx-0 lg:px-0" valor={atual.id} aoMudar={(id) => setAtual(CURADORIAS.find((c) => c.id === id)!)} opcoes={CURADORIAS.map((c) => ({ id: c.id, nome: c.nome }))} />
       {itens === null ? <Carregando /> : itens.length ? <Fileira itens={itens} /> : <p className="text-[13px] text-cinza">O catálogo não respondeu agora. Tente outra curadoria.</p>}
     </section>
   );

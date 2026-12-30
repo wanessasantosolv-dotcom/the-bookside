@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { useId, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
@@ -158,11 +159,7 @@ export function ProximaLeituraDoRodizio() {
       </button>
       {aberto ? (
         <div className="mt-1 space-y-3 rounded-[16px] bg-creme-quente p-3">
-          <div role="group" aria-label="O que ver" className="grid grid-cols-2 gap-1 rounded-pill bg-creme p-1">
-            {([["ordem", "ordem do clube"], ["sugestoes", `sugestões · ${sugeridos.length}`]] as const).map(([id, nome]) => (
-              <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className={`min-h-10 rounded-pill text-[13px] font-semibold ${aba === id ? "bg-bordo text-creme" : "text-cinza"}`}>{nome}</button>
-            ))}
-          </div>
+          <Alternar rotulo="o que ver" valor={aba} aoMudar={setAba} opcoes={[{ id: "ordem", nome: "ordem do clube" }, { id: "sugestoes", nome: `sugestões · ${sugeridos.length}` }]} />
           {aba === "ordem" ? <OrdemDoRodizio /> : <SugestoesPorPessoa />}
         </div>
       ) : null}

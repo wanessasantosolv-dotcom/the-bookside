@@ -1,5 +1,6 @@
 "use client";
 
+import { pilulaDeFiltro } from "@/components/ui/Alternar";
 import { ResumoProtegido } from "@/components/marginalia/ResenhaProtegida";
 import { visiveis } from "@/lib/ocultos";
 import { PerfilPrivado, ehSoEu } from "@/components/privacidade/PerfilPrivado";
@@ -87,8 +88,7 @@ function Estante({ usuario }: { usuario: string }) {
   const emComum = todos.filter((l) => l.status === "lido" && meusLidos.has(l.id)).length;
   const nome = pessoa.nome || pessoa.usuario;
   const titulo = estantes.find((e) => e.id === estante)!.rotulo;
-  const pilula = (on: boolean) =>
-    `flex min-h-9 items-center rounded-pill px-4 text-[11px] font-semibold ${on ? "bg-bordo text-creme" : "border border-bege text-ameixa"}`;
+  const pilula = pilulaDeFiltro;
 
   return (
     <>

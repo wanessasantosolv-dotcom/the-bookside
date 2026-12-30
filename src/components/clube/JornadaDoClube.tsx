@@ -1,5 +1,6 @@
 "use client";
 
+import { Filtros } from "@/components/ui/Alternar";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useState } from "react";
 import { Carimbo } from "@/components/clube/Carimbo";
@@ -41,13 +42,7 @@ export function JornadaDoClube() {
             </div>
           ) : null}
           {todos ? <PainelContextual titulo={`selos · ${ganhos.length} de ${lista.length}`} aoFechar={() => setTodos(false)}>
-          <div role="group" aria-label="Tema dos selos" className="mt-4 flex flex-wrap gap-2">
-            {GRUPOS.map((g) => (
-              <button key={g} type="button" aria-pressed={grupo === g} onClick={() => setGrupo(g)} className={`min-h-10 rounded-full px-4 text-[13px] font-semibold ${grupo === g ? "bg-bordo text-creme" : "bg-papel text-ameixa"}`}>
-                {g}
-              </button>
-            ))}
-          </div>
+          <Filtros rotulo="tema dos selos" valor={grupo} aoMudar={setGrupo} className="mt-4" opcoes={GRUPOS.map((g) => ({ id: g, nome: g }))} />
           <ul className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4">
             {lista.filter((s) => s.grupo === grupo).map((s) => (
               <li key={s.id} title={s.como} className="flex flex-col items-center text-center">

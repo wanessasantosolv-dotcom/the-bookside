@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { useEffect, useRef, useState } from "react";
 import { agruparBloqueadas } from "@/lib/conversa";
 
@@ -27,9 +28,7 @@ export function ConversaBloqueada({ itens, paginaAtual, selecionada }: { itens: 
 }
 
 export function OrdemConversa({ porPagina, mudar }: { porPagina: boolean; mudar: (v: boolean) => void }) {
-  return <div className="my-2 flex flex-wrap gap-2" aria-label="Ordenar conversa">
-    {([[false,"Recentes"],[true,"Por página"]] as const).map(([v, nome]) => <button key={nome} type="button" aria-pressed={porPagina === v} onClick={() => mudar(v)} className={`min-h-9 rounded-full border px-3 text-xs font-semibold ${porPagina === v ? "border-bordo bg-bordo text-creme" : "border-linha text-cinza"}`}>{nome}</button>)}
-  </div>;
+  return <Alternar rotulo="ordenar conversa" cheio={false} className="my-2" valor={porPagina ? "pagina" : "recentes"} aoMudar={(v) => mudar(v === "pagina")} opcoes={[{ id: "recentes", nome: "recentes" }, { id: "pagina", nome: "por página" }]} />;
 }
 
 /** Atualiza a conversa em segundo plano, sem interromper a escrita nem rolar a página. */

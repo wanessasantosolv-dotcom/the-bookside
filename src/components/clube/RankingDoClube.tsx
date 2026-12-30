@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import Link from "next/link";
 import { ConvidarPeloApp } from "@/components/clube/ConvidarPeloApp";
 import { tempoJuntos } from "@/components/clube/Topo";
@@ -49,11 +50,7 @@ export function RankingDoClube() {
       </div>
       <h2 id="titulo-ranking" className="sr-only">quem está no clube e os pontos de cada pessoa</h2>
       <div className="flex items-center gap-2">
-        {PERIODOS.map(([p, rotulo]) => (
-          <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)} className={`min-h-10 rounded-full px-4 text-[13px] font-semibold ${periodo === p ? "bg-bordo text-creme" : "bg-papel text-ameixa"}`}>
-            {rotulo}
-          </button>
-        ))}
+        <Alternar rotulo="período" cheio={false} valor={periodo} aoMudar={setPeriodo} opcoes={PERIODOS.map(([id, nome]) => ({ id, nome }))} />
         <span className="ml-auto text-[12px] text-cinza">{quandoZera(periodo)}</span>
       </div>
 

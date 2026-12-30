@@ -1,4 +1,5 @@
 "use client";
+import { Filtros } from "@/components/ui/Alternar";
 import { confirmar } from "@/components/ui/Confirmacao";
 import { useState } from "react";
 import { Avatar } from "@/components/social/Pessoas";
@@ -32,11 +33,7 @@ export function MuralDesafio({ id, eu, dono, aberto }: { id: string; eu: string;
       {consulta.erro ? <p role="alert" className="mt-4 text-sm text-cinza">Não conseguimos abrir o mural agora. Atualize para tentar novamente.</p> : null}
       {!consulta.erro && aberto ? (
         <form className="mt-3" onSubmit={e => { e.preventDefault(); if (!texto.trim() || bloqueado) return; void executar(async () => { await publicarNoMural(id, categoria, texto); setTexto(""); }); }}>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de publicação">
-            {(Object.keys(categoriasMural) as CategoriaMural[]).map(c => {
-              return <button key={c} type="button" aria-pressed={categoria === c} disabled={bloqueado} onClick={() => setCategoria(c)} className={`flex items-center gap-1 min-h-10 rounded-full px-4 text-[13px] font-semibold ${categoria === c ? "bg-rosa-fundo text-bordo" : "bg-papel text-cinza"}`}>{categoriasMural[c].toLowerCase()}</button>;
-            })}
-          </div>
+          <Filtros rotulo="tipo de publicação" valor={categoria} aoMudar={setCategoria} desligado={bloqueado} opcoes={(Object.keys(categoriasMural) as CategoriaMural[]).map((c) => ({ id: c, nome: categoriasMural[c].toLowerCase() }))} />
           <textarea aria-label="Mensagem para o mural" rows={3} maxLength={600} value={texto} onChange={e => setTexto(e.target.value)} disabled={bloqueado} placeholder={categoria === "sugestao" ? "qual livro você recomenda?" : categoria === "conquista" ? "o que você conseguiu hoje?" : "como anda a sua leitura?"} className="mt-3 w-full resize-none rounded-2xl bg-papel p-4 text-[16px] outline-none focus:outline-2 focus:outline-bordo" />
           <div className="mt-2 flex items-center justify-between gap-3">
             <span className="text-[12px] text-cinza">{texto.length > 500 ? `${texto.length}/600` : ""}</span>

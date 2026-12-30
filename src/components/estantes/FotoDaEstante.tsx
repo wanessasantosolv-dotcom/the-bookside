@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { CapaLivro } from "@/components/CapaLivro";
@@ -235,13 +236,7 @@ function Cartao({ a, repetido }: { a: Achado; repetido: boolean }) {
               <button type="button" onClick={usarDigitado} className="mt-1 min-h-10 text-[13px] font-semibold text-bordo">usar o nome que digitei</button>
             </div>
           ) : null}
-          <div role="radiogroup" aria-label="estante" className="mt-2 grid grid-cols-4 gap-1 rounded-[12px] bg-papel p-1">
-            {ESTANTE.map(([id, nome]) => (
-              <button key={id} type="button" role="radio" aria-checked={a.estante === id} onClick={() => mudar(a.chave, { estante: id })} className={`min-h-10 rounded-[8px] text-[13px] ${a.estante === id ? "bg-bordo font-semibold text-creme" : "text-cinza"}`}>
-                {nome}
-              </button>
-            ))}
-          </div>
+          <Alternar rotulo="estante" className="mt-2" valor={a.estante} aoMudar={(id) => mudar(a.chave, { estante: id })} opcoes={ESTANTE.map(([id, nome]) => ({ id, nome }))} />
         </>
       ) : null}
       {naCapa ? <TrocarCapa titulo={a.titulo} autor={a.autor} atual={capa || undefined} onFechar={() => setNaCapa(false)} onEscolher={(nova) => mudar(a.chave, { capaMinha: nova })} /> : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { avisar, confirmar } from "@/components/ui/Confirmacao";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ToqueReact } from "react";
 import { createPortal, flushSync } from "react-dom";
@@ -580,9 +581,7 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
             {duplo && pag+1<total && <select aria-label="Página para decorar" value={ladoEdicao} onChange={e=>setLadoEdicao(e.target.value as "e"|"d")} className="text-xs bg-transparent"><option value="e">Esquerda</option><option value="d">Direita</option></select>}
             {elemento ? <BarraDoItem c={elemento} editar={(alt, agrupar) => editarColado(elemento.id, alt, agrupar)} pedirFoto={() => pedirFoto(elemento.id)} enviando={enviandoFoto} fechar={() => setSelecionado(null)} excluir={() => { editarColado(elemento.id, "excluir"); setSelecionado(null); }} /> : null}
             <div hidden={!bandeja || !!elemento} className="w-full min-w-0 basis-full order-last rounded-t-2xl bg-creme-quente px-3 pb-3 pt-2 shadow-[0_-6px_16px_#0002]">
-              <div className="mb-2 flex gap-2 overflow-x-auto lg:mx-auto lg:max-w-[640px]" role="tablist" aria-label="Papelaria">
-                {([["adesivos","Adesivos"],["papelaria","Papelaria"],["texto","Texto"],["fotos","Fotos"]] as const).map(([id,t])=><button key={id} type="button" role="tab" aria-selected={aba===id} onClick={()=>setAba(id)} className={`h-8 flex-none rounded-full px-3 text-xs font-semibold ${aba===id?"bg-bordo text-creme":"bg-black/5 text-bordo"}`}>{t}</button>)}
-              </div>
+              <Alternar rotulo="papelaria" className="mb-2 lg:mx-auto lg:max-w-[640px]" valor={aba} aoMudar={setAba} opcoes={[{ id: "adesivos", nome: "adesivos" }, { id: "papelaria", nome: "papelaria" }, { id: "texto", nome: "texto" }, { id: "fotos", nome: "fotos" }]} />
               <div key={aba} className="flex h-[22dvh] min-h-[130px] items-start gap-3 overflow-y-auto pt-1 lg:mx-auto lg:max-w-[640px]">
                 {aba==="adesivos"?<CartelaAdesivos colar={colar}/>:null}
                 {aba==="papelaria"?<div className="w-full space-y-4"><div className="w-full"><p className="mb-2 text-[12px] text-cinza">escolha a cor do post-it</p><div className="flex flex-wrap gap-3">{CORES_POSTIT.map(p=><button key={p.cor} type="button" aria-label={`Colar post-it ${p.nome}`} onClick={()=>colar({tipo:"bilhete",cor:p.cor,texto:"escreva aqui"})} className="size-14 rounded-[4px] shadow-[0_2px_5px_#3a2a1840]" style={{background:p.cor,rotate:"-3deg"}}/>)}</div></div><p className="text-[12px] text-cinza">fitas</p><div className="grid w-full grid-cols-3 gap-x-3 gap-y-3">{WASHIS.flatMap(w=>CORES_WASHI.slice(0,w.id==="liso"?6:3).map(c=><button key={w.id+c} type="button" aria-label={`Colar fita ${w.nome}`} onClick={()=>colar({tipo:"fita",cor:c,texto:w.id==="liso"?undefined:w.id})} className="h-6 opacity-90" style={{...washiFundo(w.id,c),clipPath:"polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)"}}/>))}</div></div>:null}
@@ -919,9 +918,7 @@ function Personalizar({ prefs, salvar, fechar }: { prefs: PreferenciasCaderno; s
           <ItensCapa itens={prefs.capaItens} sel={sel} />
         </div>
       </div>
-      <div role="tablist" className="flex flex-none gap-2 overflow-x-auto border-b border-linha px-5 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {([["cor", "Capa"], ["foto", "Foto"], ["adesivos", "Adesivos"], ["etiqueta", "Etiqueta"]] as const).map(([id, t]) => <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)} className={`h-9 flex-none rounded-full px-4 text-[15px] font-semibold ${aba === id ? "bg-bordo text-creme" : "bg-black/5 text-bordo"}`}>{t}</button>)}
-      </div>
+      <div className="flex-none px-5 py-3"><Alternar rotulo="o que mudar" valor={aba} aoMudar={setAba} opcoes={[{ id: "cor", nome: "capa" }, { id: "foto", nome: "foto" }, { id: "adesivos", nome: "adesivos" }, { id: "etiqueta", nome: "etiqueta" }]} /></div>
       <div key={aba} className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">
         <input ref={arquivo} type="file" accept="image/*" hidden onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ""; void receber(f); }} />
         {elemento ? (

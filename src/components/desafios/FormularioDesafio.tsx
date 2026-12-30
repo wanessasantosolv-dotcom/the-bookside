@@ -1,5 +1,6 @@
 "use client";
 
+import { pilulaDeFiltro } from "@/components/ui/Alternar";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useModoEscuro } from "@/components/Aparencia";
@@ -139,7 +140,7 @@ function Chave({ ligada, onMudar, children, disabled = false }: { ligada: boolea
     </button>
   );
 }
-const pilula = (on: boolean) => `min-h-11 rounded-full px-4 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-papel text-ameixa"}`;
+const pilula = pilulaDeFiltro;
 /** de quanto em quanto o + e o − andam */
 const PULO: Partial<Record<TipoDesafio, number>> = { paginas: 50, minutos: 30 };
 const PRAZOS = [["1 semana", 7], ["1 mês", 30], ["3 meses", 90]] as const;

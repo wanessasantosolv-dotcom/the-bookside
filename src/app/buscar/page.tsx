@@ -1,5 +1,6 @@
 "use client";
 
+import { Filtros } from "@/components/ui/Alternar";
 import { confirmar } from "@/components/ui/Confirmacao";
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
 import { dadosBibliograficos } from "@/lib/dados-bibliograficos";
@@ -132,19 +133,7 @@ function Busca() {
       {ver !== "pessoas" && !busca ? <LeitorDeCodigo aoLer={setBusca} /> : null}
 
       {naEstante ? null : (
-        <div role="group" aria-label="o que buscar" className="mt-3 flex gap-2">
-          {FILTROS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={filtro === f}
-              onClick={() => setFiltro(f)}
-              className={`flex h-10 items-center rounded-pill border px-4 text-[13.5px] font-bold transition-colors ${filtro === f ? "border-bordo bg-bordo text-creme" : "border-linha bg-creme-quente text-cinza"}`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
+        <Filtros rotulo="o que buscar" className="mt-3" valor={filtro} aoMudar={setFiltro} opcoes={FILTROS.map((f) => ({ id: f, nome: f }))} />
       )}
 
       {ver !== "pessoas" && (estado !== "sugestoes" || naEstante || ver === "livros") ? (

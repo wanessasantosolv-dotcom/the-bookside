@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { confirmar } from "@/components/ui/Confirmacao";
 import { FotoDaEstante, limparFoto } from "@/components/estantes/FotoDaEstante";
 import { Titulo } from "@/components/ui/Titulo";
@@ -265,18 +266,7 @@ function Resumo({ itens, arquivo, origem, voltar }: { itens: ItemImport[]; arqui
           <legend className="text-[15px] font-semibold text-ameixa">
             {repetidos} {repetidos === 1 ? "livro já está" : "livros já estão"} na sua estante
           </legend>
-          <div role="radiogroup" className="mt-2 grid grid-cols-2 gap-1 rounded-[12px] bg-papel p-1">
-            {(
-              [
-                ["manter", "Manter os meus"],
-                ["atualizar", "Atualizar com o arquivo"],
-              ] as const
-            ).map(([id, nome]) => (
-              <button key={id} type="button" role="radio" aria-checked={duplicados === id} onClick={() => setDuplicados(id)} className={`min-h-11 rounded-[8px] px-2 text-[13px] ${duplicados === id ? "bg-creme-quente font-semibold text-bordo shadow-[0_0_0_1px_var(--color-linha)]" : "text-cinza"}`}>
-                {nome}
-              </button>
-            ))}
-          </div>
+          <Alternar rotulo="livros que já estão na estante" className="mt-2" valor={duplicados} aoMudar={setDuplicados} opcoes={[{ id: "manter", nome: "manter os meus" }, { id: "atualizar", nome: "usar o arquivo" }]} />
           <p className="mt-2 text-[12px] text-cinza">{duplicados === "manter" ? "Nada muda nos livros que você já tem." : "Datas, notas e resenhas do arquivo completam esses livros."}</p>
         </fieldset>
       ) : null}

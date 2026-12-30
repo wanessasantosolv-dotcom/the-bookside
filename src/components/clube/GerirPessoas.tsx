@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { confirmar } from "@/components/ui/Confirmacao";
 import { useState } from "react";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
@@ -49,21 +50,8 @@ export function GerirPessoas() {
                 <div className="pt-2 pb-1">
                   {modero ? (
                     <>
-                      <div role="radiogroup" aria-label={`Cargo de ${nome}`} className="flex gap-1 rounded-pill bg-linha/60 p-1">
-                        {[...cargos].reverse().map((c) => (
-                          <button
-                            key={c.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={m.papel === c.id}
-                            disabled={ocupado}
-                            onClick={() => m.papel !== c.id && fazer(() => mudarPapel(clube.id, m.usuario_id, c.id as Papel), "não deu para mudar. o clube precisa de pelo menos um moderador.")}
-                            className={`h-10 min-w-0 flex-1 rounded-pill px-2 text-[13px] font-semibold ${m.papel === c.id ? "bg-bordo text-creme" : "text-cinza"}`}
-                          >
-                            {c.nome}
-                          </button>
-                        ))}
-                      </div>
+                      <Alternar rotulo={`Cargo de ${nome}`} valor={m.papel} desligado={ocupado} opcoes={[...cargos].reverse().map((c) => ({ id: c.id as Papel, nome: c.nome }))}
+                        aoMudar={(id) => m.papel !== id && fazer(() => mudarPapel(clube.id, m.usuario_id, id), "não deu para mudar. o clube precisa de pelo menos um moderador.")} />
                       <p className="mt-2 text-[12px] text-cinza">{cargos.find((c) => c.id === m.papel)?.descricao}.</p>
                     </>
                   ) : null}

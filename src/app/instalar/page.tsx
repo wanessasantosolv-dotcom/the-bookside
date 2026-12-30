@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -52,11 +53,7 @@ export default function InstalarPage() {
         <p className="mt-2 text-[15px] text-cinza">sem loja de aplicativos: ele vira um app, abre em tela cheia e fica junto dos seus outros apps.</p>
       </div>
 
-      <div role="tablist" aria-label="seu celular" className="mt-8 grid grid-cols-2 rounded-full border border-linha bg-creme-quente p-1">
-        {([["iphone", "iPhone"], ["android", "Android"]] as const).map(([id, nome]) => (
-          <button key={id} type="button" role="tab" aria-selected={sistema === id} onClick={() => setSistema(id)} className={`h-10 rounded-full text-[15px] font-bold transition-colors ${sistema === id ? "bg-bordo text-creme" : "text-bordo"}`}>{nome}</button>
-        ))}
-      </div>
+      <Alternar rotulo="seu celular" className="mt-8" valor={sistema} aoMudar={setSistema} opcoes={[{ id: "iphone", nome: "iPhone" }, { id: "android", nome: "Android" }]} />
 
       <ol className="mt-6 space-y-3">
         {passos.map((p, i) => (

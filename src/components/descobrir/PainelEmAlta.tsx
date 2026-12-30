@@ -1,5 +1,6 @@
 "use client";
 
+import { Filtros } from "@/components/ui/Alternar";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -112,11 +113,7 @@ export function PainelEmAlta() {
 
   return (
     <div className="mt-3 flex min-w-0 flex-col gap-6 lg:gap-8">
-      <div role="group" aria-label="período" className="flex gap-2">
-        {([["semana", "na semana"], ["mes", "no mês"]] as const).map(([id, nome]) => (
-          <button key={id} type="button" aria-pressed={periodo === id} onClick={() => setEscolhido(id)} className={`min-h-9 rounded-full px-4 text-[13px] font-semibold ${periodo === id ? "bg-rosa-fundo text-bordo" : "text-cinza"}`}>{nome}</button>
-        ))}
-      </div>
+      <Filtros rotulo="período" valor={periodo} aoMudar={setEscolhido} opcoes={[{ id: "semana", nome: "na semana" }, { id: "mes", nome: "no mês" }]} />
 
       {!cheio ? (
         <p className="rounded-2xl border border-linha bg-creme-quente px-4 py-5 text-[15px] text-tinta-suave">

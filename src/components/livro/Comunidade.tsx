@@ -1,5 +1,6 @@
 "use client";
 
+import { Filtros } from "@/components/ui/Alternar";
 import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { Titulo } from "@/components/ui/Titulo";
 import { usePintura } from "@/components/comunidade/cores";
@@ -166,11 +167,7 @@ export function EntreLeitores({ c, livro }: { c: Comunidade; livro: { id: string
         ) : null}
 
         {leram.length && estante.length ? (
-          <div role="group" aria-label="quem mostrar" className="mt-4 flex flex-wrap gap-2">
-            {([["todos", "todos", leitores.length], ["leram", "leram", leram.length], ["estante", "na estante", estante.length]] as const).map(([id, nome, qtd]) => (
-              <button key={id} type="button" aria-pressed={filtro === id} onClick={() => { setFiltro(id); setTodas(false); }} className="min-h-10 rounded-full bg-papel px-4 text-[13px] font-semibold text-ameixa aria-pressed:bg-bordo aria-pressed:text-creme">{nome} {numero(qtd)}</button>
-            ))}
-          </div>
+          <Filtros rotulo="quem mostrar" valor={filtro} aoMudar={(id) => { setFiltro(id); setTodas(false); }} className="mt-4" opcoes={[{ id: "todos", nome: `todos ${numero(leitores.length)}` }, { id: "leram", nome: `leram ${numero(leram.length)}` }, { id: "estante", nome: `na estante ${numero(estante.length)}` }]} />
         ) : null}
 
         {lista.length ? (

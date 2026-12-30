@@ -1,5 +1,6 @@
 "use client";
 
+import { Filtros } from "@/components/ui/Alternar";
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -25,7 +26,7 @@ export function TrocaDeEstante({ estantes, ativa }: { estantes: { id: string; no
         {estantes.map((e) => {
           const on = e.id === ativa;
           return (
-            <Link key={e.id} ref={on ? atual : undefined} href={`/estantes/${e.id}`} replace aria-current={on ? "page" : undefined} className={`flex min-h-10 flex-none items-center gap-2 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap ${on ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa"}`}>
+            <Link key={e.id} ref={on ? atual : undefined} href={`/estantes/${e.id}`} replace aria-current={on ? "page" : undefined} className={`flex min-h-10 flex-none items-center gap-2 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap ${on ? "bg-bordo text-creme" : "bg-papel text-ameixa"}`}>
               {e.nome}<span className="text-[11px] font-medium opacity-70 tabular-nums">{e.n}</span>
             </Link>
           );
@@ -87,11 +88,7 @@ export function ResumoDaEstante({ nome, livros, acao }: { nome: string; livros: 
 export function Recortes({ opcoes, valor, onMudar }: { opcoes: { id: string; nome: string }[]; valor: string; onMudar: (id: string) => void }) {
   if (opcoes.length < 2) return null;
   return (
-    <div role="group" aria-label="mostrar" className={`-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:px-0 ${semBarra}`}>
-      {opcoes.map((o) => (
-        <button key={o.id} type="button" aria-pressed={valor === o.id} onClick={() => onMudar(o.id)} className={`min-h-10 flex-none rounded-full px-4 text-[13px] font-semibold whitespace-nowrap ${valor === o.id ? "bg-rosa-fundo text-bordo" : "text-cinza"}`}>{o.nome}</button>
-      ))}
-    </div>
+    <Filtros rotulo="mostrar" rola valor={valor} aoMudar={onMudar} opcoes={opcoes} className="-mx-4 px-4 lg:mx-0 lg:px-0" />
   );
 }
 

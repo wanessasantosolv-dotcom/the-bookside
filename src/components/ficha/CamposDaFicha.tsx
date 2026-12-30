@@ -1,5 +1,6 @@
 "use client";
 
+import { Alternar } from "@/components/ui/Alternar";
 import { pareceSpoiler } from "@/lib/spoilers";
 import { useRef, useState, type ReactNode } from "react";
 import { type Quando, type Trecho, type ValoresDaFicha } from "@/components/ficha/valores";
@@ -101,14 +102,7 @@ export function CamposDaFicha({
       </div>
       {naEstante && v.favorito ? aoFavoritar : null}
 
-      <div ref={abasRef} role="group" aria-label="Partes da ficha" className="my-5 flex scroll-mt-6 gap-1 rounded-pill bg-linha/60 p-1">
-        {(["essencial", "detalhes"] as const).map((parte) => (
-          <button key={parte} type="button" aria-pressed={aba === parte} onClick={() => setAba(parte)}
-            className={`min-h-11 flex-1 rounded-pill px-3 text-[15px] ${aba === parte ? "bg-creme-quente font-semibold text-bordo" : "text-cinza"}`}>
-            {parte === "essencial" ? "Essencial" : "Detalhes"}
-          </button>
-        ))}
-      </div>
+      <div ref={abasRef} className="my-5 scroll-mt-6"><Alternar rotulo="partes da ficha" valor={aba} aoMudar={setAba} opcoes={[{ id: "essencial", nome: "essencial" }, { id: "detalhes", nome: "detalhes" }]} /></div>
 
       <div hidden={aba !== "essencial"}>
         <div className="space-y-6">
