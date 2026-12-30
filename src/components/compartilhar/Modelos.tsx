@@ -17,9 +17,9 @@ import { CORES, paletaDe, type IdCor, type Modo, type Paleta } from "./paletas";
 export type Tipo = "lendo" | "terminei" | "mes";
 export type IdModelo = "foto" | "capa" | "numero" | "trecho" | "nota" | "resenha" | "ficha" | "capas" | "calendario" | "numeros" | "favorito" | "adesivo" | "minima" | "destaque" | "revista" | "cartaofoto" | "cartao" | "semfundo";
 export const MODELOS: Record<Tipo, [IdModelo, string][]> = {
-  lendo: [["foto", "na sua foto"], ["cartaofoto", "foto com cartão"], ["minima", "mínima"], ["destaque", "destaque"], ["capa", "capa"], ["numero", "número"], ["trecho", "trecho"], ["adesivo", "adesivo de vidro"], ["cartao", "adesivo cartão"], ["semfundo", "sem fundo"]],
-  terminei: [["foto", "na sua foto"], ["cartaofoto", "foto com cartão"], ["minima", "mínima"], ["destaque", "destaque"], ["capa", "capa"], ["nota", "nota"], ["resenha", "resenha"], ["ficha", "ficha"], ["adesivo", "adesivo de vidro"], ["cartao", "adesivo cartão"], ["semfundo", "sem fundo"]],
-  mes: [["foto", "na sua foto"], ["cartaofoto", "foto com cartão"], ["capas", "capas"], ["revista", "revista"], ["calendario", "calendário"], ["numeros", "números"], ["favorito", "favorito"], ["adesivo", "adesivo de vidro"], ["cartao", "adesivo cartão"], ["semfundo", "sem fundo"]],
+  lendo: [["foto", "na sua foto"], ["cartaofoto", "com cartão"], ["minima", "mínima"], ["destaque", "destaque"], ["capa", "capa"], ["numero", "número"], ["trecho", "trecho"], ["adesivo", "adesivo de vidro"], ["cartao", "adesivo cartão"], ["semfundo", "sem fundo"]],
+  terminei: [["foto", "na sua foto"], ["cartaofoto", "com cartão"], ["minima", "mínima"], ["destaque", "destaque"], ["capa", "capa"], ["nota", "nota"], ["resenha", "resenha"], ["ficha", "ficha"], ["adesivo", "adesivo de vidro"], ["cartao", "adesivo cartão"], ["semfundo", "sem fundo"]],
+  mes: [["foto", "na sua foto"], ["cartaofoto", "com cartão"], ["capas", "capas"], ["revista", "revista"], ["calendario", "calendário"], ["numeros", "números"], ["favorito", "favorito"], ["adesivo", "adesivo de vidro"], ["cartao", "adesivo cartão"], ["semfundo", "sem fundo"]],
 };
 /** sai só o recorte, com o fundo transparente, para colar num story */
 export const ehAdesivo = (m: IdModelo) => m === "adesivo" || m === "cartao" || m === "semfundo";

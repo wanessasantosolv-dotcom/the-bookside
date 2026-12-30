@@ -9,7 +9,7 @@ export function Miniatura({ nome, on, largura, adesivo, vazado = adesivo, letraC
   const e = largura / 359.4;
   return (
     <button type="button" aria-label={nome} aria-pressed={on} onClick={aoEscolher} className={`flex-none text-center font-semibold ${largura < 90 ? "text-[11px]" : "text-[13px]"} ${on ? "text-bordo" : "text-cinza"}`}>
-      <span className={`relative mb-2 block overflow-hidden border border-black/5 ${on ? "outline-[3px] outline-bordo outline-solid" : ""}`} style={{ width: largura, height: 640 * e, borderRadius: Math.max(12, largura * 0.17), background: vazado ? (letraClara ? XADREZ_ESCURO : XADREZ) : undefined }}>
+      <span className={`relative mx-auto mb-2 block overflow-hidden border border-black/5 ${on ? "outline-[3px] outline-bordo outline-solid" : ""}`} style={{ width: largura, height: 640 * e, borderRadius: Math.max(12, largura * 0.17), background: vazado ? (letraClara ? XADREZ_ESCURO : XADREZ) : undefined }}>
         <span inert className={adesivo ? "absolute top-1/2 left-1/2 block w-max" : "absolute top-0 left-0 block"} style={adesivo ? { transform: `translate(-50%, -50%) scale(${e * 1.1})` } : { width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>
           {children}
         </span>

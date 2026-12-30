@@ -1,24 +1,24 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { CapaLivro } from "@/components/CapaLivro";
 import { SetaVoltar } from "@/components/Voltar";
 import { Alternar, pilulaDeFiltro } from "@/components/ui/Alternar";
 import { corDoLivro } from "@/lib/cores";
 import { Acoes } from "./Acoes";
-import { ehAdesivo, LUGAR, NOME_DO_ITEM, itensDo, olharDe, type Fundo, type IdModelo, type Item, type Lugar, type Tipo } from "./Modelos";
+import { ehAdesivo, LUGAR, NOME_DO_ITEM, itensDo, type Fundo, type IdModelo, type Item, type Lugar, type Tipo } from "./Modelos";
 import type { Imagem } from "./Imagem";
 import { ALTURA, type Formato } from "./Painel";
 import { CORES, paletaDe, type Modo } from "./paletas";
 import { Miniatura, XADREZ, XADREZ_ESCURO } from "./Miniatura";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
-export type Aba = "modelo" | "fundo" | "mostrar";
+export type Aba = "fundo" | "mostrar";
 const CORES_DO_FUNDO = ["neutro", "vinho", "rosa", "amarelo", "azul", "verde", "oliva", "areia"] as const;
 const entre = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 
 /** a arte grande: no modelo da foto, o adesivo anda com um dedo e cresce e gira com dois */
-function Palco({ formato, solto, vazado, adesivo, escuro, lugar, setLugar, children }: { formato: Formato; /** dá para arrastar */ solto: boolean; vazado: boolean; adesivo: boolean; escuro: boolean; lugar: Lugar; setLugar: (l: Lugar) => void; children: ReactNode }) {
+function Palco({ formato, solto, vazado, adesivo, escuro, lugar, setLugar, passar, children }: { formato: Formato; /** dá para arrastar */ solto: boolean; vazado: boolean; adesivo: boolean; escuro: boolean; lugar: Lugar; setLugar: (l: Lugar) => void; /** passar o dedo de lado: 1 é o próximo modelo */ passar: (d: 1 | -1) => void; children: ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null);
   const [e, setE] = useState(0.7);
   useLayoutEffect(() => {
@@ -30,6 +30,7 @@ function Palco({ formato, solto, vazado, adesivo, escuro, lugar, setLugar, child
     olho.observe(el);
     return () => olho.disconnect();
   }, [formato]);
+  const toque = useRef<number | null>(null);
   const dedos = useRef(new Map<number, { x: number; y: number }>());
   const inicio = useRef<{ lugar: Lugar; cx: number; cy: number; dist: number; ang: number } | null>(null);
   const medida = () => {
@@ -60,8 +61,8 @@ function Palco({ formato, solto, vazado, adesivo, escuro, lugar, setLugar, child
   return (
     <div ref={caixa} className="grid min-h-0 flex-1 place-items-center">
       <div
-        {...(solto ? { role: "group", tabIndex: 0, "aria-label": "sua arte: arraste o adesivo, ou use as setas e as teclas mais e menos", onKeyDown: tecla, onPointerDown: desce, onPointerMove: anda, onPointerUp: sobe, onPointerCancel: sobe, onWheel: (ev: React.WheelEvent) => setLugar({ ...lugar, s: entre(lugar.s - ev.deltaY * 0.001, 0.6, 1.8) }) } : {})}
-        className={`relative overflow-hidden rounded-[22px] outline-offset-4 select-none ${solto ? "cursor-grab touch-none active:cursor-grabbing" : ""}`}
+        {...(solto ? { role: "group", tabIndex: 0, "aria-label": "sua arte: arraste o adesivo, ou use as setas e as teclas mais e menos", onKeyDown: tecla, onPointerDown: desce, onPointerMove: anda, onPointerUp: sobe, onPointerCancel: sobe, onWheel: (ev: React.WheelEvent) => setLugar({ ...lugar, s: entre(lugar.s - ev.deltaY * 0.001, 0.6, 1.8) }) } : { onPointerDown: (ev: PointerEvent) => { ev.currentTarget.setPointerCapture(ev.pointerId); toque.current = ev.clientX; }, onPointerUp: (ev: PointerEvent) => { const d = toque.current === null ? 0 : ev.clientX - toque.current; toque.current = null; if (Math.abs(d) > 40) passar(d < 0 ? 1 : -1); } })}
+        className={`relative overflow-hidden rounded-[22px] outline-offset-4 select-none ${solto ? "cursor-grab touch-none active:cursor-grabbing" : "touch-pan-y"} shadow-[0_18px_40px_-18px_rgba(40,14,22,.55)]`}
         style={{ width: Math.floor(360 * e), height: Math.floor(ALTURA[formato] * e), background: vazado ? (escuro ? XADREZ_ESCURO : XADREZ) : undefined }}
       >
         <div inert className={adesivo ? "absolute top-1/2 left-1/2 w-max" : ""} style={adesivo ? { transform: `translate(-50%, -50%) scale(${e * 1.1})` } : { width: 360, transform: `scale(${e})`, transformOrigin: "top left" }}>{children}</div>
@@ -70,11 +71,22 @@ function Palco({ formato, solto, vazado, adesivo, escuro, lugar, setLugar, child
   );
 }
 
-export function Editor({ tipo, modelos, modelo, setModelo, aba, setAba, fundo, setFundo, modo, setModo, mostra, setMostra, formato, setFormato, lugar, setLugar, temFoto, pedirFoto, posicao, setPosicao, livroDaCapa, cores, texto, arte, imagem, impedido, aoVoltar }: {
+const redondo = "grid size-11 place-items-center rounded-full bg-creme-quente text-ameixa";
+
+/**
+ * A tela inteira: a arte grande em cima, sempre com o modelo escolhido, e a folha embaixo.
+ * A folha mostra os modelos; em "editar", o fundo e o que aparece. A arte não sai de vista em nenhum dos dois.
+ */
+export function Editor({ tipo, topo, modelos, modelo, setModelo, editando, setEditando, aba, setAba, fundo, setFundo, modo, setModo, mostra, setMostra, formato, setFormato, lugar, setLugar, temFoto, pedirFoto, posicao, setPosicao, livroDaCapa, texto, arte, vazado, imagem, impedido, aoFechar }: {
   tipo: Tipo;
+  /** lendo, lido ou mês, e qual livro */
+  topo: ReactNode;
   modelos: [IdModelo, string][];
   modelo: IdModelo;
-  setModelo: (m: IdModelo) => void;
+  /** `tocou`: escolhido na fila, e não passando de lado */
+  setModelo: (m: IdModelo, tocou: boolean) => void;
+  editando: boolean;
+  setEditando: (v: boolean) => void;
   aba: Aba;
   setAba: (a: Aba) => void;
   fundo: Fundo;
@@ -92,44 +104,53 @@ export function Editor({ tipo, modelos, modelo, setModelo, aba, setAba, fundo, s
   posicao: number;
   setPosicao: (n: number) => void;
   livroDaCapa?: LivroSalvo;
-  cores: string | null;
   /** o trecho ou a resenha da arte, para mudar ali mesmo */
   texto?: ReactNode;
   arte: (m: IdModelo, f?: Formato) => ReactNode;
+  /** o modelo está sem fundo */
+  vazado: (m: IdModelo) => boolean;
   imagem: Imagem;
   impedido?: { rotulo: string; resolver: () => void };
-  aoVoltar: () => void;
+  aoFechar: () => void;
 }) {
   const adesivo = ehAdesivo(modelo);
-  const solto = modelo === "foto";
-  const chao = olharDe({ tipo: "capa" }, "escuro", cores);
-  const mexeu = lugar !== LUGAR;
+  const solto = modelo === "foto" && !(fundo.tipo === "foto" && !temFoto);
+  const letraClara = (m: IdModelo) => modo === "escuro" && m !== "adesivo" && vazado(m);
   const trilho = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (aba === "modelo") trilho.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "center" }); }, [aba, modelo]);
-  const botaoFundo = (on: boolean) => `flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-[18px] bg-papel px-2 text-[13px] font-semibold ${on ? "outline-[3px] outline-bordo outline-solid" : ""}`;
-  const redondo: CSSProperties = { background: "rgba(255,255,255,.14)", border: "1px solid rgba(255,255,255,.18)" };
+  // só a fila anda; a tela não pula
+  useEffect(() => {
+    const t = trilho.current, on = t?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (t && on) t.scrollTo({ left: on.offsetLeft - (t.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [editando, modelo, tipo]);
+  const passar = (d: 1 | -1) => { const i = modelos.findIndex(([m]) => m === modelo) + d; if (modelos[i]) setModelo(modelos[i][0], false); };
+  const botaoFundo = (on: boolean) => `flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-[18px] bg-papel px-2 text-[13px] font-semibold ${on ? "outline-[3px] -outline-offset-[3px] outline-bordo outline-solid" : ""}`;
+  const alto = "top-[max(12px,env(safe-area-inset-top))]";
   return (
-    <div className="flex h-full min-h-0 flex-col" style={{ background: chao.css }}>
-      <div className="relative flex min-h-0 flex-1 flex-col px-3 pt-[max(12px,env(safe-area-inset-top))] pb-3">
-        <button type="button" onClick={aoVoltar} aria-label="voltar" className="absolute top-[max(12px,env(safe-area-inset-top))] left-3 z-10 grid size-11 place-items-center rounded-full text-white" style={{ ...redondo, background: "rgba(40,18,24,.55)" }}><SetaVoltar /></button>
-        <div role="group" aria-label="versão" className="absolute top-[max(12px,env(safe-area-inset-top))] right-3 z-10 flex flex-col rounded-full p-1 text-white" style={{ ...redondo, background: "rgba(40,18,24,.55)" }}>
-          {(["claro", "escuro"] as const).map((m) => (
-            <button key={m} type="button" aria-pressed={modo === m} aria-label={m === "claro" ? "versão clara" : "versão escura"} onClick={() => setModo(m)} className="grid size-10 place-items-center rounded-full aria-pressed:bg-[#fffdf8] aria-pressed:text-[#4a0d1c]">
-              <svg aria-hidden className="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{m === "claro" ? <><circle cx="12" cy="12" r="4" /><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1 1M17.400 17.400l1 1M5.600 18.400l1-1M17.400 6.600l1-1" /></> : <path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z" />}</svg>
-            </button>
-          ))}
+    <div className="flex h-full min-h-0 flex-col bg-papel">
+      <div className="relative flex min-h-0 flex-1 flex-col px-[62px] pt-[max(12px,env(safe-area-inset-top))] pb-4">
+        <button type="button" onClick={editando ? () => setEditando(false) : aoFechar} aria-label={editando ? "voltar" : "fechar"} className={`${redondo} absolute left-3 z-10 ${alto}`}>{editando ? <SetaVoltar /> : <svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.900" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>}</button>
+        <div className={`absolute right-3 z-10 flex flex-col items-center gap-3 ${alto}`}>
+          <div role="group" aria-label="versão" className="flex flex-col rounded-full bg-creme-quente p-0.5">
+            {(["claro", "escuro"] as const).map((m) => (
+              <button key={m} type="button" aria-pressed={modo === m} aria-label={m === "claro" ? "versão clara" : "versão escura"} onClick={() => setModo(m)} className="grid size-10 place-items-center rounded-full text-ameixa aria-pressed:bg-bordo aria-pressed:text-creme">
+                <svg aria-hidden className="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{m === "claro" ? <><circle cx="12" cy="12" r="4" /><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1 1M17.400 17.400l1 1M5.600 18.400l1-1M17.400 6.600l1-1" /></> : <path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z" />}</svg>
+              </button>
+            ))}
+          </div>
+          {editando ? null : <button type="button" onClick={() => { setAba("fundo"); setEditando(true); }} className="flex flex-col items-center gap-1 text-[11px] font-semibold text-ameixa"><span className={redondo}><svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500S14 16 16 16h2a3 3 0 0 0 3-3c0-5.500-4-10-9-10z" /><path d="M7.500 11h.01M10 7.500h.01M14.500 7.500h.01" strokeWidth="2.200" /></svg></span>editar</button>}
         </div>
-        <Palco formato={adesivo ? "story" : formato} solto={solto} vazado={adesivo || fundo.tipo === "nenhum"} adesivo={adesivo} escuro={modo === "escuro" && fundo.tipo === "nenhum" && modelo !== "adesivo"} lugar={lugar} setLugar={setLugar}>{arte(modelo)}</Palco>
-        {solto && !mexeu ? <p className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-[13px] font-medium text-white [text-shadow:0_1px_4px_rgba(0,0,0,.6)]"><span className="lg:hidden">arraste e aumente com os dedos</span><span className="hidden lg:inline">arraste; a roda do mouse muda o tamanho</span></p> : null}
+        <Palco formato={adesivo ? "story" : formato} solto={solto} vazado={vazado(modelo)} adesivo={adesivo} escuro={letraClara(modelo)} lugar={lugar} setLugar={setLugar} passar={passar}>{arte(modelo)}</Palco>
+        {solto && lugar === LUGAR ? <p className="pointer-events-none absolute inset-x-0 bottom-7 text-center text-[12px] font-medium text-white [text-shadow:0_1px_4px_rgba(0,0,0,.7)]"><span className="lg:hidden">arraste e aumente com os dedos</span><span className="hidden lg:inline">arraste; a roda do mouse aumenta</span></p> : null}
       </div>
-      <div className="flex-none rounded-t-[34px] bg-creme-quente px-5 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
-        <Alternar rotulo="o que mudar" valor={aba} aoMudar={setAba} opcoes={[{ id: "modelo", nome: "modelo" }, { id: "fundo", nome: "fundo" }, { id: "mostrar", nome: "mostrar" }]} />
-        <div className={`${aba === "mostrar" && texto ? "h-[250px]" : aba === "fundo" ? "h-[192px]" : "h-[158px]"} overflow-y-auto py-3 [scrollbar-width:none]`}>
-          {aba === "modelo" ? (
-            <div ref={trilho} className="-mx-5 flex gap-2.5 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
-              {modelos.map(([m, n]) => <Miniatura key={m} nome={n} on={m === modelo} largura={60} adesivo={ehAdesivo(m)} letraClara={modo === "escuro" && m === "semfundo"} aoEscolher={() => setModelo(m)}>{arte(m, "story")}</Miniatura>)}
-            </div>
-          ) : aba === "fundo" ? (modelo === "adesivo" || modelo === "semfundo" ? <p className="pt-6 text-center text-[14px] text-cinza">este modelo é só o adesivo, sem fundo, para colar na sua foto lá no Instagram.</p> : <>
+      {/* o resto abaixo da folha: em alguns iPhones a tela fixa termina antes da borda */}
+      <div className="relative flex-none rounded-t-[30px] bg-creme-quente px-5 pt-4 pb-[max(14px,env(safe-area-inset-bottom))] after:absolute after:inset-x-0 after:top-full after:h-32 after:bg-creme-quente">
+        {editando ? <>
+          <div className="flex items-center gap-2">
+            <Alternar rotulo="o que mudar" className="min-w-0 flex-1" valor={aba} aoMudar={setAba} opcoes={[{ id: "fundo", nome: "fundo" }, { id: "mostrar", nome: "mostrar" }]} />
+            <button type="button" onClick={() => setEditando(false)} className="min-h-11 px-2 text-[14px] font-semibold text-bordo">pronto</button>
+          </div>
+          <div className={`${aba === "mostrar" && texto ? "h-[250px]" : "h-[190px]"} overflow-y-auto py-3 [scrollbar-width:none]`}>
+          {aba === "fundo" ? (modelo === "adesivo" || modelo === "semfundo" ? <p className="pt-6 text-center text-[14px] text-cinza">este modelo é só o adesivo, sem fundo, para colar na sua foto lá no Instagram.</p> : <>
             <div role="group" aria-label="fundo" className="flex gap-2.5 p-0.5">
               {modelo === "cartao" ? null : <button type="button" aria-pressed={fundo.tipo === "foto"} onClick={() => (temFoto && fundo.tipo !== "foto" ? setFundo({ tipo: "foto" }) : pedirFoto())} className={botaoFundo(fundo.tipo === "foto")}><svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 8h3l1.500-2h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.200" /></svg>{fundo.tipo === "foto" && temFoto ? "trocar foto" : "foto"}</button>}
               <button type="button" aria-pressed={fundo.tipo === "capa"} onClick={() => setFundo({ tipo: "capa" })} className={botaoFundo(fundo.tipo === "capa")}>{livroDaCapa ? <CapaLivro titulo={livroDaCapa.titulo} capa={livroDaCapa.capa} cor={corDoLivro(livroDaCapa.id)} className="w-[22px] flex-none [&>span:last-child]:hidden" /> : null}capa</button>
@@ -150,8 +171,14 @@ export function Editor({ tipo, modelos, modelo, setModelo, aba, setAba, fundo, s
               {texto}
             </>
           )}
-        </div>
-        <Acoes imagem={imagem} adesivo={adesivo} impedido={impedido} redondas />
+          </div>
+        </> : <>
+          {topo}
+          <div ref={trilho} role="group" aria-label="modelos" className="relative -mx-5 mt-1 mb-3 flex gap-2.5 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
+            {modelos.map(([m, n]) => <Miniatura key={m} nome={n} on={m === modelo} largura={62} adesivo={ehAdesivo(m)} vazado={vazado(m)} letraClara={letraClara(m)} aoEscolher={() => setModelo(m, true)}>{arte(m, "story")}</Miniatura>)}
+          </div>
+        </>}
+        <Acoes imagem={imagem} adesivo={adesivo} impedido={impedido} />
       </div>
     </div>
   );
