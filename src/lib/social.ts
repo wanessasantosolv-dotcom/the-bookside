@@ -784,6 +784,28 @@ export async function conversaDoFeed(ids: string[]): Promise<{ numeros: Record<s
   return { numeros, respostas: [...ultimos.values()].flat() };
 }
 
+export type ConversaDaResenha = NumerosDaConversa & { id: string; quando: string };
+/** a publicação de cada avaliação deste livro, por pessoa, com as curtidas e os comentários dela */
+export async function conversasDasResenhas(livro: { id: string; titulo: string }): Promise<Map<string, ConversaDaResenha>> {
+  const buscar = (campo: string, valor: string) =>
+    db().from("atividades").select("id,autor,criado_em").eq("tipo", "avaliou").is("clube_id", null).eq(campo, valor).order("criado_em", { ascending: false }).limit(120);
+  // a mesma obra pode ter outro código na estante de outra pessoa: vale também o título
+  const [porId, porTitulo] = await Promise.all([buscar("livro->>id", livro.id), buscar("livro->>titulo", livro.titulo)]);
+  if (porId.error) throw porId.error;
+  const linhas = new Map([...(porId.data ?? []), ...(porTitulo.data ?? [])].map((a) => [a.id as string, a]));
+  const ids = [...linhas.keys()];
+  const levas = await Promise.all(Array.from({ length: Math.ceil(ids.length / 60) }, (_, i) => conversaDoFeed(ids.slice(i * 60, i * 60 + 60))));
+  const numeros = Object.assign({}, ...levas.map((l) => l.numeros)) as Record<string, NumerosDaConversa>;
+  const porPessoa = new Map<string, ConversaDaResenha>();
+  for (const a of linhas.values()) {
+    const nova = { id: a.id as string, quando: a.criado_em as string, ...(numeros[a.id] ?? { curtidas: 0, curti: false, comentarios: 0 }) };
+    const ja = porPessoa.get(a.autor);
+    // quem avaliou mais de uma vez: vale a publicação com mais curtidas e, no empate, a mais nova
+    if (!ja || nova.curtidas > ja.curtidas || (nova.curtidas === ja.curtidas && nova.quando > ja.quando)) porPessoa.set(a.autor, nova);
+  }
+  return porPessoa;
+}
+
 export async function comentar(atividadeId: string, texto: string, respostaA?: string | null): Promise<Comentario> {
   const eu = meuId();
   if (!eu) throw new Error("entre na sua conta para comentar");

@@ -12,7 +12,7 @@ import Link from "next/link";
 import { ClassificacaoDoLivro } from "@/components/marginalia/ClassificacaoDoLivro";
 import { celebrar } from "@/lib/celebrar";
 import { notFound, useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { TrocarCapa } from "@/components/TrocarCapa";
@@ -36,10 +36,9 @@ import { LivroOculto } from "@/components/livro/LivroOculto";
 import { DesafiosDoLivro } from "@/components/desafios/DesafiosDoLivro";
 import { Margens } from "@/components/livro/Margens";
 import {
-  EntreLeitores,
   notasDoApp,
   OQueAcharam,
-  OQueDisseram,
+  TodasAsAvaliacoes,
   useComunidade,
 } from "@/components/livro/Comunidade";
 import {
@@ -248,6 +247,7 @@ export default function LivroPage() {
   const [capaNoEditor, setCapaNoEditor] = useState(false);
   // saindo da página depois de tirar o livro: não mostra "não encontrado" no meio do caminho
   const [saindo, setSaindo] = useState(false);
+  const abasDoLivro = useRef<HTMLDivElement>(null);
   const [aba, setAba] = useState<"livro" | "avaliacoes" | "leitura">("livro");
   const [perguntarTermino, setPerguntarTermino] = useState(false);
   const [destinoPessoal, setDestinoPessoal] = useState<"pausado" | "abandonado" | null>(null);
@@ -422,6 +422,8 @@ export default function LivroPage() {
     "--aro": vivas.claro ? "70%" : "14%",
   } as CSSProperties;
   const abas = ([["livro", "o livro"], ["avaliacoes", "avaliações"], ["leitura", "minha leitura"]] as const).filter(([k]) => k !== "leitura" || salvo);
+  // as abas sobem para o alto: a lista começa do começo
+  const verAvaliacoes = () => { setAba("avaliacoes"); requestAnimationFrame(() => abasDoLivro.current?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const painelDe = (k: typeof aba) => ({ role: "tabpanel", id: `painel-${k}`, "aria-labelledby": `aba-${k}`, hidden: aba !== k });
   // o exemplar e "só eu vejo" valem também para um livro ainda fora da estante
   const daPessoa = (
@@ -488,7 +490,7 @@ export default function LivroPage() {
         </div>
 
         <div className="mx-auto w-full min-w-0 max-w-[760px] px-4 pb-12 lg:px-0 lg:pt-4">
-          <div role="tablist" aria-label="sobre este livro" className="mt-5 flex gap-6 px-1">
+          <div ref={abasDoLivro} role="tablist" aria-label="sobre este livro" className="scroll-mt-4 mt-5 flex gap-6 px-1">
             {abas.map(([k, nome]) => (
               <button key={k} type="button" role="tab" id={`aba-${k}`} aria-controls={`painel-${k}`} aria-selected={aba === k} onClick={() => setAba(k)} className="min-h-11 border-b-[3px] border-transparent text-[15px] text-cinza aria-selected:border-bordo aria-selected:font-semibold aria-selected:text-ameixa">{nome}</button>
             ))}
@@ -496,14 +498,13 @@ export default function LivroPage() {
 
           <div {...painelDe("livro")} className="mt-5 space-y-8">
             <SobreAObra livro={livro} pais={pais} />
-            <OQueAcharam c={comunidade} livro={livro} aoVerTodas={() => setAba("avaliacoes")} />
+            <OQueAcharam c={comunidade} livro={livro} aoVerTodas={verAvaliacoes} />
             <AlemDoLivro livro={livro} naEstante={tenho} />
             {salvo ? null : daPessoa}
           </div>
 
           <div {...painelDe("avaliacoes")} className="mt-5 space-y-8">
-            <EntreLeitores c={comunidade} livro={livro} />
-            <OQueDisseram c={comunidade} livro={livro} />
+            <TodasAsAvaliacoes c={comunidade} livro={livro} aoEscrever={salvo ? `/livro/${encodeURIComponent(livro.id)}/avaliar` : undefined} />
             {clubes?.length ? <ClubesDoLivro lista={clubes} /> : null}
           </div>
 

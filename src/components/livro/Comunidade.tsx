@@ -1,10 +1,8 @@
 "use client";
 
-import { Filtros } from "@/components/ui/Alternar";
+import { Alternar } from "@/components/ui/Alternar";
 import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { Titulo } from "@/components/ui/Titulo";
-import { usePintura } from "@/components/comunidade/cores";
-import { pareceSpoiler } from "@/lib/spoilers";
 import css from "./Livro.module.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -17,7 +15,7 @@ import {
   type OpiniaoNoApp,
 } from "@/lib/opinioes";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { amigasComLivro, nomeDe, useMeuId, type PessoaResumo } from "@/lib/social";
+import { amigasComLivro, conversasDasResenhas, curtir, nomeDe, useMeuId, type ConversaDaResenha, type PessoaResumo } from "@/lib/social";
 
 export type Amiga = { pessoa: PessoaResumo; livro: LivroSalvo };
 
@@ -30,6 +28,10 @@ export type Comunidade = {
   externas: NotaMedia[] | null;
   /** a minha nota e a minha resenha deste livro (para aparecerem junto com as das outras pessoas) */
   minha: Amiga | null;
+  /** a publicação de cada avaliação no feed, por pessoa: curtidas e comentários */
+  conversas: Map<string, ConversaDaResenha> | null;
+  /** curte na hora, no slide e na lista; se a internet falhar, volta atrás */
+  curtirResenha: (publicacao: string, sim: boolean) => Promise<void>;
 };
 
 /** carrega uma vez tudo o que a página do livro mostra sobre outras pessoas */
@@ -46,6 +48,7 @@ export function useComunidade(livro: { id: string; titulo: string; autor: string
   const [amigas, setAmigas] = useState<Amiga[] | null>(null);
   const [opinioes, setOpinioes] = useState<OpiniaoNoApp[] | null>(null);
   const [externas, setExternas] = useState<NotaMedia[] | null>(null);
+  const [conversas, setConversas] = useState<Map<string, ConversaDaResenha> | null>(null);
   useEffect(() => {
     let vivo = true;
     if (!eu) {
@@ -58,6 +61,10 @@ export function useComunidade(livro: { id: string; titulo: string; autor: string
       opinioesNoApp(livro.id, livro.titulo)
         .then((o) => vivo && setOpinioes(o))
         .catch(() => vivo && setOpinioes([]));
+      // sem as curtidas, a lista abre do mesmo jeito
+      conversasDasResenhas({ id: livro.id, titulo: livro.titulo })
+        .then((m) => vivo && setConversas(m))
+        .catch(() => undefined);
     }
     notasDosLeitores(livro.titulo, livro.autor)
       .then((n) => vivo && setExternas(n))
@@ -66,7 +73,12 @@ export function useComunidade(livro: { id: string; titulo: string; autor: string
       vivo = false;
     };
   }, [eu, livro.id, livro.titulo, livro.autor]);
-  return { amigas, opinioes, externas, minha };
+  async function curtirResenha(publicacao: string, sim: boolean) {
+    const marcar = (v: boolean) => setConversas((m) => m && new Map([...m].map(([k, x]) => [k, x.id === publicacao && x.curti !== v ? { ...x, curti: v, curtidas: x.curtidas + (v ? 1 : -1) } : x])));
+    marcar(sim);
+    try { await curtir(publicacao, sim); } catch { marcar(!sim); }
+  }
+  return { amigas, opinioes, externas, minha, conversas, curtirResenha };
 }
 
 const nota1 = (n: number) =>
@@ -95,293 +107,232 @@ export function notasDoApp(c: Comunidade) {
 }
 
 
-// ───────── entre leitores ─────────
+// ───────── o que acharam ─────────
 
-const verbo: Record<string, string> = {
-  lido: "leu",
-  lendo: "está lendo",
-  quero: "quer ler",
-  pausado: "pausou",
-  abandonado: "abandonou",
-  tenho: "tem em casa",
-};
-
-type Leitor = { pessoa: PessoaResumo; nota: number | null; status: string; segue: boolean; eu: boolean };
-
-/** todo mundo que tem a ver com este livro, uma vez só: eu, quem eu sigo e quem avaliou */
-function leitoresDoLivro(c: Comunidade): Leitor[] {
-  const valida = (n: unknown) => (Number(n) >= 0.5 && Number(n) <= 5 ? Number(n) : null);
-  const mapa = new Map<string, Leitor>();
-  for (const o of c.opinioes ?? []) mapa.set(o.id, { pessoa: { id: o.id, usuario: o.usuario, nome: o.nome, foto: o.foto }, nota: valida(o.nota), status: o.status ?? "lido", segue: false, eu: false });
-  for (const a of c.amigas ?? []) mapa.set(a.pessoa.id, { pessoa: a.pessoa, nota: valida(a.livro.nota), status: a.livro.status ?? "lendo", segue: true, eu: false });
-  if (c.minha) mapa.set(c.minha.pessoa.id, { pessoa: c.minha.pessoa, nota: valida(c.minha.livro.nota), status: c.minha.livro.status ?? "lendo", segue: false, eu: true });
-  // eu, depois quem leu, e dentro disso quem eu sigo primeiro
-  const ordem = (l: Leitor) => (l.eu ? 0 : 4) + (leu(l) ? 0 : 2) + (l.segue ? 0 : 1);
-  return [...mapa.values()].sort((a, b) => ordem(a) - ordem(b));
-}
-const leu = (l: Leitor) => l.status === "lido" || l.nota !== null;
-const VISIVEIS = 6;
-
-export function EntreLeitores({ c, livro }: { c: Comunidade; livro: { id: string; titulo: string; autor: string; capa?: string } }) {
-  const [filtro, setFiltro] = useState<"todos" | "leram" | "estante">("todos");
-  const [todas, setTodas] = useState(false);
-  const pintura = usePintura(livro);
-  const carregando = c.opinioes === null || c.amigas === null;
-  const notas = notasDoApp(c);
-  const media = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
-  // cada faixa junta a nota inteira e a meia acima dela (4 e 4,5 → "4")
-  const faixas = [5, 4, 3, 2, 1].map((f) => {
-    const qtd = notas.filter((n) => Math.floor(n) === f || (f === 1 && n < 1)).length;
-    return { f, qtd, parte: notas.length ? qtd / notas.length : 0 };
-  });
-  const externa = (c.externas ?? []).filter((x) => x.total > 0).sort((a, b) => b.total - a.total)[0];
-  const leitores = leitoresDoLivro(c);
-  const leram = leitores.filter(leu);
-  const estante = leitores.filter((l) => !leu(l));
-  const lista = filtro === "leram" ? leram : filtro === "estante" ? estante : leitores;
-  const mostradas = todas ? lista : lista.slice(0, VISIVEIS);
-  return (
-    <div>
-      <Titulo>entre leitores</Titulo>
-      {carregando ? (
-        <div aria-hidden className="mt-4 h-32 animate-pulse rounded-3xl bg-linha/50" />
-      ) : <>
-        {media !== null ? (
-          <div style={{ background: "var(--fundo)", color: "var(--tinta)", ...pintura }} className="mt-4 flex items-center gap-6 rounded-3xl p-5 lg:gap-12 lg:p-6">
-            <div className="flex-none">
-              <p className="text-[48px] leading-none font-semibold tracking-[-.04em] tabular-nums">{nota1(media)}</p>
-              <p className="mt-2 text-[15px] leading-none tracking-[1px]" aria-label={`média ${nota1(media)} de 5`}>{estrelas(media)}</p>
-              <p className="mt-2 text-[12px]">{notas.length} {notas.length === 1 ? "avaliação" : "avaliações"}</p>
-            </div>
-            {/* com uma ou duas notas, a distribuição não diz nada */}
-            {notas.length > 2 ? <ul className="min-w-0 flex-1 space-y-2" aria-label="distribuição das notas">
-              {faixas.map((x) => (
-                <li key={x.f} className="flex items-center gap-2 text-[11px] leading-none tabular-nums">
-                  <span className="w-2 flex-none">{x.f}</span>
-                  <span aria-hidden className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-current/15"><span className="block h-full rounded-full bg-current" style={{ width: `${x.parte * 100}%` }} /></span>
-                  <span className="w-8 flex-none text-right">{Math.round(x.parte * 100)}%</span>
-                </li>
-              ))}
-            </ul> : null}
-          </div>
-        ) : null}
-
-        {leram.length && estante.length ? (
-          <Filtros rotulo="quem mostrar" valor={filtro} aoMudar={(id) => { setFiltro(id); setTodas(false); }} className="mt-4" opcoes={[{ id: "todos", nome: `todos ${numero(leitores.length)}` }, { id: "leram", nome: `leram ${numero(leram.length)}` }, { id: "estante", nome: `na estante ${numero(estante.length)}` }]} />
-        ) : null}
-
-        {lista.length ? (
-          <ul className="mt-2 divide-y divide-linha">
-            {mostradas.map((l) => {
-              const conteudo = <>
-                <Avatar pessoa={l.pessoa} tamanho={36} />
-                <span className="min-w-0 flex-1">
-                  <span className="flex min-w-0 items-center gap-2"><b className="truncate text-[15px] font-semibold text-ameixa">{l.eu ? "você" : nomeDe(l.pessoa)}</b>{l.segue ? <span className="flex-none rounded-full bg-rosa-fundo px-2 py-1 text-[11px] leading-none font-semibold text-bordo">você segue</span> : null}</span>
-                  <span className="mt-1 block text-[12px] leading-none text-cinza">{verbo[l.status] ?? "tem na estante"}</span>
-                </span>
-                {l.nota ? <span className="flex-none text-[13px] tracking-[1px] text-ouro" role="img" aria-label={`${nota1(l.nota)} de 5`}>{estrelas(l.nota)}</span> : null}
-              </>;
-              return <li key={l.pessoa.id}>{l.pessoa.usuario && !l.eu ? <Link href={`/u/${l.pessoa.usuario}`} className="flex min-h-16 items-center gap-3 py-3">{conteudo}</Link> : <div className="flex min-h-16 items-center gap-3 py-3">{conteudo}</div>}</li>;
-            })}
-          </ul>
-        ) : <p className="mt-3 font-accent text-sm italic text-cinza">ninguém avaliou este livro ainda.</p>}
-        {lista.length > VISIVEIS ? <button type="button" onClick={() => setTodas((v) => !v)} className="min-h-11 text-[13px] font-semibold text-bordo">{todas ? "mostrar menos" : `ver as ${numero(lista.length)} pessoas`}</button> : null}
-      </>}
-      {externa ? (
-        <p className="mt-3 text-[12px] text-cinza">
-          fora daqui: {nota1(externa.media)} ★ no {externa.fonte} ({numero(externa.total)}{" "}
-          {externa.total === 1 ? "avaliação" : "avaliações"})
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-// ───────── o que disseram ─────────
-
-type Resenha = {
-  id: string;
+type Avaliacao = {
   pessoa: PessoaResumo;
   nota: number | null;
   texto: string;
   quando?: string;
   segue: boolean;
-  eu?: boolean;
+  eu: boolean;
   spoiler?: boolean;
   livroId: string;
+  /** a publicação no feed, quando existe: é nela que ficam as curtidas e os comentários */
+  conversa?: ConversaDaResenha;
 };
+const valida = (n: unknown) => (Number(n) >= 0.5 && Number(n) <= 5 ? Number(n) : null);
 
-/** todas as resenhas que dá para ver: a minha, as de quem sigo e as dos outros leitores */
-function resenhasDoLivro(c: Comunidade, livro: { id: string }): Resenha[] {
-  const daRede: Resenha[] = (c.amigas ?? [])
-    .filter((a) => a.livro.resenha?.trim())
-    .map((a) => ({
-      id: a.pessoa.id,
-      pessoa: a.pessoa,
-      nota: a.livro.nota ?? null,
-      texto: a.livro.resenha!.trim(),
-      quando: a.livro.lidoEm,
-      segue: true,
-      spoiler: a.livro.resenhaSpoiler,
-      livroId: a.livro.id,
-    }));
-  const minhaResenha: Resenha[] = c.minha?.livro.resenha?.trim()
-    ? [{ id: c.minha.pessoa.id, pessoa: c.minha.pessoa, nota: c.minha.livro.nota ?? null, texto: c.minha.livro.resenha.trim(), quando: c.minha.livro.lidoEm, segue: false, eu: true, spoiler: c.minha.livro.resenhaSpoiler, livroId: c.minha.livro.id }]
-    : [];
-  const ids = new Set([...daRede.map((r) => r.id), ...minhaResenha.map((r) => r.id)]);
-  const outras: Resenha[] = (c.opinioes ?? [])
-    .filter((o) => o.resenha && !ids.has(o.id))
-    .map((o) => ({
-      id: o.id,
-      pessoa: { id: o.id, usuario: o.usuario, nome: o.nome, foto: o.foto },
-      nota: o.nota ? Number(o.nota) : null,
-      texto: o.resenha!,
-      segue: false,
-      spoiler: o.spoiler,
-      livroId: o.livro_id ?? livro.id,
-    }));
-  // primeiro quem você segue
-  return [...minhaResenha, ...daRede.filter((r) => !minhaResenha.some((m) => m.id === r.id)), ...outras];
+/** quem deu nota ou escreveu, uma vez só: eu, quem eu sigo e os outros leitores */
+function avaliacoesDoLivro(c: Comunidade, livro: { id: string }): Avaliacao[] {
+  const mapa = new Map<string, Avaliacao>();
+  const por = (x: Omit<Avaliacao, "conversa">) => { if (x.nota || x.texto) mapa.set(x.pessoa.id, { ...x, conversa: c.conversas?.get(x.pessoa.id) }); };
+  for (const o of c.opinioes ?? []) por({ pessoa: { id: o.id, usuario: o.usuario, nome: o.nome, foto: o.foto }, nota: valida(o.nota), texto: o.resenha?.trim() ?? "", segue: false, eu: false, spoiler: o.spoiler, livroId: o.livro_id ?? livro.id });
+  const daEstante = (a: Amiga, eu: boolean) => por({ pessoa: a.pessoa, nota: valida(a.livro.nota), texto: a.livro.resenha?.trim() ?? "", quando: a.livro.lidoEm, segue: !eu, eu, spoiler: a.livro.resenhaSpoiler, livroId: a.livro.id });
+  for (const a of c.amigas ?? []) daEstante(a, false);
+  if (c.minha) daEstante(c.minha, true);
+  return [...mapa.values()];
+}
+const quandoFoi = (a: Avaliacao) => a.conversa?.quando ?? a.quando ?? "";
+/** a sua própria curtida não conta para a ordem: a lista não pula embaixo do dedo */
+const peso = (a: Avaliacao) => (a.conversa ? a.conversa.curtidas - Number(a.conversa.curti) : 0);
+/** mais curtidas primeiro; no empate, quem você segue e depois as mais novas. Só com nota, vai para o fim */
+const porCurtidas = (a: Avaliacao, b: Avaliacao) =>
+  Number(!!b.texto) - Number(!!a.texto) || peso(b) - peso(a) || Number(b.segue) - Number(a.segue) || quandoFoi(b).localeCompare(quandoFoi(a));
+const porData = (a: Avaliacao, b: Avaliacao) => quandoFoi(b).localeCompare(quandoFoi(a));
+/** cada faixa junta a nota inteira e a meia acima dela (4 e 4,5 → 4) */
+const faixaDe = (n: number) => Math.max(1, Math.floor(n));
+
+function Coracao({ cheio }: { cheio?: boolean }) {
+  return <svg aria-hidden className="size-[18px] flex-none" viewBox="0 0 24 24" fill={cheio ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z" /></svg>;
 }
 
-/** a nota média e uma resenha de amostra, na aba do livro; "ver todas" abre as avaliações */
+/** o coração da avaliação: curte a publicação dela no feed */
+function Curtir({ conversa, de, aoCurtir }: { conversa: ConversaDaResenha; de: string; aoCurtir: Comunidade["curtirResenha"] }) {
+  const [ocupado, setOcupado] = useState(false);
+  const { curti, curtidas: total } = conversa;
+  async function alternar() {
+    if (ocupado) return;
+    setOcupado(true);
+    try { await aoCurtir(conversa.id, !curti); } finally { setOcupado(false); }
+  }
+  return <button type="button" aria-pressed={curti} aria-label={`${curti ? "descurtir" : "curtir"} a avaliação de ${de}`} onClick={() => void alternar()} className={`flex min-h-11 min-w-11 items-center gap-1.5 text-[13px] font-semibold tabular-nums ${curti ? "text-bordo" : ""}`}><Coracao cheio={curti} />{total || ""}</button>;
+}
+
+const FUNDOS_DO_SLIDE = [css.slideRosa, css.slideAmarelo, css.slideAzul];
+
+/** na aba do livro: a média e as três resenhas mais curtidas, uma por vez */
 export function OQueAcharam({ c, livro, aoVerTodas }: { c: Comunidade; livro: { id: string; titulo: string }; aoVerTodas: () => void }) {
+  const [atual, setAtual] = useState(0);
   const notas = notasDoApp(c);
-  const outras = resenhasDoLivro(c, livro).filter((r) => !r.eu);
-  // de preferência uma que não precise ser coberta
-  const amostra = outras.find((r) => !r.spoiler && !pareceSpoiler(r.texto)) ?? outras[0];
-  if (!notas.length && !amostra) return null;
+  const todas = avaliacoesDoLivro(c, livro);
+  const slides = todas.filter((a) => a.texto && !a.eu).sort(porCurtidas).slice(0, 3);
+  if (!todas.length) return null;
   const media = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
+  const varios = slides.length > 1;
   return (
     <section aria-label="o que acharam">
       <Titulo>o que acharam</Titulo>
-      <div className={`${css.acharam} mt-3 rounded-3xl p-4`}>
-        <div className="flex items-center gap-3">
-          {media !== null ? <>
-            <b className="text-[34px] leading-none font-semibold tracking-tight tabular-nums">{nota1(media)}</b>
-            <span className="min-w-0"><span aria-hidden className="block text-[15px] leading-none tracking-[1px]" style={{ color: "var(--estrela)" }}>{estrelas(media)}</span><span className="mt-1 block text-[13px]">{notas.length} {notas.length === 1 ? "avaliação" : "avaliações"}</span></span>
-          </> : null}
-          <button type="button" onClick={aoVerTodas} className="-my-2 ml-auto min-h-11 flex-none text-[13px] font-semibold">ver todas ›</button>
-        </div>
-        {amostra ? (
-          <div className={media !== null ? "mt-3 border-t border-current/15 pt-3" : ""}>
-            <ResenhaProtegida autor={amostra.id} livro={{ id: amostra.livroId, titulo: livro.titulo }} marcada={amostra.spoiler} texto={amostra.texto}>
-              <p className="line-clamp-3 text-[15px] leading-normal break-words">“{amostra.texto}”</p>
-            </ResenhaProtegida>
-            <p className="mt-2 text-[13px] opacity-75">{nomeDe(amostra.pessoa)}</p>
-          </div>
-        ) : null}
-      </div>
+      {media !== null ? (
+        <p className="mt-2 flex items-center gap-2">
+          <b className="text-[26px] leading-none font-semibold tracking-tight text-ameixa tabular-nums">{nota1(media)}</b>
+          <span aria-hidden className="text-[16px] leading-none tracking-[1px] text-ouro">{estrelas(media)}</span>
+          <span className="text-[13px] text-cinza">{notas.length} {notas.length === 1 ? "avaliação" : "avaliações"}</span>
+        </p>
+      ) : null}
+      {slides.length ? (
+        <ul
+          aria-label="as mais curtidas"
+          onScroll={(e) => { const el = e.currentTarget; const passo = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 1; setAtual(Math.min(slides.length - 1, el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? slides.length - 1 : Math.round(el.scrollLeft / (passo + 12)))); }}
+          className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:scroll-px-0 lg:px-0 [&::-webkit-scrollbar]:hidden"
+        >
+          {slides.map((a, i) => (
+            <li key={a.pessoa.id} className={`${FUNDOS_DO_SLIDE[i]} flex min-h-[230px] flex-none snap-start flex-col rounded-[26px] p-[18px] ${varios ? "w-[82%] max-w-[330px]" : "w-full"}`}>
+              {a.nota ? <span role="img" aria-label={`${nota1(a.nota)} de 5`} className="text-[17px] leading-none tracking-[1.500px]">{estrelas(a.nota)}</span> : null}
+              <div className="mt-3 flex-1">
+                <ResenhaProtegida autor={a.pessoa.id} livro={{ id: a.livroId, titulo: livro.titulo }} marcada={a.spoiler} texto={a.texto}>
+                  <p className="line-clamp-6 text-[15px] leading-[1.45] font-medium break-words whitespace-pre-line">{a.texto}</p>
+                </ResenhaProtegida>
+              </div>
+              <div className="mt-3 -mb-1 flex items-center gap-2">
+                <Pessoa a={a} />
+                {a.conversa ? <Curtir conversa={a.conversa} de={nomeDe(a.pessoa)} aoCurtir={c.curtirResenha} /> : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {varios ? <p aria-hidden className="mt-3 flex justify-center gap-1.5">{slides.map((a, i) => <i key={a.pessoa.id} className={`h-1.5 rounded-full transition-[width] ${i === atual ? "w-5 bg-bordo" : "w-1.5 bg-linha"}`} />)}</p> : null}
+      <button type="button" onClick={aoVerTodas} className="mt-4 min-h-12 w-full rounded-full bg-papel text-[14px] font-semibold text-ameixa">{todas.length === 1 ? "ver a avaliação" : `ver todas as ${numero(todas.length)}`}</button>
     </section>
   );
 }
 
-export function OQueDisseram({
-  c,
-  livro,
-}: {
-  c: Comunidade;
-  livro: { id: string; titulo: string; autor: string };
-}) {
-  const [todas, setTodas] = useState(false);
-  const [abertas, setAbertas] = useState<Set<string>>(new Set());
-  const lista = resenhasDoLivro(c, livro);
-  const visiveis = todas ? lista : lista.slice(0, 2);
-  const carregando = c.amigas === null || c.opinioes === null;
+function Pessoa({ a }: { a: Avaliacao }) {
+  const dentro = <><Avatar pessoa={a.pessoa} tamanho={30} /><span className="min-w-0"><b className="block truncate text-[13px] font-semibold">{nomeDe(a.pessoa)}</b>{a.segue || quandoFoi(a) ? <span className="block text-[12px] opacity-75">{a.segue ? "você segue" : haQuanto(quandoFoi(a))}</span> : null}</span></>;
+  const classe = "flex min-h-11 min-w-0 flex-1 items-center gap-2";
+  return a.pessoa.usuario ? <Link href={`/u/${a.pessoa.usuario}`} className={classe}>{dentro}</Link> : <span className={classe}>{dentro}</span>;
+}
+
+function haQuanto(iso: string) {
+  const dias = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (!Number.isFinite(dias)) return "";
+  if (dias < 1) return "hoje";
+  if (dias < 2) return "ontem";
+  const [n, um, varios] = dias < 7 ? [dias, "dia", "dias"] : dias < 30 ? [Math.floor(dias / 7), "semana", "semanas"] : dias < 365 ? [Math.floor(dias / 30), "mês", "meses"] : [Math.floor(dias / 365), "ano", "anos"];
+  return `há ${n} ${n === 1 ? um : varios}`;
+}
+
+type Ordem = "curtidas" | "recentes" | "amigos";
+const LEVA = 15;
+
+/** a aba avaliações: a média com o gráfico que filtra, e todo mundo que deu nota ou escreveu */
+export function TodasAsAvaliacoes({ c, livro, aoEscrever }: { c: Comunidade; livro: { id: string; titulo: string; autor: string }; aoEscrever?: string }) {
+  const [ordem, setOrdem] = useState<Ordem>("curtidas");
+  const [faixa, setFaixa] = useState<number | null>(null);
+  const [limite, setLimite] = useState(LEVA);
+  const todas = avaliacoesDoLivro(c, livro);
+  const notas = notasDoApp(c);
+  const media = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
+  const qtd = (f: number) => notas.filter((n) => faixaDe(n) === f).length;
+  const maior = Math.max(1, ...[1, 2, 3, 4, 5].map(qtd));
+  const externa = (c.externas ?? []).filter((x) => x.total > 0).sort((a, b) => b.total - a.total)[0];
+  const lista = todas
+    .filter((a) => (faixa === null || (a.nota !== null && faixaDe(a.nota) === faixa)) && (ordem !== "amigos" || a.segue))
+    .sort(ordem === "recentes" ? porData : porCurtidas);
+  const naEstante = (c.amigas ?? []).filter((a) => !a.livro.nota && !a.livro.resenha?.trim());
+  const trocarFaixa = (f: number | null) => { setFaixa(f); setLimite(LEVA); };
   return (
-    <div>
-      {carregando || lista.length ? <Titulo>o que disseram sobre ele</Titulo> : null}
-      {carregando ? (
-        <div aria-hidden className="mt-4 h-[130px] animate-pulse rounded-[12px] bg-linha/50" />
-      ) : lista.length ? (
-        <>
-          <ul className="mt-4 divide-y divide-linha lg:divide-fio">
-            {visiveis.map((r) => {
-              const aberta = abertas.has(r.id);
-              return (
-                <li key={r.id} className="py-4 first:pt-0">
-                  <div className="flex items-start gap-3">
-                    <Link href={r.pessoa.usuario ? `/u/${r.pessoa.usuario}` : "#"}>
-                      <Avatar pessoa={r.pessoa} tamanho={40} />
-                    </Link>
-                    <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-                        <Link
-                          href={r.pessoa.usuario ? `/u/${r.pessoa.usuario}` : "#"}
-                          className="text-[15px] font-semibold text-ameixa hover:text-bordo"
-                        >
-                          {r.eu ? "você" : nomeDe(r.pessoa)}
-                        </Link>
-                        {r.nota ? (
-                          <span className="text-[15px] tracking-[1px] text-ouro" aria-label={`nota ${r.nota} de 5`}>
-                            {estrelas(r.nota)}
-                          </span>
-                        ) : null}
-                      </p>
-                      <p className="text-[12px] text-cinza">
-                        {[
-                          r.segue ? "você segue" : null,
-                          r.quando
-                            ? `terminou em ${new Date(r.quando).toLocaleDateString("pt-BR", { month: "short", year: "numeric" })}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                      <ResenhaProtegida avisar autor={r.id} livro={{ id: r.livroId, titulo: livro.titulo }} marcada={r.spoiler} texto={r.texto}>
-                      <p
-                        className={`mt-2 text-[15px] leading-[1.6] break-words whitespace-pre-line text-tinta-suave ${aberta ? "" : "line-clamp-4"}`}
-                      >
-                        {r.texto}
-                      </p>
-                      {r.texto.length > 110 || r.texto.includes("\n") ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAbertas((s) => {
-                              const n = new Set(s);
-                              if (n.has(r.id)) n.delete(r.id);
-                              else n.add(r.id);
-                              return n;
-                            })
-                          }
-                          className="mt-1 min-h-9 text-[13px] font-semibold text-bordo hover:underline"
-                        >
-                          {aberta ? "mostrar menos" : "ler tudo"}
-                        </button>
-                      ) : null}
-                      </ResenhaProtegida>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
+    <section aria-label="avaliações">
+      <Titulo>o que acharam</Titulo>
+      {c.amigas === null || c.opinioes === null ? <div aria-hidden className="mt-4 h-32 animate-pulse rounded-3xl bg-linha/50" /> : <>
+        {media !== null ? (
+          <div className="mt-4 flex items-center gap-6 lg:gap-12">
+            <div className="flex-none">
+              <p className="text-[50px] leading-none font-semibold tracking-[-.05em] text-ameixa tabular-nums">{nota1(media)}</p>
+              <p className="mt-2 text-[15px] leading-none tracking-[1px] text-ouro" role="img" aria-label={`média ${nota1(media)} de 5`}>{estrelas(media)}</p>
+              <p className="mt-2 text-[12px] text-cinza">{numero(notas.length)} {notas.length === 1 ? "avaliação" : "avaliações"}</p>
+            </div>
+            {/* com uma ou duas notas, o gráfico não diz nada */}
+            {notas.length > 2 ? (
+              <div role="group" aria-label="filtrar pela nota" className="min-w-0 flex-1">
+                {[5, 4, 3, 2, 1].map((f) => {
+                  const n = qtd(f);
+                  return (
+                    <button key={f} type="button" disabled={!n} aria-pressed={faixa === f} aria-label={`${n} ${n === 1 ? "nota" : "notas"} de ${f} ${f === 1 ? "estrela" : "estrelas"}`} onClick={() => trocarFaixa(faixa === f ? null : f)} className={`flex min-h-6 w-full items-center gap-2 text-[12px] leading-none font-semibold text-cinza tabular-nums transition-opacity ${faixa !== null && faixa !== f ? "opacity-40" : ""}`}>
+                      <span className="w-2 flex-none">{f}</span>
+                      <span aria-hidden className="h-[7px] min-w-0 flex-1 overflow-hidden rounded-full bg-linha/60"><span className="block h-full rounded-full bg-ouro" style={{ width: `${(100 * n) / maior}%` }} /></span>
+                      <span className="w-5 flex-none text-right">{n}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+        {todas.length > 1 ? <Alternar rotulo="ordem das avaliações" className="mt-5" valor={ordem} aoMudar={(o) => { setOrdem(o); setLimite(LEVA); }} opcoes={[{ id: "curtidas", nome: "mais curtidas" }, { id: "recentes", nome: "recentes" }, { id: "amigos", nome: "amigos" }]} /> : null}
+        {faixa !== null ? <p role="status" className="mt-3 flex items-center justify-between gap-3 text-[14px] font-semibold text-ameixa"><span>{lista.length} {lista.length === 1 ? "pessoa deu" : "pessoas deram"} <span role="img" aria-label={`${faixa} estrelas`} className="tracking-[1px] text-ouro">{"★".repeat(faixa)}</span></span><button type="button" onClick={() => trocarFaixa(null)} className="min-h-11 text-[13px] text-bordo">ver todas</button></p> : null}
+        {lista.length ? (
+          <ul className="mt-2 divide-y divide-linha">
+            {lista.slice(0, limite).map((a) => <LinhaDaAvaliacao key={a.pessoa.id} a={a} titulo={livro.titulo} aoCurtir={c.curtirResenha} />)}
           </ul>
-          {lista.length > 2 ? (
-            <button
-              type="button"
-              onClick={() => setTodas((v) => !v)}
-              className="mt-1 text-[13px] font-semibold text-bordo hover:underline"
-            >
-              {todas ? "mostrar menos" : `ver as ${lista.length} resenhas da comunidade →`}
-            </button>
-          ) : null}
-        </>
-      ) : null}
-      <p className="mt-4 flex flex-wrap gap-x-3 text-[12px] text-cinza">
-        {carregando || lista.length ? "mais resenhas:" : "resenhas em outros sites:"}
-        {linksDeResenhas(livro.titulo, livro.autor).map((l) => (
-          <a
-            key={l.nome}
-            href={l.url}
-            target="_blank"
-            rel="noreferrer"
-            className="font-semibold text-ameixa underline underline-offset-2 hover:text-bordo"
-          >
-            {l.nome} ↗
-          </a>
-        ))}
+        ) : <p className="py-6 text-[15px] text-cinza">{ordem === "amigos" ? "ninguém que você segue avaliou este livro ainda." : faixa !== null ? "ninguém deu essa nota." : "ninguém avaliou este livro ainda."}</p>}
+        {lista.length > limite ? <button type="button" onClick={() => setLimite((n) => n + LEVA)} className="mt-2 min-h-12 w-full rounded-full bg-papel text-[14px] font-semibold text-ameixa">mostrar mais</button> : null}
+        {aoEscrever ? <Link href={aoEscrever} className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full bg-bordo text-[15px] font-semibold text-creme"><svg aria-hidden className="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round"><path d="m4 20 1-4L16 5l3 3L8 19l-4 1Z" /></svg>{c.minha ? "editar a sua" : "escrever a sua"}</Link> : null}
+        {naEstante.length ? (
+          <div className="mt-8">
+            <Titulo>quem você segue e tem o livro</Titulo>
+            <ul className="mt-3 flex gap-4 overflow-x-auto [scrollbar-width:none]">
+              {naEstante.slice(0, 20).map((a) => <li key={a.pessoa.id} className="w-16 flex-none"><Link href={a.pessoa.usuario ? `/u/${a.pessoa.usuario}` : "/pessoas"} className="flex flex-col items-center gap-1 text-center"><Avatar pessoa={a.pessoa} tamanho={44} /><b className="w-full truncate text-[12px] font-semibold text-ameixa">{nomeDe(a.pessoa)}</b><span className="text-[11px] leading-tight text-cinza">{verbo[a.livro.status ?? ""] ?? "tem na estante"}</span></Link></li>)}
+            </ul>
+          </div>
+        ) : null}
+      </>}
+      <p className="mt-6 flex flex-wrap gap-x-3 text-[12px] text-cinza">
+        {externa ? <span className="w-full">fora daqui: {nota1(externa.media)} ★ no {externa.fonte} ({numero(externa.total)} {externa.total === 1 ? "avaliação" : "avaliações"})</span> : null}
+        resenhas em outros sites:
+        {linksDeResenhas(livro.titulo, livro.autor).map((l) => <a key={l.nome} href={l.url} target="_blank" rel="noreferrer" className="font-semibold text-ameixa underline underline-offset-2 hover:text-bordo">{l.nome} ↗</a>)}
       </p>
-    </div>
+    </section>
+  );
+}
+
+const verbo: Record<string, string> = { lido: "leu", lendo: "está lendo", quero: "quer ler", pausado: "pausou", abandonado: "abandonou", tenho: "tem em casa" };
+
+function LinhaDaAvaliacao({ a, titulo, aoCurtir }: { a: Avaliacao; titulo: string; aoCurtir: Comunidade["curtirResenha"] }) {
+  const [aberta, setAberta] = useState(false);
+  // "ver mais" só quando sobra texto escondido nesta largura de tela
+  const [caixa, setCaixa] = useState<HTMLElement | null>(null);
+  const [cortada, setCortada] = useState(false);
+  useEffect(() => {
+    if (!caixa || aberta) return;
+    const olho = new ResizeObserver(() => setCortada(caixa.scrollHeight > caixa.clientHeight + 6));
+    olho.observe(caixa);
+    return () => olho.disconnect();
+  }, [caixa, aberta]);
+  const perfil = a.pessoa.usuario && !a.eu ? `/u/${a.pessoa.usuario}` : null;
+  const nome = a.eu ? "você" : nomeDe(a.pessoa);
+  const quando = quandoFoi(a) ? haQuanto(quandoFoi(a)) : "";
+  const foto = <Avatar pessoa={a.pessoa} tamanho={36} />;
+  return (
+    <li className="flex gap-3 py-4">
+      {perfil ? <Link href={perfil} aria-hidden tabIndex={-1} className="flex-none">{foto}</Link> : <span className="flex-none">{foto}</span>}
+      <div className="min-w-0 flex-1">
+        <div className={`flex items-center gap-2 ${a.texto ? "" : "min-h-9"}`}>
+          {perfil ? <Link href={perfil} className="min-w-0 truncate text-[14px] font-semibold text-ameixa">{nome}</Link> : <b className="min-w-0 truncate text-[14px] font-semibold text-ameixa">{nome}</b>}
+          <span className="flex-none text-[12px] text-cinza">{a.segue ? "você segue" : a.texto ? quando : "só deu a nota"}</span>
+          {a.nota ? <span role="img" aria-label={`${nota1(a.nota)} de 5`} className="ml-auto flex-none text-[13px] tracking-[1px] text-ouro">{estrelas(a.nota)}</span> : null}
+        </div>
+        {a.texto ? (
+          <ResenhaProtegida avisar autor={a.pessoa.id} livro={{ id: a.livroId, titulo }} marcada={a.spoiler} texto={a.texto} rodape={a.conversa ? <>
+            <Curtir conversa={a.conversa} de={nome} aoCurtir={aoCurtir} />
+            <Link href={`/atividade/${a.conversa.id}`} aria-label={`comentários da avaliação de ${nome}`} className="flex min-h-11 min-w-11 items-center gap-1.5 text-[13px] font-semibold tabular-nums"><svg aria-hidden className="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinejoin="round"><path d="M20.500 11.500a8 8 0 0 1-11.700 7L4 20l1.500-4.700A8 8 0 1 1 20.500 11.500z" /></svg>{a.conversa.comentarios || ""}</Link>
+          </> : undefined}>
+            <p ref={setCaixa} className={`mt-1 text-[14.500px] leading-normal break-words whitespace-pre-line text-texto-post ${aberta ? "" : "line-clamp-4"}`}>{a.texto}</p>
+            {cortada || aberta ? <button type="button" aria-expanded={aberta} onClick={() => setAberta((v) => !v)} className="min-h-9 text-[13px] font-semibold text-cinza">{aberta ? "ver menos" : "ver mais"}</button> : null}
+          </ResenhaProtegida>
+        ) : null}
+      </div>
+    </li>
   );
 }
