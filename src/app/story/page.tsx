@@ -1,59 +1,69 @@
 "use client";
 
-import { PerguntaOcultos, EscolhaOcultos, useContarOcultos } from "@/components/livro/ContarOcultos";
-import { visiveis } from "@/lib/ocultos";
-import { Carregamento } from "@/components/ui/EstadoVisual";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { AppShell } from "@/components/AppShell";
-import { ArteLeitura, LIMITE_RESENHA, MODELOS, type Dados, type IdModelo, type Mes, type Tipo } from "@/components/compartilhar/Modelos";
-
-import { Painel } from "@/components/compartilhar/Painel";
+import { CapaLivro } from "@/components/CapaLivro";
+import { Acoes } from "@/components/compartilhar/Acoes";
+import { Editor, type Aba } from "@/components/compartilhar/Editor";
+import { EscolherLivro, EscolherMes, type MesParaEscolher } from "@/components/compartilhar/Escolher";
+import { useImagem } from "@/components/compartilhar/Imagem";
+import { Miniatura } from "@/components/compartilhar/Miniatura";
+import { ArteLeitura, favoritoDo, LIMITE_TEXTO, LUGAR, MODELOS, olharDe, type Dados, type Fundo, type IdModelo, type Item, type Lugar, type Mes, type Tipo } from "@/components/compartilhar/Modelos";
+import type { Formato } from "@/components/compartilhar/Painel";
+import type { Modo } from "@/components/compartilhar/paletas";
+import { EscolhaOcultos, PerguntaOcultos, useContarOcultos } from "@/components/livro/ContarOcultos";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { Voltar } from "@/components/Voltar";
-import { useCorDaCapa } from "@/lib/corDaCapa";
+import { Alternar } from "@/components/ui/Alternar";
+import { Carregamento } from "@/components/ui/EstadoVisual";
+import { corDoLivro } from "@/lib/cores";
+import { useCores } from "@/lib/corDaCapa";
+import { prepararFoto, type FotoDaArte } from "@/lib/foto-da-arte";
 import { MESES } from "@/lib/jornada";
 import { leiturasConcluidas } from "@/lib/leituras";
-import { progressoParaCompartilhar } from "@/lib/progresso-modelo";
+import { useModoEscuro } from "@/lib/modo-escuro";
+import { useVoltar } from "@/lib/navegacao";
 import { diasDeLeitura, mesDoReview, numero, paginasDoLivro } from "@/lib/numeros";
-import { usePerfil } from "@/lib/perfil-store";
+import { visiveis } from "@/lib/ocultos";
+import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { progressoParaCompartilhar } from "@/lib/progresso-modelo";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
-const TIPOS: [Tipo, string][] = [["lendo", "lendo"], ["terminei", "lido"], ["mes", "meu mês"]];
-const campo = "h-10 min-w-0 w-full rounded-xl border border-linha bg-creme-quente px-3 text-[13px] font-medium text-ameixa";
-const chaveMes = (a: number, m: number) => `${a}-${String(m + 1).padStart(2, "0")}`;
+/*
+ * Compartilhar: abre pronto, com os modelos preenchidos; dá para mandar no primeiro toque.
+ * "trocar" escolhe outro livro ou mês e "editar" abre a arte grande, com modelo, fundo e o que aparece.
+ */
 
-/** abre a foto já no tamanho da arte, sem sair do aparelho */
-async function prepararFoto(arquivo: File) {
-  const url = URL.createObjectURL(arquivo);
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const f = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight));
-    const tela = document.createElement("canvas");
-    tela.width = Math.round(img.naturalWidth * f);
-    tela.height = Math.round(img.naturalHeight * f);
-    tela.getContext("2d")!.drawImage(img, 0, 0, tela.width, tela.height);
-    return tela.toDataURL("image/jpeg", 0.9);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
+const TIPOS: { id: Tipo; nome: string }[] = [{ id: "lendo", nome: "lendo" }, { id: "terminei", nome: "lido" }, { id: "mes", nome: "meu mês" }];
+const chaveMes = (a: number, m: number) => `${a}-${String(m + 1).padStart(2, "0")}`;
+/** o que já vem ligado; dias, trecho, nota média e o @ ficam a um toque */
+const LIGADOS: Item[] = ["nota", "autoria", "progresso"];
+const PRIMEIRO: Record<Tipo, IdModelo> = { lendo: "capa", terminei: "capa", mes: "capas" };
 
 function Compartilhar() {
   const params = useSearchParams();
+  const router = useRouter();
+  const { href: voltar } = useVoltar("/numeros");
   const todos = usePerfil((s) => s.livros);
+  const usuario = usePerfil((s) => s.usuario);
+  const noEscuro = useModoEscuro();
   // o que é oculto não vira cartão para compartilhar
   const livros = useMemo(() => visiveis(todos), [todos]);
   // nos números do mês, a pessoa escolhe se os ocultos contam
   const { livros: paraContar, temOcultos, contar: contarOcultos, perguntar } = useContarOcultos(todos);
   const pedido = params.get("tipo") as Tipo | null;
-  const [tipo, setTipo] = useState<Tipo>(TIPOS.some(([t]) => t === pedido) ? pedido! : "mes");
+  const [tipo, setTipo] = useState<Tipo>(TIPOS.some((t) => t.id === pedido) ? pedido! : "mes");
   const [livroId, setLivroId] = useState(params.get("livro") ?? "");
+  const [tela, setTela] = useState<"folha" | "trocar" | "editar">("folha");
+  const [aba, setAba] = useState<Aba>("modelo");
   const [escolhidos, setEscolhidos] = useState<Partial<Record<Tipo, IdModelo>>>({});
-  const [trechos, setTrechos] = useState<Record<string, string>>({});
-  const [foto, setFoto] = useState<string>();
+  const [fundos, setFundos] = useState<Partial<Record<IdModelo, Fundo>>>({});
+  const [modo, setModo] = useState<Modo>("claro");
+  const [ligados, setLigados] = useState<Record<Tipo, Item[]>>({ lendo: LIGADOS, terminei: LIGADOS, mes: [...LIGADOS, "paginas"] });
+  const [formato, setFormato] = useState<Formato>("story");
+  const [lugar, setLugar] = useState<Lugar>(LUGAR);
+  const [textos, setTextos] = useState<Record<string, string>>({});
+  const [foto, setFoto] = useState<FotoDaArte>();
   const [versaoFoto, setVersaoFoto] = useState(0);
   const [posicao, setPosicao] = useState(50);
   const [avisoFoto, setAvisoFoto] = useState("");
@@ -84,25 +94,62 @@ function Compartilhar() {
       paginas: paginas.length ? `${paginas.length < contados.length ? "≥ " : ""}${numero(paginas.reduce((a, b) => a + b, 0))}` : "",
       media: notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "",
     };
+    // o mês em andamento só muda na virada do dia
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tipo, chave, concluidas, paraContar]);
 
-  const corCapa = useCorDaCapa(livro?.capa);
+  const listaDeMeses = useMemo<MesParaEscolher[]>(() => {
+    if (tipo !== "mes") return [];
+    const contados = leiturasConcluidas(paraContar).filter((l) => l.lidoEm && !l.lidoSoAno);
+    return meses.map((m) => ({
+      chave: m, ano: m.slice(0, 4), nome: MESES[Number(m.slice(5, 7)) - 1].toLowerCase(), parcial: m === atual && m !== aberto,
+      livros: concluidas.filter((l) => !l.lidoSoAno && l.lidoEm!.startsWith(m)), total: contados.filter((l) => l.lidoEm!.startsWith(m)).length,
+    }));
+    // os meses saem das mesmas leituras
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tipo, concluidas, paraContar, atual, aberto]);
+
+  const favorito = favoritoDo(mes);
+  const daCapa: LivroSalvo | undefined = livro ?? favorito ?? mes?.livros[0];
+  const cores = useCores(daCapa?.capa);
   const dias = livro ? diasDeLeitura(livro) : null;
   // páginas, capítulos ou tempo de áudio: o que a pessoa registrou
   const progresso = tipo === "lendo" && livro ? progressoParaCompartilhar(livro) : {};
-  const resenha = livro ? (trechos[livro.id] ?? livro.resenha ?? "") : "";
+  const trechos = [...new Set([livro?.citacao, ...(livro?.trechos ?? []).map((t) => t.texto)].map((t) => t?.trim()).filter((t): t is string => !!t))];
+  const resenha = livro ? (textos[`r-${livro.id}`] ?? livro.resenha ?? "") : "";
+  const trecho = livro ? (textos[`t-${livro.id}`] ?? trechos[0] ?? "") : "";
 
-  const modelos = MODELOS[tipo];
-  const modelo = modelos.find(([m]) => m === escolhidos[tipo])?.[0] ?? modelos[0][0];
-  const escolher = (m: IdModelo) => setEscolhidos((e) => ({ ...e, [tipo]: m }));
+  // modelo sem o que mostrar não entra: nota sem nota, favorito sem nenhuma nota
+  const modelos = MODELOS[tipo].filter(([m]) => (m !== "nota" || !!livro?.nota) && (m !== "favorito" || !!favorito));
+  const pedidoDeModelo = escolhidos[tipo] ?? (foto ? "foto" : PRIMEIRO[tipo]);
+  const modelo = modelos.some(([m]) => m === pedidoDeModelo) ? pedidoDeModelo : PRIMEIRO[tipo];
+  const setModelo = (m: IdModelo) => setEscolhidos((e) => ({ ...e, [tipo]: m }));
+  const fundoDo = (m: IdModelo): Fundo => (m === "adesivo" ? { tipo: "nenhum" } : fundos[m] ?? { tipo: m === "foto" ? "foto" : "capa" });
+  const fundo = fundoDo(modelo);
+  const mostra = ligados[tipo];
 
   const dados: Dados = {
-    livro, progresso: progresso.pct, resenha, foto, posicao, mes,
-    pagina: progresso.texto,
-    detalhe: [dias ? `em ${dias} ${dias === 1 ? "dia" : "dias"}` : "", livro?.paginas ? `${livro.paginas} páginas` : ""].filter(Boolean).join(", ") || undefined,
+    livro, progresso: progresso.pct, pagina: progresso.texto, resenha, trecho, foto, posicao, mes,
+    dias: dias ? `${dias} ${dias === 1 ? "dia" : "dias"}` : undefined,
+    paginas: livro?.paginas ? `${livro.paginas} páginas` : undefined,
+    arroba: usuario || undefined,
   };
   const vazio = tipo === "mes" ? !mes?.livros.length : !livro;
-  const impedido = modelo === "foto" && !foto ? "Escolha uma foto" : modelo === "resenha" && !resenha.trim() ? "Escreva a resenha" : undefined;
+  const pedirFoto = () => entrada.current?.click();
+  const escrever = () => { setAba("mostrar"); setTela("editar"); };
+  const usaTrecho = modelo === "trecho" || ((modelo === "foto" || modelo === "adesivo") && tipo !== "mes" && mostra.includes("trecho"));
+  const impedido = fundo.tipo === "foto" && !foto ? { rotulo: "escolher a foto", resolver: pedirFoto }
+    : modelo === "resenha" && !resenha.trim() ? { rotulo: "escrever a resenha", resolver: escrever }
+    : modelo === "trecho" && !trecho.trim() ? { rotulo: "escrever o trecho", resolver: escrever } : undefined;
+
+  const parado = vazio || (tipo === "mes" && perguntar);
+  const imagem = useImagem({
+    chave: [tipo, modelo, chave, livro?.id, livro?.atualizadoEm, mes?.total, progresso.pct, progresso.texto, modo, formato, JSON.stringify(fundo), cores, mostra.join(), modelo === "resenha" ? resenha : "", usaTrecho ? trecho : "", fundo.tipo === "foto" ? `${versaoFoto}-${posicao}` : "", modelo === "foto" ? JSON.stringify(lugar) : ""].join("|"),
+    nome: `${tipo === "mes" ? chave : tipo}-${modelo}${modelo === "adesivo" ? "" : `-${formato}`}`,
+    impedido: parado || !!impedido,
+    nitidez: modelo === "adesivo" ? 4 : 3,
+  });
+  const arte = (m: IdModelo, f: Formato = formato) => <ArteLeitura modelo={m} d={dados} modo={modo} fundo={fundoDo(m)} cores={cores} mostra={mostra} formato={f} lugar={lugar} />;
 
   async function receberFoto(e: ChangeEvent<HTMLInputElement>) {
     const arquivo = e.target.files?.[0];
@@ -113,64 +160,65 @@ function Compartilhar() {
       setVersaoFoto((v) => v + 1);
       setPosicao(50);
       setAvisoFoto("");
+      if (modelo !== "adesivo") setFundos((x) => ({ ...x, [modelo]: { tipo: "foto" } }));
     } catch {
-      setAvisoFoto("Não deu para abrir essa foto. Tente uma imagem JPG ou PNG.");
+      setAvisoFoto("não deu para abrir essa foto. tente uma imagem JPG ou PNG.");
     }
   }
 
+  const campoDeTexto = !livro ? null : modelo === "resenha" ? (
+    <label className="mt-3 block text-[13px] font-semibold">a resenha na arte
+      <textarea rows={3} value={resenha} onChange={(e) => setTextos((t) => ({ ...t, [`r-${livro.id}`]: e.target.value }))} className="mt-1 block w-full rounded-2xl bg-papel px-4 py-3 text-[16px] font-normal outline-none focus:outline-2 focus:outline-bordo" />
+      <span className="mt-1 block text-[12px] font-normal text-cinza">{livro.resenhaSpoiler ? "sua resenha está marcada com spoiler. " : ""}cabem {LIMITE_TEXTO} letras. mudar aqui não altera a sua resenha.</span>
+    </label>
+  ) : usaTrecho ? (
+    <div className="mt-3">
+      <label className="block text-[13px] font-semibold">o trecho na arte
+        <textarea rows={3} value={trecho} placeholder="escreva o trecho" onChange={(e) => setTextos((t) => ({ ...t, [`t-${livro.id}`]: e.target.value }))} className="mt-1 block w-full rounded-2xl bg-papel px-4 py-3 text-[16px] font-normal outline-none focus:outline-2 focus:outline-bordo" />
+      </label>
+      {trechos.length > 1 ? <button type="button" onClick={() => setTextos((t) => ({ ...t, [`t-${livro.id}`]: trechos[(trechos.indexOf(trecho) + 1) % trechos.length] }))} className="min-h-11 text-[13px] font-semibold text-bordo">outro trecho marcado</button> : null}
+    </div>
+  ) : null;
+
+  const olhar = olharDe({ tipo: "capa" }, noEscuro ? "escuro" : "claro", cores);
   return (
-    <div data-topo-proprio data-rodape-acao data-sem-mais className="mx-auto flex h-[calc(100dvh-var(--altura-menu,0px))] min-h-0 w-full max-w-[460px] flex-none flex-col px-4 pt-[max(8px,env(safe-area-inset-top))] pb-2 font-sans text-ameixa lg:h-[calc(100dvh-var(--altura-menu,0px)-76px)] lg:max-w-[760px] lg:pt-2">
-      <header className="flex shrink-0 items-center justify-between gap-3">
-        <Voltar padrao="/numeros" />
-        <h1 className="text-[20px] font-bold tracking-[-.02em]">compartilhar</h1>
-        <span aria-hidden className="w-14" />
-      </header>
-      <div role="tablist" aria-label="O que compartilhar" className="mt-1 flex shrink-0 rounded-full bg-[#ebe4d9] p-[3px]">
-        {TIPOS.map(([t, n]) => <button key={t} type="button" role="tab" aria-selected={tipo === t} onClick={() => setTipo(t)} className={`min-h-9 flex-1 rounded-full text-[13.5px] font-bold ${tipo === t ? "bg-white text-bordo shadow-[0_2px_6px_-3px_rgba(0,0,0,.3)]" : "text-cinza"}`}>{n}</button>)}
-      </div>
-      <div className="mt-2 shrink-0">
-        {tipo === "mes" ? <select aria-label="Mês" value={chave ?? ""} disabled={!meses.length} onChange={e=>setMesSel(e.target.value)} className={campo}>{meses.length ? meses.map(m=><option key={m} value={m}>{MESES[Number(m.slice(5,7))-1].toLowerCase()} de {m.slice(0,4)}</option>) : <option value="">Sem meses disponíveis</option>}</select> : <select aria-label="Livro" value={livro?.id ?? ""} disabled={!opcoes.length} onChange={e=>setLivroId(e.target.value)} className={campo}>{opcoes.length ? opcoes.map(l=><option key={l.id} value={l.id}>{tituloLimpo(l.titulo)}</option>) : <option value="">Nenhum livro</option>}</select>}
-      </div>
-      {tipo === "mes" && temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="mt-1 shrink-0 text-center" /> : null}
-      {tipo === "mes" && perguntar ? (
-        <PerguntaOcultos className="mt-4" />
-      ) : vazio ? (
-        <p className="py-16 text-center text-[15px] text-cinza">{tipo === "lendo" ? "Você não tem uma leitura em andamento." : tipo === "terminei" ? "Nenhum livro concluído ainda." : "Seu mês aparece aqui quando você terminar um livro."}</p>
-      ) : (
-        <>
-          <Painel
-            key={tipo}
-            nome={tipo === "mes" ? `${chave}-${modelo}` : `${tipo}-${modelo}`}
-            versao={[tipo, modelo, chave, livro?.id, livro?.atualizadoEm, progresso.pct, progresso.texto, modelo === "resenha" ? resenha : "", modelo === "foto" ? `${versaoFoto}-${posicao}` : ""].join("|")}
-            naPagina
-            compacto
-            corInicial="neutro"
-            corDaCapa={tipo === "mes" ? undefined : corCapa}
-            impedido={impedido}
-            // todos os modelos já preenchidos: é só passar para o lado e parar no que quiser
-            slides={modelos.map(([m, n]) => ({ id: m, nome: n, adesivo: m === "adesivo" || m === "semfundo", semFundo: m === "semfundo", arte: ({ ref, pal, formato }) => <ArteLeitura ref={ref} modelo={m} d={dados} pal={pal} formato={formato} /> }))}
-            atual={modelo}
-            escolher={(id) => escolher(id as IdModelo)}
-          >
-            {modelo === "foto" ? (
-              <div className="mt-1 space-y-2">
-                <input ref={entrada} type="file" accept="image/*" tabIndex={-1} aria-label="Foto de fundo" className="sr-only" onChange={receberFoto} />
-                <button type="button" onClick={() => entrada.current?.click()} className="h-11 w-full rounded-full border border-linha text-[15px] font-semibold text-bordo">{foto ? "Trocar foto" : "Escolher foto"}</button>
-                {foto ? <label className="flex items-center gap-3 text-[15px] font-semibold">Posição<input type="range" min={0} max={100} value={posicao} onChange={(e) => setPosicao(Number(e.target.value))} className="h-11 flex-1 accent-bordo" /></label> : null}
-                {avisoFoto ? <p role="alert" className="text-center text-[13px]">{avisoFoto}</p> : null}
+    <div data-topo-proprio data-rodape-acao data-sem-mais className="fixed inset-0 z-[60] font-sans text-ameixa lg:grid lg:place-items-center lg:p-6" style={{ background: olhar.css }}>
+      <h1 className="sr-only">compartilhar</h1>
+      <input ref={entrada} type="file" accept="image/*" tabIndex={-1} aria-label="foto de fundo" className="sr-only" onChange={receberFoto} />
+      {tela === "editar" && !parado ? (
+        <div className="h-full w-full overflow-hidden lg:max-h-[900px] lg:max-w-[460px] lg:rounded-[34px]">
+          <Editor tipo={tipo} modelos={modelos} modelo={modelo} setModelo={setModelo} aba={aba} setAba={setAba} fundo={fundo} setFundo={(f) => setFundos((x) => ({ ...x, [modelo]: f }))} modo={modo} setModo={setModo} mostra={mostra} setMostra={(i) => setLigados((x) => ({ ...x, [tipo]: i }))} formato={formato} setFormato={setFormato} lugar={lugar} setLugar={setLugar} temFoto={!!foto} pedirFoto={pedirFoto} posicao={posicao} setPosicao={setPosicao} livroDaCapa={daCapa} cores={cores} texto={campoDeTexto} arte={arte} imagem={imagem} impedido={impedido} aoVoltar={() => setTela("folha")} />
+        </div>
+      ) : <>
+        <div aria-hidden onClick={() => router.push(voltar)} className="absolute inset-0" />
+        <button type="button" aria-label="fechar" onClick={() => router.push(voltar)} className="absolute top-[max(16px,env(safe-area-inset-top))] left-4 grid size-11 place-items-center rounded-full bg-black/10 lg:top-6 lg:left-6" style={{ color: olhar.texto }}><svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.900" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        {daCapa && tela === "folha" ? <CapaLivro titulo={tituloLimpo(daCapa.titulo)} capa={daCapa.capa} cor={corDoLivro(daCapa.id)} className="pointer-events-none !absolute top-[max(56px,calc((100dvh-590px)/2-70px))] left-1/2 hidden w-[112px] -translate-x-1/2 [@media(min-height:780px)]:block lg:!hidden" /> : null}
+        <section aria-label="compartilhar" className="absolute inset-x-0 bottom-0 max-h-[calc(100dvh-72px)] overflow-y-auto rounded-t-[34px] bg-creme-quente px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] [scrollbar-width:none] lg:relative lg:inset-auto lg:max-h-full lg:w-full lg:max-w-[480px] lg:rounded-[34px] lg:p-7">
+          {tela === "trocar" ? (tipo === "mes"
+            ? <EscolherMes meses={listaDeMeses} atual={chave} aoVoltar={() => setTela("folha")} aoEscolher={(m) => { setMesSel(m); setTela("folha"); }} />
+            : <EscolherLivro livros={opcoes} atual={livro?.id} aoVoltar={() => setTela("folha")} aoEscolher={(id) => { setLivroId(id); setTela("folha"); }} />
+          ) : <>
+            <Alternar rotulo="o que compartilhar" valor={tipo} aoMudar={setTipo} opcoes={TIPOS} />
+            {tipo === "mes" && perguntar ? <PerguntaOcultos className="mt-4" /> : vazio ? (
+              <p className="py-14 text-center text-[15px] text-cinza">{tipo === "lendo" ? "você não tem uma leitura em andamento." : tipo === "terminei" ? "nenhum livro concluído ainda." : "seu mês aparece aqui quando você terminar um livro."}</p>
+            ) : <>
+              <button type="button" onClick={() => setTela("trocar")} disabled={(tipo === "mes" ? meses : opcoes).length < 2} className="mt-3 flex min-h-12 w-full items-center gap-3 text-left">
+                {daCapa ? <CapaLivro titulo={tituloLimpo(daCapa.titulo)} capa={daCapa.capa} cor={corDoLivro(daCapa.id)} className="w-[26px] flex-none [&>span:last-child]:hidden" /> : null}
+                <b className="min-w-0 flex-1 truncate text-[15px] font-semibold">{mes ? `${mes.nome} de ${mes.ano}` : tituloLimpo(livro!.titulo)}</b>
+                {(tipo === "mes" ? meses : opcoes).length > 1 ? <span className="flex flex-none items-center gap-1 text-[13px] font-semibold text-bordo">trocar<svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span> : null}
+              </button>
+              {tipo === "mes" && temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="text-center" /> : null}
+              <div role="group" aria-label="modelos" className="-mx-5 mt-2 flex gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] lg:-mx-7 lg:px-7">
+                {modelos.map(([m, n]) => <Miniatura key={m} nome={m === "foto" && !foto ? "+ sua foto" : n} on={m === modelo} largura={120} adesivo={m === "adesivo"} vazado={fundoDo(m).tipo === "nenhum"} aoEscolher={() => { setModelo(m); if (m === "foto" && !foto) pedirFoto(); }}>{arte(m, "story")}</Miniatura>)}
               </div>
-            ) : null}
-            {modelo === "adesivo" || modelo === "semfundo" ? <p className="mx-auto max-w-[330px] text-center text-[13px] leading-snug text-cinza">Copie, abra um story no Instagram com a sua foto, toque em Aa e cole. Lá você muda o tamanho e o lugar.</p> : null}
-            {modelo === "resenha" ? (
-              <label className="mt-1 block text-[15px] font-semibold">
-                Texto da arte
-                <textarea rows={3} value={resenha} onChange={(e) => setTrechos((t) => ({ ...t, [livro!.id]: e.target.value }))} className="mt-1 block w-full rounded-xl border border-campo bg-creme-quente px-3 py-2 text-[16px] font-normal" />
-                <span className="mt-1 block text-[12px] font-normal text-cinza">{livro!.resenhaSpoiler ? "Sua resenha está marcada com spoiler. Confira antes de postar. " : ""}Cabem até {LIMITE_RESENHA.story} letras no story e {LIMITE_RESENHA.post} no post. Mudar aqui não altera a sua resenha.</span>
-              </label>
-            ) : null}
-          </Painel>
-        </>
-      )}
+              <div className="mt-4"><Acoes imagem={imagem} adesivo={modelo === "adesivo"} impedido={impedido} aoEditar={() => { setAba("modelo"); setTela("editar"); }} /></div>
+            </>}
+          </>}
+        </section>
+      </>}
+      {avisoFoto ? <p role="alert" className="absolute inset-x-6 top-20 z-20 mx-auto max-w-sm rounded-2xl bg-creme-quente px-4 py-3 text-center text-[14px] shadow-lg">{avisoFoto}</p> : null}
+      {/* a arte em tamanho real, fora da vista: é dela que sai a imagem */}
+      {parado ? null : <div aria-hidden inert className="pointer-events-none fixed top-0 -left-[2000px]"><ArteLeitura ref={imagem.ref} modelo={modelo} d={dados} modo={modo} fundo={fundo} cores={cores} mostra={mostra} formato={formato} lugar={lugar} /></div>}
     </div>
   );
 }
@@ -180,7 +228,7 @@ export default function StoryPage() {
   return (
     <AppShell aba="perfil">
       {hidratado ? (
-        <Suspense fallback={<Carregamento className="min-h-[60vh]" texto="preparando seu story…"/>}>
+        <Suspense fallback={<Carregamento className="min-h-[60vh]" texto="preparando para compartilhar…" />}>
           <Compartilhar />
         </Suspense>
       ) : null}
