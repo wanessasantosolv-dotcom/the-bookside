@@ -1,5 +1,4 @@
 "use client";
-import { paginasCorrigidas } from "@/lib/jornada-leitura";
 import { avisar, confirmar } from "@/components/ui/Confirmacao";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
@@ -10,6 +9,7 @@ import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
 import { Voltar } from "@/components/Voltar";
 import { marcarRedirecionamento } from "@/lib/navegacao";
 import Link from "next/link";
+import { EditarLivro } from "@/components/livro/EditarLivro";
 import { ClassificacaoDoLivro } from "@/components/marginalia/ClassificacaoDoLivro";
 import { celebrar } from "@/lib/celebrar";
 import { notFound, useParams, useRouter } from "next/navigation";
@@ -17,7 +17,6 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { AppShell } from "@/components/AppShell";
 import { CapaLivro } from "@/components/CapaLivro";
 import { TrocarCapa } from "@/components/TrocarCapa";
-import { PainelContextual } from "@/components/PainelContextual";
 import { temReleituraAberta } from "@/lib/leituras";
 import { correcaoDeLido, PerguntaReleitura } from "@/components/estantes/AcoesDoLivro";
 import { lembrarRemovido } from "@/components/AvisoRemovido";
@@ -240,12 +239,14 @@ export default function LivroPage() {
   const router = useRouter();
   const [trocandoCapa, setTrocandoCapa] = useState(false);
   const [editandoInfo, setEditandoInfo] = useState(false);
-  const [tituloEditado, setTituloEditado] = useState("");
-  const [autorEditado, setAutorEditado] = useState("");
-  const [paginasEditadas, setPaginasEditadas] = useState("");
-  const [classificacaoEditada, setClassificacaoEditada] = useState<NonNullable<ReturnType<typeof usePerfil.getState>["livros"][number]>["classificacao"]>(undefined);
-  const [capaEditada, setCapaEditada] = useState<string | undefined>(undefined);
-  const [capaNoEditor, setCapaNoEditor] = useState(false);
+  // "editar livro" no menu da estante abre direto aqui
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (!u.searchParams.has("editar")) return;
+    setEditandoInfo(true);
+    u.searchParams.delete("editar");
+    window.history.replaceState(window.history.state, "", u);
+  }, []);
   // saindo da página depois de tirar o livro: não mostra "não encontrado" no meio do caminho
   const [saindo, setSaindo] = useState(false);
   const abasDoLivro = useRef<HTMLDivElement>(null);
@@ -291,7 +292,6 @@ export default function LivroPage() {
   };
   const salvo = livros.some((l) => l.id === id);
   // só quem está lendo tem como mexer na página atual; nas outras estantes ela acompanha o total
-  const minimoDePaginas = (livro.status ?? "lendo") === "lendo" ? livro.paginaAtual ?? 0 : 0;
   const status: StatusLivro | null = salvo ? (livro.status ?? "lendo") : null;
   const base = {
     id: livro.id,
@@ -405,7 +405,7 @@ export default function LivroPage() {
       onAmei={alternarAmei}
       onEstante={alternarEstante}
       onTrocarCapa={() => setTrocandoCapa(true)}
-      onEditarInfo={() => { setTituloEditado(livro.titulo); setAutorEditado(livro.autor ?? ""); setPaginasEditadas(String(livro.paginas ?? "")); setClassificacaoEditada(livro.classificacao); setCapaEditada(livro.capa); setEditandoInfo(true); }}
+      onEditarInfo={() => setEditandoInfo(true)}
       onTirar={tirarDaEstante}
       releitura={temReleituraAberta(livro)}
       onCancelarReleitura={cancelarReleitura}
@@ -567,26 +567,15 @@ export default function LivroPage() {
         </div>
       </div>
       {editandoInfo && salvo ? (
-        <PainelContextual titulo="Editar informações do livro" aoFechar={() => setEditandoInfo(false)}>
-          <div className="grid gap-4">
-            <label className="grid gap-2 text-sm">Título<input autoFocus className="min-h-11 w-full rounded-md border border-campo bg-creme px-3 text-sm" value={tituloEditado} onChange={(e) => setTituloEditado(e.target.value)} maxLength={300}/></label>
-            <label className="grid gap-2 text-sm">Autor<input className="min-h-11 w-full rounded-md border border-campo bg-creme px-3 text-sm" value={autorEditado} onChange={(e) => setAutorEditado(e.target.value)} maxLength={200}/></label>
-            <label className="grid gap-2 text-sm">Páginas da minha edição<input type="number" inputMode="numeric" min={1} max={100000} step={1} className="min-h-11 w-full rounded-md border border-campo bg-creme px-3 text-sm" value={paginasEditadas} onChange={(e) => setPaginasEditadas(e.target.value)} /></label>
-            {paginasEditadas && Number(paginasEditadas) < minimoDePaginas ? <p role="alert" className="text-xs text-bordo">você está na página {livro.paginaAtual}. ajuste o progresso antes de diminuir o total.</p> : null}
-            <p className="text-xs text-cinza">As alterações ficam na sua estante pessoal.</p>
-          </div>
-          <ClassificacaoDoLivro key={livro.id} livro={{ ...livro, classificacao: classificacaoEditada }} aoAlterar={setClassificacaoEditada} />
-          <button type="button" className="min-h-11 text-sm font-semibold text-bordo" onClick={() => { setCapaNoEditor(true); setEditandoInfo(false); setTrocandoCapa(true); }}>Trocar capa</button>
-          <footer><button type="button" onClick={() => setEditandoInfo(false)}>Cancelar</button><button type="button" disabled={!tituloEditado.trim() || (!!paginasEditadas && (!Number.isInteger(Number(paginasEditadas)) || Number(paginasEditadas) < Math.max(1, minimoDePaginas) || Number(paginasEditadas) > 100000))} onClick={() => { editarLivro(base, { titulo: tituloEditado.trim(), autor: autorEditado.trim(), classificacao: classificacaoEditada, ...(capaEditada !== livro.capa ? { capa: capaEditada, capaEscolhida: true } : {}), ...(paginasEditadas ? paginasCorrigidas(livro, Number(paginasEditadas)) : {}) }); setEditandoInfo(false); }}>Salvar alterações</button></footer>
-        </PainelContextual>
+        <EditarLivro livro={livro} pintura={pintura} aoFechar={() => setEditandoInfo(false)} aoSalvar={(dados) => { editarLivro(base, dados); setEditandoInfo(false); }} />
       ) : null}
       {trocandoCapa ? (
         <TrocarCapa
           titulo={tituloLimpo(livro.titulo)}
           autor={livro.autor}
-          atual={capaNoEditor ? capaEditada : livro.capa}
-          onFechar={() => { setTrocandoCapa(false); if (capaNoEditor) { setCapaNoEditor(false); setEditandoInfo(true); } }}
-          onEscolher={(capa) => { if (capaNoEditor) setCapaEditada(capa); else editarLivro(base, { capa, capaEscolhida: true }); }}
+          atual={livro.capa}
+          onFechar={() => setTrocandoCapa(false)}
+          onEscolher={(capa) => editarLivro(base, { capa, capaEscolhida: true })}
         />
       ) : null}
       {perguntarReleitura ? (

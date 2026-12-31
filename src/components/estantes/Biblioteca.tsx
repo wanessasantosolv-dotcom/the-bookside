@@ -526,11 +526,11 @@ export function MenuDeAcoes({
         {semTexto ? null : <span className="hidden lg:inline">gerenciar</span>}
       </button>
       {aberto ? (
-        <ul ref={lista} role="menu" style={ajuste.x ? { transform: `translateX(${ajuste.x}px)` } : undefined} className={`absolute ${ajuste.acima ? "bottom-full mb-1" : "top-full mt-1"} right-0 z-30 min-w-[200px] max-w-[calc(100vw-16px)] rounded-[8px] border border-linha bg-papel py-2 shadow-[0_10px_28px_-14px_rgba(43,20,32,.4)] ${semTexto ? "" : "lg:right-auto lg:left-0"}`}>
+        <ul ref={lista} role="menu" style={ajuste.x ? { transform: `translateX(${ajuste.x}px)` } : undefined} className={`absolute ${ajuste.acima ? "bottom-full mb-1" : "top-full mt-1"} right-0 z-30 min-w-[220px] max-w-[calc(100vw-16px)] rounded-[22px] bg-creme-quente py-2 text-texto-post shadow-[0_18px_40px_-18px_rgba(20,10,15,.5)] ${semTexto ? "" : "lg:right-auto lg:left-0"}`}>
           {acoes.map((a) => (
             <li key={a.nome} role="none">
               {a.tipo === "link" ? (
-                <Link role="menuitem" href={a.href} className="block px-4 py-2 text-[13px] text-ameixa hover:bg-linha/50">
+                <Link role="menuitem" href={a.href} className="flex min-h-11 items-center px-5 text-[15px] text-texto-post hover:bg-papel">
                   {a.nome}
                 </Link>
               ) : (
@@ -541,7 +541,7 @@ export function MenuDeAcoes({
                     setAberto(false);
                     a.onClick();
                   }}
-                  className={`block w-full px-4 py-2 text-left text-[13px] hover:bg-linha/50 ${a.perigo ? "text-bordo" : "text-ameixa"}`}
+                  className={`flex min-h-11 w-full items-center px-5 text-left text-[15px] hover:bg-papel ${a.perigo ? "text-erro" : "text-texto-post"}`}
                 >
                   {a.nome}
                 </button>

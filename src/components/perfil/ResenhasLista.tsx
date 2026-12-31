@@ -5,9 +5,9 @@ import { FimDaLista } from "@/components/ui/FimDaLista";
 import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { FaixaDoLivro } from "@/components/comunidade/Publicacao";
+import { CartaoDaResenha } from "@/components/resenhas/CartaoDaResenha";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { Icone, MenuDeAcoes, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
 import { generosValidosDoLivro } from "@/lib/genero-seguro";
@@ -55,39 +55,18 @@ function passaNota(l: LivroSalvo, f: FiltroNota) {
   return l.nota >= Number(f);
 }
 
-// ───────── peças ─────────
-
-/** o texto com parágrafos preservados; resenhas longas abrem e fecham ali mesmo */
-function Texto({ texto }: { texto: string }) {
-  const [aberto, setAberto] = useState(false);
-  const [longo, setLongo] = useState(false);
-  const ref = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (el && !aberto) setLongo(el.scrollHeight > el.clientHeight + 4);
-  }, [texto, aberto]);
-  return (
-    <>
-      <p ref={ref} className={`text-[15px] leading-normal break-words whitespace-pre-line ${aberto ? "" : "line-clamp-5"}`}>{texto.trim()}</p>
-      {longo || aberto ? <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-10 text-[13px] font-semibold text-bordo">{aberto ? "recolher" : "continuar lendo"}</button> : null}
-    </>
-  );
-}
-
-// ───────── uma resenha: a mesma faixa do livro da comunidade e, embaixo, o texto ─────────
+// ───────── uma resenha ─────────
 
 function Resenha({ l, fixada, acoes }: { l: LivroSalvo; fixada?: boolean; acoes: AcaoDoMenu[] }) {
-  const g = generoDe(l);
   const quando = l.lidoEm ? (l.lidoSoAno ? String(new Date(l.lidoEm).getFullYear()) : dataLonga(l.lidoEm)) : "sem data";
   return (
     <li className="min-w-0">
-      <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-[12px] text-cinza">{[fixada ? "fixada" : "", quando, g?.toLowerCase(), l.amei ? "favorito" : ""].filter(Boolean).join(" · ")}</p>
-        <MenuDeAcoes semTexto rotulo={`ações da resenha de ${tituloLimpo(l.titulo)}`} acoes={acoes} />
-      </div>
-      <FaixaDoLivro a={{ tipo: "avaliou", livro: { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa }, nota: l.nota ?? null, texto: null }} />
-      <div className="mt-3"><ComSpoiler spoiler={l.resenhaSpoiler}><Texto texto={l.resenha ?? ""} /></ComSpoiler></div>
-      {l.citacao ? <p className="mt-3 font-accent text-[15px] leading-normal text-bordo italic">“{l.citacao.trim().replace(/^["“”'«]+|["“”'»]+$/g, "")}”</p> : null}
+      <CartaoDaResenha
+        l={l}
+        quando={[fixada ? "fixada no topo" : "", quando, l.amei ? "favorito" : ""].filter(Boolean).join(" · ")}
+        menu={<MenuDeAcoes semTexto rotulo={`ações da resenha de ${tituloLimpo(l.titulo)}`} acoes={acoes} />}
+        proteger={(texto) => <ComSpoiler spoiler={l.resenhaSpoiler}>{texto}</ComSpoiler>}
+      />
     </li>
   );
 }
@@ -264,7 +243,7 @@ export function ResenhasLista() {
       ) : (
         <>
           {ferramentas}
-          <ul className="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-x-10">
+          <ul className="mt-4 grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
             {lista.slice(0, quantas).map((l) => <Resenha key={l.id} l={l} fixada={l.id === fixada} acoes={acoesDe(l)} />)}
           </ul>
         </>

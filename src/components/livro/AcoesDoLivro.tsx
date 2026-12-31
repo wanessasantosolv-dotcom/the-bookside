@@ -62,17 +62,14 @@ function Menu({
         <dialog ref={dialogo} aria-label={rotulo}
           onCancel={e => { e.preventDefault(); fechar(); }}
           onClick={e => { if (e.target === e.currentTarget) fechar(); }}
-          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[16px] border border-linha bg-creme-quente p-0 text-ameixa backdrop:bg-black/40">
+          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[32px] bg-creme p-0 text-texto-post backdrop:bg-[#110d11]/50">
           <div className="pb-[max(16px,env(safe-area-inset-bottom))]">
-            <div className="flex items-center justify-between border-b border-linha px-4 py-2">
-              <span className="text-sm font-semibold">{rotulo}</span>
-              <button type="button" aria-label="Fechar menu" onClick={fechar} className="grid size-9 place-items-center rounded-full border border-linha bg-papel text-bordo focus-visible:outline-2 focus-visible:outline-bordo">✕</button>
-            </div>
-            <div role="menu">{children(fechar)}</div>
+            <button type="button" aria-label="fechar" onClick={fechar} className="grid h-8 w-full place-items-center"><span aria-hidden className="h-1 w-10 rounded-full bg-linha" /></button>
+            <div role="menu" className="mx-4 overflow-hidden rounded-[22px] bg-creme-quente py-1">{children(fechar)}</div>
           </div>
         </dialog>
       ) : aberto ? (
-        <div role="menu" className={`absolute top-full z-30 mt-2 min-w-[220px] overflow-hidden rounded-[12px] border border-linha bg-creme-quente py-2 shadow-[0_18px_40px_-20px_rgba(43,20,32,.45)] ${alinhar === "direita" ? "right-0" : "left-0"}`}>
+        <div role="menu" className={`absolute top-full z-30 mt-2 min-w-[220px] overflow-hidden rounded-[22px] bg-creme-quente py-2 text-texto-post shadow-[0_18px_40px_-20px_rgba(43,20,32,.45)] ${alinhar === "direita" ? "right-0" : "left-0"}`}>
           {children(fechar)}
         </div>
       ) : null}
@@ -81,7 +78,7 @@ function Menu({
 }
 
 const itemMenu =
-  "flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] text-ameixa hover:bg-rosa-fundo";
+  "flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] text-texto-post hover:bg-papel [&>svg]:text-cinza";
 
 function Icone({ d, cheio }: { d: string; cheio?: boolean }) {
   return (
@@ -210,7 +207,7 @@ export function AcoesDoLivro({
         {(fechar) => (
           <>
             {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onTrocarCapa(); }}><Icone d="M4 7h3l2-3h6l2 3h3v13H4z M12 9.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7" />trocar capa</button> : null}
-            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onEditarInfo(); }}><Icone d={ICONE.editar} />editar informações e gêneros</button> : null}
+            {salvo ? <button type="button" className={itemMenu} onClick={() => { fechar(); onEditarInfo(); }}><Icone d={ICONE.editar} />editar livro</button> : null}
             <Link href={`/livro/${id}/avaliar`} onClick={fechar} className={itemMenu}>
               <Icone d={ICONE.ficha} />escrever ou editar a ficha
             </Link>
@@ -228,7 +225,7 @@ export function AcoesDoLivro({
                     fechar();
                     onTirar();
                   }}
-                  className={`${itemMenu} border-t border-linha !text-erro`}
+                  className={`${itemMenu} border-t border-linha !text-erro [&>svg]:!text-erro`}
                 >
                   <Icone d={ICONE.remover} />tirar da estante
                 </button>
@@ -300,7 +297,7 @@ export function AcoesDoLivro({
       >
         {(fechar) => (
           <>
-            <p className="px-4 pt-2 pb-1 text-[11px] font-semibold tracking-[.14em] text-cinza uppercase">
+            <p className="px-4 pt-3 pb-1 text-[13px] text-cinza">
               suas listas
             </p>
             {estantes.length ? (

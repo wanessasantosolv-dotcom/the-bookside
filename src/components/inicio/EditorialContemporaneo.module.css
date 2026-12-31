@@ -846,3 +846,9 @@
     @keyframes painelDesce { to { transform: translateY(16px); opacity: 0; } }
   }
 }
+
+/* as folhas do app: cantos macios, sem fio em volta e texto neutro */
+.painel { border: 0; border-radius: 32px 32px 0 0; padding-top: 22px; color: var(--color-texto-post); }
+.painel::backdrop { background: rgb(17 13 17 / 50%); }
+.painel header > button { background: var(--color-papel); color: var(--color-texto-post); }
+@media(min-width: 640px) { .painel { border-radius: 32px; } }
