@@ -1,0 +1,5 @@
+.passo { animation: entra .28s cubic-bezier(.2, .7, .2, 1); }
+.volta { animation-name: entraDaEsquerda; }
+@keyframes entra { from { opacity: 0; transform: translateX(22px); } }
+@keyframes entraDaEsquerda { from { opacity: 0; transform: translateX(-22px); } }
+@media (prefers-reduced-motion: reduce) { .passo { animation: none; } }

@@ -43,3 +43,13 @@ export function mudancaDeProgresso(antes: LivroSalvo | undefined, depois: LivroS
   return depois.status === "lendo" && (temAvanco(depois) || (!!antes && temAvanco(antes))) &&
     (antes?.status !== "lendo" || depois.paginaAtual !== antes?.paginaAtual || depois.capituloAtual !== antes?.capituloAtual || depois.minutosOuvidos !== antes?.minutosOuvidos || depois.percentualAtual !== antes?.percentualAtual || depois.unidadeProgresso !== antes?.unidadeProgresso);
 }
+
+/**
+ * Corrigir o total de páginas para menos. Quem está lendo ajusta a página atual antes (é ela que manda);
+ * nas outras estantes não há onde mexer no progresso, então ele acompanha: o livro lido termina na
+ * última página nova, e a leitura parada fica no mesmo ponto da história.
+ */
+export function paginasCorrigidas(l: Pick<LivroSalvo, "status" | "paginas" | "paginaAtual">, paginas: number): Partial<LivroSalvo> {
+  if ((l.paginaAtual ?? 0) <= paginas || (l.status ?? "lendo") === "lendo") return { paginas };
+  return { paginas, paginaAtual: l.status === "lido" ? paginas : paginaNaEdicao(l.paginaAtual!, l.paginas, paginas) };
+}

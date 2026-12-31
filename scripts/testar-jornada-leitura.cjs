@@ -6,7 +6,7 @@ try {
   const ts = require("typescript"), fs = require("fs");
   require.extensions[".ts"] = (mod, file) => mod._compile(ts.transpileModule(fs.readFileSync(file,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
 } catch {}
-const { mesmaObra, paginaNaEdicao, dadosDaEntrada, temAvanco, dadosDeVoltaAoQuero, podeRetirarSemAbandono, mudancaDeProgresso } = require("../src/lib/jornada-leitura.ts");
+const { mesmaObra, paginaNaEdicao, dadosDaEntrada, temAvanco, dadosDeVoltaAoQuero, podeRetirarSemAbandono, mudancaDeProgresso, paginasCorrigidas } = require("../src/lib/jornada-leitura.ts");
 const obra = { id: "edicao-a", titulo: "O livro", autor: "Autora", paginas: 200 };
 const outraEdicao = { ...obra, id: "edicao-b", paginas: 300 };
 const pessoal = (dados) => ({ ...obra, ...dados });
@@ -85,4 +85,10 @@ test("não oferece retirar sem abandono quando há leitura real ou conclusão", 
    assert.equal(podeRetirarSemAbandono(pessoal({status:"lendo",...dados})),false);
    assert.equal(dadosDeVoltaAoQuero(pessoal({status:"lendo",...dados})),null);
  }
+});
+test("dá para diminuir as páginas de um livro que não está sendo lido", () => {
+  assert.deepEqual(paginasCorrigidas(pessoal({status:"lido",paginaAtual:200}),180),{paginas:180,paginaAtual:180});
+  assert.deepEqual(paginasCorrigidas(pessoal({status:"abandonado",paginaAtual:100}),80),{paginas:80,paginaAtual:40});
+  assert.deepEqual(paginasCorrigidas(pessoal({status:"lido",paginaAtual:200}),250),{paginas:250});
+  assert.deepEqual(paginasCorrigidas(pessoal({status:"lendo",paginaAtual:100}),80),{paginas:80});
 });

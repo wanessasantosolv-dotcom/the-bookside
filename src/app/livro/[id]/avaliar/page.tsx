@@ -8,8 +8,9 @@ import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
 import { useHidratado } from "@/components/PerfilHidratacao";
-import { CamposDaFicha, campoDaFicha, ParteDaFicha } from "@/components/ficha/CamposDaFicha";
+import { botaoClaroDaFicha, botaoDaFicha, campoDaFicha, MolduraDaFicha, PassosDaFicha, VoltarDaFicha, type Passo } from "@/components/ficha/Passos";
 import { apagarRascunho, doLivro, erroDeDatas, guardarRascunho, lerRascunho, paraLivro, temConteudo, type ValoresDaFicha } from "@/components/ficha/valores";
+import { CRITERIOS } from "@/lib/marginalia";
 import { tirarDoCaminho } from "@/lib/navegacao";
 import { livroLembrado } from "@/lib/catalogo";
 import { pausarCelebracoes } from "@/lib/celebrar";
@@ -23,10 +24,6 @@ import { completarFicha, conflitosFicha, usarFichaDoClube, mostrarNoClube, sincr
 import { type RespostaDaFicha } from "@/lib/clubes";
 import { useNuvem } from "@/lib/nuvem";
 import { tituloLimpo } from "@/lib/titulo-limpo";
-import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
-
-const primaria = "flex min-h-12 w-full items-center justify-center rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50";
-const secundaria = "flex min-h-12 w-full items-center justify-center rounded-pill border border-bordo/40 px-5 text-[15px] font-semibold text-bordo";
 
 /** respostas às perguntas só existem no clube: se o envio falhar, esperam aqui neste aparelho */
 const CHAVE_RESPOSTAS = (id: string) => `bookside-respostas-${id}`;
@@ -46,25 +43,8 @@ function guardarRespostas(id: string, r?: Record<string, RespostaDaFicha[]>) {
   }
 }
 
-function Cabecalho({ livro, voltar }: { livro: LivroSalvo; voltar: string }) {
-  return (
-    <>
-      <header className="mb-4 flex min-h-12 items-center gap-1"><Link href={voltar} data-voltar aria-label="voltar" className={`${CLASSE_VOLTAR} text-ameixa`}>
-        <SetaVoltar />
-      </Link><h1 className="text-[28px] font-semibold tracking-tight text-ameixa">ficha de <em className="font-revista font-medium text-bordo">leitura</em></h1></header>
-      <div className="flex items-center gap-4">
-        <CapaAuto livro={livro} className="h-[96px] w-16 flex-none rounded-[4px] shadow-sm" />
-        <div className="min-w-0">
-          <h2 className="text-[22px] font-semibold tracking-tight leading-tight break-words text-ameixa">{tituloLimpo(livro.titulo)}</h2>
-          <p className="mt-1 text-[13px] text-cinza">{livro.autor}</p>
-        </div>
-      </div>
-    </>
-  );
-}
-
 /** O livro não está entre os lidos: antes de avaliar, pergunta em que pé está a leitura. */
-function JaLeu({ livro, salvo, aoDizerQueLeu }: { livro: LivroSalvo; salvo?: LivroSalvo; aoDizerQueLeu: () => void }) {
+function JaLeu({ livro, salvo, voltar, aoDizerQueLeu }: { livro: LivroSalvo; salvo?: LivroSalvo; voltar: string; aoDizerQueLeu: () => void }) {
   const router = useRouter();
   const editarLivro = usePerfil((s) => s.editarLivro);
   const lendo = !!salvo && (salvo.status ?? "lendo") === "lendo";
@@ -77,23 +57,21 @@ function JaLeu({ livro, salvo, aoDizerQueLeu }: { livro: LivroSalvo; salvo?: Liv
     router.push(`/livro/${salvo?.id ?? livro.id}`);
   }
   return (
-    <div className="mt-8">
-      <h2 className="text-[22px] font-medium text-ameixa">{lendo ? "você já terminou?" : "você já leu este livro?"}</h2>
-      <p className="mt-1 text-[15px] text-cinza">{lendo ? "Ele está na sua estante como lendo." : salvo ? "Ele está na sua estante como quero ler." : "Ele ainda não está na sua estante."}</p>
-      <div className="mt-5 space-y-3">
-        <button type="button" onClick={aoDizerQueLeu} className={primaria}>
-          {lendo ? "Terminei, quero avaliar" : "Já li, quero avaliar"}
-        </button>
-        <button type="button" onClick={() => guardar("lendo")} className={secundaria}>
-          {lendo ? "Ainda estou lendo" : "Estou lendo"}
-        </button>
-        {lendo ? null : (
-          <button type="button" onClick={() => guardar("quero")} className={secundaria}>
-            Ainda não, quero ler
-          </button>
-        )}
+    <MolduraDaFicha livro={livro} topo={<VoltarDaFicha href={voltar} />} rodape={
+      <div className="space-y-3">
+        <button type="button" onClick={aoDizerQueLeu} className={botaoDaFicha}>{lendo ? "terminei, quero avaliar" : "já li, quero avaliar"}</button>
+        <button type="button" onClick={() => guardar("lendo")} className={botaoClaroDaFicha}>{lendo ? "ainda estou lendo" : "estou lendo"}</button>
+        {lendo ? null : <button type="button" onClick={() => guardar("quero")} className={botaoClaroDaFicha}>ainda não, quero ler</button>}
       </div>
-    </div>
+    }>
+      <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <CapaAuto livro={livro} className="w-[142px] rounded-[6px] shadow-[0_22px_36px_-16px_rgba(20,5,10,.55)] [@media(max-height:700px)]:w-[104px]" />
+        <p className="mt-5 text-[17px] leading-snug font-semibold">{tituloLimpo(livro.titulo)}</p>
+        <p className="mt-0.5 text-[13px] text-cinza">{livro.autor}</p>
+        <h1 className="mt-8 text-[27px] leading-tight font-semibold tracking-[-.03em]">{lendo ? "você já" : "você já leu"} <em className="font-accent font-normal">{lendo ? "terminou?" : "este livro?"}</em></h1>
+        <p className="mt-2 text-[15px] text-cinza">{lendo ? "ele está na sua estante como lendo." : salvo ? "ele está na sua estante como quero ler." : "ele ainda não está na sua estante."}</p>
+      </div>
+    </MolduraDaFicha>
   );
 }
 
@@ -126,7 +104,7 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
   const [conflitos] = useState(() => vinculos.filter(({ ficha }) => ficha && conflitosFicha(rascunho ?? partida, ficha)));
   const [v, setV] = useState(rascunho ?? partida);
   const [origem, setOrigem] = useState<"rascunho" | null>(rascunho ? "rascunho" : null);
-  const [versao, setVersao] = useState(0);
+  const [passo, setPasso] = useState<Passo>("nota");
   const [erro, setErro] = useState<string | null>(null);
   const salvando = useRef(false);
   const mexeu = v !== partida;
@@ -142,12 +120,12 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
     apagarRascunho(livro.id);
     setV(partida);
     setOrigem(null);
-    setVersao((x) => x + 1);
   }
 
   async function salvar() {
     const problema = erroDeDatas(v);
     setErro(problema);
+    if (problema) setPasso("detalhes"); // é lá que ficam as datas
     if (problema || ocupado) return;
     if (conflitos.length && !confirmou && !(await confirmar("existem avaliações anteriores diferentes. salvar esta ficha na estante e nos clubes, conforme o que você escolheu compartilhar?", { sim: "salvar ficha" }))) return;
     const saem = vinculos.filter(({ l, ficha }) => ficha && !noClube[l.id]);
@@ -202,80 +180,60 @@ function Ficha({ livro, salvo, vinculos, semClubes, contexto, terminou, voltar }
     router.push(contexto ? voltar : `/livro/${base.id}`);
   }
 
+  const aviso = "rounded-[20px] bg-(--bloco) px-4 py-3 text-[13px]";
+  const interruptor = "relative h-6 w-11 flex-none cursor-pointer appearance-none rounded-full bg-linha transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-creme before:shadow before:transition-transform checked:bg-bordo checked:before:translate-x-5";
+  const avisos = origem || semClubes || conflitos.length || (salvo?.fichaClubesPendente && vinculos.length > 0 && !naoChegou) ? <>
+    {origem ? <p className={`${aviso} flex items-center justify-between gap-3`}><span>você tinha começado esta ficha.</span><button type="button" onClick={recomecar} className="min-h-9 flex-none font-semibold text-bordo">descartar</button></p> : null}
+    {semClubes ? <p role="status" className={aviso}>não conseguimos falar com seus clubes agora. a ficha fica na sua estante e você envia depois.</p>
+      : salvo?.fichaClubesPendente && vinculos.length > 0 && !naoChegou ? <p role="status" className={aviso}>esta ficha ainda não chegou ao clube. salve de novo para enviar.</p> : null}
+    {conflitos.length ? <div className={`${aviso} space-y-2`}>
+      <p className="font-semibold">a ficha do clube está diferente desta</p>
+      {conflitos.map(({ l, nome, ficha }) => <div className="space-y-1 border-t border-linha pt-2" key={l.id}>
+        <p className="font-semibold">{nome}: {ficha?.nota ? `${ficha.nota.toLocaleString("pt-BR")} ★` : "sem nota"}</p>
+        {ficha?.texto ? <p className="whitespace-pre-wrap">{ficha.texto}</p> : null}
+        {ficha?.personagem ? <p>personagem: {ficha.personagem}</p> : null}
+        <p>{Object.entries(ficha?.notas ?? {}).map(([k, n]) => `${CRITERIOS.find((c) => c.id === k)?.nome ?? k}: ${n}`).join(" · ")}</p>
+        <button type="button" onClick={() => { setV(usarFichaDoClube(v, ficha!)); setConfirmou(conflitos.length === 1); }} className="min-h-11 font-semibold text-bordo">usar a do clube</button>
+      </div>)}
+      <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-bordo" checked={confirmou} onChange={(e) => setConfirmou(e.target.checked)} /> conferi e quero salvar a que está aqui</label>
+    </div> : null}
+  </> : undefined;
+  const clube = vinculos.length ? <>
+    {vinculos.map(({ l, nome, perguntas, ficha }) => <div key={l.id} className="rounded-[26px] bg-(--bloco) px-5 py-3">
+      <label className="flex min-h-12 items-center justify-between gap-3 text-[15px] font-semibold">
+        mostrar em {nome}
+        <input type="checkbox" role="switch" checked={!!noClube[l.id]} onChange={(e) => setNoClube((p) => ({ ...p, [l.id]: e.target.checked }))} className={interruptor} />
+      </label>
+      {noClube[l.id] ? <>
+        <label className="flex min-h-12 items-center justify-between gap-3 text-[15px]">
+          com a minha resenha
+          <input type="checkbox" role="switch" checked={!!preferencias[l.id]} onChange={(e) => setPreferencias((p) => ({ ...p, [l.id]: e.target.checked }))} className={interruptor} />
+        </label>
+        <label className="flex min-h-12 items-center justify-between gap-3 text-[15px]">
+          com personagem e trecho
+          <input type="checkbox" role="switch" checked={!!detalhes[l.id]} onChange={(e) => setDetalhes((p) => ({ ...p, [l.id]: e.target.checked }))} className={interruptor} />
+        </label>
+        {[...new Set([...perguntas, ...(respostas[l.id] ?? []).map((r) => r.pergunta)])].map((p) => <label key={p} className="mt-3 block text-[15px] font-semibold">
+          {p}
+          <textarea rows={2} maxLength={600} value={respostas[l.id]?.find((r) => r.pergunta === p)?.resposta ?? ""} onChange={(e) => { const resposta = e.target.value; setRespostas((rs) => ({ ...rs, [l.id]: [...(rs[l.id] ?? []).filter((r) => r.pergunta !== p), { pergunta: p, resposta }] })); }} className={`${campoDaFicha} mt-2 resize-none font-normal`} />
+        </label>)}
+        <p className="my-3 text-[12px] text-cinza">as notas e as respostas aparecem para o clube, com até 4.000 letras da resenha e 400 do primeiro trecho. a ficha completa fica na sua estante.</p>
+      </> : <p className="mb-2 text-[12px] text-cinza">{ficha ? "ao salvar, sua ficha sai do clube." : "o clube não vê esta ficha."}</p>}
+    </div>)}
+  </> : undefined;
+  const alerta = erro ? <p role="alert" className="mb-3 text-center text-[14px] font-semibold text-erro">{erro}</p>
+    : naoChegou ? <div role="alert" className={`${aviso} mb-3 flex items-center justify-between gap-3`}><span>salva na sua estante, mas não chegou ao clube.</span><button type="button" onClick={() => router.push(`/livro/${salvo?.id ?? livro.id}`)} className="min-h-11 flex-none font-semibold text-bordo">enviar depois</button></div> : undefined;
+
   return (
-    <div className="mt-6">
-      {origem ? (
-        <div className="inverso mb-6 rounded-2xl bg-manteiga px-4 py-3 text-ameixa">
-          <p className="text-[15px] font-semibold">Você tinha começado esta ficha</p>
-          <button type="button" onClick={recomecar} className="min-h-10 text-[13px] font-semibold underline">Descartar rascunho</button>
-        </div>
-      ) : null}
-      {semClubes ? <p role="status" className="mb-5 rounded-xl border border-linha px-3 py-3 text-[13px] text-cinza">Não conseguimos falar com seus clubes agora. Você pode avaliar normalmente: a ficha fica na sua estante e você envia depois.</p>
-        : salvo?.fichaClubesPendente && vinculos.length > 0 && !naoChegou ? <p role="status" className="mb-5 rounded-xl border border-linha px-3 py-3 text-[13px] text-cinza">Esta ficha ainda não chegou ao clube. Salve de novo para enviar.</p> : null}
-      {conflitos.length > 0 && <div className="mb-5 space-y-3 rounded-xl border border-linha p-3 text-[13px]">
-        <p className="font-semibold text-ameixa">Encontramos avaliações antigas diferentes</p>
-        <p>Confira as versões antes de salvar. Você pode incorporar o conteúdo do clube e editar a ficha livremente.</p>
-        {conflitos.map(({ l, nome, ficha }) => <div className="space-y-1 border-t border-linha pt-2" key={l.id}>
-          <p className="font-semibold">{nome} — {ficha?.nota ?? "sem nota"} ★</p>
-          {ficha?.texto && <p className="whitespace-pre-wrap">{ficha.texto}</p>}
-          {ficha?.personagem && <p>Personagem: {ficha.personagem}</p>}
-          {Object.entries(ficha?.notas ?? {}).map(([k, n]) => <span key={k} className="mr-2">{k}: {n}</span>)}
-          <button type="button" onClick={() => { setV(usarFichaDoClube(v, ficha!)); setConfirmou(conflitos.length === 1); }} className="block min-h-10 font-semibold text-bordo underline">Usar dados do clube nesta ficha</button>
-        </div>)}
-        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-bordo" checked={confirmou} onChange={e => setConfirmou(e.target.checked)} /> Conferi as versões e quero salvar a ficha que está abaixo.</label>
-      </div>}
-      <CamposDaFicha
-        key={versao}
-        v={v}
-        onMudar={setV}
-        datas={parou ? "parei" : "terminei"}
-        anotacoes={(salvo?.trechos ?? []).filter((t) => !t.naFicha)}
-      >
-        {vinculos.length > 0 ? <p className="mb-2 text-[13px] font-semibold text-cinza">Onde minha ficha aparece</p> : null}
-        {vinculos.map(({l, nome, perguntas}) => <ParteDaFicha key={l.id} nome={`Clube · ${nome}`} aberta>
-          <label className="flex min-h-11 items-center justify-between gap-3 text-[15px] font-semibold text-ameixa">
-            Mostrar minha ficha no clube
-            <input type="checkbox" role="switch" checked={!!noClube[l.id]} onChange={e => setNoClube(p => ({ ...p, [l.id]: e.target.checked }))} className="relative h-6 w-11 flex-none cursor-pointer appearance-none rounded-full bg-linha transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-5 before:rounded-full before:bg-creme before:shadow before:transition-transform checked:bg-bordo checked:before:translate-x-5" />
-          </label>
-          {noClube[l.id] ? <>
-          <label className="flex min-h-11 items-center gap-3 text-[15px] text-tinta">
-            <input type="checkbox" checked={!!preferencias[l.id]} onChange={e => setPreferencias(p => ({ ...p, [l.id]: e.target.checked }))} className="size-5 accent-bordo" />
-            Compartilhar minha resenha com o clube
-          </label>
-          <label className="flex min-h-11 items-center gap-3 text-[15px] text-tinta">
-            <input type="checkbox" checked={!!detalhes[l.id]} onChange={e => setDetalhes(p => ({ ...p, [l.id]: e.target.checked }))} className="size-5 accent-bordo" />
-            Compartilhar personagem e trecho favorito com o clube
-          </label>
-          <p className="mb-3 text-[12px] text-cinza">As notas e respostas às perguntas são compartilhadas com o clube. A versão exibida no clube tem até 4.000 caracteres de resenha e 400 do primeiro trecho; a ficha completa permanece na estante.</p>
-          {[...new Set([...perguntas, ...(respostas[l.id] ?? []).map(r => r.pergunta)])].map(p => <label key={p} className="mb-3 block text-[15px] text-ameixa">
-            {p}
-            <textarea rows={2} maxLength={600} value={respostas[l.id]?.find(r => r.pergunta === p)?.resposta ?? ""} onChange={e => { const resposta = e.target.value; setRespostas(rs => ({ ...rs, [l.id]: [...(rs[l.id] ?? []).filter(r => r.pergunta !== p), { pergunta: p, resposta }] })); }} className={`${campoDaFicha} mt-2 resize-y`} />
-          </label>)}
-          </> : <p className="mb-1 text-[12px] text-cinza">{vinculos.find(x => x.l.id === l.id)?.ficha ? "Ao salvar, sua ficha sai do clube." : "O clube não vê esta ficha."}</p>}
-        </ParteDaFicha>)}
-      </CamposDaFicha>
-      {viraLido ? <p className="mt-4 text-center text-[12px] text-cinza">O livro fica na sua estante como lido.</p> : null}
-      {erro ? (
-        <p role="alert" className="mt-3 text-[13px] text-erro">
-          {erro}
-        </p>
-      ) : null}
-      {naoChegou ? (
-        <div role="alert" className="mt-3 rounded-xl border border-linha px-3 py-3 text-[13px] text-ameixa">
-          <p>Salvo na sua estante, mas não chegou ao clube.</p>
-          <button type="button" onClick={() => router.push(`/livro/${salvo?.id ?? livro.id}`)} className="min-h-10 font-semibold text-bordo underline">Enviar depois</button>
-        </div>
-      ) : null}
-      <button type="button" disabled={ocupado || (!temConteudo(v) && !v.favorito && !mexeu && !salvo?.fichaClubesPendente && !vinculos.some(x => x.ficha))} onClick={reabrir ? () => window.location.reload() : salvar} className={`${primaria} mt-4`}>
-        {ocupado ? "Salvando…" : reabrir ? "Reabrir a ficha para enviar" : naoChegou ? "Tentar de novo" : "Salvar ficha"}
-      </button>
-      <p className="mt-2 text-center text-[12px] text-cinza">
-        Aparece no seu perfil e na página do livro.{" "}
-        <Link href="/configuracoes/privacidade#publicacoes" className="underline">
-          Privacidade
-        </Link>
-      </p>
-    </div>
+    <PassosDaFicha
+      livro={salvo ?? livro} v={v} onMudar={(novo) => { setErro(null); setV(novo); }} passo={passo} irPara={setPasso} voltar={voltar}
+      datas={parou ? "parei" : "terminei"} anotacoes={(salvo?.trechos ?? []).filter((t) => !t.naFicha)}
+      avisos={avisos} clube={clube} alerta={alerta} ocupado={ocupado}
+      podeSalvar={temConteudo(v) || v.favorito || mexeu || !!salvo?.fichaClubesPendente || vinculos.some((x) => x.ficha)}
+      rotuloSalvar={ocupado ? "salvando…" : reabrir ? "reabrir a ficha para enviar" : naoChegou ? "tentar de novo" : "salvar ficha"}
+      aoSalvar={reabrir ? () => window.location.reload() : () => void salvar()}
+      nota={<p className="mt-3 text-center text-[12px] text-cinza">{viraLido ? "o livro fica na estante como lido. " : ""}a ficha aparece no seu perfil e na página do livro. <Link href="/configuracoes/privacidade#publicacoes" className="underline underline-offset-2">privacidade</Link></p>}
+    />
   );
 }
 
@@ -303,12 +261,9 @@ function Avaliar({ livro }: { livro: LivroSalvo }) {
   const jaTemAlgo = !!(salvo?.nota || salvo?.sensacoes?.length || !semFichaNaEstante(salvo));
   const precisaConfirmar = !salvo || salvo.status === "quero" || salvo.status === "tenho" || (salvo.status ?? "lendo") === "lendo";
   const perguntar = !leu && precisaConfirmar && (!!contexto || !!temFichaClube || !jaTemAlgo);
-  return <>
-    <Cabecalho livro={livro} voltar={voltar} />
-    {vinculos === undefined && !falhou ? <Carregamento texto="abrindo sua ficha…" className="mt-8" />
-      : perguntar ? <JaLeu livro={livro} salvo={salvo} aoDizerQueLeu={() => setLeu(true)} />
-      : <Ficha livro={livro} salvo={salvo} vinculos={vinculos ?? []} semClubes={falhou} contexto={contexto?.l.id} terminou={leu} voltar={voltar} />}
-  </>;
+  if (vinculos === undefined && !falhou) return <MolduraDaFicha livro={salvo ?? livro} topo={<VoltarDaFicha href={voltar} />}><Carregamento texto="abrindo sua ficha…" className="my-auto" /></MolduraDaFicha>;
+  return perguntar ? <JaLeu livro={livro} salvo={salvo} voltar={voltar} aoDizerQueLeu={() => setLeu(true)} />
+      : <Ficha livro={livro} salvo={salvo} vinculos={vinculos ?? []} semClubes={falhou} contexto={contexto?.l.id} terminou={leu} voltar={voltar} />;
 }
 
 export default function AvaliarPage() {
@@ -320,9 +275,7 @@ export default function AvaliarPage() {
   if (!livro) notFound();
   return (
     <AppShell aba="estantes">
-      <main data-rodape-acao data-sem-mais className="mx-auto w-full max-w-lg px-6 pt-3 pb-28 lg:py-10">
-        <Avaliar key={id} livro={livro} />
-      </main>
+      <Avaliar key={id} livro={livro} />
     </AppShell>
   );
 }

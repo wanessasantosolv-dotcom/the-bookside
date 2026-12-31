@@ -1,4 +1,5 @@
 "use client";
+import { paginasCorrigidas } from "@/lib/jornada-leitura";
 import { avisar, confirmar } from "@/components/ui/Confirmacao";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
@@ -289,6 +290,8 @@ export default function LivroPage() {
     buscandoSinopse: sinopsePt.buscando,
   };
   const salvo = livros.some((l) => l.id === id);
+  // só quem está lendo tem como mexer na página atual; nas outras estantes ela acompanha o total
+  const minimoDePaginas = (livro.status ?? "lendo") === "lendo" ? livro.paginaAtual ?? 0 : 0;
   const status: StatusLivro | null = salvo ? (livro.status ?? "lendo") : null;
   const base = {
     id: livro.id,
@@ -569,12 +572,12 @@ export default function LivroPage() {
             <label className="grid gap-2 text-sm">Título<input autoFocus className="min-h-11 w-full rounded-md border border-campo bg-creme px-3 text-sm" value={tituloEditado} onChange={(e) => setTituloEditado(e.target.value)} maxLength={300}/></label>
             <label className="grid gap-2 text-sm">Autor<input className="min-h-11 w-full rounded-md border border-campo bg-creme px-3 text-sm" value={autorEditado} onChange={(e) => setAutorEditado(e.target.value)} maxLength={200}/></label>
             <label className="grid gap-2 text-sm">Páginas da minha edição<input type="number" inputMode="numeric" min={1} max={100000} step={1} className="min-h-11 w-full rounded-md border border-campo bg-creme px-3 text-sm" value={paginasEditadas} onChange={(e) => setPaginasEditadas(e.target.value)} /></label>
-            {paginasEditadas && Number(paginasEditadas) < (livro.paginaAtual ?? 0) ? <p role="alert" className="text-xs text-bordo">O total não pode ser menor que a página atual. Ajuste seu progresso primeiro.</p> : null}
+            {paginasEditadas && Number(paginasEditadas) < minimoDePaginas ? <p role="alert" className="text-xs text-bordo">você está na página {livro.paginaAtual}. ajuste o progresso antes de diminuir o total.</p> : null}
             <p className="text-xs text-cinza">As alterações ficam na sua estante pessoal.</p>
           </div>
           <ClassificacaoDoLivro key={livro.id} livro={{ ...livro, classificacao: classificacaoEditada }} aoAlterar={setClassificacaoEditada} />
           <button type="button" className="min-h-11 text-sm font-semibold text-bordo" onClick={() => { setCapaNoEditor(true); setEditandoInfo(false); setTrocandoCapa(true); }}>Trocar capa</button>
-          <footer><button type="button" onClick={() => setEditandoInfo(false)}>Cancelar</button><button type="button" disabled={!tituloEditado.trim() || (!!paginasEditadas && (!Number.isInteger(Number(paginasEditadas)) || Number(paginasEditadas) < Math.max(1, livro.paginaAtual ?? 0) || Number(paginasEditadas) > 100000))} onClick={() => { editarLivro(base, { titulo: tituloEditado.trim(), autor: autorEditado.trim(), classificacao: classificacaoEditada, ...(capaEditada !== livro.capa ? { capa: capaEditada, capaEscolhida: true } : {}), ...(paginasEditadas ? { paginas: Number(paginasEditadas) } : {}) }); setEditandoInfo(false); }}>Salvar alterações</button></footer>
+          <footer><button type="button" onClick={() => setEditandoInfo(false)}>Cancelar</button><button type="button" disabled={!tituloEditado.trim() || (!!paginasEditadas && (!Number.isInteger(Number(paginasEditadas)) || Number(paginasEditadas) < Math.max(1, minimoDePaginas) || Number(paginasEditadas) > 100000))} onClick={() => { editarLivro(base, { titulo: tituloEditado.trim(), autor: autorEditado.trim(), classificacao: classificacaoEditada, ...(capaEditada !== livro.capa ? { capa: capaEditada, capaEscolhida: true } : {}), ...(paginasEditadas ? paginasCorrigidas(livro, Number(paginasEditadas)) : {}) }); setEditandoInfo(false); }}>Salvar alterações</button></footer>
         </PainelContextual>
       ) : null}
       {trocandoCapa ? (
