@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { avisar } from "@/lib/aviso";
+import { Chavinha, type CorDoAjuste } from "@/components/ui/LinhaDeAjuste";
 import { desligarAvisos, ligarAvisos, PREFERENCIAS_PADRAO, situacaoDosAvisos, testarAvisos, type Preferencias, type Situacao } from "@/lib/avisos";
 
 type Tipo = "comentario" | "resposta" | "curtida" | "seguidor" | "clube" | "conjunto" | "encontro" | "emprestimo" | "lembrete" | "resumo";
@@ -17,21 +18,24 @@ const TIPOS: { id: Tipo; nome: string; dica: string }[] = [
   { id: "lembrete", nome: "lembrete de leitura", dica: "um aviso por dia, no horário que você escolher" },
   { id: "resumo", nome: "resumo da semana", dica: "domingo de manhã, o que os amigos terminaram" },
 ];
+const DESENHO: Record<Tipo, [string, CorDoAjuste]> = {
+  comentario: ["M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z", "azul"],
+  resposta: ["M9 8 4 13l5 5M4 13h10a6 6 0 0 1 6 6", "verde"],
+  curtida: ["M12 20s-8-4.7-8-10.5C4 6.5 6 5 8 5c1.8 0 3.2 1 4 2.5C12.8 6 14.2 5 16 5c2 0 4 1.5 4 4.5C20 15.3 12 20 12 20z", "rosa"],
+  seguidor: ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M18 8v6M15 11h6", "laranja"],
+  clube: ["M4 5h5v15H4zM9 5h5v15H9zM15 6l4-1 3 14-4 1z", "amarelo"],
+  encontro: ["M4 6h16v14H4zM4 10h16M8 3v5M16 3v5", "azul"],
+  conjunto: ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 6", "verde"],
+  emprestimo: ["M4 9h13l-3-3M20 15H7l3 3", "rosa"],
+  lembrete: ["M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "amarelo"],
+  resumo: ["M6 18v-5M12 18V9M18 18V5", "laranja"],
+};
 const HORAS = Array.from({ length: 24 }, (_, h) => h);
 const rotuloHora = (h: number) => `${String(h).padStart(2, "0")}h`;
 
-function Interruptor({ ligado, aoMudar, nome, dica, desabilitado }: { ligado: boolean; aoMudar: (v: boolean) => void; nome: string; dica?: string; desabilitado?: boolean }) {
-  return (
-    <button type="button" role="switch" aria-checked={ligado} disabled={desabilitado} onClick={() => aoMudar(!ligado)} className="flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left disabled:opacity-60">
-      <span className="min-w-0"><span className="block text-[15px] font-semibold text-ameixa">{nome}</span>{dica ? <span className="block text-[13px] text-cinza">{dica}</span> : null}</span>
-      <span aria-hidden className={`relative h-6 w-10 flex-none rounded-full transition-colors ${ligado ? "bg-bordo" : "bg-campo"}`}><span className={`absolute top-1 size-4 rounded-full bg-creme-quente transition-all ${ligado ? "left-5" : "left-1"}`} /></span>
-    </button>
-  );
-}
-
 function Horario({ valor, aoMudar, rotulo }: { valor: number; aoMudar: (h: number) => void; rotulo: string }) {
   return (
-    <select aria-label={rotulo} value={valor} onChange={(e) => aoMudar(Number(e.target.value))} className="h-11 rounded-xl border border-campo bg-creme-quente px-3 text-[16px] text-ameixa">
+    <select aria-label={rotulo} value={valor} onChange={(e) => aoMudar(Number(e.target.value))} className="h-11 rounded-full bg-papel px-4 text-[16px] text-texto-post">
       {HORAS.map((h) => <option key={h} value={h}>{rotuloHora(h)}</option>)}
     </select>
   );
@@ -75,7 +79,7 @@ export function Avisos() {
 
   if (!situacao) return null;
   return (
-    <div className="rounded-2xl border border-linha bg-creme-quente p-4">
+    <div>
       {situacao === "instalar" ? (
         <p className="text-[15px] leading-relaxed">no iPhone, as notificações só chegam com o bookside na tela de início: abra no Safari, toque em <b>compartilhar</b>, depois em <b>Adicionar à Tela de Início</b> e abra por lá.</p>
       ) : situacao === "sem-suporte" ? (
@@ -89,36 +93,36 @@ export function Avisos() {
         </>
       ) : (
         <>
-          <p className="text-[15px]">ligadas neste celular</p>
-          <div className="mt-2 divide-y divide-linha">
+          
+          <div className="mt-2">
             {TIPOS.map((x) => (
               <div key={x.id}>
-                <Interruptor ligado={prefs[x.id]} desabilitado={ocupado} nome={x.nome} dica={x.dica} aoMudar={(v) => void gravar({ ...prefs, [x.id]: v }, true, true)} />
+                <Chavinha d={DESENHO[x.id][0]} cor={DESENHO[x.id][1]} ligado={prefs[x.id]} desabilitado={ocupado} nome={x.nome} dica={x.dica} aoMudar={(v) => void gravar({ ...prefs, [x.id]: v }, true, true)} />
                 {x.id === "lembrete" && prefs.lembrete ? (
-                  <label className="mb-2 flex items-center justify-between gap-3 text-[13px] text-cinza">horário do lembrete
+                  <label className="mb-2 ml-14 flex items-center justify-between gap-3 text-[13px] text-cinza">horário do lembrete
                     <Horario rotulo="horário do lembrete" valor={prefs.hora_lembrete} aoMudar={(h) => void gravar({ ...prefs, hora_lembrete: h }, true, true)} />
                   </label>
                 ) : null}
               </div>
             ))}
             <div>
-              <Interruptor ligado={prefs.silencio} desabilitado={ocupado} nome="horário de silêncio" dica="sem avisos nesse período (o lembrete que você marcou continua)" aoMudar={(v) => void gravar({ ...prefs, silencio: v }, true, true)} />
+              <Chavinha d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" cor="azul" ligado={prefs.silencio} desabilitado={ocupado} nome="horário de silêncio" dica="sem avisos nesse período (o lembrete que você marcou continua)" aoMudar={(v) => void gravar({ ...prefs, silencio: v }, true, true)} />
               {prefs.silencio ? (
-                <div className="mb-2 flex items-center gap-2 text-[13px] text-cinza">
+                <div className="mb-2 ml-14 flex items-center gap-2 text-[13px] text-cinza">
                   das <Horario rotulo="começa o silêncio" valor={prefs.silencio_ini} aoMudar={(h) => void gravar({ ...prefs, silencio_ini: h }, true, true)} />
                   às <Horario rotulo="termina o silêncio" valor={prefs.silencio_fim} aoMudar={(h) => void gravar({ ...prefs, silencio_fim: h }, true, true)} />
                 </div>
               ) : null}
             </div>
           </div>
-          <button type="button" disabled={ocupado || teste === "enviando"} onClick={() => void testar()} className="mt-3 min-h-12 w-full rounded-full bg-papel text-[15px] font-semibold text-ameixa disabled:opacity-60">{teste === "enviando" ? "mandando…" : "mandar um aviso de teste"}</button>
+          <button type="button" disabled={ocupado || teste === "enviando"} onClick={() => void testar()} className="mt-3 min-h-12 w-full rounded-full bg-papel text-[15px] font-semibold text-texto-post disabled:opacity-60">{teste === "enviando" ? "mandando…" : "mandar um aviso de teste"}</button>
           {teste === "ok" ? (
             <div role="status" className="mt-3 text-[14px] leading-relaxed">
               <p className="font-semibold">o aviso saiu daqui. ele chega em alguns segundos.</p>
               {/android/i.test(navigator.userAgent) ? <p className="mt-1 text-cinza">não apareceu? nas configurações do celular, abra Aplicativos, depois Chrome (e bookside, se ele estiver na lista) e confira duas coisas: Notificações ligadas e Bateria em “Sem restrições”.</p> : <p className="mt-1 text-cinza">não apareceu? confira se as notificações do bookside estão ligadas nas configurações do aparelho e se o modo foco está desligado.</p>}
             </div>
           ) : teste === "erro" ? <p role="alert" className="mt-3 text-[14px] text-erro">não deu para mandar agora. tente de novo daqui a pouco.</p> : null}
-          <button type="button" disabled={ocupado} onClick={() => void gravar(prefs, false)} className="mt-2 min-h-10 text-[13px] font-semibold text-bordo">desligar neste celular</button>
+          <button type="button" disabled={ocupado} onClick={() => void gravar(prefs, false)} className="mt-2 min-h-11 w-full text-[14px] font-semibold text-cinza">desligar neste celular</button>
         </>
       )}
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}

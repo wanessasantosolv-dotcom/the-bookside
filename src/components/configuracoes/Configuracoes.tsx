@@ -8,9 +8,11 @@ import { PreferenciaAnalytics } from "@/components/configuracoes/PreferenciaAnal
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { SeletorQuemVe } from "@/components/privacidade/QuemVe";
 import { Titulo } from "@/components/ui/Titulo";
+import { Chavinha, LinhaDeAjuste, type CorDoAjuste } from "@/components/ui/LinhaDeAjuste";
+import lavado from "@/components/ui/Lavado.module.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { InstalarApp } from "@/components/InstalarApp";
 import { situacaoDosAvisos } from "@/lib/avisos";
@@ -38,49 +40,26 @@ const ICONES = {
   arquivo: "M7 3h7l4 4v14H7z M14 3v4h4 M9.5 13h5 M9.5 16.5h5",
   bloquear: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8",
   ajuda: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5 M12 17h.01",
-  sair: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3 M10 8l-4 4 4 4 M6 12h10",
 };
 
 const NOMES: Record<Secao, string> = {
-  conta: "E-mail, usuário e senha",
-  privacidade: "Privacidade",
-  bloqueios: "Bloqueadas e silenciadas",
-  ajuda: "Fale com a gente",
-  notificacoes: "Notificações",
-  aparencia: "Aparência",
-  app: "Instalar o app",
-  dados: "Baixar uma cópia",
+  conta: "e-mail e senha",
+  privacidade: "privacidade",
+  bloqueios: "bloqueios",
+  ajuda: "fale com a gente",
+  notificacoes: "notificações",
+  aparencia: "aparência",
+  app: "instalar o app",
+  dados: "baixar uma cópia",
 };
 
-const Ic = ({ d }: { d: string }) => (
-  <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-    {d.split(" M").map((p, i) => (
-      <path key={i} d={i ? `M${p}` : p} />
-    ))}
-  </svg>
-);
-const linha = "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-linha py-4";
-const MODOS: Record<string, string> = { claro: "Claro", escuro: "Escuro", sistema: "Sistema" };
+const linha = "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3";
+const MODOS: Record<string, string> = { claro: "claro", escuro: "escuro", sistema: "sistema" };
 
-type Item = { id?: Secao; href?: string; acao?: "passeio"; nome: string; sub?: string; valor?: string; icone: string };
+type Item = { id?: Secao; href?: string; acao?: "passeio"; nome: string; valor?: string; icone: string };
 
-/** uma linha da lista: leva a outra tela, ou faz uma ação direta */
-function Linha44({ item, ativo, aoClicar }: { item: Item; ativo: boolean; aoClicar?: () => void }) {
-  const dentro = (
-    <>
-      <span className={ativo ? "text-bordo" : "text-tinta-suave"}><Ic d={item.icone} /></span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold">{item.nome}</span>
-        {item.sub ? <span className="block text-[13px] text-cinza">{item.sub}</span> : null}
-      </span>
-      {item.valor ? <span className="flex-none text-[13px] text-cinza">{item.valor}</span> : null}
-      <span aria-hidden className="text-cinza">›</span>
-    </>
-  );
-  const cls = `flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left ${ativo ? "bg-papel text-bordo" : "text-ameixa hover:bg-papel"}`;
-  if (item.acao) return <button type="button" onClick={aoClicar} className={cls}>{dentro}</button>;
-  return <Link href={item.href ?? `/configuracoes/${item.id}`} aria-current={ativo ? "page" : undefined} className={cls}>{dentro}</Link>;
-}
+/** a cor de cada linha, na ordem em que aparecem: vizinhas nunca repetem */
+const CORES: CorDoAjuste[] = ["rosa", "amarelo", "azul", "verde", "laranja"];
 
 /** Configurações: como você usa o app (separado da identidade pública do perfil). */
 export function Configuracoes({ secao }: { secao?: Secao }) {
@@ -92,7 +71,6 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
   const foto = usePerfil((s) => s.foto);
   const soEu = usePerfil((s) => s.soEu === true);
   const aparencia = usePerfil((s) => s.aparencia ?? "claro");
-  const atualizar = usePerfil((s) => s.atualizar);
   const eu = useNuvem((s) => s.usuario?.id);
   // só quem aprova vê a fila (null = não é da administração)
   const [capas, setCapas] = useState<number | null>(null);
@@ -123,73 +101,73 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
 
   const grupos: { nome: string; itens: Item[] }[] = [
     {
-      nome: "Conta",
+      nome: "conta",
       itens: [
-        { id: "conta", nome: NOMES.conta, sub: "e-mail, senha e excluir conta", icone: ICONES.usuario },
+        { id: "conta", nome: NOMES.conta, icone: ICONES.usuario },
         { id: "privacidade", nome: NOMES.privacidade, valor: soEu ? "só eu" : "aberto", icone: ICONES.escudo },
         { id: "bloqueios", nome: NOMES.bloqueios, icone: ICONES.bloquear },
       ],
     },
     {
-      nome: "No app",
+      nome: "no app",
       itens: [
         { id: "notificacoes", nome: NOMES.notificacoes, valor: avisosLigados, icone: ICONES.sino },
         { id: "aparencia", nome: NOMES.aparencia, valor: MODOS[aparencia], icone: ICONES.sol },
-        { id: "app", nome: NOMES.app, sub: "abrir direto da tela de início", icone: ICONES.celular },
+        { id: "app", nome: NOMES.app, icone: ICONES.celular },
       ],
     },
     {
-      nome: "Seus livros e dados",
+      nome: "livros e dados",
       itens: [
-        { href: "/estantes/importar", nome: "Importar de outro app", sub: "Goodreads, StoryGraph ou planilha", icone: ICONES.importar },
-        { id: "dados", nome: NOMES.dados, sub: "planilha, cópia completa ou esvaziar a estante", icone: ICONES.baixar },
+        { href: "/estantes/importar", nome: "importar livros", icone: ICONES.importar },
+        { id: "dados", nome: NOMES.dados, icone: ICONES.baixar },
       ],
     },
     {
-      nome: "Ajuda",
+      nome: "ajuda",
       itens: [
-        { id: "ajuda", nome: NOMES.ajuda, sub: "dúvidas, problemas e sugestões", icone: ICONES.ajuda },
-        { acao: "passeio", nome: "Rever o passeio pelo app", icone: ICONES.bussola },
-        { href: "/privacidade", nome: "Política de privacidade", icone: ICONES.arquivo },
+        { id: "ajuda", nome: NOMES.ajuda, icone: ICONES.ajuda },
+        { acao: "passeio", nome: "rever o passeio", icone: ICONES.bussola },
+        { href: "/privacidade", nome: "política de privacidade", icone: ICONES.arquivo },
       ],
     },
   ];
 
-  if (capas !== null) grupos.unshift({ nome: "Administração", itens: [{ href: "/capas-sugeridas", nome: "Capas sugeridas", valor: capas ? String(capas) : "", icone: ICONES.importar }] });
+  if (capas !== null) grupos.unshift({ nome: "administração", itens: [{ href: "/capas-sugeridas", nome: "capas sugeridas", valor: capas ? String(capas) : "", icone: ICONES.importar }] });
 
   const lista = (
-    <nav aria-label="configurações" className="space-y-5">
-      <Link href="/perfil/editar" className="flex min-h-16 items-center gap-3 rounded-xl border border-linha bg-creme-quente px-4 py-3 hover:bg-papel">
+    <nav aria-label="configurações" className="space-y-4">
+      <Link href="/perfil/editar" className={`${lavado.rosa} flex flex-col items-center rounded-3xl p-6 text-center`}>
         {foto ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={foto} alt="" className="size-12 flex-none rounded-full object-cover" />
+          <img src={foto} alt="" className="size-[88px] flex-none rounded-full object-cover" />
         ) : (
-          <span aria-hidden className="flex size-12 flex-none items-center justify-center rounded-full bg-papel text-[17px] font-semibold text-bordo">{(nome || usuario || "?").slice(0, 1).toUpperCase()}</span>
+          <span aria-hidden className="grid size-[88px] flex-none place-items-center rounded-full bg-creme-quente/70 font-accent text-[36px] italic">{(nome || usuario || "?").slice(0, 1).toLowerCase()}</span>
         )}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[17px] font-semibold text-ameixa">{nome || "seu perfil"}</span>
-          <span className="block truncate text-[13px] text-cinza">{usuario ? `@${usuario} · ` : ""}editar perfil</span>
-        </span>
-        <span aria-hidden className="text-cinza">›</span>
+        <span className="mt-3 max-w-full truncate text-[20px] leading-tight font-semibold tracking-tight">{nome || "seu perfil"}</span>
+        {usuario ? <span className="mt-1 max-w-full truncate text-[14px]">@{usuario}</span> : null}
+        <span className="mt-4 grid min-h-11 place-items-center rounded-full bg-creme-quente/70 px-5 text-[13px] font-semibold text-texto-post">editar perfil</span>
       </Link>
-      {grupos.map((g) => (
-        <div key={g.nome}>
-          <h2 className="mb-2 px-1 text-[13px] font-semibold text-cinza">{g.nome}</h2>
-          <ul className="divide-y divide-linha overflow-hidden rounded-xl border border-linha bg-creme-quente">
-            {g.itens.map((i) => (
-              <li key={i.nome}>
-                <Linha44 item={i} ativo={!!i.id && i.id === secao} aoClicar={i.acao === "passeio" ? passeio : undefined} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      {grupos.map((g, n) => {
+        const antes = grupos.slice(0, n).reduce((t, x) => t + x.itens.length, 0);
+        return (
+          <div key={g.nome}>
+            <h2 className="sr-only">{g.nome}</h2>
+            <ul>
+              {g.itens.map((i, k) => (
+                <li key={i.nome}>
+                  <LinhaDeAjuste d={i.icone} cor={CORES[(antes + k) % CORES.length]} nome={i.nome} href={i.acao ? undefined : i.href ?? `/configuracoes/${i.id}`} aoTocar={i.acao === "passeio" ? passeio : undefined} ativo={!!i.id && i.id === secao}>{i.valor}</LinhaDeAjuste>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
       <div>
-        <button type="button" onClick={sair} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border border-linha bg-creme-quente text-[15px] font-semibold text-erro hover:bg-papel">
-          <Ic d={ICONES.sair} />
-          Sair da conta
+        <button type="button" onClick={sair} className="min-h-12 w-full rounded-full bg-papel text-[15px] font-semibold text-erro">
+          sair da conta
         </button>
-        <p className="mt-2 px-1 text-[13px] text-cinza">{nuvem === "desligada" ? "sem conta na nuvem, sair apaga o perfil salvo neste navegador." : "seus dados continuam guardados na sua conta."}</p>
+        <p className="mt-3 text-center text-[13px] text-cinza">{nuvem === "desligada" ? "sem conta na nuvem, sair apaga o perfil salvo neste navegador." : "seus dados continuam guardados na sua conta."}</p>
       </div>
     </nav>
   );
@@ -198,7 +176,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
   const aberta: Secao = secao ?? "conta";
   return (
     <AppShell aba="perfil">
-      <div className="largura-app mx-auto w-full max-w-[1000px] px-4 pt-2 pb-16 sm:px-6 lg:px-10 lg:pt-8">
+      <div data-sem-mais style={{ "--color-ameixa": "var(--color-texto-post)" } as CSSProperties} className="largura-app mx-auto w-full max-w-[1000px] text-texto-post px-4 pt-2 pb-16 sm:px-6 lg:px-10 lg:pt-8">
         <header className="flex items-center gap-2">
           <Topo padrao={secao ? "/configuracoes" : "/perfil"}>{secao ? NOMES[secao] : "configurações"}</Topo>
         </header>
@@ -234,7 +212,7 @@ function Aparencia() {
       </section>
       <section>
         <Titulo>tema do perfil</Titulo>
-        <p className="mt-2 text-[13px] text-cinza">as cores e o estilo do seu perfil público ficam em <Link href="/perfil/editar?aba=identidade" className="font-semibold text-bordo hover:underline">editar perfil</Link>.</p>
+        <p className="mt-2 text-[13px] text-cinza">as cores e o estilo do seu perfil público ficam em <Link href="/perfil/editar?aba=identidade" className="font-semibold underline">editar perfil</Link>.</p>
       </section>
     </div>
   );
@@ -243,8 +221,7 @@ function Aparencia() {
 function Notificacoes() {
   return (
     <section>
-      <Titulo>notificações</Titulo>
-      <div className="mt-3"><Avisos /></div>
+      <Avisos />
     </section>
   );
 }
@@ -256,7 +233,7 @@ function FeedDireto() {
     <Interruptor
       ligado={publicarNoFeed}
       onChange={(v) => atualizar({ publicarNoFeed: v })}
-      titulo="Mostrar minhas leituras no feed"
+      titulo="mostrar minhas leituras no feed"
       texto="quem te segue vê quando você começa, termina ou avalia um livro."
     />
   );
@@ -266,8 +243,7 @@ function FeedDireto() {
 function AppCelular() {
   return (
     <section>
-      <Titulo>instalar o app</Titulo>
-      <div className="mt-3">
+      <div>
         <InstalarApp />
       </div>
     </section>
@@ -294,29 +270,29 @@ function Conta() {
       <section>
         <Titulo>dados da conta</Titulo>
         <dl className="mt-2">
-          <Linha t="E-mail" d={email ?? "sem conta conectada"} />
+          <Linha t="e-mail" d={email ?? "sem conta conectada"} />
           <Linha
-            t="Nome de usuário"
+            t="nome de usuário"
             d={
               <>
                 {usuario ? `@${usuario}` : "—"}{" "}
-                <Link href="/perfil/editar" className="ml-2 font-semibold text-bordo">
+                <Link href="/perfil/editar" className="ml-2 font-semibold text-texto-post underline">
                   alterar no perfil
                 </Link>
               </>
             }
           />
-          <Linha t="Seus dados na nuvem" d={estadoNuvem[nuvem] ?? nuvem} />
+          <Linha t="seus dados na nuvem" d={estadoNuvem[nuvem] ?? nuvem} />
         </dl>
       </section>
       <section>
         <Titulo>segurança</Titulo>
         <div className={linha}>
           <span>
-            <span className="block text-[15px] font-semibold">Senha</span>
+            <span className="block text-[15px] font-semibold">senha</span>
             <span className="block text-[12px] text-cinza">você entra com o e-mail ou com o @usuário.</span>
           </span>
-          <button type="button" onClick={trocarSenha} disabled={!email} className="min-h-10 text-[13px] font-semibold text-bordo disabled:text-cinza">
+          <button type="button" onClick={trocarSenha} disabled={!email} className="min-h-11 rounded-full bg-papel px-4 text-[13px] font-semibold text-texto-post disabled:text-cinza">
             trocar senha
           </button>
           {aviso ? <p className="w-full text-[12px] text-cinza">{aviso}</p> : null}
@@ -353,17 +329,17 @@ function Sessoes() {
       <Titulo>aparelhos conectados</Titulo>
       <div className={linha}>
         <span>
-          <span className="block text-[15px] font-semibold">Sair dos outros aparelhos</span>
+          <span className="block text-[15px] font-semibold">sair dos outros aparelhos</span>
           <span className="block text-[13px] text-cinza">use se perdeu o celular ou entrou num computador que não é seu.</span>
         </span>
-        <button type="button" disabled={ocupado} onClick={() => void sairDosOutros("others")} className="min-h-11 text-[13px] font-semibold text-bordo disabled:opacity-60">sair dos outros</button>
+        <button type="button" disabled={ocupado} onClick={() => void sairDosOutros("others")} className="min-h-11 rounded-full bg-papel px-4 text-[13px] font-semibold text-texto-post disabled:opacity-60">sair dos outros</button>
       </div>
       <div className={linha}>
         <span>
-          <span className="block text-[15px] font-semibold">Sair de todos os aparelhos</span>
+          <span className="block text-[15px] font-semibold">sair de todos os aparelhos</span>
           <span className="block text-[13px] text-cinza">inclui este.</span>
         </span>
-        <button type="button" disabled={ocupado} onClick={() => void sairDosOutros("global")} className="min-h-11 text-[13px] font-semibold text-bordo disabled:opacity-60">sair de todos</button>
+        <button type="button" disabled={ocupado} onClick={() => void sairDosOutros("global")} className="min-h-11 rounded-full bg-papel px-4 text-[13px] font-semibold text-texto-post disabled:opacity-60">sair de todos</button>
       </div>
       {aviso ? <p role="status" className="mt-2 text-[13px] text-cinza">{aviso}</p> : null}
     </section>
@@ -396,13 +372,13 @@ function ExcluirConta() {
   }
 
   return (
-    <section className="rounded-[8px] border border-bordo/40 p-4">
-      <h2 className="text-[15px] font-semibold text-bordo">Excluir conta</h2>
+    <section className="rounded-3xl bg-papel p-5">
+      <h2 className="!text-[17px] !font-semibold text-texto-post">excluir conta</h2>
       <p className="mt-1 text-[12px] text-tinta-suave">
         apaga sua conta{email ? ` (${email})` : ""}, suas estantes, leituras, resenhas e perfil. não dá para desfazer.
       </p>
       {!aberto ? (
-        <button type="button" onClick={() => setAberto(true)} disabled={!supabase} className="mt-3 h-10 rounded-[8px] border border-bordo px-4 text-[13px] font-semibold text-bordo disabled:opacity-40">
+        <button type="button" onClick={() => setAberto(true)} disabled={!supabase} className="mt-3 min-h-11 rounded-full bg-creme-quente px-5 text-[14px] font-semibold text-erro disabled:opacity-40">
           excluir minha conta
         </button>
       ) : (
@@ -413,7 +389,7 @@ function ExcluirConta() {
               value={digitado}
               onChange={(e) => setDigitado(e.target.value)}
               autoComplete="off"
-              className="mt-1 h-10 w-full rounded-[8px] border border-campo bg-creme-quente px-3 text-[15px] text-ameixa"
+              className="mt-1 h-12 w-full rounded-2xl bg-creme-quente px-4 text-[16px] text-ameixa"
             />
           </label>
           {erro ? <p className="text-[12px] text-erro">{erro}</p> : null}
@@ -422,11 +398,11 @@ function ExcluirConta() {
               type="button"
               onClick={excluir}
               disabled={!confirmado || enviando}
-              className="h-10 rounded-[8px] bg-bordo px-4 text-[13px] font-semibold text-creme disabled:opacity-40"
+              className="min-h-11 rounded-full bg-erro px-5 text-[14px] font-semibold text-creme disabled:opacity-40"
             >
               {enviando ? "excluindo…" : "excluir conta para sempre"}
             </button>
-            <button type="button" onClick={() => { setAberto(false); setDigitado(""); setErro(null); }} disabled={enviando} className="h-10 px-4 text-[13px] font-semibold text-cinza">
+            <button type="button" onClick={() => { setAberto(false); setDigitado(""); setErro(null); }} disabled={enviando} className="min-h-11 px-4 text-[14px] font-semibold text-cinza">
               cancelar
             </button>
           </div>
@@ -491,14 +467,14 @@ function Bloqueios() {
       <Titulo>contas bloqueadas</Titulo>
       <p className="mt-2 text-[13px] text-cinza">quem você bloqueia deixa de aparecer no seu feed, nos comentários e na busca, e vocês deixam de se seguir. a pessoa não é avisada. para bloquear, abra o perfil dela e toque no ⋯ no topo.</p>
       {pessoas === null ? null : lista.length ? (
-        <ul className="mt-3 divide-y divide-linha rounded-xl border border-linha bg-creme-quente">
+        <ul className="mt-3 ">
           {lista.map((p) => (
             <li key={p.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold">{nomeDe(p)}</span>
                 {p.usuario ? <span className="block truncate text-[13px] text-cinza">@{p.usuario}</span> : null}
               </span>
-              <button type="button" onClick={() => void desbloquear(p.id)} className="min-h-11 flex-none text-[13px] font-semibold text-bordo">desbloquear</button>
+              <button type="button" onClick={() => void desbloquear(p.id)} className="min-h-11 flex-none rounded-full bg-papel px-4 text-[13px] font-semibold text-texto-post">desbloquear</button>
             </li>
           ))}
         </ul>
@@ -511,14 +487,14 @@ function Bloqueios() {
       <Titulo>contas silenciadas</Titulo>
       <p className="mt-2 text-[13px] text-cinza">quem você silencia some do seu feed e dos comentários, mas vocês continuam se seguindo e a pessoa não sabe. para silenciar, toque no ⋯ no topo do perfil.</p>
       {silenciadas === null ? null : listaMudas.length ? (
-        <ul className="mt-3 divide-y divide-linha rounded-xl border border-linha bg-creme-quente">
+        <ul className="mt-3 ">
           {listaMudas.map((p) => (
             <li key={p.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold">{nomeDe(p)}</span>
                 {p.usuario ? <span className="block truncate text-[13px] text-cinza">@{p.usuario}</span> : null}
               </span>
-              <button type="button" onClick={() => void reativarPessoa(p.id)} className="min-h-11 flex-none text-[13px] font-semibold text-bordo">reativar</button>
+              <button type="button" onClick={() => void reativarPessoa(p.id)} className="min-h-11 flex-none rounded-full bg-papel px-4 text-[13px] font-semibold text-texto-post">reativar</button>
             </li>
           ))}
         </ul>
@@ -532,11 +508,11 @@ function Bloqueios() {
 
 /* ───────── fale com a gente ───────── */
 const DUVIDAS: { p: string; r: string }[] = [
-  { p: "Meus livros sumiram ou não aparecem em outro aparelho", r: "entre com o mesmo e-mail nos dois aparelhos e espere o aviso “salvos ✓” em Conta. se o livro foi adicionado sem internet, ele sobe quando o sinal voltar." },
-  { p: "Como importo meus livros do Goodreads ou StoryGraph?", r: "em Seus livros e dados, toque em Importar de outro app e escolha o arquivo exportado (.csv)." },
-  { p: "Como deixo meu perfil privado?", r: "em Privacidade, escolha “só eu” para ninguém te encontrar, ou escolha quais estantes aparecem." },
-  { p: "As notificações não chegam", r: "veja em Notificações se estão ligadas neste aparelho e se o horário de silêncio não está cobrindo o momento. no iPhone, o app precisa estar na tela de início." },
-  { p: "Como apago minha conta?", r: "em E-mail, usuário e senha, no fim da página, toque em excluir minha conta." },
+  { p: "meus livros sumiram ou não aparecem em outro aparelho", r: "entre com o mesmo e-mail nos dois aparelhos e espere o aviso “salvos ✓” em e-mail e senha. se o livro foi adicionado sem internet, ele sobe quando o sinal voltar." },
+  { p: "como importo meus livros do Goodreads ou StoryGraph?", r: "nas configurações, toque em importar livros e escolha o arquivo exportado (.csv)." },
+  { p: "como deixo meu perfil privado?", r: "em privacidade, escolha “só eu” para ninguém te encontrar, ou escolha quais estantes aparecem." },
+  { p: "as notificações não chegam", r: "veja em notificações se estão ligadas neste aparelho e se o horário de silêncio não está cobrindo o momento. no iPhone, o app precisa estar na tela de início." },
+  { p: "como apago minha conta?", r: "em e-mail e senha, no fim da página, toque em excluir minha conta." },
 ];
 const EMAIL_AJUDA = "thebooksideapp@gmail.com";
 
@@ -551,7 +527,7 @@ function Ajuda() {
     <div className="space-y-8">
       <section>
         <Titulo>dúvidas comuns</Titulo>
-        <div className="mt-2 divide-y divide-linha border-y border-linha">
+        <div className="mt-2">
           {DUVIDAS.map((d) => (
             <details key={d.p} className="group py-1">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold">
@@ -567,7 +543,7 @@ function Ajuda() {
         <Titulo>falar com a gente</Titulo>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => escrever("the bookside: encontrei um problema")} className="min-h-11 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">reportar um problema</button>
-          <button type="button" onClick={() => escrever("the bookside: tenho uma sugestão")} className="min-h-11 rounded-full border border-campo px-5 text-[15px] font-semibold text-ameixa">mandar uma sugestão</button>
+          <button type="button" onClick={() => escrever("the bookside: tenho uma sugestão")} className="min-h-11 rounded-full bg-papel px-5 text-[15px] font-semibold text-ameixa">mandar uma sugestão</button>
         </div>
         <p className="mt-2 text-[13px] text-cinza">abre o seu e-mail já com o nome da conta e o aparelho, para ajudar a achar o problema.</p>
       </section>
@@ -597,7 +573,7 @@ function Privacidade() {
         <Interruptor
           ligado={ligaPessoal}
           onChange={(v) => atualizar({ ligaPessoal: v })}
-          titulo="Participar da liga dos leitores com minhas leituras pessoais"
+          titulo="contar minhas leituras na liga dos clubes"
           texto={ligaPessoal ? "livros concluídos, páginas, resenhas, autores e gêneros das suas estantes públicas entram na classificação dos seus clubes" : "nos clubes, só contam as atividades feitas no próprio clube"}
         />
       </section>
@@ -623,7 +599,7 @@ function Privacidade() {
       <section>
         <Titulo>métricas de utilização</Titulo>
         <PreferenciaAnalytics />
-        <Link href="/privacidade" className="text-sm underline">Política de privacidade</Link>
+        <Link href="/privacidade" className="inline-flex min-h-11 items-center text-[13px] text-cinza underline">política de privacidade</Link>
       </section>
       <p className="text-[12px] text-cinza">{soEu ? "seu perfil está em modo só eu: ninguém te encontra nem vê seu perfil." : `seu perfil (@${usuario || "…"}) pode ser encontrado pelo nome e pelo @. as estantes privadas não aparecem para ninguém.`}</p>
     </div>
@@ -631,18 +607,7 @@ function Privacidade() {
 }
 
 function Interruptor({ ligado, onChange, titulo, texto }: { ligado: boolean; onChange: (v: boolean) => void; titulo: string; texto: string }) {
-  return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 border-b border-linha py-4">
-      <span className="min-w-0">
-        <span className="block text-[15px] font-semibold">{titulo}</span>
-        <span className="mt-1 block text-[12px] text-cinza">{texto}</span>
-      </span>
-      <input type="checkbox" role="switch" checked={ligado} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-      <span aria-hidden className={`relative mt-1 h-6 w-11 flex-none rounded-full transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-bordo ${ligado ? "bg-bordo" : "bg-bege"}`}>
-        <span className={`absolute top-0.5 size-5 rounded-full bg-creme shadow transition-all ${ligado ? "left-[22px]" : "left-0.5"}`} />
-      </span>
-    </label>
-  );
+  return <Chavinha ligado={ligado} aoMudar={onChange} nome={titulo} dica={texto} />;
 }
 
 /* ───────── seus dados ───────── */
@@ -715,32 +680,32 @@ function Dados() {
         <Titulo>seus dados</Titulo>
         <div className={linha}>
           <span>
-            <span className="block text-[15px] font-semibold">Exportar meus livros</span>
+            <span className="block text-[15px] font-semibold">exportar meus livros</span>
             <span className="block text-[12px] text-cinza">
               {quantos} {quantos === 1 ? "livro" : "livros"} numa planilha: status, notas, datas, páginas, listas, resenhas e citações.
             </span>
           </span>
-          <button type="button" onClick={baixarPlanilha} disabled={!quantos} className="min-h-10 text-[13px] font-semibold text-bordo disabled:opacity-40">
+          <button type="button" onClick={baixarPlanilha} disabled={!quantos} className="min-h-11 rounded-full bg-papel px-4 text-[13px] font-semibold text-texto-post disabled:opacity-40">
             baixar planilha (.csv)
           </button>
         </div>
         <div className={linha}>
           <span>
-            <span className="block text-[15px] font-semibold">Cópia completa</span>
+            <span className="block text-[15px] font-semibold">cópia completa</span>
             <span className="block text-[12px] text-cinza">tudo da conta (livros com sessões de leitura, fichas, estantes, meta e perfil), para guardar ou importar.</span>
           </span>
-          <button type="button" onClick={baixar} className="min-h-10 text-[13px] font-semibold text-bordo">
+          <button type="button" onClick={baixar} className="min-h-11 rounded-full bg-papel px-4 text-[13px] font-semibold text-texto-post">
             baixar (.json)
           </button>
         </div>
       </section>
       {/* ação destrutiva separada e bem identificada */}
-      <section className="rounded-[8px] border border-bordo/40 p-4">
-        <h2 className="text-[15px] font-semibold text-bordo">Esvaziar a estante</h2>
+      <section className="rounded-3xl bg-papel p-5">
+        <h2 className="!text-[17px] !font-semibold text-texto-post">esvaziar a estante</h2>
         <p className="mt-1 text-[12px] text-tinta-suave">
           {quantos ? `${quantos} ${quantos === 1 ? "livro" : "livros"} na estante.` : "a estante está vazia."} tira todos os livros, notas e resenhas. não dá para desfazer.
         </p>
-        <button type="button" onClick={esvaziar} disabled={!quantos} className="mt-3 h-10 rounded-[8px] border border-bordo px-4 text-[13px] font-semibold text-bordo disabled:opacity-40">
+        <button type="button" onClick={esvaziar} disabled={!quantos} className="mt-3 min-h-11 rounded-full bg-creme-quente px-5 text-[14px] font-semibold text-erro disabled:opacity-40">
           esvaziar a estante
         </button>
       </section>

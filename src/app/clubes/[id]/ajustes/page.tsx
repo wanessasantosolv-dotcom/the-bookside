@@ -14,6 +14,7 @@ import { emOrdem } from "@/components/clube/MembrosDoClube";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { PainelContextual } from "@/components/PainelContextual";
 import { Avatar } from "@/components/social/Pessoas";
+import { LinhaDeAjuste, type CorDoAjuste } from "@/components/ui/LinhaDeAjuste";
 import lavado from "@/components/ui/Lavado.module.css";
 import { Titulo } from "@/components/ui/Titulo";
 import { apagarClube, editarClube, tirarMembro, conviteVencido } from "@/lib/clubes";
@@ -65,16 +66,8 @@ const TRACO = {
 };
 
 /** uma linha dos ajustes: o nome, como está agora, e abre o painel dela */
-function Linha({ id, nome, cor, aoAbrir, children }: { id: keyof typeof TRACO; nome: string; cor: string; aoAbrir: (p: Painel) => void; children: ReactNode }) {
-  return (
-    <li>
-      <button type="button" aria-haspopup="dialog" onClick={() => aoAbrir(id)} className="flex min-h-16 w-full items-center gap-4 text-left">
-        <span aria-hidden className={`${cor} grid size-10 flex-none place-items-center rounded-xl`}><svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={TRACO[id]} /></svg></span>
-        <span className="flex-none text-[15px] font-semibold">{nome}</span>
-        <span className="ml-auto flex min-w-0 items-center gap-2 text-[13px] text-cinza">{children}<svg aria-hidden className="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg></span>
-      </button>
-    </li>
-  );
+function Linha({ id, nome, cor, aoAbrir, children }: { id: keyof typeof TRACO; nome: string; cor: CorDoAjuste; aoAbrir: (p: Painel) => void; children: ReactNode }) {
+  return <li><LinhaDeAjuste painel d={TRACO[id]} cor={cor} nome={nome} aoTocar={() => aoAbrir(id)}>{children}</LinhaDeAjuste></li>;
 }
 
 function Editar() {
@@ -197,14 +190,14 @@ function Editar() {
 
       <div className="mt-4 lg:mt-0">
         <ul>
-          <Linha id="tema" nome="tema" cor={lavado.rosa} aoAbrir={setPainel}><span aria-hidden style={estilo} className="flex overflow-hidden rounded-md border border-linha">{["bg-creme", "bg-[var(--club-claro)]", "bg-bordo"].map((c) => <i key={c} className={`h-5 w-4 ${c}`} />)}</span></Linha>
-          <Linha id="jeito" nome="próximo livro" cor={lavado.amarelo} aoAbrir={setPainel}>{JEITOS.find(([j]) => j === inicial.jeito)?.[1] ?? "quem organiza"}</Linha>
-          <Linha id="encontros" nome="encontros" cor={lavado.azul} aoAbrir={setPainel}>{ENCONTROS.find(([m]) => m === inicial.encontros)?.[1]}</Linha>
-          <Linha id="limite" nome="ideias por mês" cor={lavado.verde} aoAbrir={setPainel}>{inicial.limite ?? "livre"}</Linha>
+          <Linha id="tema" nome="tema" cor="rosa" aoAbrir={setPainel}><span aria-hidden style={estilo} className="flex overflow-hidden rounded-md border border-linha">{["bg-creme", "bg-[var(--club-claro)]", "bg-bordo"].map((c) => <i key={c} className={`h-5 w-4 ${c}`} />)}</span></Linha>
+          <Linha id="jeito" nome="próximo livro" cor="amarelo" aoAbrir={setPainel}>{JEITOS.find(([j]) => j === inicial.jeito)?.[1] ?? "quem organiza"}</Linha>
+          <Linha id="encontros" nome="encontros" cor="azul" aoAbrir={setPainel}>{ENCONTROS.find(([m]) => m === inicial.encontros)?.[1]}</Linha>
+          <Linha id="limite" nome="ideias por mês" cor="verde" aoAbrir={setPainel}>{inicial.limite ?? "livre"}</Linha>
         </ul>
         <ul className="mt-4">
-          <Linha id="convite" nome="convidar" cor={lavado.laranja} aoAbrir={setPainel}>{conviteVencido(clube) ? "gerar link" : "link e código"}</Linha>
-          <Linha id="pessoas" nome="pessoas" cor={lavado.rosa} aoAbrir={setPainel}><span aria-hidden className="flex -space-x-2">{emOrdem(membros, eu).slice(0, 4).map((m) => <Avatar key={m.usuario_id} pessoa={m.pessoa} tamanho={28} />)}</span><span className="sr-only">{membros.length}</span></Linha>
+          <Linha id="convite" nome="convidar" cor="laranja" aoAbrir={setPainel}>{conviteVencido(clube) ? "gerar link" : "link e código"}</Linha>
+          <Linha id="pessoas" nome="pessoas" cor="rosa" aoAbrir={setPainel}><span aria-hidden className="flex -space-x-2">{emOrdem(membros, eu).slice(0, 4).map((m) => <Avatar key={m.usuario_id} pessoa={m.pessoa} tamanho={28} />)}</span><span className="sr-only">{membros.length}</span></Linha>
         </ul>
         <Sair />
       </div>

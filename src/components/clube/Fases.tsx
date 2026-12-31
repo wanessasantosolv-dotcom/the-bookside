@@ -534,7 +534,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
       ) : etapa === "aberta" || etapa === "encerrada" ? null : (
         <div className="mt-4">
           <button type="button" disabled={verificandoLimite} onClick={() => setBuscando("sugerir")} className={botao}>
-            + Sugerir livro
+            + sugerir livro
           </button>
           {verificandoLimite ? <p role="status" className="mt-2 text-center text-[12px] text-cinza">Verificando limite de sugestões…</p> : restam ? <p className="mt-2 text-center text-[12px] text-cinza">{restam === 1 ? "1 sugestão restante este mês" : `${restam} sugestões restantes este mês`}</p> : null}
           {restam === 0 ? <LimiteDeSugestoes className="mt-3 rounded-2xl bg-(--bloco,var(--color-papel)) p-4" /> : null}
@@ -579,7 +579,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
       ) : null}
       {organizo && jeito === "sorteio" && sugeridos.length === 1 && !alvo && !buscando ? (
         <button type="button" onClick={() => setEscolhido(sugeridos[0].id)} className={`${botaoLeve} mt-4 w-full`}>
-          Escolher este livro sem sortear
+          escolher este livro sem sortear
         </button>
       ) : null}
       {organizo && alvo && !buscando && etapa !== "sugestoes" && (jeito !== "sorteio" || (!sorteado && sugeridos.length === 1)) ? (

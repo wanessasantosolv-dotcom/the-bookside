@@ -34,6 +34,9 @@ export type LivroAtividade = Pick<
   opcoes?: string[];
   /** a resenha publicada junto foi marcada com spoiler */
   spoiler?: boolean;
+  /** "até aqui, está valendo?": de 1 (arrastado) a 4 (viciante), e em que ponto do livro */
+  valendo?: number;
+  ponto?: { unidade: "pagina" | "capitulo" | "tempo"; valor: number };
   /** a nota é de um livro que a pessoa largou: não conta como "terminou" */
   abandonou?: boolean;
 };
@@ -891,6 +894,8 @@ export async function publicarAtividade(a: {
       ...(a.livro.pedido ? { pedido: a.livro.pedido } : {}),
       ...(a.livro.opcoes ? { opcoes: a.livro.opcoes } : {}),
       ...(a.livro.spoiler ? { spoiler: true } : {}),
+      ...(a.livro.valendo ? { valendo: a.livro.valendo } : {}),
+      ...(a.livro.ponto ? { ponto: a.livro.ponto } : {}),
       ...(a.livro.abandonou ? { abandonou: true } : {}),
     },
     nota: a.nota ?? null,

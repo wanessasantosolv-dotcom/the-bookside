@@ -11,6 +11,7 @@ import localFont from "next/font/local";
 import { AvisoOffline } from "@/components/AvisoOffline";
 import { PerfilHidratacao } from "@/components/PerfilHidratacao";
 import { RegistrarSW } from "@/components/RegistrarSW";
+import { AteAqui } from "@/components/leituras/AteAqui";
 import { FolhaDeRegistro } from "@/components/leituras/FolhaDeRegistro";
 import { AdiantarTelas, TransicaoDaCapa } from "@/components/TransicaoDaCapa";
 import { Microanimacoes } from "@/components/Microanimacoes";
@@ -173,6 +174,7 @@ export default function RootLayout({
         <AdiantarTelas />
         <TransicaoDaCapa />
         <FolhaDeRegistro />
+        <AteAqui />
         <RegistrarSW />
         <AnalyticsBookside />
         <Aparencia />

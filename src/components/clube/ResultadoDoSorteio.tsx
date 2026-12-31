@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import lavado from "@/components/ui/Lavado.module.css";
-import { useBloco } from "@/components/ui/TelaCheia";
+import { useTintaDaEscolha } from "@/components/clube/MolduraDaEscolha";
 import type { LivroDoClube } from "@/lib/clubes";
 import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
 
@@ -31,7 +31,7 @@ export function ResultadoDoSorteio({ livro, clube, organizo, datas, ocupado, dat
   return (
     <dialog ref={dialogo} aria-labelledby={id}
       onCancel={(e) => { e.preventDefault(); if (!ocupado) fechar(); }}
-      style={useBloco()} className={`fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-y-auto overscroll-contain text-ameixa backdrop:bg-black/55 sm:inset-0 sm:m-auto sm:h-auto sm:max-h-[92dvh] sm:w-[calc(100%_-_32px)] sm:max-w-[460px] sm:rounded-[30px] ${lavado.azul}`}>
+      style={useTintaDaEscolha("azul")} className={`fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-y-auto overscroll-contain text-ameixa backdrop:bg-black/55 sm:inset-0 sm:m-auto sm:h-auto sm:max-h-[92dvh] sm:w-[calc(100%_-_32px)] sm:max-w-[460px] sm:rounded-[30px] ${lavado.azul}`}>
       <div className="mx-auto flex min-h-full w-full max-w-[460px] flex-col px-5 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] sm:min-h-0 sm:p-5">
         <header className="mb-3 flex items-center justify-between gap-3">
           <p className="min-w-0 truncate text-[13px] font-semibold">{clube}</p>
