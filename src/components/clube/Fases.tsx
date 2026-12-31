@@ -546,11 +546,11 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
           {sugeridos.length >= 2 ? (
             <>
               <label className="block">
-                <span className={rotulo}>Votação até (opcional)</span>
+                <span className={rotulo}>votação até (opcional)</span>
                 <input type="date" value={ate} min={hojeIso} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-campo bg-creme px-4 py-3 text-[15px]" />
               </label>
               <button type="button" disabled={ocupado} onClick={() => abrirVotacao(true)} className={`${botao} mt-3`}>
-                {ocupado ? "Abrindo…" : `Abrir votação · ${sugeridos.length} livros`}
+                {ocupado ? "Abrindo…" : `abrir votação · ${sugeridos.length} livros`}
               </button>
               <p className="mt-2 text-[12px] text-cinza">Quando a votação abre, as sugestões fecham e todo mundo pode votar.</p>
             </>
@@ -567,7 +567,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
           ) : null}
           {sorteado && alvo ? <div className="mt-4">
             <LivroEscolhido livro={alvo.livro} selo="sorteado na roleta" />
-            <button type="button" className={`${botao} mt-3`} onClick={() => setResultadoAberto(true)}>Ver resultado do sorteio</button>
+            <button type="button" className={`${botao} mt-3`} onClick={() => setResultadoAberto(true)}>ver resultado do sorteio</button>
             {!organizo ? <p className="mt-2 text-center text-[13px] text-cinza">aguardando a confirmação das datas</p> : null}
           </div> : null}
         </div>
@@ -603,7 +603,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             </div>
           ) : null}
           <LivroEscolhido livro={alvo.livro} selo="a confirmar" />
-          {jeito === "sorteio" ? <button type="button" onClick={() => setEscolhido(null)} className={`${link} mt-1 w-full`}>Voltar às sugestões</button> : null}
+          {jeito === "sorteio" ? <button type="button" onClick={() => setEscolhido(null)} className={`${link} mt-1 w-full`}>voltar às sugestões</button> : null}
           <div className="mt-4">{datas}</div>
           <button type="button" disabled={ocupado || !datasValidas} onClick={() => comecar()} className={`${botao} mt-3`}>
             {ocupado ? "salvando…" : jeito === "votacao" ? "fechar votação e confirmar" : "confirmar leitura"}

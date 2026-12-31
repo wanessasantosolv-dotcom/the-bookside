@@ -105,7 +105,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
     return (
       <Moldura etapa="sugerir">
         <TituloDaEscolha antes="hora de" destaque="sugerir" />
-        <p className="mt-1 text-[15px] leading-snug opacity-80">Cada pessoa põe os livros que quer ler. Quando a lista estiver boa, quem organiza abre a votação.</p>
+        <p className="mt-1 text-[15px] leading-snug opacity-80">cada pessoa põe os livros que quer ler. Quando a lista estiver boa, quem organiza abre a votação.</p>
 
         <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4">
           {sugeridos.map((l) => (
@@ -130,11 +130,11 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
             {sugeridos.length >= 2 ? (
               <>
                 <label className="block">
-                  <span className="text-[12px] font-semibold">Votação até (opcional)</span>
+                  <span className="text-[12px] font-semibold">votação até (opcional)</span>
                   <input type="date" value={ate} min={hoje} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-current/25 bg-(--bloco) px-4 py-3 text-[15px]" />
                 </label>
-                <button type="button" disabled={ocupado} onClick={abrir} className={`${botao} mt-3`}>{ocupado ? "Abrindo…" : `Abrir votação · ${sugeridos.length} livros`}</button>
-                <p className="mt-2 text-[12px] opacity-75">Ao abrir, as sugestões fecham e todo mundo pode votar.</p>
+                <button type="button" disabled={ocupado} onClick={abrir} className={`${botao} mt-3`}>{ocupado ? "Abrindo…" : `abrir votação · ${sugeridos.length} livros`}</button>
+                <p className="mt-2 text-[12px] opacity-75">ao abrir, as sugestões fecham e todo mundo pode votar.</p>
               </>
             ) : <p className="text-[13px] opacity-80">Com 2 sugestões ou mais, dá para abrir a votação.</p>}
           </div>
