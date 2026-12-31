@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
+import { erroAoSugerir } from "@/components/clube/MudarSugestao";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { DatasDaLeitura, daquiA, OrdemDoRodizio } from "@/components/clube/Fases";
 import vivo from "@/components/comunidade/Comunidade.module.css";
@@ -131,7 +132,7 @@ export function FilaDoClube() {
         <PainelContextual titulo="sugerir um livro" aoFechar={fechar}>
           <BuscarLivro emPainel rotulo="Buscar por título ou autor" acao="Sugerir" aoFechar={fechar} aoEscolher={async (livro) => {
             try { await sugerir(clube.id, livro, ""); }
-            catch { throw new Error(clube.limite_sugestoes ? `cada pessoa pode sugerir ${clube.limite_sugestoes} por mês.` : "não deu para sugerir agora."); }
+            catch { throw new Error(erroAoSugerir(clube, organizo)); }
             if (eu) setEscolhida(eu);
             fechar();
             recarregar();

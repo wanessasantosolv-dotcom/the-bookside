@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
-import { MudarSugestao } from "@/components/clube/MudarSugestao";
+import { erroAoSugerir, LimiteDeSugestoes, MudarSugestao } from "@/components/clube/MudarSugestao";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { DatasDaLeitura, daquiA, dia } from "@/components/clube/Fases";
@@ -149,21 +148,21 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
 
         <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4">
           {sugeridos.map((l) => (
-            <li key={l.id} className="min-w-0">
+            <li key={l.id} className="relative min-w-0">
+              <MudarSugestao l={l} className="absolute -top-2 -right-2 z-10" />
               <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-[0_6px_14px_#0003]" />
               <p className="mt-2 line-clamp-2 text-[12px] leading-tight font-semibold">{tituloLimpo(l.livro.titulo)}</p>
               <p className="truncate text-[11px] opacity-70">por {quemSugeriu(l.sugerido_por)}</p>
-              <MudarSugestao l={l} className="text-left !leading-tight" />
             </li>
           ))}
           <li className="min-w-0">
-            <button type="button" disabled={restam === 0 || verificandoLimite} onClick={() => setBuscando(true)} aria-label="Sugerir livro" className="grid aspect-[2/3] w-full place-items-center rounded-[4px] border-2 border-dashed border-current/40 text-[34px] leading-none disabled:opacity-40">+</button>
+            <button type="button" disabled={verificandoLimite} onClick={() => setBuscando(true)} aria-label="Sugerir livro" className="grid aspect-[2/3] w-full place-items-center rounded-[4px] border-2 border-dashed border-current/40 text-[34px] leading-none disabled:opacity-40">+</button>
             <p className="mt-2 text-[12px] font-semibold">sugerir livro</p>
           </li>
         </ul>
         {!sugeridos.length ? <p className="mt-3 text-[13px] opacity-75">Ninguém sugeriu ainda. Que tal ser a primeira pessoa?</p> : null}
-        {verificandoLimite ? <p role="status" className="mt-3 text-[12px] opacity-75">Verificando seu limite de sugestões…</p> : restam !== null ? <p className="mt-3 text-[12px] opacity-75">{restam === 0 ? "Você já usou suas sugestões deste mês. Errou o livro? Toque em trocar ou tirar." : restam === 1 ? "Resta 1 sugestão para você este mês." : `Restam ${restam} sugestões para você este mês.`}</p> : null}
-        {restam === 0 && organizo ? <Link href={`/clubes/${clube.id}/ajustes#sugestoes-mensais`} className="mt-1 inline-flex min-h-10 items-center text-[12px] font-semibold underline">Alterar limite nas configurações</Link> : null}
+        {verificandoLimite ? <p role="status" className="mt-3 text-[12px] opacity-75">Verificando seu limite de sugestões…</p> : restam ? <p className="mt-3 text-[12px] opacity-75">{restam === 1 ? "Resta 1 sugestão para você este mês." : `Restam ${restam} sugestões para você este mês.`}</p> : null}
+        {restam === 0 ? <LimiteDeSugestoes className="mt-4 rounded-2xl bg-white/45 p-4" /> : null}
 
         {organizo ? (
           <div className="mt-5 border-t border-current/20 pt-4">
@@ -184,10 +183,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
         {buscando ? (
           <PainelContextual titulo="Sugerir um livro" aoFechar={() => setBuscando(false)}>
             {restam === 0 ? (
-              <div className="mt-4 rounded-2xl bg-creme p-4 text-[15px] text-ameixa">
-                <p className="font-semibold">Você atingiu seu limite do mês.</p>
-                <p className="mt-2 text-cinza">Cada pessoa pode sugerir {clube.limite_sugestoes === 1 ? "1 livro" : `${clube.limite_sugestoes} livros`} por mês.</p>
-              </div>
+              <LimiteDeSugestoes className="mt-4 rounded-2xl bg-papel p-5 text-ameixa" />
             ) : (
               <>
                 <p className="mt-2 text-[15px] leading-relaxed text-cinza">Procure um livro e toque em Sugerir para incluí-lo na lista do clube.</p>
@@ -198,7 +194,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
                   aoFechar={() => setBuscando(false)}
                   aoEscolher={async (livro) => {
                     try { await sugerir(clube.id, livro, ""); }
-                    catch { throw new Error(clube.limite_sugestoes ? `Cada pessoa pode sugerir ${clube.limite_sugestoes} por mês.` : "Não deu para sugerir agora."); }
+                    catch { throw new Error(erroAoSugerir(clube, organizo)); }
                     setBuscando(false);
                     feitas.recarregar();
                     recarregar();

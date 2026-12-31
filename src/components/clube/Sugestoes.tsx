@@ -4,6 +4,7 @@ import { Alternar } from "@/components/ui/Alternar";
 import { useId, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
+import { erroAoSugerir } from "@/components/clube/MudarSugestao";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { OrdemDoRodizio } from "@/components/clube/Fases";
 import { Avatar } from "@/components/social/Pessoas";
@@ -12,7 +13,7 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** botão discreto de sugerir: abre a busca no mesmo lugar */
 export function SugerirLivro({ cheio = false }: { cheio?: boolean }) {
-  const { clube, souMembro, recarregar } = useClube();
+  const { clube, souMembro, organizo, recarregar } = useClube();
   const [buscando, setBuscando] = useState(false);
   if (!souMembro) return null;
   if (!buscando)
@@ -30,7 +31,7 @@ export function SugerirLivro({ cheio = false }: { cheio?: boolean }) {
         try {
           await sugerir(clube.id, livro, "");
         } catch {
-          throw new Error(clube.limite_sugestoes ? `Cada pessoa pode sugerir ${clube.limite_sugestoes} por mês.` : "Não deu para sugerir agora.");
+          throw new Error(erroAoSugerir(clube, organizo));
         }
         setBuscando(false);
         recarregar();

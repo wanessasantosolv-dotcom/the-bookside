@@ -14,7 +14,7 @@ import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { Roleta, DURACAO_SORTEIO, type SorteioCompartilhado } from "@/components/clube/Roleta";
 import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
 import { ResultadoDoSorteio } from "@/components/clube/ResultadoDoSorteio";
-import { MudarSugestao } from "@/components/clube/MudarSugestao";
+import { erroAoSugerir, LimiteDeSugestoes, MudarSugestao } from "@/components/clube/MudarSugestao";
 import { FaseVotacao, MolduraCor, PassosDe } from "@/components/clube/Votacao";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
@@ -454,11 +454,11 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
       {jeito === "sorteio" && sugeridos.length ? (
         <ul className="mt-4 grid grid-cols-3 gap-3">
           {sugeridos.map((l) => (
-            <li key={l.id} className="min-w-0">
+            <li key={l.id} className="relative min-w-0">
               <CapaAuto livro={l.livro} className="w-full rounded-[4px] shadow-md" />
+              <MudarSugestao l={l} className="absolute -top-2 -right-2" />
               <p className="mt-2 truncate text-[12px] font-semibold">{tituloLimpo(l.livro.titulo)}</p>
               <p className="truncate text-[11px] opacity-70">{l.sugerido_por ? `por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : l.livro.autor}</p>
-              <MudarSugestao l={l} className="text-left !leading-tight" />
             </li>
           ))}
         </ul>
@@ -476,8 +476,8 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
                     {l.livro.autor}
                     {l.sugerido_por ? ` · por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : ""}
                   </p>
-                  <MudarSugestao l={l} className="text-bordo" />
                 </div>
+                <MudarSugestao l={l} className="-mr-2" />
                 {etapa === "encerrada" ? (
                   <span className={`min-w-[52px] rounded-pill px-3 py-2 text-center text-[13px] font-semibold ${l.votos.length === maisVotos && maisVotos ? "bg-bordo text-creme" : "bg-creme text-cinza"}`}>
                     {l.votos.length}
@@ -516,11 +516,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
           {verificandoLimite ? (
             <p role="status" className="py-6 text-center text-[15px] text-cinza">Verificando seu limite de sugestões…</p>
           ) : restam === 0 ? (
-            <div className="mt-4 rounded-2xl bg-creme p-4 text-[15px] text-ameixa">
-              <p className="font-semibold">Você atingiu seu limite do mês.</p>
-              <p className="mt-2 text-cinza">Cada pessoa pode sugerir {clube.limite_sugestoes === 1 ? "1 livro" : `${clube.limite_sugestoes} livros`} por mês.</p>
-              {organizo ? <Link href={`/clubes/${clube.id}/ajustes#sugestoes-mensais`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-bordo underline">Alterar limite nas configurações</Link> : null}
-            </div>
+            <LimiteDeSugestoes className="mt-4 rounded-2xl bg-papel p-5 text-ameixa" />
           ) : (
             <>
               <p className="mt-2 text-[15px] leading-relaxed text-cinza">Procure um livro e toque em Sugerir para incluí-lo na lista do clube.</p>
@@ -534,7 +530,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
                   try {
                     await sugerir(clube.id, livro, "");
                   } catch {
-                    throw new Error(clube.limite_sugestoes ? `Cada pessoa pode sugerir ${clube.limite_sugestoes} por mês.` : "Não deu para sugerir agora.");
+                    throw new Error(erroAoSugerir(clube, organizo));
                   }
                   setBuscando(null);
                   feitas.recarregar();
@@ -546,11 +542,11 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
         </PainelContextual>
       ) : etapa === "aberta" || etapa === "encerrada" ? null : (
         <div className="mt-4">
-          <button type="button" disabled={restam === 0 || verificandoLimite} onClick={() => setBuscando("sugerir")} className={botao}>
+          <button type="button" disabled={verificandoLimite} onClick={() => setBuscando("sugerir")} className={botao}>
             + Sugerir livro
           </button>
-          {verificandoLimite ? <p role="status" className="mt-2 text-center text-[12px] text-cinza">Verificando limite de sugestões…</p> : restam !== null ? <p className="mt-2 text-center text-[12px] text-cinza">{restam === 0 ? "Você já usou suas sugestões deste mês. Errou o livro? Toque em trocar ou tirar." : restam === 1 ? "1 sugestão restante este mês" : `${restam} sugestões restantes este mês`}</p> : null}
-          {restam === 0 && organizo ? <Link href={`/clubes/${clube.id}/ajustes#sugestoes-mensais`} className="mt-1 flex min-h-10 items-center justify-center text-[12px] font-semibold text-bordo underline">Alterar limite nas configurações</Link> : null}
+          {verificandoLimite ? <p role="status" className="mt-2 text-center text-[12px] text-cinza">Verificando limite de sugestões…</p> : restam ? <p className="mt-2 text-center text-[12px] text-cinza">{restam === 1 ? "1 sugestão restante este mês" : `${restam} sugestões restantes este mês`}</p> : null}
+          {restam === 0 ? <LimiteDeSugestoes className="mt-3 rounded-2xl bg-white/45 p-4" /> : null}
         </div>
       )}
 

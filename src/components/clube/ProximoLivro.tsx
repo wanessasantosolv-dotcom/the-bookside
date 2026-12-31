@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
+import { erroAoSugerir } from "@/components/clube/MudarSugestao";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { ProximaLeituraDoRodizio } from "@/components/clube/Sugestoes";
 import { Titulo } from "@/components/ui/Titulo";
@@ -11,7 +12,7 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** o que o clube pode ler depois: as sugestões com as capas, o voto (se a votação está aberta) e "sugerir" */
 export function ProximoLivro() {
-  const { clube, sugeridos, membros, jeito, votacao, eu, souMembro, recarregar } = useClube();
+  const { clube, sugeridos, membros, jeito, votacao, eu, souMembro, organizo, recarregar } = useClube();
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState(false);
   if (jeito === "rodizio")
@@ -65,7 +66,7 @@ export function ProximoLivro() {
               try {
                 await sugerir(clube.id, livro, "");
               } catch {
-                throw new Error(clube.limite_sugestoes ? `Cada pessoa pode sugerir ${clube.limite_sugestoes} por mês.` : "Não deu para sugerir agora.");
+                throw new Error(erroAoSugerir(clube, organizo));
               }
               setBuscando(false);
               recarregar();
