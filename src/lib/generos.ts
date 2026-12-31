@@ -10,7 +10,7 @@
  * O resultado fica guardado no aparelho (por livro).
  */
 import { categoriasDoCaminho, nomesDaTaxonomia } from "@/lib/taxonomia";
-import {categoriaTecnica,generoSeguro} from "@/lib/genero-seguro";
+import {categoriaTecnica,generoDoLeitor,generoSeguro} from "@/lib/genero-seguro";
 import { useEffect, useState } from "react";
 import { formasDoTitulo, livroLembrado, sinopseDaObra, traducoesDoTitulo } from "@/lib/catalogo";
 import { supabase } from "@/lib/supabase";
@@ -232,6 +232,11 @@ export function generoGenerico(g?: string) {
   return GENERICOS.has(sem(g)) || GENERICOS.has(sem(traduzirGenero(g) ?? ""));
 }
 
+/** conta como gosto: os da lista que dizem algo e os que a própria pessoa criou */
+export function generoContaComoGosto(g: string) {
+  return !generoSeguro(g) || !generoGenerico(g);
+}
+
 function generosDosAssuntos(assuntos: string[]) {
   const normalizados = assuntos.filter(s=>!categoriaTecnica(s)).map(sem);
   return [...new Set(PELOS_ASSUNTOS.filter(([regra]) => normalizados.some((termo) => regra.test(termo))).map(([, genero]) => genero))];
@@ -437,9 +442,10 @@ export function useClassificacoes(livros: LivroSalvo[], generoBase: (l: LivroSal
     const lista = livro.classificacao?.genero
       ? [livro.classificacao.genero, ...(livro.classificacao.secundarios?.length || (livro.classificacao.secundarios && sem(livro.classificacao.genero) !== "ficcao geral") ? livro.classificacao.secundarios : automaticos)]
       : automaticos;
+    const escolhidos = new Set([livro.classificacao?.genero, ...(livro.classificacao?.secundarios ?? [])]);
     const unicos = new Map<string, string>();
     for (const item of lista) {
-      const nome = traduzirGenero(item);
+      const nome = traduzirGenero(item) ?? (escolhidos.has(item) ? generoDoLeitor(item) : undefined);
       if (nome && !unicos.has(sem(nome))) unicos.set(sem(nome), nome);
     }
     const generos = [...unicos.values()];

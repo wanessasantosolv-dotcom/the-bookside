@@ -9,7 +9,7 @@ import type { Conversa } from "@/components/clube/dadosDasConquistas";
 import { diasDeLeitura } from "@/components/clube/selos";
 import { Avatar } from "@/components/social/Pessoas";
 import type { LivroDoClube } from "@/lib/clubes";
-import { generoGenerico, useClassificacoes } from "@/lib/generos";
+import { generoContaComoGosto, useClassificacoes } from "@/lib/generos";
 import type { Pais } from "@/lib/nacionalidade";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -112,7 +112,7 @@ export function MosaicoDoClube({ lidos, notas, paises, conversa, ano, encontros 
   const generos = new Map<string, number>();
   for (const l of lidos) {
     const g = classificacaoDe(l.livro as LivroSalvo).genero?.toLowerCase();
-    if (g && !generoGenerico(g)) generos.set(g, (generos.get(g) ?? 0) + 1);
+    if (g && generoContaComoGosto(g)) generos.set(g, (generos.get(g) ?? 0) + 1);
   }
   const genero = [...generos].sort((a, b) => b[1] - a[1])[0];
   const lugares = new Map<string, number>();

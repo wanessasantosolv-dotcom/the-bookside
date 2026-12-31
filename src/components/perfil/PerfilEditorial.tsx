@@ -29,7 +29,7 @@ import { concluidasNoAno, leiturasConcluidas } from "@/lib/leituras";
 import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { livrosComConclusao } from "@/lib/leituras";
 import { estrelas, porDataDeLeitura } from "@/lib/estantes";
-import { generoGenerico, generosDoCatalogo } from "@/lib/generos";
+import { generoContaComoGosto, generosDoCatalogo } from "@/lib/generos";
 import {generosSeguros,generosValidosDoLivro} from "@/lib/genero-seguro";
 import type { Match } from "@/lib/match";
 import { percentualDoLivro } from "@/lib/progresso-modelo";
@@ -252,8 +252,8 @@ function gostosDe(p: Perfil) {
   const declaradas = generosSeguros(p.gostos ?? []);
   const conta = new Map<string, number>();
   for (const l of livrosComConclusao(p.livros)) {
-    const lista= l.classificacao?.genero ? generosValidosDoLivro(l) : generosDoCatalogo(l);
-    for(const g of new Set(generosSeguros(lista).filter(g=>!generoGenerico(g))))conta.set(g,(conta.get(g)??0)+1);
+    const lista= l.classificacao?.genero ? generosValidosDoLivro(l) : generosSeguros(generosDoCatalogo(l));
+    for(const g of new Set(lista.filter(generoContaComoGosto)))conta.set(g,(conta.get(g)??0)+1);
   }
   const lidos = [...conta.entries()]
     .sort((a, b) => b[1] - a[1])

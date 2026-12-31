@@ -29,7 +29,7 @@ const stubs = {
   "@/lib/leituras": { leiturasConcluidas: ls => ls.filter(l => l.status === "lido"), livrosComConclusao: ls => ls.filter(l => l.status === "lido") },
   "@/lib/ocultos": { visiveis: ls => ls },
   "@/lib/genero-seguro": { generosSeguros: xs => xs, generosValidosDoLivro: () => [] },
-  "@/lib/generos": { generosDoCatalogo: () => [], generoGenerico: () => false },
+  "@/lib/generos": { generosDoCatalogo: () => [], generoContaComoGosto: () => true },
   "@/lib/entrelinhas": { ehCarta: () => false },
   "@/lib/supabase": { supabase: null },
   "next/link": ({ href, children, ...props }) => h("a", { href, ...props }, children),

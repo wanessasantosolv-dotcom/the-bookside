@@ -16,15 +16,23 @@ export function generoSeguro(s?:string|null):string|undefined{
  const caminho=categoriasDoCaminho(s);
  return caminho.length?caminho[caminho.length-1].toLowerCase():undefined;
 }
+/** O que a pessoa digitou no editor vale mesmo fora da lista; só o lixo de catálogo continua de fora. */
+export function generoDoLeitor(s?:string|null):string|undefined{
+ return generoSeguro(s)??(!s||categoriaTecnica(s)?undefined:s.trim().slice(0,48).toLocaleLowerCase("pt-BR"));
+}
 const generico=new Set(["ficção geral","literatura","romance","jovem adulto","infantojuvenil","ficção literária","clássicos"]);
 export function generosSeguros(categorias:readonly string[]=[]):string[]{
  const lista=[...new Set((Array.isArray(categorias) ? categorias : []).map(generoSeguro).filter((g):g is string=>!!g))];
  return [...lista.filter(g=>!generico.has(g)),...lista.filter(g=>generico.has(g))];
 }
+function doLeitor(lista:readonly string[]):string[]{
+ const nomes=(Array.isArray(lista)?lista:[]).map(generoDoLeitor).filter((g):g is string=>!!g);
+ return [...nomes.filter(g=>!generico.has(g)),...nomes.filter(g=>generico.has(g))];
+}
 type DadosGenero={genero?:string;categorias?:string[];classificacao?:{genero:string;secundarios?:string[]}};
 export function generosValidosDoLivro(l:DadosGenero):string[]{
- const manual=generoSeguro(l.classificacao?.genero);
+ const manual=generoDoLeitor(l.classificacao?.genero);
  const automaticos=generosSeguros([...(l.genero?[l.genero]:[]),...(Array.isArray(l.categorias) ? l.categorias : [])]);
- if(manual)return [...new Set([manual,...(l.classificacao?.secundarios===undefined?automaticos:generosSeguros(l.classificacao.secundarios))])];
+ if(manual)return [...new Set([manual,...(l.classificacao?.secundarios===undefined?automaticos:doLeitor(l.classificacao.secundarios))])];
  return automaticos;
 }

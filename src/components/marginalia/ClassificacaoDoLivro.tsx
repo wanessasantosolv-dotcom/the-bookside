@@ -47,7 +47,7 @@ export function ClassificacaoDoLivro({ livro, editavel = true, aoAlterar }: { li
   return (
     <section aria-label="Gêneros" className="mt-3">
       {classificacao.generos.length ? <ul className="flex flex-wrap gap-2">
-        {classificacao.generos.slice(0, LIMITE_DE_GENEROS_EXIBIDOS).map((item) => <li key={item} className="rounded-sm border border-linha bg-creme-quente px-3 py-1 text-xs font-semibold text-ameixa first-letter:uppercase">{item}</li>)}
+        {(livro.classificacao?.secundarios ? classificacao.generos : classificacao.generos.slice(0, LIMITE_DE_GENEROS_EXIBIDOS)).map((item) => <li key={item} className="rounded-sm border border-linha bg-creme-quente px-3 py-1 text-xs font-semibold text-ameixa first-letter:uppercase">{item}</li>)}
       </ul> : null}
       {editavel && !aberto ? <button type="button" className="mt-1 min-h-9 text-xs font-semibold text-bordo hover:underline" onClick={() => {
         setSelecionados(classificacao.generos);
