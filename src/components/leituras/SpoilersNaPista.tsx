@@ -49,7 +49,7 @@ export function MarcadoresSpoiler({ marcos, total, aoEscolher }: { marcos: Marco
 }
 
 /** A faixa fica amarela enquanto há recados guardados, verde ao atravessar um marco. */
-export function ResumoSpoiler({ marcos, paginaAtual, chave, aoEscolher }: { marcos: MarcoSpoiler[]; paginaAtual: number | null; chave: string; aoEscolher: Escolher }) {
+export function ResumoSpoiler({ soLiberados, marcos, paginaAtual, chave, aoEscolher }: { /** os bloqueados já aparecem na pista e na conversa */ soLiberados?: boolean;  marcos: MarcoSpoiler[]; paginaAtual: number | null; chave: string; aoEscolher: Escolher }) {
   const anterior = useRef<{ chave: string; pagina: number | null; bloqueados: number[] } | null>(null);
   const [novos, setNovos] = useState<number[]>([]);
   useEffect(() => {
@@ -66,7 +66,7 @@ export function ResumoSpoiler({ marcos, paginaAtual, chave, aoEscolher }: { marc
   const liberados = marcos.filter(m => !m.bloqueado);
   const recentes = liberados.filter(m => novos.includes(m.pagina));
   const mostrar = recentes.length ? recentes : !bloqueados.length ? liberados.slice(-1) : bloqueados;
-  if (!mostrar.length) return null;
+  if (!mostrar.length || (soLiberados && mostrar[0].bloqueado)) return null;
   const alvo = mostrar[0], n = mostrar.reduce((s, m) => s + m.quantas, 0), pendentes = bloqueados.reduce((s, m) => s + m.quantas, 0);
   const faltam = paginaAtual !== null && Number.isFinite(paginaAtual) ? Math.max(0, alvo.pagina - paginaAtual) : null;
   return <div className="mt-2">

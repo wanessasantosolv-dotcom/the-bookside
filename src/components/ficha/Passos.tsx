@@ -1,17 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
-import { olharDe } from "@/components/compartilhar/Modelos";
 import { EstrelasEscolha, EstrelasFixas } from "@/components/marginalia/Estrelas";
 import { Filtros } from "@/components/ui/Alternar";
+import { TelaCheia, useFundoDaCapa } from "@/components/ui/TelaCheia";
 import { SetaVoltar } from "@/components/Voltar";
-import { useCores } from "@/lib/corDaCapa";
 import { diaLocal } from "@/lib/datas";
 import { formatos } from "@/lib/formatos";
 import { CRITERIOS, RECOMENDARIA, RELERIA, SENSACOES } from "@/lib/marginalia";
-import { useModoEscuro } from "@/lib/modo-escuro";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { pareceSpoiler } from "@/lib/spoilers";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -35,26 +33,7 @@ const pilula = (on: boolean) => `min-h-11 rounded-full px-[18px] text-[15px] fon
 
 /** a tela inteira, com as cores da capa ao fundo; o menu do app fica de fora */
 export function MolduraDaFicha({ livro, topo, rodape, chave, children }: { livro: LivroSalvo; topo: ReactNode; rodape?: ReactNode; /** muda a cada passo: a tela volta para o alto */ chave?: string; children: ReactNode }) {
-  const escuro = useModoEscuro();
-  const olhar = olharDe({ tipo: "capa" }, escuro ? "escuro" : "claro", useCores(livro.capa));
-  // no escuro o bloco clareia o fundo; na cor do cartão, ele sumiria
-  const bloco = { "--bloco": escuro ? "rgba(255,255,255,.1)" : "rgba(255,253,248,.8)" } as CSSProperties;
-  const rolo = useRef<HTMLDivElement>(null);
-  useEffect(() => { rolo.current?.scrollTo(0, 0); }, [chave]);
-  return (
-    <div data-topo-proprio data-rodape-acao data-sem-mais className="fixed inset-0 z-[60] font-sans text-ameixa" style={bloco}>
-      {/* passa da borda: em alguns iPhones a tela fixa termina antes do fim */}
-      <div aria-hidden className="absolute inset-x-0 top-0 -bottom-32" style={{ background: olhar.css }} />
-      <div aria-hidden className="absolute inset-x-0 top-0 -bottom-32 bg-creme/45" />
-      <div ref={rolo} className="absolute inset-0 overflow-y-auto overscroll-contain [scrollbar-width:none]">
-        <main className="mx-auto flex min-h-full w-full max-w-[540px] flex-col px-5 pt-[max(14px,env(safe-area-inset-top))] pb-[max(18px,env(safe-area-inset-bottom))] lg:py-10">
-          {topo}
-          {children}
-          {rodape ? <div className="mt-auto pt-8">{rodape}</div> : null}
-        </main>
-      </div>
-    </div>
-  );
+  return <TelaCheia fundo={useFundoDaCapa(livro.capa).css} topo={topo} rodape={rodape} chave={chave}>{children}</TelaCheia>;
 }
 
 const redondo = "-ml-3 grid size-11 flex-none place-items-center rounded-full";

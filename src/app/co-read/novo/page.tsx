@@ -1,34 +1,31 @@
 "use client";
 
-import { pilulaDeFiltro } from "@/components/ui/Alternar";
-import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { CapaLivro } from "@/components/CapaLivro";
+import { CapaAuto } from "@/components/CapaAuto";
 import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
-import { Voltar } from "@/components/Voltar";
-import { CartaoConvite } from "@/components/coread/Convite";
-
-import type { Coread } from "@/components/coread/calculos";
-import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
-import { corDoLivro } from "@/lib/cores";
+import { Alternar } from "@/components/ui/Alternar";
+import { Carregamento } from "@/components/ui/EstadoVisual";
+import { TelaCheia, useFundoDaCapa } from "@/components/ui/TelaCheia";
+import { Titulo } from "@/components/ui/Titulo";
+import { CLASSE_VOLTAR, SetaVoltar, Voltar } from "@/components/Voltar";
+import { useBuscaLivros } from "@/lib/catalogo";
 import { criarLeituraJunta, type LivroJunto } from "@/lib/lerjunto";
 import { tirarDoCaminho } from "@/lib/navegacao";
 import { usePerfil } from "@/lib/perfil-store";
-import { idsQueSigo, nomeDe, pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
+import { idsQueSigo, nomeDe, pessoasPorId, useConsulta, type PessoaResumo } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const hoje = () => new Date().toLocaleDateString("sv-SE");
+const daqui = (dia: string, n: number) => { const d = new Date(`${dia}T12:00:00`); d.setDate(d.getDate() + n); return d.toLocaleDateString("sv-SE"); };
 
-/** criar um co-read em poucas etapas: livro, companhia, combinados, cores e revisão */
+/** começar uma leitura junto em três passos: o livro, quem vai e os combinados */
 function Criador() {
   const router = useRouter();
   const params = useSearchParams();
-  const eu = useMeuId();
   const livros = usePerfil((s) => s.livros);
-  const nomeMeu = usePerfil((s) => s.nome);
 
 
   // 1 · livro
@@ -36,16 +33,16 @@ function Criador() {
   const [livro, setLivro] = useState<LivroJunto | null>(
     inicial ? { id: inicial.id, titulo: inicial.titulo, autor: inicial.autor, capa: inicial.capa, paginas: inicial.paginas } : null,
   );
-  const [fonte, setFonte] = useState<"lendo" | "quero" | "todos" | "buscar">(livros.some((l) => l.status === "lendo") ? "lendo" : "quero");
   const [busca, setBusca] = useState("");
-  const { estado, resultados } = useBuscaLivros(fonte === "buscar" ? busca : "", { sugerir: false });
-  const daBiblioteca = useMemo(
-    () =>
-      livros.filter((l) =>
-        fonte === "lendo" ? l.status === "lendo" || l.status === "pausado" : fonte === "quero" ? l.status === "quero" : fonte === "todos",
-      ),
-    [livros, fonte],
-  );
+  const procurando = busca.trim().length >= 2;
+  const { estado, resultados } = useBuscaLivros(procurando ? busca : "", { sugerir: false });
+  // primeiro o que está em andamento, depois o que quer ler, e o resto da estante
+  const daEstante = useMemo(() => {
+    const vez = (l: { status?: string }) => ["lendo", "pausado", "quero", "tenho"].indexOf(l.status ?? "lendo");
+    const peso = (l: { status?: string }) => (vez(l) < 0 ? 9 : vez(l));
+    return livros.filter((l) => l.titulo && !l.oculto).sort((x, y) => peso(x) - peso(y));
+  }, [livros]);
+  const [quantos, setQuantos] = useState(12);
   const [paginas, setPaginas] = useState("");
 
   // 2 · companhia
@@ -75,20 +72,6 @@ function Criador() {
   const totalPaginas = livro?.paginas ?? (Number(paginas) > 0 ? Math.round(Number(paginas)) : undefined);
   const podeCriar = !!livro && !!inicio && (!comPrazo || (!!prazo && prazo >= inicio)) && (!publica || amigas.length + 1 <= limitePessoas);
 
-  const escolhidas = (sigo.dados ?? []).filter((p) => amigas.includes(p.id));
-  const previa: Coread = {
-    id: "previa",
-    livro: livro ? { ...livro, paginas: totalPaginas } : { id: "x", titulo: "", autor: "" },
-    prazo: comPrazo ? prazo || null : null,
-    inicio,
-    nome: nome.trim() || null,
-    estilo,
-    codigo: null,
-    criado_por: eu ?? "",
-    criado_em: new Date().toISOString(),
-    pessoas: [],
-  };
-
   async function criar() {
     if (!livro || !podeCriar || enviando) return;
     setEnviando(true);
@@ -113,197 +96,134 @@ function Criador() {
     }
   }
 
-  const rotulo = "mb-2 block text-[13px] font-semibold text-ameixa";
-  const campo = "h-12 w-full rounded-xl border border-linha bg-creme px-4 text-[15px] outline-none focus:border-bordo";
-  const chip = pilulaDeFiltro;
-  const [passo, setPasso] = useState(1);
-  const TOTAL = 3;
-
+  const fundo = useFundoDaCapa(livro?.capa);
+  const [passo, setPasso] = useState(0);
   function escolher(l: { id: string; titulo: string; autor: string; capa?: string; paginas?: number }) {
     setLivro({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, paginas: l.paginas });
     setPaginas("");
   }
-
-  const botaoPasso = "h-12 w-full rounded-pill bg-bordo text-[15px] font-semibold text-creme disabled:opacity-45";
-  const Cabeca = ({ titulo, children }: { titulo: string; children?: React.ReactNode }) => (
-    <header className="mb-5">
-      <h1 className="font-revista text-[28px] leading-[1.05] text-ameixa">{titulo}</h1>
-      {children ? <p className="mt-2 text-[15px] leading-relaxed text-tinta-suave">{children}</p> : null}
+  const seguidos = sigo.dados ?? [];
+  const convidados = amigas.length;
+  const dias = comPrazo && prazo && prazo >= inicio ? Math.round((Date.parse(prazo) - Date.parse(inicio)) / 864e5) + 1 : 0;
+  const porDia = dias && totalPaginas ? Math.ceil(totalPaginas / dias) : 0;
+  const lotada = publica && convidados + 1 > limitePessoas;
+  const titulo = (antes: string, destaque: string) => <h1 className="text-[29px] leading-tight font-semibold tracking-[-.03em]">{antes} <em className="font-accent font-normal">{destaque}</em></h1>;
+  const cartao = "rounded-[26px] bg-(--bloco) p-4";
+  const campo = "h-12 w-full rounded-2xl bg-papel/80 px-4 text-[16px] text-texto-post outline-none placeholder:text-cinza focus:outline-2 focus:outline-bordo";
+  const topo = (
+    <header>
+      <div role="img" aria-label={`passo ${passo + 1} de 3`} className="flex gap-1.5 pt-2">{[0, 1, 2].map((i) => <i key={i} className={`h-[3px] flex-1 rounded-full transition-colors ${i <= passo ? "bg-bordo" : "bg-ameixa/15"}`} />)}</div>
+      <div className="flex min-h-12 items-center">
+        {passo ? <button type="button" aria-label="voltar" onClick={() => setPasso(passo - 1)} className={CLASSE_VOLTAR}><SetaVoltar /></button> : <Voltar padrao="/juntos?ver=leituras" rotulo="juntos" />}
+      </div>
     </header>
   );
+  const botao = "flex min-h-[54px] w-full items-center justify-center rounded-full bg-bordo px-5 text-[16px] font-semibold text-creme disabled:opacity-45";
+  const rodape = passo === 0
+    ? <button type="button" disabled={!livro} onClick={() => setPasso(1)} className={botao}><span className="truncate">{livro ? `continuar com ${tituloLimpo(livro.titulo)}` : "escolha um livro"}</span></button>
+    : passo === 1
+      ? <button type="button" disabled={lotada} onClick={() => setPasso(2)} className={botao}>{convidados ? `convidar ${convidados} ${convidados === 1 ? "pessoa" : "pessoas"}` : publica ? "continuar" : "continuar sem convidar agora"}</button>
+      : <>{erro ? <p role="alert" className="mb-3 text-center text-[14px] text-erro">{erro}</p> : null}<button type="button" disabled={!podeCriar || enviando} onClick={criar} className={botao}>{enviando ? "começando…" : "começar a leitura"}</button></>;
 
   return (
-    <div data-sem-mais className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start lg:gap-12">
-      <div className="min-w-0">
-        <div role="img" aria-label={`Passo ${passo} de ${TOTAL}`} className="mb-6 flex gap-2">
-          {Array.from({ length: TOTAL }, (_, i) => (
-            <span key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < passo ? "var(--color-bordo)" : "var(--color-linha)" }} />
-          ))}
-        </div>
-
-        {passo === 1 ? (
-          <section aria-labelledby="t-livro">
-            <Cabeca titulo="qual livro vocês vão ler?">Escolha da sua estante ou busque pelo título.</Cabeca>
-            <div className="flex flex-wrap gap-2 pb-1">
-              {([["lendo", "lendo agora"], ["quero", "quero ler"], ["todos", "minha biblioteca"], ["buscar", "buscar"]] as const).map(([id, n]) => (
-                <button key={id} type="button" aria-pressed={fonte === id} onClick={() => setFonte(id)} className={chip(fonte === id)}>
-                  {n}
-                </button>
-              ))}
-            </div>
-            {fonte === "buscar" ? (
-              <input autoFocus value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="título ou autoria" aria-label="buscar livro" className={`mt-4 ${campo}`} />
-            ) : null}
-            <ul className="mt-4 grid max-h-[360px] grid-cols-3 gap-x-3 gap-y-4 overflow-y-auto p-1 sm:grid-cols-4">
-              {(fonte === "buscar" ? (busca.trim().length >= 2 ? resultados : []) : daBiblioteca).slice(0, 24).map((l) => {
-                const on = livro?.id === l.id;
-                const capa = (l as LivroBusca).capa ?? (l as { capa?: string }).capa;
-                return (
-                  <li key={l.id}>
-                    <button type="button" aria-pressed={on} onClick={() => escolher({ id: l.id, titulo: l.titulo, autor: l.autor, capa, paginas: l.paginas })} className="block w-full text-left">
-                      <CapaLivro titulo={tituloLimpo(l.titulo)} capa={capa} cor={corDoLivro(l.id)} className={`w-full [&>span:last-child]:text-[11px] ${on ? "ring-2 ring-bordo ring-offset-2 ring-offset-creme" : ""}`} />
-                      <span className={`mt-2 line-clamp-2 block text-[12px] leading-tight ${on ? "font-bold text-bordo" : "font-semibold text-ameixa"}`}>{tituloLimpo(l.titulo)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {fonte === "buscar" && estado === "carregando" ? <Carregamento texto="buscando livros…"/> : null}
-            {fonte === "buscar" && busca.trim().length < 2 ? <p className="mt-3 text-sm text-cinza">digite pelo menos duas letras.</p> : null}
-            {fonte !== "buscar" && !daBiblioteca.length ? <p className="mt-3 text-sm text-cinza">nada por aqui ainda. tente buscar pelo título.</p> : null}
-            {livro && !livro.paginas ? (
-              <label className="mt-6 block max-w-[320px]">
-                <span className={rotulo}>quantas páginas tem a edição de vocês?</span>
-                <input inputMode="numeric" value={paginas} onChange={(e) => setPaginas(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="ex.: 320" className={campo} />
-                <span className="mt-1 block text-[12px] text-cinza">é a referência do progresso de todo mundo. dá para preencher depois.</span>
-              </label>
-            ) : null}
-            <button type="button" disabled={!livro} onClick={() => setPasso(2)} className={`${botaoPasso} mt-8`}>
-              {livro ? "Continuar" : "Escolha um livro"}
-            </button>
-          </section>
-        ) : null}
-
-        {passo === 2 ? (
-          <section aria-labelledby="t-companhia">
-            <Cabeca titulo="quem lê com você?">Escolha como encontrar companhia para este livro.</Cabeca>
-            <fieldset className="mb-5 space-y-2">
-              <legend className={rotulo}>visibilidade</legend>
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" aria-pressed={!publica} onClick={() => setPublica(false)} className={chip(!publica)}>privada</button>
-                <button type="button" aria-pressed={publica} onClick={() => { setPublica(true); setSemSpoiler(true); }} className={chip(publica)}>pública</button>
-              </div>
-              <p className="text-[13px] text-tinta-suave">{publica ? "Outros leitores poderão encontrar este livro em Juntos e participar enquanto houver vagas." : "Apenas quem receber um convite ou o código poderá entrar."}</p>
-              {publica ? <label className="block text-[13px] font-semibold text-ameixa">total de leitores, incluindo você
-                <select value={limitePessoas} onChange={(e) => setLimitePessoas(Number(e.target.value))} className={`${campo} mt-1`}>
-                  {Array.from({ length: 19 }, (_, i) => i + 2).map((v) => <option key={v} value={v}>{v} leitores</option>)}
-                </select>
-              </label> : null}
-              {publica && amigas.length + 1 > limitePessoas ? <p role="alert" className="text-sm text-bordo">Aumente o limite ou desmarque alguns convites.</p> : null}
-            </fieldset>
-            <p className="mb-3 text-[13px] font-semibold text-ameixa">convidar quem você segue (opcional)</p>
-            {(sigo.dados?.length ?? 0) > 8 ? (
-              <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="procurar entre quem você segue" className={`mb-4 ${campo}`} />
-            ) : null}
-            {sigo.dados?.length ? (
-              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-                {sigo.dados
-                  .filter((p) => !filtro || nomeDe(p).toLowerCase().includes(filtro.toLowerCase()))
-                  .map((p) => {
-                    const on = amigas.includes(p.id);
-                    return (
-                      <li key={p.id}>
-                        <button
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => setAmigas((a) => (on ? a.filter((x) => x !== p.id) : [...a, p.id]))}
-                          className={`flex w-full flex-col items-center gap-2 rounded-2xl px-2 py-4 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa ring-1 ring-linha"}`}
-                        >
-                          <span className={`block rounded-full ring-2 ${on ? "ring-creme" : "ring-transparent"}`}><Avatar pessoa={p} tamanho={48} /></span>
-                          <span className="max-w-full truncate">{nomeDe(p)}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-              </ul>
-            ) : (
-              sigo.carregando ? <Carregamento texto="buscando pessoas…"/> : <p className="rounded-2xl bg-creme-quente p-4 text-sm text-tinta-suave">Você ainda não segue ninguém. Sem problema: depois de criar, mande o link do convite.</p>
-            )}
-            <button type="button" disabled={publica && amigas.length + 1 > limitePessoas} onClick={() => setPasso(3)} className={`${botaoPasso} mt-8`}>
-              {publica ? "Continuar" : escolhidas.length ? `Continuar com ${escolhidas.length} ${escolhidas.length === 1 ? "pessoa" : "pessoas"}` : "Continuar sem convidar agora"}
-            </button>
-          </section>
-        ) : null}
-
-        {passo === 3 ? (
-          <section aria-labelledby="t-combinados" className="space-y-6">
-            <Cabeca titulo="como vai ser?">Defina as datas e combine como vocês vão ler.</Cabeca>
-            <label className="block max-w-[260px]">
-              <span className={rotulo}>começa em</span>
-              <input type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} className={campo} />
-            </label>
-            <fieldset>
-              <legend className={rotulo}>ritmo</legend>
-              <div className="grid grid-cols-2 gap-3">
-                {([[false, "ritmo livre", "cada um no seu tempo"], [true, "com prazo", "uma data para terminar"]] as const).map(([v, t, d]) => (
-                  <button key={t} type="button" aria-pressed={comPrazo === v} onClick={() => setComPrazo(v)} className={`rounded-2xl p-4 text-left ${comPrazo === v ? "bg-bordo text-creme" : "bg-creme-quente text-ameixa ring-1 ring-linha"}`}>
-                    <span className="block text-[15px] font-semibold">{t}</span>
-                    <span className={`block text-[12px] ${comPrazo === v ? "text-creme/80" : "text-cinza"}`}>{d}</span>
+    <TelaCheia chave={passo} fundo={passo && livro ? fundo.css : undefined} topo={topo} rodape={rodape}>
+      {passo === 0 ? (
+        <section aria-label="o livro">
+          {titulo("o que vocês", "vão ler?")}
+          <label className="mt-5 flex h-[52px] items-center gap-3 rounded-full bg-papel px-5 focus-within:outline-2 focus-within:outline-bordo">
+            <svg aria-hidden className="size-5 flex-none text-cinza" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" /></svg>
+            <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="título ou autoria" aria-label="procurar um livro" className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-texto-post !outline-none placeholder:text-cinza" />
+          </label>
+          <Titulo className="mt-6 mb-3">{procurando ? "resultados" : "da sua estante"}</Titulo>
+          {procurando && estado === "carregando" && !resultados.length ? <Carregamento texto="buscando livros…" /> : null}
+          <ul className="grid grid-cols-3 gap-x-3 gap-y-4 px-1 sm:grid-cols-4">
+            {(procurando ? resultados.slice(0, 18) : daEstante.slice(0, quantos)).map((l) => {
+              const on = livro?.id === l.id;
+              return (
+                <li key={l.id} className="min-w-0">
+                  <button type="button" aria-pressed={on} aria-label={tituloLimpo(l.titulo)} onClick={() => escolher({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, paginas: l.paginas })} className={`block w-full rounded-lg transition-transform active:scale-[.97] motion-reduce:transition-none ${on ? "outline-3 outline-offset-3 outline-bordo" : ""}`}>
+                    <CapaAuto livro={l} className="w-full !rounded-lg [&>span:last-child]:text-[11px]" />
                   </button>
-                ))}
-              </div>
-              {comPrazo ? (
-                <label className="mt-3 block max-w-[260px]">
-                  <span className="sr-only">terminar até</span>
-                  <input type="date" min={inicio} value={prazo} onChange={(e) => setPrazo(e.target.value)} className={campo} />
-                  {prazo && prazo < inicio ? <span className="mt-1 block text-[12px] text-bordo">o prazo precisa ser depois do início.</span> : null}
-                </label>
-              ) : null}
-            </fieldset>
-            <button type="button" role="switch" aria-checked={semSpoiler} onClick={() => setSemSpoiler(!semSpoiler)} className="flex w-full items-center gap-3 rounded-2xl bg-creme-quente p-4 text-left ring-1 ring-linha">
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-ameixa">proteção contra spoilers</span>
-                <span className="block text-[13px] text-tinta-suave">as mensagens abrem conforme cada pessoa avança</span>
-              </span>
-              <span aria-hidden className={`relative h-7 w-12 flex-none rounded-full transition-colors ${semSpoiler ? "bg-bordo" : "bg-linha"}`}>
-                <span className={`absolute top-1 size-5 rounded-full bg-creme transition-[left] ${semSpoiler ? "left-6" : "left-1"}`} />
-              </span>
-            </button>
-            <label className="block"><span className={rotulo}>nome da leitura (opcional)</span><input value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} placeholder="ex.: leitura de verão" className={campo} /></label>
-            {livro ? (
-              <div className="lg:hidden">
-                <p className="mb-2 text-[13px] font-semibold text-cinza">como o convite vai ficar</p>
-                <CartaoConvite l={previa} deQuem={{ id: eu ?? "", nome: nomeMeu || "Você", usuario: null, foto: null }} compacto />
-              </div>
-            ) : null}
-            {erro ? <p role="alert" className="text-sm text-bordo">{erro}</p> : null}
-            <button type="button" disabled={!podeCriar || enviando} onClick={criar} className={botaoPasso}>
-              {enviando ? "Criando…" : publica ? "Publicar leitura" : "Criar leitura compartilhada"}
-            </button>
-          </section>
-        ) : null}
-      </div>
-      <aside className="hidden min-w-0 lg:sticky lg:top-[calc(var(--topo)+24px)] lg:block">
-        <p className="mb-3 text-xs font-semibold text-cinza">Prévia do convite</p>
-        {livro ? <CartaoConvite l={previa} deQuem={{ id: eu ?? "", nome: nomeMeu || "Você", usuario: null, foto: null }} compacto /> : <p className="rounded-2xl bg-creme-quente p-5 text-sm text-cinza">Escolha um livro para ver o convite.</p>}
-      </aside>
-    </div>
+                </li>
+              );
+            })}
+          </ul>
+          {procurando && estado !== "carregando" && !resultados.length ? <p className="text-[15px] text-cinza">nenhum livro com esse nome.</p> : null}
+          {!procurando && !daEstante.length ? <p className="text-[15px] text-cinza">sua estante ainda está vazia. procure pelo título.</p> : null}
+          {!procurando && daEstante.length > quantos ? <button type="button" onClick={() => setQuantos((n) => n + 12)} className="mx-auto mt-4 block min-h-11 px-4 text-[13px] font-semibold text-cinza">mostrar mais</button> : null}
+        </section>
+      ) : passo === 1 && livro ? (
+        <section aria-label="quem vai com você" className="text-center">
+          {titulo("quem vai", "com você?")}
+          <CapaAuto livro={livro} className="mx-auto mt-4 w-[104px] !rounded-lg shadow-[0_18px_30px_-16px_rgba(30,5,10,.6)]" />
+          <div className={`${cartao} mt-5`}>
+            {seguidos.length > 8 ? <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="procurar entre quem você segue" aria-label="procurar entre quem você segue" className={`${campo} mb-4`} /> : null}
+            {sigo.carregando && !sigo.dados ? <Carregamento texto="buscando pessoas…" /> : seguidos.length ? (
+              <ul className="grid max-h-[264px] grid-cols-4 gap-x-1 gap-y-4 overflow-y-auto p-1 [scrollbar-width:none]">
+                {seguidos.filter((x) => !filtro || nomeDe(x).toLowerCase().includes(filtro.toLowerCase())).map((x) => {
+                  const on = amigas.includes(x.id);
+                  return (
+                    <li key={x.id} className="min-w-0">
+                      <button type="button" aria-pressed={on} onClick={() => setAmigas((v) => (on ? v.filter((y) => y !== x.id) : [...v, x.id]))} className="flex w-full flex-col items-center gap-2 text-[12px] font-semibold text-texto-post">
+                        <span className={`relative rounded-full transition-shadow ${on ? "shadow-[0_0_0_3px_var(--color-bordo)]" : ""}`}><Avatar pessoa={x} tamanho={58} />{on ? <span aria-hidden className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-bordo text-creme"><svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7" /></svg></span> : null}</span>
+                        <span className="w-full truncate">{nomeDe(x)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : <p className="py-2 text-[15px] text-cinza">você ainda não segue ninguém. dá para chamar pelo link, no fim.</p>}
+          </div>
+          <button type="button" role="switch" aria-checked={publica} onClick={() => { setPublica(!publica); if (!publica) setSemSpoiler(true); }} className={`${cartao} mt-3 flex w-full items-center gap-4 text-left`}>
+            <span className="min-w-0 flex-1"><b className="block text-[15px] font-semibold text-texto-post">deixar aberta</b><span className="block text-[13px] text-cinza">outras pessoas do app também podem entrar</span></span>
+            <Chave ligada={publica} />
+          </button>
+          {publica ? (
+            <label className={`${cartao} mt-3 flex items-center justify-between gap-3 text-left text-[15px] font-semibold text-texto-post`}>quantas pessoas, no máximo
+              <select value={limitePessoas} onChange={(e) => setLimitePessoas(Number(e.target.value))} className="h-11 rounded-full bg-papel/80 px-4 text-[16px]">{Array.from({ length: 19 }, (_, i) => i + 2).map((v) => <option key={v} value={v}>{v}</option>)}</select>
+            </label>
+          ) : null}
+          {lotada ? <p role="alert" className="mt-3 text-[14px] text-erro">aumente o limite ou desmarque alguém.</p> : null}
+          <p className="mt-4 text-[13px] text-cinza">prefere mandar um link? ele aparece no fim.</p>
+        </section>
+      ) : (
+        <section aria-label="os combinados">
+          <div className="text-center">{titulo("como vocês", "combinam?")}</div>
+          <div className={`${cartao} mt-6 text-texto-post`}>
+            <b className="text-[15px] font-semibold">ritmo</b>
+            <Alternar rotulo="ritmo" className="mt-3" valor={comPrazo ? "prazo" : "livre"} aoMudar={(v) => { setComPrazo(v === "prazo"); if (v === "prazo" && !prazo) setPrazo(daqui(inicio, 30)); }} opcoes={[{ id: "livre", nome: "cada um no seu" }, { id: "prazo", nome: "com prazo" }]} />
+            <div className={`mt-4 grid gap-3 ${comPrazo ? "grid-cols-2" : ""}`}>
+              <label className="min-w-0 text-[12px] text-cinza">começa<input type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} className={`${campo} mt-1 !px-3`} /></label>
+              {comPrazo ? <label className="min-w-0 text-[12px] text-cinza">termina<input type="date" min={inicio} value={prazo} onChange={(e) => setPrazo(e.target.value)} className={`${campo} mt-1 !px-3`} /></label> : null}
+            </div>
+            {comPrazo && prazo && prazo < inicio ? <p role="alert" className="mt-3 text-[13px] text-erro">o fim precisa ser depois do começo.</p> : porDia ? <p className="mt-3 text-[13px] font-semibold text-bordo">dá {porDia === 1 ? "1 página" : `umas ${porDia} páginas`} por dia</p> : null}
+          </div>
+          <button type="button" role="switch" aria-checked={semSpoiler} onClick={() => setSemSpoiler(!semSpoiler)} className={`${cartao} mt-3 flex w-full items-center gap-4 text-left`}>
+            <span className="min-w-0 flex-1"><b className="block text-[15px] font-semibold text-texto-post">sem spoiler</b><span className="block text-[13px] text-cinza">cada recado só abre quando a pessoa chega naquela página</span></span>
+            <Chave ligada={semSpoiler} />
+          </button>
+          {livro && !livro.paginas ? (
+            <label className={`${cartao} mt-3 block text-[13px] text-cinza`}>quantas páginas tem a edição de vocês?<input inputMode="numeric" value={paginas} onChange={(e) => setPaginas(e.target.value.replace(/\D/g, "").slice(0, 5))} placeholder="ex.: 320" className={`${campo} mt-2`} /></label>
+          ) : null}
+          <label className={`${cartao} mt-3 block text-[13px] text-cinza`}>nome da leitura, se quiser<input value={nome} maxLength={60} onChange={(e) => setNome(e.target.value)} placeholder="leitura de verão" className="mt-1 h-9 w-full bg-transparent text-[17px] font-semibold text-texto-post !outline-none placeholder:font-medium placeholder:text-cinza/70" /></label>
+        </section>
+      )}
+    </TelaCheia>
   );
+}
+
+function Chave({ ligada }: { ligada: boolean }) {
+  return <span aria-hidden className={`relative h-7 w-12 flex-none rounded-full transition-colors ${ligada ? "bg-bordo" : "bg-ameixa/15"}`}><span className={`absolute top-1 size-5 rounded-full bg-creme transition-[left] ${ligada ? "left-6" : "left-1"}`} /></span>;
 }
 
 export default function NovoCoreadPage() {
   return (
     <AppShell aba="clubes">
-      <div className="largura-app flex flex-1 flex-col px-5 pt-2 pb-10 lg:bg-jornal lg:px-12 lg:pt-8">
-        <div className="mx-auto w-full max-w-[560px] lg:max-w-[1080px] lg:max-w-none lg:mx-0">
-          <Voltar padrao="/co-read" rotulo="ler junto" />
-          <ComConta>
-            <Suspense fallback={<Carregamento painel texto="abrindo nova leitura…" forma="ficha"/>}>
-              <Criador />
-            </Suspense>
-          </ComConta>
-        </div>
-      </div>
+      <ComConta>
+        <Suspense fallback={<Carregamento painel texto="abrindo…" forma="ficha" />}>
+          <Criador />
+        </Suspense>
+      </ComConta>
     </AppShell>
   );
 }

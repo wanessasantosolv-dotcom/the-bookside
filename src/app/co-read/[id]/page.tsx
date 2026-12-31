@@ -26,13 +26,13 @@ import {
   useEffect,
   useMemo,
   useState,
+  type ReactNode,
 } from "react";
 import {
   AppShell,
 } from "@/components/AppShell";
-import {
-  CapaLivro,
-} from "@/components/CapaLivro";
+import { CapaAuto } from "@/components/CapaAuto";
+import { useBloco, useFundoDaCapa } from "@/components/ui/TelaCheia";
 import {
   ComConta,
   ErroOuFalta,
@@ -70,9 +70,6 @@ import {
   pctDe,
   totalDe,
 } from "@/components/coread/calculos";
-import {
-  corDoLivro,
-} from "@/lib/cores";
 import {
   aceitarConvite,
   apagarLeitura,
@@ -181,7 +178,7 @@ function Leitura() {
     return (
       <div className="flex flex-col items-center py-16 text-center">
         <Envelope tamanho={70} />
-        <p className="mt-4 font-revista text-[22px] text-bordo italic">essa leitura não está disponível.</p>
+        <p className="mt-4 font-accent text-[24px] italic">essa leitura não está disponível</p>
         <p className="mt-1 text-[15px] text-tinta-suave">ela pode ter sido apagada, ou você não faz parte dela.</p>
         <Link href="/juntos" className={`${botaoSecundario} mt-5`}>
           voltar à leitura compartilhada
@@ -194,21 +191,28 @@ function Leitura() {
 
   const { recados, reacoes, guardados } = consulta.dados;
   const marcos = marcosCoread(recados, guardados, eu, minha.terminou ? Infinity : minha.pagina);
-  return <div className="space-y-5">
+  return <div className="space-y-3">
+    <FundoDaCapa capa={l.livro.capa} />
     {criada?<ConviteCriado l={l} fechar={()=>{setCriada(false);const u=new URL(window.location.href);u.searchParams.delete("criada");window.history.replaceState(null,"",u)}}/>:null}
-    <Cabecalho l={l} eu={eu} recarregar={consulta.recarregar} marcos={marcos} aoMarco={escolherMarco}/>
-    <MeuProgresso l={l} eu={eu} recarregar={consulta.recarregar} edicao={daEstante?.paginas}/>
+    <Cabecalho l={l} eu={eu} recarregar={consulta.recarregar} marcos={marcos} aoMarco={escolherMarco}>
+      <MeuProgresso l={l} eu={eu} recarregar={consulta.recarregar} edicao={daEstante?.paginas}/>
+    </Cabecalho>
     <Conversa l={l} eu={eu} recados={recados} reacoes={reacoes} guardados={guardados} recarregar={consulta.recarregar} alvo={alvo} limparAlvo={() => setAlvo(null)}/>
   </div>;
 }
 
+/** as cores da capa atrás do começo da página, sumindo no creme */
+function FundoDaCapa({ capa }: { capa?: string }) {
+  const { css } = useFundoDaCapa(capa);
+  return <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[780px] w-screen -translate-x-1/2 [mask-image:linear-gradient(#000_50%,transparent)]"><div className="absolute inset-0" style={{ background: css }} /><div className="absolute inset-0 bg-creme/35" /></div>;
+}
+
 function ConviteCriado({l,fechar}:{l:Coread;fechar:()=>void}) {
   const convite=useCompartilharConvite(l);
-  return <section className="mb-5 rounded-xl border border-linha bg-creme-quente p-4" aria-label="Leitura criada">
-    <div className="flex items-start justify-between gap-3"><div><Titulo>leitura criada</Titulo><p className="mt-1 text-sm text-cinza">Compartilhe o convite para {tituloLimpo(l.livro.titulo)}.</p></div><button type="button" onClick={fechar} className="text-sm text-bordo" aria-label="Fechar aviso">×</button></div>
-    {l.codigo ? <div className="mt-3"><CartaoConvite l={l} compacto /></div> : null}
+  return <section className="rounded-[26px] bg-(--bloco) p-5 text-texto-post" aria-label="leitura criada">
+    <div className="flex items-start justify-between gap-3"><div><Titulo>tudo pronto para começar</Titulo><p className="mt-1 text-[14px] text-cinza">{l.codigo ? "mande o convite para quem vai ler com você." : "a leitura já está valendo."}</p></div><button type="button" onClick={fechar} className="-mt-2 -mr-2 grid size-11 flex-none place-items-center rounded-full text-[20px] leading-none text-cinza" aria-label="fechar aviso">×</button></div>
     {convite.painel}
-    {l.codigo?<div className="mt-3 flex flex-wrap gap-2"><button type="button" className={botaoPrincipal} onClick={convite.compartilhar}>{convite.copiado==="convite"?"Convite copiado":"Compartilhar convite"}</button><button type="button" className={botaoSecundario} onClick={convite.copiarLink}>{convite.copiado==="link"?"Link copiado":"Copiar link"}</button></div>:null}
+    {l.codigo?<div className="mt-3 flex flex-wrap items-center gap-2"><button type="button" className={botaoPrincipal} onClick={convite.compartilhar}>mandar convite</button><button type="button" className={botaoSecundario} onClick={convite.copiarLink}>{convite.copiado==="link"?"link copiado":"copiar link"}</button><span className="ml-1 text-[13px] text-cinza">código <b className="font-semibold tracking-[.12em] text-texto-post">{l.codigo}</b></span></div>:null}
   </section>;
 }
 
@@ -257,7 +261,8 @@ function ConvitePendente({ l, deQuem, onAceitou, onRecusou }: { l: Coread; deQue
 }
 
 /* ───────── cabeçalho compartilhado ───────── */
-function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: string | null; recarregar: () => void; marcos: MarcoSpoiler[]; aoMarco: (m: MarcoSpoiler) => void }) {
+const PISTAS = ["#d89a2b", "#5f8fc0", "#7c8740", "#c77a90", "#8a5a44", "#4f6aa8"];
+function Cabecalho({ l, eu, recarregar, marcos, aoMarco, children }: { children: ReactNode; l: Coread; eu: string | null; recarregar: () => void; marcos: MarcoSpoiler[]; aoMarco: (m: MarcoSpoiler) => void }) {
   const router = useRouter();
   const total = totalDe(l);
   const gente = ordemDasLeitoras(l.pessoas.filter((p) => p.estado !== "recusou" as string));
@@ -271,33 +276,28 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
   const convite = useCompartilharConvite(l);
   const prazo = l.prazo ? diasAte(l.prazo) : null;
 
-  const item = "block w-full px-4 py-3 text-left text-[13px] hover:bg-black/5";
+  const outros = gente.filter((p) => p.usuario_id !== eu).map((p) => nomeDe(p.pessoa).split(" ")[0]);
+  const com = outros.length > 3 ? `${outros.slice(0, 2).join(", ")} e mais ${outros.length - 2}` : outros.length > 1 ? `${outros.slice(0, -1).join(", ")} e ${outros.at(-1)}` : outros[0];
+  const prazoEscrito = l.prazo && !fechada && prazo !== null ? (prazo > 0 ? `${prazo === 1 ? "falta 1 dia" : `faltam ${prazo} dias`}` : prazo === 0 ? "termina hoje" : "o prazo passou") : null;
+  const redondo = "grid size-11 place-items-center rounded-full bg-(--bloco) text-ameixa";
+  const item = "flex min-h-12 w-full items-center px-5 text-left text-[15px] font-medium text-texto-post hover:bg-papel";
   return (<>
-    <header className="inverso relative rounded-[24px] bg-bordo p-4 text-creme">
-      <div className="relative grid grid-cols-[84px_minmax(0,1fr)] gap-4">
-        <Link href={`/livro/${pessoalId}`} className="relative block">
-          <CapaLivro titulo={tituloLimpo(l.livro.titulo)} capa={l.livro.capa} cor={corDoLivro(l.livro.id)} className="w-full -rotate-3 shadow-lg [&>span:last-child]:hidden" />
-        </Link>
-        <div className="min-w-0">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-[11px] font-bold tracking-[.12em] uppercase opacity-70">✸ {juntas ? "lemos juntos" : fechada ? "encerrada" : l.nome || "lendo junto"}</p>
-            <div className="relative -mt-2 -mr-2">
-              <button type="button" aria-label="mais opções" aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="grid size-11 place-items-center rounded-full hover:bg-white/10">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <circle cx="5" cy="12" r="1.7" />
-                  <circle cx="12" cy="12" r="1.7" />
-                  <circle cx="19" cy="12" r="1.7" />
-                </svg>
-              </button>
+    <header>
+      <div className="absolute top-0 right-0 z-20 flex gap-2">
+        {!fechada && l.codigo ? <button type="button" aria-label="chamar mais gente" onClick={convite.compartilhar} className={redondo}><svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="10" cy="8" r="3.6" /><path d="M3.5 19.5c.6-3.4 3.2-5.2 6.5-5.2s5.9 1.8 6.5 5.2M19 8v6M16 11h6" /></svg></button> : null}
+        <div className="relative">
+          <button type="button" aria-label="mais opções" aria-expanded={menu} onClick={() => setMenu((m) => !m)} className={redondo}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>
+          </button>
               {menu ? (
-                <div role="menu" className="absolute right-0 z-30 mt-1 w-[230px] overflow-hidden rounded-[8px] border border-linha bg-papel py-1 text-ameixa shadow-[0_12px_30px_-14px_rgba(43,20,32,.4)]">
+                <div role="menu" className="absolute right-0 z-30 mt-2 w-[264px] overflow-hidden rounded-[24px] bg-creme-quente py-2 shadow-[0_24px_50px_-20px_rgba(43,20,32,.5)]">
                   {!fechada && l.codigo ? (
                     <>
                       <button role="menuitem" type="button" className={item} onClick={() => (convite.compartilhar(), setMenu(false))}>
-                        compartilhar convite
+                        chamar mais gente
                       </button>
                       <button role="menuitem" type="button" className={item} onClick={() => convite.copiarLink()}>
-                        {convite.copiado === "link" ? "link copiado" : `copiar link · código ${l.codigo}`}
+                        {convite.copiado === "link" ? "link copiado" : `copiar link (${l.codigo})`}
                       </button>
                     </>
                   ) : null}
@@ -340,53 +340,57 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
                       setDestino("sair");
                     }}
                   >
-                    sair da leitura compartilhada
+                    sair da leitura
                   </button>
                   {sou ? (
                     <button
                       role="menuitem"
                       type="button"
-                      className={`${item} text-bordo`}
+                      className={`${item} !text-erro`}
                       onClick={async () => {
                         setMenu(false);
                         if (!(await confirmar("excluir para todo mundo? a conversa, o progresso e as reações somem, e não dá para desfazer.", { sim: "excluir para todos", perigo: true }))) return;
                         setDestino("excluir");
                       }}
                     >
-                      excluir leitura compartilhada
+                      excluir para todos
                     </button>
                   ) : null}
                 </div>
               ) : null}
-            </div>
-          </div>
-          <h1 className="line-clamp-3 font-revista text-[22px] leading-tight">{tituloLimpo(l.livro.titulo)}</h1>
-          <p className="mt-1 text-[13px] opacity-70">{l.livro.autor}</p>
-          {l.prazo && !fechada && prazo !== null ? <p className="mt-2 text-[12px] font-bold text-manteiga">{prazo > 0 ? `${prazo} ${prazo === 1 ? "dia" : "dias"} para terminar` : prazo === 0 ? "é hoje o prazo" : "o prazo passou"}</p> : null}
         </div>
       </div>
+      <div className="pb-3 text-center">
+        <Link href={`/livro/${pessoalId}`} aria-label={`abrir ${tituloLimpo(l.livro.titulo)}`} className="mx-auto block w-[124px]"><CapaAuto livro={l.livro} className="w-full !rounded-lg shadow-[0_22px_34px_-18px_rgba(30,5,10,.65)]" /></Link>
+        <h1 className="mt-4 text-[25px] leading-tight font-semibold tracking-[-.03em] text-balance">{tituloLimpo(l.livro.titulo)}</h1>
+        <p className="mt-1.5 text-[14px]">{juntas ? "vocês terminaram juntos" : fechada ? "leitura encerrada" : com ? `lendo com ${com}` : "por enquanto, só você"}</p>
+        {l.nome || prazoEscrito ? <p className="mt-0.5 text-[13px] text-cinza">{[l.nome, prazoEscrito].filter(Boolean).join(" · ")}</p> : null}
+      </div>
+      <div className="rounded-[28px] bg-(--bloco) p-5 text-texto-post">
       {/* a corrida: uma pista por pessoa, com a foto andando */}
-      <ul className="mt-5 space-y-3" aria-label="onde cada um está">
-        {gente.map((p) => {
+      <ul className="space-y-4" aria-label="onde cada um está">
+        {gente.map((p, i) => {
+          const cor = p.usuario_id === eu ? "var(--color-bordo)" : PISTAS[i % PISTAS.length];
           const pct = pctDe(p, total);
           const nomeP = p.usuario_id === eu ? "você" : nomeDe(p.pessoa).split(" ")[0];
-          const onde = p.estado === "convidada" ? "convite enviado" : p.terminou ? "terminou ✸" : p.estado === "pausou" ? `pausou · pág. ${p.pagina}` : !p.pagina ? "ainda não começou" : total ? `${pct}% · pág. ${p.pagina}` : `pág. ${p.pagina}`;
+          const onde = p.estado === "convidada" ? "convite enviado" : p.terminou ? "terminou" : p.estado === "pausou" ? `em pausa na pág. ${p.pagina}` : !p.pagina ? "ainda não começou" : total ? `pág. ${p.pagina} de ${total}` : `pág. ${p.pagina}`;
           return (
             <li key={p.usuario_id}>
-              <p className="flex justify-between gap-3 text-[12px]"><b className="min-w-0 truncate">{nomeP}</b><span className="flex-none opacity-75 tabular-nums">{onde}</span></p>
+              <p className="flex justify-between gap-3 text-[13px]"><b className="min-w-0 truncate font-semibold">{nomeP}</b><span className="flex-none text-cinza tabular-nums">{onde}</span></p>
               {p.usuario_id === eu && marcos.length && total ? <div className="mx-3 mt-1"><MarcadoresSpoiler marcos={marcos} total={total} aoEscolher={aoMarco} /></div> : null}
               <span aria-hidden className="relative mt-1 block h-7">
-                <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-creme/20" />
-                <span className={`absolute top-1/2 left-0 h-1 -translate-y-1/2 rounded-full ${p.usuario_id === eu ? "bg-manteiga" : "bg-rosa-claro"}`} style={{ width: `${pct}%` }} />
-                <span className={`absolute top-1/2 -translate-y-1/2 rounded-full ring-2 transition-[left] duration-700 motion-reduce:transition-none ${p.usuario_id === eu ? "ring-manteiga" : "ring-rosa-claro"}`} style={{ left: `calc(${pct}% - ${(pct / 100) * 28}px)` }}><Avatar pessoa={p.pessoa} tamanho={28} /></span>
+                <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-ameixa/12" />
+                <span className="absolute top-1/2 left-0 h-1 -translate-y-1/2 rounded-full transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${pct}%`, background: cor }} />
+                <span className="absolute top-1/2 -translate-y-1/2 rounded-full transition-[left] duration-700 motion-reduce:transition-none" style={{ left: `calc(${pct}% - ${(pct / 100) * 28}px)`, boxShadow: `0 0 0 2px ${cor}` }}><Avatar pessoa={p.pessoa} tamanho={28} /></span>
               </span>
-              {p.estado === "convidada" && sou ? <button type="button" className="min-h-8 text-[11px] underline" onClick={async () => { await desfazerConvite(l.id, p.usuario_id).catch(() => {}); recarregar(); }}>desfazer convite</button> : null}
+              {p.estado === "convidada" && sou ? <button type="button" className="min-h-9 text-[12px] font-semibold text-cinza" onClick={async () => { await desfazerConvite(l.id, p.usuario_id).catch(() => {}); recarregar(); }}>desfazer convite</button> : null}
             </li>
           );
         })}
       </ul>
-      <ResumoSpoiler marcos={marcos} paginaAtual={minha.terminou ? Infinity : minha.pagina} chave={l.id + ":" + eu} aoEscolher={aoMarco} />
-      {!fechada && l.codigo ? <button type="button" onClick={convite.compartilhar} className="mt-3 min-h-9 text-[12px] font-bold text-manteiga">{convite.copiado ? "convite copiado" : "+ convidar alguém"}</button> : null}
+      <ResumoSpoiler soLiberados marcos={marcos} paginaAtual={minha.terminou ? Infinity : minha.pagina} chave={l.id + ":" + eu} aoEscolher={aoMarco} />
+        <div className="mt-5 empty:hidden">{children}</div>
+      </div>
     </header>
     {convite.painel}
     {destino ? <DestinoDaLeitura livro={l.livro} acao={destino === "pausar" ? "Pausar leitura compartilhada" : destino === "excluir" ? "Excluir leitura compartilhada" : "Sair da leitura compartilhada"} executar={() => destino === "pausar" ? pausar(l.id, true) : destino === "excluir" ? apagarLeitura(l.id) : sairDaLeitura(l.id)} aoFechar={() => setDestino(null)} aoConcluir={() => { setDestino(null); if (destino === "pausar") recarregar(); else router.push("/juntos"); }} /> : null}
@@ -439,7 +443,7 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
     }
   }
 
-  const campo = "h-12 min-w-0 flex-1 rounded-full border border-linha bg-creme-quente px-4 text-[16px] outline-none focus:border-bordo";
+  const campo = "h-12 min-w-0 flex-1 rounded-full bg-papel px-4 text-[16px] outline-none placeholder:text-cinza focus:outline-2 focus:outline-bordo";
   return (
     <section aria-label="minha leitura">
       {aberto ? (
@@ -453,7 +457,7 @@ function MeuProgresso({ l, eu, recarregar, edicao }: { l: Coread; eu: string | n
           {edicao && total && edicao !== total ? <p className="text-[11px] text-cinza">sua edição tem {edicao} páginas; aqui vale a de {total}.</p> : null}
         </div>
       ) : (
-        <button type="button" onClick={() => setAberto(true)} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-manteiga text-[15px] font-bold text-[#3b0716]">✸ registrar onde parei</button>
+        <button type="button" onClick={() => setAberto(true)} className="flex min-h-[52px] w-full items-center justify-center rounded-full bg-bordo text-[15px] font-semibold text-creme">registrar onde parei</button>
       )}
       {erro ? <p role="alert" className="mt-1 text-sm text-bordo">{erro}</p> : null}
       {concluindo ? <PerguntaTermino titulo={tituloLimpo(l.livro.titulo)} autor={l.livro.autor} capa={l.livro.capa}
@@ -573,10 +577,10 @@ function Conversa({
   const nome = (u: string) => (u === eu ? "você" : nomeDe(l.pessoas.find((p) => p.usuario_id === u)?.pessoa));
 
   return (
-    <section id="conversa-leitura" aria-label="conversa" className="scroll-mt-24 min-w-0 rounded-3xl border border-linha bg-creme-quente p-3 sm:p-5">
+    <section id="conversa-leitura" aria-label="conversa" className="scroll-mt-24 min-w-0 rounded-[28px] bg-creme-quente p-4 text-texto-post sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <Titulo>conversa</Titulo>
-        <span className="text-xs text-cinza">{livres.length} {livres.length === 1 ? "mensagem" : "mensagens"} visíveis</span>
+        <span className="text-xs text-cinza">{livres.length} {livres.length === 1 ? "recado" : "recados"}</span>
       </div>
       {guardados === null ? <p role="status" className="my-2 text-xs text-cinza">Não foi possível consultar todas as mensagens bloqueadas. Seus spoilers continuam protegidos.</p> : null}
       <ConversaBloqueada itens={[...paginasBloqueadas].map(([pagina, quantas]) => ({pagina, quantas}))} paginaAtual={minha.terminou ? Infinity : minhaPag} selecionada={alvo?.bloqueado ? alvo.pagina : undefined}/>
@@ -624,7 +628,7 @@ function Conversa({
               </li>
             );
             };
-            return <li key={t.raiz.id} className="rounded-2xl border border-linha bg-creme p-3">
+            return <li key={t.raiz.id} className="rounded-[22px] bg-papel p-3">
               <ul>{linha(t.raiz)}</ul>
               {t.respostas.length ? <button type="button" aria-expanded={expandido} onClick={() => setAbertos(v => expandido ? v.filter(id => id !== t.raiz.id) : [...v, t.raiz.id])} className="ml-10 mt-1 min-h-9 text-xs font-semibold text-bordo">{expandido ? "Ocultar" : "Ver"} {t.respostas.length} {t.respostas.length === 1 ? "resposta" : "respostas"}</button> : null}
               {expandido ? <ul className="ml-3 mt-2 space-y-3 border-l-2 border-linha pl-3">{t.respostas.slice(0, limitesRespostas[t.raiz.id] ?? 10).map(({c}) => linha(c))}</ul> : null}
@@ -633,15 +637,15 @@ function Conversa({
           })}
         </ul>
       ) : (
-        <p className="mt-3 rounded-2xl bg-creme px-4 py-6 text-center text-[15px] text-cinza">{paginaFiltro !== null ? "Não há recados visíveis nessa página." : paginasBloqueadas.size ? "Ainda não há mensagens liberadas. Você já pode conversar sem spoiler." : "Ninguém falou nada ainda. Puxe o assunto."}</p>
+        <p className="px-4 py-8 text-center text-[15px] text-cinza">{paginaFiltro !== null ? "não tem recado nessa página." : paginasBloqueadas.size ? "os recados abrem conforme você lê. enquanto isso, puxe um assunto sem spoiler." : "ninguém falou nada ainda. conte o que está achando."}</p>
       )}
       {erroConversa ? <p role="alert" className="mt-2 text-xs text-bordo">{erroConversa}</p> : null}
       {topicos.length > limite ? <button type="button" onClick={() => setLimite(v => v+20)} className="mt-2 min-h-10 w-full text-sm font-semibold text-bordo">Ver mais conversas</button> : null}
       {!fechada ? (
-        <div className="sticky bottom-[var(--altura-menu,0px)] z-10 mt-4 rounded-2xl border border-linha bg-creme p-3 lg:static">
+        <div className="sticky bottom-[var(--altura-menu,0px)] z-10 mt-4 rounded-[26px] bg-papel p-2.5 lg:static">
           {respostaA ? <div className="mb-2 flex items-center justify-between rounded-xl bg-creme-quente px-3 py-2 text-xs text-cinza">respondendo a {nome(respostaA.autor)} <button type="button" onClick={() => { setRespostaA(null); setPaginaRef(null); setSpoiler(protegida); }} className="min-h-8 text-bordo">cancelar</button></div> : null}
           <div className="flex items-end gap-2">
-            <CampoComMencoes acima participantes={participantes} id="msg" value={texto} onChange={setTexto} maxLength={1000} rows={1} placeholder={respostaA ? "escreva sua resposta…" : "o que está achando?"} className="[field-sizing:content] max-h-32 min-h-12 min-w-0 flex-1 resize-none rounded-[24px] border border-linha bg-creme-quente px-4 py-3 text-[16px] outline-none focus:border-bordo" />
+            <CampoComMencoes acima participantes={participantes} id="msg" value={texto} onChange={setTexto} maxLength={1000} rows={1} placeholder={respostaA ? "escreva sua resposta…" : "o que está achando?"} className="[field-sizing:content] max-h-32 min-h-12 min-w-0 flex-1 resize-none rounded-[24px] bg-creme-quente px-4 py-3 text-[16px] !outline-none" />
             <button type="button" aria-label="enviar" onClick={enviar} disabled={!texto.trim() || enviando || faltaPagina} className="grid size-12 flex-none place-items-center rounded-full bg-bordo text-creme disabled:opacity-40">
               <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </button>
@@ -654,11 +658,12 @@ function Conversa({
 }
 
 export default function CoreadLeituraPage() {
+  const bloco = useBloco();
   return (
     <AppShell aba="clubes">
       <div className="largura-app flex flex-1 flex-col px-5 pt-2 pb-10 lg:px-12 lg:pt-6">
-        <div className="mx-auto w-full max-w-[680px] lg:mx-0 lg:max-w-none">
-          <div className="mb-3 flex items-center justify-between">
+        <div data-sem-mais className="relative isolate mx-auto w-full max-w-[640px]" style={bloco}>
+          <div className="mb-3 flex h-11 items-center">
             <Voltar padrao="/juntos" rotulo="juntos" />
           </div>
           <ComConta>
