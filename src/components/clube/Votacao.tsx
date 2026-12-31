@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
 import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
+import { MudarSugestao } from "@/components/clube/MudarSugestao";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { DatasDaLeitura, daquiA, dia } from "@/components/clube/Fases";
@@ -152,6 +153,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
               <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-[0_6px_14px_#0003]" />
               <p className="mt-2 line-clamp-2 text-[12px] leading-tight font-semibold">{tituloLimpo(l.livro.titulo)}</p>
               <p className="truncate text-[11px] opacity-70">por {quemSugeriu(l.sugerido_por)}</p>
+              <MudarSugestao l={l} className="text-left !leading-tight" />
             </li>
           ))}
           <li className="min-w-0">
@@ -160,7 +162,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
           </li>
         </ul>
         {!sugeridos.length ? <p className="mt-3 text-[13px] opacity-75">Ninguém sugeriu ainda. Que tal ser a primeira pessoa?</p> : null}
-        {verificandoLimite ? <p role="status" className="mt-3 text-[12px] opacity-75">Verificando seu limite de sugestões…</p> : restam !== null ? <p className="mt-3 text-[12px] opacity-75">{restam === 0 ? "Você atingiu o limite de sugestões deste mês." : restam === 1 ? "Resta 1 sugestão para você este mês." : `Restam ${restam} sugestões para você este mês.`}</p> : null}
+        {verificandoLimite ? <p role="status" className="mt-3 text-[12px] opacity-75">Verificando seu limite de sugestões…</p> : restam !== null ? <p className="mt-3 text-[12px] opacity-75">{restam === 0 ? "Você já usou suas sugestões deste mês. Errou o livro? Toque em trocar ou tirar." : restam === 1 ? "Resta 1 sugestão para você este mês." : `Restam ${restam} sugestões para você este mês.`}</p> : null}
         {restam === 0 && organizo ? <Link href={`/clubes/${clube.id}/ajustes#sugestoes-mensais`} className="mt-1 inline-flex min-h-10 items-center text-[12px] font-semibold underline">Alterar limite nas configurações</Link> : null}
 
         {organizo ? (
