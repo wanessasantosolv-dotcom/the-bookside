@@ -16,7 +16,7 @@ export function ComSpoiler({ spoiler, children }: { spoiler?: boolean; children:
       }}
       className="flex min-h-11 w-full items-center gap-2 rounded-[4px] border border-dashed border-bege px-3 text-left text-[13px] text-tinta-suave"
     >
-      <span className="font-semibold text-bordo">contém spoilers</span> · toque para ler
+      <span><b className="font-semibold">tem spoiler.</b> toque para ler</span>
     </button>
   );
 }
