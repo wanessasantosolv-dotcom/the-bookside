@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { PainelContextual } from "@/components/PainelContextual";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { MolduraDaEscolha, TituloDaEscolha } from "@/components/clube/MolduraDaEscolha";
 import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
 import { erroAoSugerir, LimiteDeSugestoes, MudarSugestao } from "@/components/clube/MudarSugestao";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -16,66 +18,25 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /*
  * A escolha do livro por votação, em três telas com cores próprias:
- * sugerir (manteiga), votar (lavanda) e o resultado (rosa e bordô).
- * Os tons são fixos de propósito: cada etapa se reconhece de longe, em qualquer tema de clube.
+ * sugerir (amarelo), votar (azul) e o resultado (rosa).
  */
-const FUNDO = {
-  sugerir: "linear-gradient(150deg,#F6E7A8,#FCF4D2)",
-  votar: "linear-gradient(150deg,#BFC8EE,#E6EAFA)",
-  resultado: "linear-gradient(150deg,#F4B8C6,#FCE6EA)",
-} as const;
-const TINTA = { sugerir: "#5c4410", votar: "#26324f", resultado: "#5a1127" } as const;
-const botao = "inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#75132C] px-6 text-[15px] font-semibold text-[#FBF2E6] disabled:opacity-50";
+const botao = "inline-flex min-h-12 w-full items-center justify-center rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme disabled:opacity-50";
 const botaoLeve = "inline-flex min-h-11 items-center justify-center rounded-full border border-current/40 px-5 text-[15px] font-semibold disabled:opacity-50";
 const link = "min-h-11 text-[13px] font-semibold underline underline-offset-4 disabled:opacity-50";
 
 type Etapa = "sugerir" | "votar" | "resultado";
-const PASSOS: { id: Etapa; nome: string }[] = [{ id: "sugerir", nome: "sugerir" }, { id: "votar", nome: "votar" }, { id: "resultado", nome: "resultado" }];
-
-function Passos({ atual }: { atual: Etapa }) {
-  const i = PASSOS.findIndex((p) => p.id === atual);
-  return (
-    <ol aria-label="etapas da escolha" className="flex items-center gap-2 text-[11px] font-bold tracking-[.12em] uppercase">
-      {PASSOS.map((p, n) => (
-        <li key={p.id} aria-current={n === i ? "step" : undefined} className={`flex items-center gap-2 ${n === i ? "opacity-100" : n < i ? "opacity-70" : "opacity-40"}`}>
-          <span aria-hidden>{n <= i ? "✦" : "✧"}</span>{p.nome}
-          {n < PASSOS.length - 1 ? <span aria-hidden className="ml-1 h-px w-5 bg-current opacity-50" /> : null}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function Moldura({ etapa, children }: { etapa: Etapa; children: React.ReactNode }) {
-  return (
-    <section className="relative overflow-hidden rounded-[24px] p-5" style={{ background: FUNDO[etapa], color: TINTA[etapa] }}>
-      <span aria-hidden className="pointer-events-none absolute -top-6 -right-6 size-28 rounded-full bg-white/30" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-10 -left-8 size-32 rounded-full bg-white/20" />
-      <div className="relative">{children}</div>
-    </section>
-  );
-}
+const ETAPAS: Etapa[] = ["sugerir", "votar", "resultado"];
+const COR_DA_ETAPA = { sugerir: "amarelo", votar: "azul", resultado: "rosa" } as const;
+const Moldura = ({ etapa, children }: { etapa: Etapa; children: React.ReactNode }) => <MolduraDaEscolha cor={COR_DA_ETAPA[etapa]} etapas={ETAPAS} atual={ETAPAS.indexOf(etapa)}>{children}</MolduraDaEscolha>;
 
 /** a mesma moldura colorida, para outras formas de escolher (sorteio, rodízio) */
 export function MolduraCor({ fundo, tinta, children }: { fundo: string; tinta: string; children: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden rounded-[24px] p-5" style={{ background: fundo, color: tinta }}>
-      <span aria-hidden className="pointer-events-none absolute -top-6 -right-6 size-28 rounded-full bg-white/30" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-10 -left-8 size-32 rounded-full bg-white/20" />
+      <span aria-hidden className="pointer-events-none absolute -top-6 -right-6 size-28 rounded-full bg-(--bloco)" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-10 -left-8 size-32 rounded-full bg-(--bloco)" />
       <div className="relative">{children}</div>
     </section>
-  );
-}
-export function PassosDe({ passos, atual }: { passos: string[]; atual: number }) {
-  return (
-    <ol aria-label="etapas da escolha" className="flex items-center gap-2 text-[11px] font-bold tracking-[.08em] uppercase">
-      {passos.map((nome, n) => (
-        <li key={nome} aria-current={n === atual ? "step" : undefined} className={`flex items-center gap-2 ${n === atual ? "opacity-100" : n < atual ? "opacity-70" : "opacity-40"}`}>
-          <span aria-hidden>{n <= atual ? "✦" : "✧"}</span>{nome}
-          {n < passos.length - 1 ? <span aria-hidden className="ml-1 h-px w-3 bg-current opacity-50" /> : null}
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -142,8 +103,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
   if (etapa === "sugerir")
     return (
       <Moldura etapa="sugerir">
-        <Passos atual="sugerir" />
-        <h2 className="mt-3 font-revista text-[28px] leading-tight italic">hora de sugerir</h2>
+        <TituloDaEscolha antes="hora de" destaque="sugerir" />
         <p className="mt-1 text-[15px] leading-snug opacity-80">Cada pessoa põe os livros que quer ler. Quando a lista estiver boa, quem organiza abre a votação.</p>
 
         <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4">
@@ -162,7 +122,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
         </ul>
         {!sugeridos.length ? <p className="mt-3 text-[13px] opacity-75">Ninguém sugeriu ainda. Que tal ser a primeira pessoa?</p> : null}
         {verificandoLimite ? <p role="status" className="mt-3 text-[12px] opacity-75">Verificando seu limite de sugestões…</p> : restam ? <p className="mt-3 text-[12px] opacity-75">{restam === 1 ? "Resta 1 sugestão para você este mês." : `Restam ${restam} sugestões para você este mês.`}</p> : null}
-        {restam === 0 ? <LimiteDeSugestoes className="mt-4 rounded-2xl bg-white/45 p-4" /> : null}
+        {restam === 0 ? <LimiteDeSugestoes className="mt-4 rounded-2xl bg-(--bloco) p-4" /> : null}
 
         {organizo ? (
           <div className="mt-5 border-t border-current/20 pt-4">
@@ -170,7 +130,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
               <>
                 <label className="block">
                   <span className="text-[12px] font-semibold">Votação até (opcional)</span>
-                  <input type="date" value={ate} min={hoje} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-current/25 bg-white/60 px-4 py-3 text-[15px] text-[#26324f]" />
+                  <input type="date" value={ate} min={hoje} onChange={(e) => setAte(e.target.value)} className="mt-1 block w-full rounded-xl border border-current/25 bg-(--bloco) px-4 py-3 text-[15px]" />
                 </label>
                 <button type="button" disabled={ocupado} onClick={abrir} className={`${botao} mt-3`}>{ocupado ? "Abrindo…" : `Abrir votação · ${sugeridos.length} livros`}</button>
                 <p className="mt-2 text-[12px] opacity-75">Ao abrir, as sugestões fecham e todo mundo pode votar.</p>
@@ -178,7 +138,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
             ) : <p className="text-[13px] opacity-80">Com 2 sugestões ou mais, dá para abrir a votação.</p>}
           </div>
         ) : null}
-        {erro ? <p role="alert" className="mt-2 text-[13px] font-semibold text-[#9b1c1c]">{erro}</p> : null}
+        {erro ? <p role="alert" className="mt-2 text-[13px] font-semibold text-erro">{erro}</p> : null}
 
         {buscando ? (
           <PainelContextual titulo="Sugerir um livro" aoFechar={() => setBuscando(false)}>
@@ -211,17 +171,16 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
   if (etapa === "votar")
     return (
       <Moldura etapa="votar">
-        <Passos atual="votar" />
-        <h2 className="mt-3 font-revista text-[28px] leading-tight italic">votação aberta</h2>
+        <TituloDaEscolha antes="qual vai ser" destaque="o próximo?" />
         <p className="mt-1 text-[15px] leading-snug opacity-80">{votacao.ate ? `Vale até ${dia(votacao.ate)}. ` : ""}Vote em quantos quiser. O resultado só aparece quando a votação fechar.</p>
 
-        <div className="mt-4 rounded-2xl bg-white/55 p-4">
+        <div className="mt-4 rounded-2xl bg-(--bloco) p-4">
           <div className="flex items-baseline justify-between">
             <p className="text-[13px] font-bold">{votaram.size} de {membros.length} já votaram</p>
             <p className="text-[12px] opacity-70">{jaVotei ? "você já votou ✓" : "falta o seu voto"}</p>
           </div>
           <div aria-hidden className="mt-2 flex gap-1">
-            {membros.map((m) => <span key={m.usuario_id} className={`h-1.5 flex-1 rounded-full ${votaram.has(m.usuario_id) ? "bg-[#75132C]" : "bg-[#26324f]/20"}`} />)}
+            {membros.map((m) => <span key={m.usuario_id} className={`h-1.5 flex-1 rounded-full ${votaram.has(m.usuario_id) ? "bg-bordo" : "bg-current/15"}`} />)}
           </div>
           <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-2" aria-label="quem já votou e quem falta">
             {membros.map((m) => {
@@ -230,7 +189,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
                 <li key={m.usuario_id} className={`flex items-center gap-2 text-[12px] ${votou ? "font-semibold" : "opacity-60"}`}>
                   <span className="relative">
                     <Avatar pessoa={m.pessoa} tamanho={26} className={votou ? "" : "grayscale"} />
-                    {votou ? <span aria-hidden className="absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full bg-[#75132C] text-[11px] text-[#FBF2E6]">✓</span> : null}
+                    {votou ? <span aria-hidden className="absolute -right-1 -bottom-1 grid size-3.5 place-items-center rounded-full bg-bordo text-[11px] text-creme">✓</span> : null}
                   </span>
                   {m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém"}{votou ? "" : " · falta"}
                 </li>
@@ -245,13 +204,13 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
             return (
               <li key={l.id}>
                 <button type="button" aria-pressed={votei} aria-label={`${votei ? "Tirar voto de" : "Votar em"} ${tituloLimpo(l.livro.titulo)}`} onClick={() => alternarVoto(l)}
-                  className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${votei ? "bg-[#75132C] text-[#FBF2E6] shadow-lg" : "bg-white/60"}`}>
+                  className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${votei ? "bg-bordo text-creme shadow-lg" : "bg-(--bloco)"}`}>
                   <CapaAuto livro={l.livro} className="h-[84px] w-[56px] flex-none rounded-[4px] shadow-md" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-revista text-[20px] leading-tight">{tituloLimpo(l.livro.titulo)}</span>
+                    <span className="block text-[17px] leading-tight font-semibold">{tituloLimpo(l.livro.titulo)}</span>
                     <span className="mt-1 block text-[12px] leading-snug opacity-75">{l.livro.autor}{l.sugerido_por ? ` · sugestão de ${quemSugeriu(l.sugerido_por)}` : ""}</span>
                   </span>
-                  <span aria-hidden className={`grid size-10 flex-none place-items-center rounded-full border-2 text-[17px] ${votei ? "border-[#FBF2E6] bg-[#FBF2E6] text-[#75132C]" : "border-current/40"}`}>{votei ? "✓" : "✦"}</span>
+                  <span aria-hidden className={`grid size-10 flex-none place-items-center rounded-full ${votei ? "bg-creme text-bordo" : "border-2 border-current/30"}`}><Estrela className={`size-5 ${votei ? "" : "opacity-40"}`} /></span>
                 </button>
               </li>
             );
@@ -261,7 +220,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
         {organizo ? (
           <div className="mt-5 border-t border-current/20 pt-4">
             {confirmando ? (
-              <div role="alertdialog" aria-label="Fechar a votação" className="rounded-2xl bg-white/70 p-4">
+              <div role="alertdialog" aria-label="Fechar a votação" className="rounded-2xl bg-(--bloco) p-4">
                 <p className="text-[15px] font-semibold">{faltam.length ? `Ainda ${faltam.length === 1 ? "falta" : "faltam"} ${faltam.map((m) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém")).join(", ")}. Fechar assim mesmo?` : "Todo mundo votou. Fechar e revelar o livro?"}</p>
                 <div className="mt-3 flex gap-2">
                   <button type="button" disabled={ocupado} onClick={fecharVotacao} className={`${botao} flex-1`}>{ocupado ? "Fechando…" : "Fechar e revelar"}</button>
@@ -274,7 +233,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
             <button type="button" disabled={ocupado} onClick={() => mudarVotacao(null)} className={`${link} mt-1`}>Voltar para as sugestões</button>
           </div>
         ) : <p className="mt-4 text-center text-[13px] opacity-75">Quem organiza fecha a votação e revela o livro.</p>}
-        {erro ? <p role="alert" className="mt-2 text-[13px] font-semibold text-[#9b1c1c]">{erro}</p> : null}
+        {erro ? <p role="alert" className="mt-2 text-[13px] font-semibold text-erro">{erro}</p> : null}
       </Moldura>
     );
 
@@ -282,43 +241,42 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
   const total = membros.length;
   return (
     <Moldura etapa="resultado">
-      <Passos atual="resultado" />
       {vencedor ? (
         <div className="mt-4"><RevelacaoDoLivro livro={vencedor.livro} selo={`${vencedor.votos.length} ${vencedor.votos.length === 1 ? "voto" : "votos"} · ${votaram.size} de ${total} votaram`} /></div>
       ) : (
         <div className="mt-4">
-          <h2 className="font-revista text-[28px] leading-tight italic">{maisVotos ? "empate!" : "ninguém votou"}</h2>
+          <TituloDaEscolha antes={maisVotos ? "deu" : "ninguém"} destaque={maisVotos ? "empate" : "votou"} />
           <p className="mt-1 text-[15px] leading-snug opacity-80">{organizo ? "Escolha qual livro começa a leitura." : "Quem organiza escolhe qual livro começa."}</p>
           {organizo ? (
             <div className="mt-3 flex flex-wrap gap-2">
-              {empatados.map((l) => <button key={l.id} type="button" aria-pressed={escolhido === l.id} onClick={() => setEscolhido(l.id)} className={`min-h-10 rounded-full border px-3 text-[13px] font-semibold ${escolhido === l.id ? "border-[#75132C] bg-[#75132C] text-[#FBF2E6]" : "border-[#75132C]/50"}`}>{tituloLimpo(l.livro.titulo)}</button>)}
+              {empatados.map((l) => <button key={l.id} type="button" aria-pressed={escolhido === l.id} onClick={() => setEscolhido(l.id)} className={`min-h-10 rounded-full border px-3 text-[13px] font-semibold ${escolhido === l.id ? "border-bordo bg-bordo text-creme" : "border-bordo/50"}`}>{tituloLimpo(l.livro.titulo)}</button>)}
             </div>
           ) : null}
         </div>
       )}
 
       <div className="mt-6">
-        <p className="text-[12px] font-bold tracking-[.12em] uppercase opacity-70">como foi a votação</p>
+        <p className="text-[15px] font-semibold">como foi a votação</p>
         <ul className="mt-2 space-y-2">
           {ranking.map((l) => {
             const votantes = l.votos.map((v) => membros.find((m) => m.usuario_id === v.usuario_id)?.pessoa).filter((p): p is NonNullable<typeof p> => !!p);
             const venceu = vencedor?.id === l.id;
             return (
-              <li key={l.id} className={`rounded-2xl p-3 ${venceu ? "bg-white/80 ring-2 ring-[#75132C]" : "bg-white/50"}`}>
+              <li key={l.id} className={`rounded-2xl p-3 ${venceu ? "bg-(--bloco) ring-2 ring-bordo" : "bg-(--bloco)"}`}>
                 <div className="flex items-center gap-3">
                   <CapaAuto livro={l.livro} className="h-[54px] w-[36px] flex-none rounded-[4px] shadow" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-semibold">{tituloLimpo(l.livro.titulo)}{venceu ? " ✦" : ""}</p>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#75132C]/12"><span className="block h-full rounded-full bg-[#75132C]" style={{ width: `${maisVotos ? (l.votos.length / maisVotos) * 100 : 0}%` }} /></div>
+                    <p className="truncate text-[15px] font-semibold">{tituloLimpo(l.livro.titulo)}{""}</p>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-current/12"><span className="block h-full rounded-full bg-bordo" style={{ width: `${maisVotos ? (l.votos.length / maisVotos) * 100 : 0}%` }} /></div>
                   </div>
-                  <span className="min-w-6 text-right font-revista text-[22px] leading-none">{l.votos.length}</span>
+                  <span className="min-w-6 text-right text-[20px] leading-none font-semibold">{l.votos.length}</span>
                 </div>
                 {votantes.length ? <div className="mt-2 flex items-center gap-2 text-[12px] opacity-80"><Avatares pessoas={votantes} max={8} tamanho={22} /><span className="truncate">{votantes.map((p) => (p.id === eu ? "você" : nomeCurto(p.nome))).join(", ")}</span></div> : null}
               </li>
             );
           })}
         </ul>
-        {membros.length - votaram.size > 0 ? <p className="mt-3 text-[12px] opacity-75">Não votaram: {faltam.map((m) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém")).join(", ")}.</p> : <p className="mt-3 text-[12px] opacity-75">Todo mundo votou ✦</p>}
+        {membros.length - votaram.size > 0 ? <p className="mt-3 text-[12px] opacity-75">Não votaram: {faltam.map((m) => (m.usuario_id === eu ? "você" : nomeCurto(m.pessoa.nome) || "alguém")).join(", ")}.</p> : <p className="mt-3 text-[12px] opacity-75">todo mundo votou.</p>}
       </div>
 
       {organizo ? (
@@ -332,7 +290,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
           <button type="button" disabled={ocupado} onClick={() => mudarVotacao({ aberta: true, desde: votacao.desde, ate: null })} className={`${link} mt-1`}>Reabrir a votação</button>
         </div>
       ) : <p className="mt-4 text-center text-[13px] opacity-75">Aguardando quem organiza marcar as datas da leitura.</p>}
-      {erro ? <p role="alert" className="mt-2 text-[13px] font-semibold text-[#9b1c1c]">{erro}</p> : null}
+      {erro ? <p role="alert" className="mt-2 text-[13px] font-semibold text-erro">{erro}</p> : null}
     </Moldura>
   );
 }

@@ -2,14 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
+import { coresVivas, useCores } from "@/lib/corDaCapa";
 import type { LivroDoClube } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
-const FATIAS = ["#ECAABB", "#D5DD76", "#8297D1", "#F1DFA0", "#692536", "#59634F"];
+/** as cores de quem não tem cor na capa */
+const RESERVA = ["#f3c9b4", "#efd894", "#b9c6d8", "#e2a9b6", "#c5d6a0", "#a9d6ee"];
+const ponto = (graus: number, r: number) => { const a = ((graus - 90) * Math.PI) / 180; return `${(150 + Math.cos(a) * r).toFixed(2)} ${(150 + Math.sin(a) * r).toFixed(2)}`; };
+/** uma fatia na cor da capa do livro */
+function Fatia({ capa, i, passo }: { capa?: string; i: number; passo: number }) {
+  const cores = useCores(capa);
+  const cor = (cores ? coresVivas(cores, true)?.base : null) ?? RESERVA[i % RESERVA.length];
+  if (passo >= 360) return <circle cx="150" cy="150" r="150" fill={cor} />;
+  return <path d={`M150 150L${ponto(i * passo, 150)}A150 150 0 ${passo > 180 ? 1 : 0} 1 ${ponto((i + 1) * passo, 150)}Z`} fill={cor} stroke="#fffdf8" strokeWidth="3" />;
+}
 
 /**
- * A roleta do sorteio: fatias nas cores da marca, capas das sugestões e um
- * marcador de página como ponteiro. Gira uma vez e entrega o livro sorteado.
+ * A roleta do sorteio: uma fatia por ideia, na cor da capa, e a estrela no alto como ponteiro.
+ * Gira ao mesmo tempo para todo mundo e entrega o livro sorteado.
  */
 export type SorteioCompartilhado = { ids: string[]; escolhido: string; inicio: number };
 export const DURACAO_SORTEIO = 6000;
@@ -38,55 +49,38 @@ export function Roleta({ livros, sorteio, organizo, aoGirar, ocupado }: { livros
     // A rodada só muda quando o organizador publica outro sorteio.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave, escolhido, alvo, passo]);
-  const fatias = livros.map((_, i) => `${FATIAS[i % FATIAS.length]} ${i * passo}deg ${(i + 1) * passo}deg`).join(", ");
-  const comCapa = n <= 10;
+  // muitas ideias: as capas diminuem para não encostar umas nas outras
+  const larg = Math.round(Math.max(20, Math.min(56, (2 * Math.PI * 92) / Math.max(3, n) - 10)));
 
   return (
     <div className="text-center">
-      <div className="relative mx-auto aspect-square w-full max-w-[280px]">
-        <svg aria-hidden viewBox="0 0 24 44" className="absolute top-[-10px] left-1/2 z-20 h-11 w-6 -translate-x-1/2">
-          <path d="M2 0h20v40l-10-8-10 8z" fill="var(--color-bordo)" />
-        </svg>
-        <div className="absolute inset-0 rounded-full shadow-[0_0_0_1px_var(--color-linha),0_0_0_8px_var(--color-creme),0_0_0_9px_var(--color-linha)]" />
-        <div
-          role="img"
-          aria-label={`Roleta com ${livros.map((l) => l.livro.titulo).join(", ")}`}
-          className="absolute inset-0 overflow-hidden rounded-full motion-safe:transition-transform motion-safe:duration-[5500ms] motion-safe:ease-[cubic-bezier(.15,.7,.18,1)]"
-          style={{ transform: `rotate(${rot}deg)`, background: `conic-gradient(${fatias})`, transitionDuration: `${duracao}ms` }}
-        >
-          {livros.map((l, i) => (
-            <span key={l.id} className="absolute top-1/2 left-1/2 block" style={{ transform: `rotate(${i * passo + passo / 2}deg)`, width: 0, height: 0 }}>
-              <span className="absolute block" style={{ width: comCapa ? 42 : 66, left: comCapa ? -21 : -33, top: comCapa ? -104 : -106 }}>
-                {comCapa ? (
-                  <CapaAuto livro={l.livro} className="w-full shadow-[0_3px_8px_-3px_rgba(56,37,44,.55)] [&>span:last-child]:hidden" />
-                ) : (
-                  <span className="block truncate text-center font-revista text-[11px] text-ameixa">{tituloLimpo(l.livro.titulo)}</span>
-                )}
+      <div className="relative mx-auto mt-9 w-[300px] max-w-full">
+        <Estrela className="absolute -top-7 left-1/2 z-20 size-10 -translate-x-1/2 text-bordo" />
+        <div className="aspect-square rounded-full shadow-[0_0_0_7px_#fffdf8,0_30px_44px_-22px_rgba(12,28,56,.55)]">
+          <div
+            role="img"
+            aria-label={`roleta com ${livros.map((l) => tituloLimpo(l.livro.titulo)).join(", ")}`}
+            className="relative size-full overflow-hidden rounded-full motion-safe:transition-transform motion-safe:ease-[cubic-bezier(.15,.7,.18,1)]"
+            style={{ transform: `rotate(${rot}deg)`, transitionDuration: `${duracao}ms` }}
+          >
+            <svg aria-hidden viewBox="0 0 300 300" className="absolute inset-0 size-full">
+              {livros.map((l, i) => <Fatia key={l.id} capa={l.livro.capa} i={i} passo={passo} />)}
+              <defs><radialGradient id="luz-da-roleta"><stop stopColor="#fffdf8" stopOpacity=".7" /><stop offset=".62" stopColor="#fffdf8" stopOpacity="0" /></radialGradient></defs>
+              <circle cx="150" cy="150" r="150" fill="url(#luz-da-roleta)" />
+            </svg>
+            {livros.map((l, i) => (
+              <span key={l.id} className="absolute inset-0" style={{ transform: `rotate(${i * passo + passo / 2}deg)` }}>
+                <span className="absolute left-1/2 block -translate-x-1/2" style={{ width: `${larg / 3}%`, top: "4.5%" }}><CapaAuto livro={l.livro} className="w-full !rounded-[7px] shadow-[0_8px_14px_-7px_rgba(12,28,56,.6)] [&>span:last-child]:hidden" /></span>
               </span>
-            </span>
-          ))}
+            ))}
+          </div>
         </div>
-        <span aria-hidden className="absolute top-1/2 left-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-creme bg-bordo text-[22px] text-creme">
-          ✦
-        </span>
+        <span aria-hidden className="absolute top-1/2 left-1/2 z-10 grid size-[62px] -translate-1/2 place-items-center rounded-full bg-[#fffdf8] text-[#1c2c48] shadow-[0_8px_18px_-8px_rgba(12,28,56,.6)]"><Estrela className="size-8" /></span>
       </div>
-      <p aria-live="polite" className="mt-5 min-h-6 text-[15px] text-tinta">
-        {saiu ? (
-          <>
-            saiu <span className="font-revista text-[17px] text-ameixa">{tituloLimpo(saiu.livro.titulo)}</span>
-          </>
-        ) : girando ? (
-          "sorteando…"
-        ) : null}
+      <p aria-live="polite" className="mt-6 min-h-6 text-[15px]">
+        {saiu ? <>saiu <b className="font-semibold">{tituloLimpo(saiu.livro.titulo)}</b></> : girando ? "girando…" : !organizo && !sorteio ? "quando quem organiza girar, você vê aqui." : null}
       </p>
-      {organizo ? <button
-        type="button"
-        onClick={aoGirar}
-        disabled={girando || ocupado || !n}
-        className={`mt-3 inline-flex min-h-11 items-center justify-center rounded-pill px-6 text-[15px] font-semibold disabled:opacity-60 ${saiu ? "border border-bordo/40 text-bordo" : "bg-bordo text-creme"}`}
-      >
-        {girando || ocupado ? "sorteando…" : saiu ? "girar de novo" : "girar a roleta"}
-      </button> : !sorteio ? <p className="text-[13px] text-cinza">aguardando quem organiza iniciar o sorteio</p> : null}
+      {organizo ? <button type="button" onClick={aoGirar} disabled={girando || ocupado || !n} className={`mt-2 min-h-[54px] w-full rounded-full px-6 text-[16px] font-semibold disabled:opacity-60 ${saiu ? "bg-(--bloco)" : "bg-bordo text-creme"}`}>{girando || ocupado ? "girando…" : saiu ? "girar de novo" : "girar a roleta"}</button> : null}
     </div>
   );
 }

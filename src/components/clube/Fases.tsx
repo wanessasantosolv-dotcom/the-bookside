@@ -15,7 +15,8 @@ import { Roleta, DURACAO_SORTEIO, type SorteioCompartilhado } from "@/components
 import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
 import { ResultadoDoSorteio } from "@/components/clube/ResultadoDoSorteio";
 import { erroAoSugerir, LimiteDeSugestoes, MudarSugestao } from "@/components/clube/MudarSugestao";
-import { FaseVotacao, MolduraCor, PassosDe } from "@/components/clube/Votacao";
+import { MolduraDaEscolha, TituloDaEscolha } from "@/components/clube/MolduraDaEscolha";
+import { FaseVotacao, MolduraCor } from "@/components/clube/Votacao";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
@@ -72,14 +73,10 @@ function Cartao({ children, className = "" }: { children: React.ReactNode; class
   return <section className={`rounded-2xl border border-linha bg-creme-quente p-5 ${className}`}>{children}</section>;
 }
 
-const COR_SORTEIO = [
-  { fundo: "linear-gradient(150deg,#D5DD76,#F3F6CC)", tinta: "#3b4210" },
-  { fundo: "linear-gradient(150deg,#A9B8E6,#E3E8F8)", tinta: "#26324f" },
-  { fundo: "linear-gradient(150deg,#ECAABB,#FBE3E9)", tinta: "#5a1127" },
-] as const;
+/** o sorteio anda em etapas coloridas; quando quem modera escolhe, é um cartão claro */
 function CascaDaFase({ sorteio, etapa, children }: { sorteio: boolean; etapa: number; children: React.ReactNode }) {
-  if (!sorteio) return <Cartao className="!bg-papel !border-bordo/25">{children}</Cartao>;
-  return <MolduraCor fundo={COR_SORTEIO[etapa].fundo} tinta={COR_SORTEIO[etapa].tinta}>{children}</MolduraCor>;
+  if (!sorteio) return <Cartao className="!rounded-[30px] !border-0">{children}</Cartao>;
+  return <MolduraDaEscolha cor="azul" etapas={["sugerir", "sortear", "resultado"]} atual={etapa}>{children}</MolduraDaEscolha>;
 }
 
 function LivroGrande({ l, sobre }: { l: LivroDoClube; sobre?: string }) {
@@ -429,17 +426,10 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
   const etapaSorteio = sorteado ? 2 : sugeridos.length >= 2 ? 1 : 0;
   return (
     <CascaDaFase sorteio={jeito === "sorteio"} etapa={etapaSorteio}>
-      {jeito === "sorteio" ? <PassosDe passos={["sugerir", "sortear", "resultado"]} atual={etapaSorteio} /> : <p className={rotulo}>Próxima leitura</p>}
-      <h2 className={`mt-1 font-revista text-[22px] leading-tight ${jeito === "sorteio" ? "mt-3" : "text-ameixa"}`}>
-        {jeito === "sorteio" ? ["Hora de sugerir", "A roleta vai decidir", "O livro sorteado"][etapaSorteio] : etapa === "sugestoes"
-          ? "Hora de sugerir"
-          : etapa === "aberta"
-            ? `Votação aberta${votacao.ate ? ` até ${dia(votacao.ate)}` : ""}`
-            : etapa === "encerrada"
-              ? "Votação encerrada"
-              : "Sugestões do clube"}
-      </h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-cinza">
+      {jeito === "sorteio"
+        ? <TituloDaEscolha centro={etapaSorteio === 1} antes={["quais livros", "qual livro", "o livro"][etapaSorteio]} destaque={["entram?", "vem agora?", "sorteado"][etapaSorteio]} />
+        : <TituloDaEscolha antes={etapa === "aberta" ? "votação" : etapa === "encerrada" ? "votação" : "as ideias"} destaque={etapa === "aberta" ? "aberta" : etapa === "encerrada" ? "encerrada" : "do clube"} />}
+      <p className={`mt-1.5 text-[14px] leading-snug ${jeito === "sorteio" ? (etapaSorteio === 1 ? "text-center" : "") : "text-cinza"}`}>
         {etapa === "sugestoes"
           ? "Sugira livros. Quando a lista estiver boa, quem organiza abre a votação."
           : etapa === "aberta"
@@ -447,8 +437,8 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             : etapa === "encerrada"
               ? "Quem organiza vai começar a leitura com o mais votado."
               : jeito === "sorteio"
-            ? etapaSorteio === 0 ? "Cada pessoa põe os livros que quer ler. Com 2 ou mais, quem organiza gira a roleta." : etapaSorteio === 1 ? "Todo mundo acompanha o giro ao mesmo tempo. Dá para sugerir mais até a roleta girar." : "A sorte decidiu. Quem organiza marca as datas da leitura."
-            : "Sugira livros. Quem organiza escolhe a próxima leitura."}
+            ? etapaSorteio === 0 ? "com 2 livros ou mais, quem organiza gira a roleta." : etapaSorteio === 1 ? "todo mundo vê o giro ao mesmo tempo." : "quem organiza marca as datas da leitura."
+            : "quem organiza escolhe a próxima leitura."}
       </p>
 
       {jeito === "sorteio" && sugeridos.length ? (
@@ -546,7 +536,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             + Sugerir livro
           </button>
           {verificandoLimite ? <p role="status" className="mt-2 text-center text-[12px] text-cinza">Verificando limite de sugestões…</p> : restam ? <p className="mt-2 text-center text-[12px] text-cinza">{restam === 1 ? "1 sugestão restante este mês" : `${restam} sugestões restantes este mês`}</p> : null}
-          {restam === 0 ? <LimiteDeSugestoes className="mt-3 rounded-2xl bg-white/45 p-4" /> : null}
+          {restam === 0 ? <LimiteDeSugestoes className="mt-3 rounded-2xl bg-(--bloco,var(--color-papel)) p-4" /> : null}
         </div>
       )}
 

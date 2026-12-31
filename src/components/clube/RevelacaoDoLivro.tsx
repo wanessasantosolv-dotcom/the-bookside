@@ -1,4 +1,5 @@
 import { CapaAuto } from "@/components/CapaAuto";
+import { Estrela } from "@/components/numeros/jornada/Pecas";
 import type { LivroDoClube } from "@/lib/clubes";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
@@ -10,16 +11,16 @@ import { tituloLimpo } from "@/lib/titulo-limpo";
 export function RevelacaoDoLivro({ livro, legenda = "o livro do clube é", selo }: { livro: LivroDoClube["livro"]; legenda?: string; selo?: string | null }) {
   return (
     <div className="text-center">
-      <p className="text-[12px] font-bold tracking-[.14em] uppercase opacity-70">{legenda}</p>
-      <div className="relative mx-auto mt-4 w-[132px]">
-        <span aria-hidden className="absolute -left-10 top-3 text-[34px] text-[#75132C] opacity-70">✦</span>
-        <span aria-hidden className="absolute -top-4 right-[-26px] text-[20px] text-[#75132C] opacity-60">✧</span>
-        <span aria-hidden className="absolute -right-11 bottom-6 text-[28px] text-[#75132C] opacity-70">✦</span>
-        <CapaAuto livro={livro} className="w-full rotate-[-2deg] rounded-[4px] shadow-[0_16px_30px_#75132c55]" />
+      <p className="text-[15px]">{legenda}</p>
+      <div className="relative mx-auto mt-5 w-[164px]">
+        <Estrela className="absolute -top-4 -left-7 z-10 size-11 text-[#f3c65c]" />
+        <Estrela className="absolute top-[42%] -right-6 z-10 size-7" />
+        <Estrela className="absolute bottom-6 -left-5 z-10 size-5 text-[#fffdf8]" />
+        <CapaAuto livro={livro} className="w-full !rounded-xl shadow-[0_30px_44px_-24px_rgba(20,10,20,.75)]" />
       </div>
-      <h2 className="mx-auto mt-5 max-w-[320px] break-words font-revista text-[28px] leading-[1.05] italic">{tituloLimpo(livro.titulo)}</h2>
-      {livro.autor ? <p className="mt-1 text-[13px] opacity-75">{livro.autor}</p> : null}
-      {selo ? <p className="mt-3 inline-flex rounded-full bg-[#75132C] px-4 py-2 text-[13px] font-semibold text-[#FBF2E6]">{selo}</p> : null}
+      <h2 className="mx-auto mt-6 max-w-[320px] font-accent !text-[36px] !leading-[1.05] !font-normal !text-inherit text-balance break-words italic">{tituloLimpo(livro.titulo)}</h2>
+      {livro.autor ? <p className="mt-1.5 text-[14px]">{livro.autor}</p> : null}
+      {selo ? <p className="mt-1 text-[13px]">{selo}</p> : null}
     </div>
   );
 }
