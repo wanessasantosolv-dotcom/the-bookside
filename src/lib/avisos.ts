@@ -45,6 +45,43 @@ function emBytes(base64: string) {
   return Uint8Array.from(bruto, (c) => c.charCodeAt(0));
 }
 
+/** marca neste aparelho que a pessoa quer os avisos: é o que permite refazer a inscrição sozinho */
+const LIGADOS = "bookside-avisos-ligados";
+const lembrar = (sim: boolean) => { try { if (sim) localStorage.setItem(LIGADOS, "1"); else localStorage.removeItem(LIGADOS); } catch {} };
+const queriaAvisos = () => { try { return localStorage.getItem(LIGADOS) === "1"; } catch { return false; } };
+
+/**
+ * O navegador troca ou perde a inscrição sem avisar, principalmente no Android, e os avisos param de chegar.
+ * Ao abrir o app, confere e refaz sem perguntar nada, se a pessoa já tinha ligado.
+ */
+export async function manterAvisos() {
+  if (!supabase || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window) || Notification.permission !== "granted") return;
+  const s = await inscricaoAtual();
+  if (s) {
+    const { data, error } = await supabase.from("avisos_inscricoes").select("endpoint").eq("endpoint", s.endpoint).maybeSingle();
+    if (error) return;
+    if (data) return lembrar(true);
+  } else if (!queriaAvisos()) return;
+  await ligarAvisos(PREFERENCIAS_PADRAO);
+}
+
+export type ResultadoDoTeste = "enviado" | "refeito" | "falhou";
+/** manda um aviso para este aparelho; se a inscrição estava vencida, refaz e tenta de novo */
+export async function testarAvisos(prefs: Preferencias, deNovo = false): Promise<ResultadoDoTeste> {
+  const s = await inscricaoAtual();
+  const sessao = (await supabase?.auth.getSession())?.data.session?.access_token;
+  if (!sessao) return "falhou";
+  const r = s ? await fetch("/api/avisar/teste", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessao}` }, body: JSON.stringify({ endpoint: s.endpoint }) }).catch(() => null) : null;
+  if (r?.ok) return deNovo ? "refeito" : "enviado";
+  if (deNovo) return "falhou";
+  const corpo = r ? ((await r.json().catch(() => null)) as { motivo?: string } | null) : null;
+  if (s && corpo?.motivo !== "aparelho" && corpo?.motivo !== "servico") return "falhou";
+  // inscrição velha: começa outra do zero
+  await s?.unsubscribe().catch(() => false);
+  await ligarAvisos(prefs);
+  return testarAvisos(prefs, true);
+}
+
 /** precisa ser chamado a partir de um toque (exigência do iPhone) */
 export async function ligarAvisos(prefs: Preferencias) {
   if (!supabase) throw new Error("sem conta");
@@ -55,7 +92,7 @@ export async function ligarAvisos(prefs: Preferencias) {
   const j = s.toJSON();
   const fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Fortaleza";
   const { error } = await supabase.rpc("guardar_inscricao_v2", { p_endpoint: s.endpoint, p_p256dh: j.keys?.p256dh, p_auth: j.keys?.auth, p_prefs: { ...prefs, fuso } });
-  if (!error) return;
+  if (!error) return lembrar(true);
   // banco ainda sem a atualização das notificações: usa o jeito antigo
   const { error: antigo } = await supabase.rpc("guardar_inscricao", {
     p_endpoint: s.endpoint,
@@ -66,9 +103,11 @@ export async function ligarAvisos(prefs: Preferencias) {
     p_clube: prefs.clube,
   });
   if (antigo) throw antigo;
+  lembrar(true);
 }
 
 export async function desligarAvisos() {
+  lembrar(false);
   const s = await inscricaoAtual();
   if (!s) return;
   await supabase?.rpc("apagar_inscricao", { p_endpoint: s.endpoint });

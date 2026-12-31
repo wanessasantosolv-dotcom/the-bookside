@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AbrirLivro } from "@/components/clube/AbrirLivro";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { erroAoSugerir } from "@/components/clube/MudarSugestao";
@@ -90,7 +91,7 @@ export function FilaDoClube() {
       <div ref={card} id="card-da-vez" role="tabpanel" aria-labelledby={`vez-${pessoa.usuario_id}`} style={proximo ? pintura : undefined} className={`${proximo ? vivo.vivo : lavado.amarelo} rounded-3xl p-5 lg:p-8`}>
         {proximo ? (
           <div className="flex flex-col items-center text-center lg:flex-row lg:items-center lg:gap-10 lg:text-left">
-            <CapaAuto livro={proximo.livro} className="w-36 flex-none !shadow-[0_18px_30px_-14px_rgba(30,5,15,.6)] lg:w-44 [&>span:last-child]:hidden" />
+            <AbrirLivro livro={proximo.livro} className="flex-none"><CapaAuto livro={proximo.livro} className="w-36 flex-none !shadow-[0_18px_30px_-14px_rgba(30,5,15,.6)] lg:w-44 [&>span:last-child]:hidden" /></AbrirLivro>
             <div className="mt-4 w-full min-w-0 lg:mt-0">
               <p className="text-[13px]">{situacao}</p>
               <p className="mt-1 text-[22px] leading-tight font-semibold tracking-tight [overflow-wrap:anywhere]">{tituloLimpo(proximo.livro.titulo)}</p>
@@ -107,7 +108,7 @@ export function FilaDoClube() {
                   <ul className="mt-2 flex flex-wrap gap-3">
                     {outros.map((l) => {
                       const capa = <><CapaAuto livro={l.livro} className="aspect-[2/3] w-full [&>span:last-child]:hidden" /><span className="mt-1 line-clamp-2 text-[11px] leading-tight">{tituloLimpo(l.livro.titulo)}</span></>;
-                      return <li key={l.id} className="w-16">{minha ? <button type="button" aria-label={`opções de ${tituloLimpo(l.livro.titulo)}`} onClick={() => setPainel({ tipo: "opcoes", livro: l })} className="block w-full text-left">{capa}</button> : capa}</li>;
+                      return <li key={l.id} className="w-16">{minha ? <button type="button" aria-label={`opções de ${tituloLimpo(l.livro.titulo)}`} onClick={() => setPainel({ tipo: "opcoes", livro: l })} className="block w-full text-left">{capa}</button> : <AbrirLivro livro={l.livro} className="block">{capa}</AbrirLivro>}</li>;
                     })}
                     {minha && souMembro ? (
                       <li className="w-16"><button type="button" aria-label="sugerir outro livro" onClick={() => setPainel({ tipo: "sugerir" })} className="grid aspect-[2/3] w-full place-items-center rounded-md border-2 border-dashed border-current/40 text-[22px]">+</button></li>
@@ -156,6 +157,7 @@ export function FilaDoClube() {
               <>
                 {/* sem a coluna de preferência no banco, a ordem não pode mudar */}
                 {painel.livro.id !== proximo?.id && "preferencia" in painel.livro ? <button type="button" disabled={ocupado} onClick={() => void fazer(() => ordenarMinhasSugestoes(clube.id, [painel.livro.id, ...livros.filter((l) => l.id !== painel.livro.id).map((l) => l.id)]), "não deu para mudar agora. tente de novo.")} className={`${cheio} w-full`}>deixar como o próximo</button> : null}
+                <AbrirLivro rotulado livro={painel.livro.livro} className="flex min-h-12 w-full items-center justify-center rounded-full bg-papel text-[15px] font-semibold">ver o livro</AbrirLivro>
                 <button type="button" onClick={() => setPainel({ tipo: "trocar", livro: painel.livro })} className="min-h-12 w-full rounded-full bg-papel text-[15px] font-semibold">trocar por outro</button>
                 <button type="button" onClick={() => setPainel({ tipo: "excluir", livro: painel.livro })} className="min-h-12 w-full text-[15px] font-semibold text-erro">excluir</button>
               </>

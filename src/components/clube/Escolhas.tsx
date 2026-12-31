@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AbrirLivro } from "@/components/clube/AbrirLivro";
 import { CapaAuto } from "@/components/CapaAuto";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { MudarSugestao } from "@/components/clube/MudarSugestao";
@@ -42,8 +43,10 @@ export function FaixaDaIdeia({ l }: { l: LivroDoClube }) {
   const por = l.sugerido_por === eu ? "sua ideia" : `ideia de ${nomeCurto(pessoa?.nome) || pessoa?.usuario || "alguém do clube"}`;
   return (
     <div style={usePintura(l.livro)} className={`${vivo.vivo} flex items-center gap-3 rounded-2xl p-2 pr-4`}>
-      <CapaAuto livro={l.livro} className="w-10 flex-none [&>span:last-child]:hidden" />
-      <span className="min-w-0 flex-1"><span className="line-clamp-2 text-[15px] leading-tight font-semibold">{tituloLimpo(l.livro.titulo)}</span><span className="mt-1 block truncate text-[12px]">{por}</span></span>
+      <AbrirLivro rotulado livro={l.livro} className="flex min-w-0 flex-1 items-center gap-3">
+        <CapaAuto livro={l.livro} className="w-10 flex-none [&>span:last-child]:hidden" />
+        <span className="min-w-0 flex-1"><span className="line-clamp-2 text-[15px] leading-tight font-semibold">{tituloLimpo(l.livro.titulo)}</span><span className="mt-1 block truncate text-[12px]">{por}</span></span>
+      </AbrirLivro>
       {l.votos.length ? <span aria-label={`${l.votos.length} ${l.votos.length === 1 ? "voto" : "votos"}`} className="flex flex-none -space-x-2">{l.votos.slice(0, 4).map((v) => <Avatar key={v.usuario_id} pessoa={membros.find((m) => m.usuario_id === v.usuario_id)?.pessoa ?? null} tamanho={28} />)}</span> : null}
       <MudarSugestao l={l} className="-mr-3" />
     </div>

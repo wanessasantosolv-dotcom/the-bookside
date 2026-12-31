@@ -15,6 +15,7 @@ import { Roleta, DURACAO_SORTEIO, type SorteioCompartilhado } from "@/components
 import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
 import { ResultadoDoSorteio } from "@/components/clube/ResultadoDoSorteio";
 import { erroAoSugerir, LimiteDeSugestoes, MudarSugestao } from "@/components/clube/MudarSugestao";
+import { AbrirLivro } from "@/components/clube/AbrirLivro";
 import { MolduraDaEscolha, TituloDaEscolha } from "@/components/clube/MolduraDaEscolha";
 import { FaseVotacao, MolduraCor } from "@/components/clube/Votacao";
 import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
@@ -445,7 +446,7 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
         <ul className="mt-4 grid grid-cols-3 gap-3">
           {sugeridos.map((l) => (
             <li key={l.id} className="relative min-w-0">
-              <CapaAuto livro={l.livro} className="w-full rounded-[4px] shadow-md" />
+              <AbrirLivro livro={l.livro} className="block"><CapaAuto livro={l.livro} className="w-full rounded-[4px] shadow-md" /></AbrirLivro>
               <MudarSugestao l={l} className="absolute -top-2 -right-2" />
               <p className="mt-2 truncate text-[12px] font-semibold">{tituloLimpo(l.livro.titulo)}</p>
               <p className="truncate text-[11px] opacity-70">{l.sugerido_por ? `por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : l.livro.autor}</p>
@@ -459,9 +460,9 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
             const marcado = organizo && alvo?.id === l.id;
             return (
               <li key={l.id} className="flex items-center gap-3 py-3">
-                <CapaAuto livro={l.livro} className="h-14 w-10 flex-none rounded-[4px]" />
+                <AbrirLivro livro={l.livro} className="flex-none"><CapaAuto livro={l.livro} className="h-14 w-10 rounded-[4px]" /></AbrirLivro>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>
+                  <AbrirLivro rotulado livro={l.livro} className="block truncate text-[15px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</AbrirLivro>
                   <p className="truncate text-[12px] text-cinza">
                     {l.livro.autor}
                     {l.sugerido_por ? ` · por ${l.sugerido_por === eu ? "você" : nome(l.sugerido_por)}` : ""}

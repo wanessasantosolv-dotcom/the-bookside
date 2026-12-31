@@ -6,6 +6,7 @@ import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { MolduraDaEscolha, TituloDaEscolha } from "@/components/clube/MolduraDaEscolha";
 import { RevelacaoDoLivro } from "./RevelacaoDoLivro";
 import { erroAoSugerir, LimiteDeSugestoes, MudarSugestao } from "@/components/clube/MudarSugestao";
+import { AbrirLivro } from "@/components/clube/AbrirLivro";
 import { CapaAuto } from "@/components/CapaAuto";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { DatasDaLeitura, daquiA, dia } from "@/components/clube/Fases";
@@ -110,7 +111,7 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
           {sugeridos.map((l) => (
             <li key={l.id} className="relative min-w-0">
               <MudarSugestao l={l} className="absolute -top-2 -right-2 z-10" />
-              <CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-[0_6px_14px_#0003]" />
+              <AbrirLivro livro={l.livro} className="block"><CapaAuto livro={l.livro} className="aspect-[2/3] w-full rounded-[4px] shadow-[0_6px_14px_#0003]" /></AbrirLivro>
               <p className="mt-2 line-clamp-2 text-[12px] leading-tight font-semibold">{tituloLimpo(l.livro.titulo)}</p>
               <p className="truncate text-[11px] opacity-70">por {quemSugeriu(l.sugerido_por)}</p>
             </li>
@@ -203,15 +204,17 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
             const votei = l.votos.some((v) => v.usuario_id === eu);
             return (
               <li key={l.id}>
+                <div className={`flex items-center gap-3 rounded-2xl p-3 transition-colors ${votei ? "bg-bordo text-creme shadow-lg" : "bg-(--bloco)"}`}>
+                <AbrirLivro livro={l.livro} className="flex-none"><CapaAuto livro={l.livro} className="h-[84px] w-[56px] rounded-[4px] shadow-md" /></AbrirLivro>
                 <button type="button" aria-pressed={votei} aria-label={`${votei ? "Tirar voto de" : "Votar em"} ${tituloLimpo(l.livro.titulo)}`} onClick={() => alternarVoto(l)}
-                  className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors ${votei ? "bg-bordo text-creme shadow-lg" : "bg-(--bloco)"}`}>
-                  <CapaAuto livro={l.livro} className="h-[84px] w-[56px] flex-none rounded-[4px] shadow-md" />
+                  className="flex min-h-[84px] min-w-0 flex-1 items-center gap-3 text-left">
                   <span className="min-w-0 flex-1">
                     <span className="block text-[17px] leading-tight font-semibold">{tituloLimpo(l.livro.titulo)}</span>
                     <span className="mt-1 block text-[12px] leading-snug opacity-75">{l.livro.autor}{l.sugerido_por ? ` · sugestão de ${quemSugeriu(l.sugerido_por)}` : ""}</span>
                   </span>
                   <span aria-hidden className={`grid size-10 flex-none place-items-center rounded-full ${votei ? "bg-creme text-bordo" : "border-2 border-current/30"}`}><Estrela className={`size-5 ${votei ? "" : "opacity-40"}`} /></span>
                 </button>
+                </div>
               </li>
             );
           })}

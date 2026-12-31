@@ -122,7 +122,7 @@ test("prateleiras internas exibem todos os livros e abrem apenas a ficha do club
   for (const l of livros) assert.match(html, new RegExp(`href="/clubes/clube/livro/${l.id}"`));
   assert.match(html, /Prateleira 3/);
   const semLink = renderToStaticMarkup(e(PrateleirasDoClube, {livros, semLink:true}));
-  assert.doesNotMatch(semLink, /href=/);
+  assert.doesNotMatch(semLink, /href="\/clubes\//); assert.match(semLink, /href="\/livro\//);
 });
 test("subseções mantêm a aba estante selecionada e voltam ao índice", () => {
   base(); secao="queremos-ler"; rota="/clubes/clube/estante/queremos-ler";

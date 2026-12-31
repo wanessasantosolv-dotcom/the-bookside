@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Madeira, MADEIRAS } from "@/components/estantes/BlocoDaEstante";
+import { AbrirLivro } from "@/components/clube/AbrirLivro";
 import { CapaDoLivro } from "@/components/estantes/Biblioteca";
 import { JeitoDeVer, type Jeito } from "@/components/estantes/CabecaDaEstante";
 import type { LivroDoClube } from "@/lib/clubes";
@@ -44,6 +45,7 @@ export function CapaDoClube({ livro, altura }: { livro: LivroDoClube; altura: nu
 export function PrateleirasDoClube({ livros, legenda, semLink = false }: {
   livros: LivroDoClube[];
   legenda?: (livro: LivroDoClube) => ReactNode;
+  /** sugestões ainda não têm página no clube: abrem a página do livro */
   semLink?: boolean;
 }) {
   const madeira = useMadeiraDoClube();
@@ -71,7 +73,7 @@ export function PrateleirasDoClube({ livros, legenda, semLink = false }: {
   const movel = jeito === "movel";
   const [, , frente, sombra] = MADEIRAS[madeira] ?? MADEIRAS[0];
   const capa = (l: LivroDoClube, h: number) => semLink
-    ? <span title={tituloLimpo(l.livro.titulo)} className="block"><CapaDoClube livro={l} altura={h} /></span>
+    ? <AbrirLivro livro={l.livro} className="block"><CapaDoClube livro={l} altura={h} /></AbrirLivro>
     : <Link href={`/clubes/${l.clube_id}/livro/${l.id}`} title={tituloLimpo(l.livro.titulo)} aria-label={`${tituloLimpo(l.livro.titulo)}, de ${l.livro.autor}`} className="block origin-bottom rounded-sm transition-transform hover:-translate-y-1 focus-visible:outline-offset-2 motion-reduce:transition-none"><CapaDoClube livro={l} altura={h} /></Link>;
   const colunas = largura < 640 ? 3 : Math.max(4, Math.floor((largura + 20) / 160));
   const alturaGrade = Math.floor((largura - (colunas - 1) * 12) / colunas * 1.5);

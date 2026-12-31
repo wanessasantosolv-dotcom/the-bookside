@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { avisar } from "@/lib/aviso";
-import { desligarAvisos, ligarAvisos, PREFERENCIAS_PADRAO, situacaoDosAvisos, type Preferencias, type Situacao } from "@/lib/avisos";
+import { desligarAvisos, ligarAvisos, PREFERENCIAS_PADRAO, situacaoDosAvisos, testarAvisos, type Preferencias, type Situacao } from "@/lib/avisos";
 
 type Tipo = "comentario" | "resposta" | "curtida" | "seguidor" | "clube" | "conjunto" | "encontro" | "emprestimo" | "lembrete" | "resumo";
 const TIPOS: { id: Tipo; nome: string; dica: string }[] = [
@@ -43,6 +43,11 @@ export function Avisos() {
   const [prefs, setPrefs] = useState(PREFERENCIAS_PADRAO);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState("");
+  const [teste, setTeste] = useState<"enviando" | "ok" | "erro" | null>(null);
+  async function testar() {
+    setTeste("enviando");
+    setTeste((await testarAvisos(prefs).catch(() => "falhou" as const)) === "falhou" ? "erro" : "ok");
+  }
 
   useEffect(() => {
     void situacaoDosAvisos().then((r) => {
@@ -84,7 +89,7 @@ export function Avisos() {
         </>
       ) : (
         <>
-          <p className="text-[15px]">ligadas neste celular ✓</p>
+          <p className="text-[15px]">ligadas neste celular</p>
           <div className="mt-2 divide-y divide-linha">
             {TIPOS.map((x) => (
               <div key={x.id}>
@@ -106,6 +111,13 @@ export function Avisos() {
               ) : null}
             </div>
           </div>
+          <button type="button" disabled={ocupado || teste === "enviando"} onClick={() => void testar()} className="mt-3 min-h-12 w-full rounded-full bg-papel text-[15px] font-semibold text-ameixa disabled:opacity-60">{teste === "enviando" ? "mandando…" : "mandar um aviso de teste"}</button>
+          {teste === "ok" ? (
+            <div role="status" className="mt-3 text-[14px] leading-relaxed">
+              <p className="font-semibold">o aviso saiu daqui. ele chega em alguns segundos.</p>
+              {/android/i.test(navigator.userAgent) ? <p className="mt-1 text-cinza">não apareceu? nas configurações do celular, abra Aplicativos, depois Chrome (e bookside, se ele estiver na lista) e confira duas coisas: Notificações ligadas e Bateria em “Sem restrições”.</p> : <p className="mt-1 text-cinza">não apareceu? confira se as notificações do bookside estão ligadas nas configurações do aparelho e se o modo foco está desligado.</p>}
+            </div>
+          ) : teste === "erro" ? <p role="alert" className="mt-3 text-[14px] text-erro">não deu para mandar agora. tente de novo daqui a pouco.</p> : null}
           <button type="button" disabled={ocupado} onClick={() => void gravar(prefs, false)} className="mt-2 min-h-10 text-[13px] font-semibold text-bordo">desligar neste celular</button>
         </>
       )}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { avisar } from "@/lib/aviso";
-import { ligarAvisos, PREFERENCIAS_PADRAO, situacaoDosAvisos, type Situacao } from "@/lib/avisos";
+import { ligarAvisos, manterAvisos, PREFERENCIAS_PADRAO, situacaoDosAvisos, type Situacao } from "@/lib/avisos";
 import { usePerfil } from "@/lib/perfil-store";
 import { useMeuId } from "@/lib/social";
 
@@ -46,6 +46,9 @@ export function ConviteAvisos() {
   const [situacao, setSituacao] = useState<Situacao | null>(null);
   const fechar = () => { marcarConviteVisto(); setSituacao(null); };
   const { ligar, ocupado, erro } = useLigarAvisos(fechar);
+
+  // a inscrição que o navegador perdeu volta sozinha
+  useEffect(() => { if (eu) void manterAvisos().catch(() => {}); }, [eu]);
 
   useEffect(() => {
     if (!eu || !pronto || conviteVisto()) return;
