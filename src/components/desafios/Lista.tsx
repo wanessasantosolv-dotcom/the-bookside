@@ -1,4 +1,6 @@
 "use client";
+import { CartaoDoTipo } from "@/components/desafios/CartaoDoTipo";
+import { idDoTipo } from "@/components/desafios/Identidade";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -44,11 +46,7 @@ function Modelos() {
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {modelos.map((m) => (
         <li key={m.id}>
-          <Link href={`/desafios/novo?modelo=${m.id}`} className={`${FUNDOS[modelos.indexOf(m) % FUNDOS.length]} flex h-full flex-col items-center rounded-3xl p-4 text-center`}>
-            <SeloIlustrado d={m} progresso={0} className="w-16 flex-none" />
-            <span className="mt-3 text-[15px] leading-tight font-semibold">{m.titulo}</span>
-            <span className="mt-1 text-[12px]">{m.meta} {unidade[m.tipo][1]} · {m.dias} dias</span>
-          </Link>
+          <CartaoDoTipo id={idDoTipo(m)} nome={m.titulo} texto={`${m.meta} ${m.filtro === "autor-novo" ? "autores novos" : m.filtro === "classico" ? "clássicos" : unidade[m.tipo][1]} em ${m.dias} dias`} href={`/desafios/novo?modelo=${m.id}`} />
         </li>
       ))}
     </ul>

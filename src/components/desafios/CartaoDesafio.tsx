@@ -1,12 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useModoEscuro } from "@/components/Aparencia";
-import { temaApp } from "@/lib/temas";
 import { Avatar } from "@/components/social/Pessoas";
-import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
+import { DesenhoDoTipo, idDoTipo, useIdentidade } from "@/components/desafios/Identidade";
 import { Segmentos } from "@/components/desafios/Segmentos";
-import { paletaDe } from "@/components/compartilhar/paletas";
-import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
 import {
   calcularProgresso,
   diasRestantes,
@@ -34,10 +30,10 @@ export function CartaoDesafio({
   eu: string | null;
   participo: boolean;
 }) {
-  const escuro = useModoEscuro();
-  const v = temaApp(d.config?.tema)?.[escuro ? "escuro" : "claro"];
+  const id = idDoTipo(d);
+  const { classe, estilo } = useIdentidade(id);
   const meu = calcularProgresso(d, livros),
-    valor = participo ? progressoTotal(d, meu.progresso) : 0,
+    valor = !participo ? 0 : d.meuParticipante?.concluido_em ? Math.max(d.meta, progressoTotal(d, meu.progresso)) : progressoTotal(d, meu.progresso),
     dias = diasRestantes(d.fim),
     n = d.numeroParticipantes ?? pessoas.length;
   const estado = prazoDoDesafio(d);
@@ -46,9 +42,6 @@ export function CartaoDesafio({
     .map((p) => (p.usuario_id === eu ? "você" : nomeDe(p.pessoa)))
     .join(", ");
   const unid = d.config?.filtro === "autor-novo" ? "autores novos" : unidade[d.tipo][d.meta === 1 ? 0 : 1];
-  const pal = v
-    ? { fundo: v.superficie, texto: v.texto, acento: v.primaria }
-    : paletaDe(COR_DO_DESAFIO[d.tipo], escuro ? "escuro" : "claro");
   const prazo =
     estado === "cancelado"
       ? "cancelado"
@@ -62,49 +55,19 @@ export function CartaoDesafio({
               ? "falta 1 dia"
               : `faltam ${dias} dias`;
   return (
-    <Link
-      href={`/desafios/${d.id}`}
-      className="block h-full rounded-[24px] p-4"
-      style={{ background: pal.fundo, color: pal.texto }}
-    >
+    <Link href={`/desafios/${d.id}`} className={`${classe} flex h-full flex-col rounded-[28px] p-5`} style={estilo}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <span className="inline-block rounded-full border border-current/30 px-3 py-1 text-[11px] font-semibold">
-            {prazo}
-            {d.solicitacaoPendente ? " · aguardando aprovação" : ""}
-          </span>
-          <p className="mt-2 line-clamp-2 font-revista text-[20px] leading-tight">{d.titulo}</p>
-          <p className="mt-2 leading-none font-medium tracking-tight" style={{ color: pal.acento }}>
-            <span className="text-[44px]">{participo ? num(valor) : num(d.meta)}</span>
-            {participo ? <span className="ml-1 text-[17px] opacity-70">/ {num(d.meta)}</span> : null}
-          </p>
-          <p className="mt-1 text-[12px] opacity-80">
-            {participo ? unid : `meta · ${unid}`} · {nomesDeVisibilidade[visibilidadeDe(d)]}
-          </p>
+          <p className="text-[13px]">{prazo}{d.solicitacaoPendente ? " · esperando aprovação" : ""}</p>
+          <p className="mt-1 line-clamp-2 font-accent text-[24px] leading-[1.12] italic">{d.titulo}</p>
         </div>
-        <SeloIlustrado
-          d={d}
-          progresso={valor}
-          marcadas={participo ? meu.bingo : undefined}
-          className="w-[84px] flex-none rotate-[4deg] drop-shadow-md"
-        />
+        <DesenhoDoTipo id={id} className="h-[60px] w-auto flex-none" />
       </div>
-      {participo ? <Segmentos valor={valor} meta={d.meta} cor={pal.acento} className="mt-4" /> : null}
-      <div className="mt-4 flex items-center justify-between gap-2 text-[12px]">
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="flex shrink-0 -space-x-2">
-            {pessoas.slice(0, 4).map((p) => (
-              <span key={p.usuario_id} className="rounded-full border-2" style={{ borderColor: pal.fundo }}>
-                <Avatar pessoa={p.pessoa ?? null} tamanho={24} />
-              </span>
-            ))}
-          </span>
-          <span className="min-w-0 truncate opacity-90">
-            {nomes || `${n} ${n === 1 ? "participante" : "participantes"}`}
-            {n > 3 ? ` + ${n - 3}` : ""}
-          </span>
-        </span>
-        <span className="shrink-0 font-semibold" style={{ color: pal.acento }}>ver desafio ›</span>
+      <p className="mt-3 flex items-baseline gap-1.5"><b className="text-[34px] leading-none font-semibold tracking-[-.04em]">{num(participo ? valor : d.meta)}</b><span className="text-[14px]">{participo && valor > d.meta ? `${unid}, a meta era ${num(d.meta)}` : `${participo ? `de ${num(d.meta)} ` : ""}${unid}`}</span></p>
+      {participo ? <Segmentos valor={valor} meta={d.meta} cor="var(--marca)" className="mt-3" /> : null}
+      <div className="mt-auto flex items-center gap-2 pt-4 text-[13px]">
+        {pessoas.length ? <span className="flex flex-none -space-x-2">{pessoas.slice(0, 4).map((p) => <Avatar key={p.usuario_id} pessoa={p.pessoa ?? null} tamanho={26} />)}</span> : null}
+        <span className="min-w-0 truncate">{nomes ? `${nomes}${n > 3 ? ` e mais ${n - 3}` : ""}` : `${n} ${n === 1 ? "pessoa" : "pessoas"}`}{visibilidadeDe(d) === "privado" ? "" : ` · ${nomesDeVisibilidade[visibilidadeDe(d)]}`}</span>
       </div>
     </Link>
   );

@@ -4,15 +4,13 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { useModoEscuro } from "@/components/Aparencia";
 import { CapaLivro } from "@/components/CapaLivro";
-import { CapaDesafio } from "@/components/desafios/CapaDesafio";
 import { CompartilharSelo } from "@/components/desafios/CompartilharSelo";
 import { MuralDesafio } from "@/components/desafios/MuralDesafio";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
+import { Cartela, DesenhoDoTipo, idDoTipo, useIdentidade } from "@/components/desafios/Identidade";
+import { useBloco } from "@/components/ui/TelaCheia";
 import { Segmentos } from "@/components/desafios/Segmentos";
-import { COR_DO_DESAFIO } from "@/components/desafios/Desenho";
-import { paletaDe } from "@/components/compartilhar/paletas";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { Titulo } from "@/components/ui/Titulo";
 import { PainelContextual } from "@/components/PainelContextual";
@@ -20,7 +18,6 @@ import { Voltar } from "@/components/Voltar";
 import { ComConta, ErroOuFalta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
 import { Estrela, tituloLimpo } from "@/components/numeros/jornada/Pecas";
-import { temaApp } from "@/lib/temas";
 import { corDoLivro } from "@/lib/cores";
 import { celebrar } from "@/lib/celebrar";
 import {
@@ -151,7 +148,7 @@ function Detalhe() {
     router = useRouter(),
     eu = useMeuId(),
     livros = usePerfil((s) => s.livros),
-    escuro = useModoEscuro();
+    blocoDoTema = useBloco();
   const [casa, setCasa] = useState<string | null>(null),
     [feedback, setFeedback] = useState(""),
     [ocupado, setOcupado] = useState(false),
@@ -195,6 +192,7 @@ function Detalhe() {
                 : "livros",
     });
   }, [consulta.dados]);
+  const { classe, estilo } = useIdentidade(d ? idDoTipo(d) : "livros");
   if (consulta.erro)
     return (
       <div className="p-5">
@@ -220,22 +218,15 @@ function Detalhe() {
     aberto = ativo || estado === "agendado",
     concluido = !!d.meuParticipante?.concluido_em;
   const meu = calcularProgresso(d, livros),
-    total = participo ? progressoTotal(d, meu.progresso) : 0,
+    total = !participo ? 0 : concluido ? Math.max(d.meta, progressoTotal(d, meu.progresso)) : progressoTotal(d, meu.progresso),
     ritmo =
       participo && ativo && !concluido ? ritmoPara(d, total, livros) : null;
   const pessoas = consulta.dados.participantes
     .filter((p) => p.desafio_id === id)
     .map((p) => (p.usuario_id === eu ? { ...p, progresso: meu.progresso } : p))
+    .map((p) => (p.concluido_em ? { ...p, progresso: Math.max(p.progresso, d.meta) } : p))
     .sort((a, b) => b.progresso - a.progresso);
-  const variante = temaApp(d.config?.tema)?.[escuro ? "escuro" : "claro"],
-    base = paletaDe(COR_DO_DESAFIO[d.tipo], escuro ? "escuro" : "claro"),
-    pal = variante
-      ? {
-          fundo: variante.fundo,
-          texto: variante.texto,
-          acento: variante.primaria,
-        }
-      : base;
+  const tipoId = idDoTipo(d);
   const unidadeDaMeta = d.config?.filtro === "autor-novo" ? "autores novos" : unidade[d.tipo][d.meta === 1 ? 0 : 1];
   const convida = aberto && ((!!d.codigo && dono) || visibilidadeDe(d) === "publico" || visibilidadeDe(d) === "clube");
   const casas = casasPara(d.config),
@@ -318,34 +309,34 @@ function Detalhe() {
       d.inicio === diaHoje()) &&
     (!d.limite_participantes ||
       (d.numeroParticipantes ?? 0) < d.limite_participantes);
+  const redondo = "grid size-11 place-items-center rounded-full bg-(--bloco)";
   return (
-    <main className="largura-app mx-auto w-full max-w-[1120px] px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-20 lg:px-8 lg:pt-8">
+    <div className="largura-app relative isolate mx-auto w-full max-w-[1120px] px-5 pt-[calc(12px+env(safe-area-inset-top))] pb-20 lg:px-8 lg:pt-8" style={{ ...blocoDoTema, ...estilo }}>
+      <div aria-hidden className={`${classe} pointer-events-none absolute -top-24 left-1/2 -z-10 h-[820px] w-screen -translate-x-1/2 [mask-image:linear-gradient(#000_55%,transparent)]`} />
       <header className="mb-3 flex min-h-12 items-center justify-between">
         <Voltar padrao="/juntos?ver=desafios" rotulo="desafios" />
-        {participo || dono ? <button type="button" aria-label="opções do desafio" aria-haspopup="dialog" onClick={() => setMenu(true)} className="-mr-3 grid size-11 place-items-center rounded-full text-ameixa"><svg aria-hidden className="size-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg></button> : null}
+        <span className="flex gap-2">
+          {convida ? <button type="button" aria-label="convidar" onClick={() => void compartilhar()} className={redondo}><svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V12" /></svg></button> : null}
+          {participo || dono ? <button type="button" aria-label="opções do desafio" aria-haspopup="dialog" onClick={() => setMenu(true)} className={redondo}><svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg></button> : null}
+        </span>
       </header>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
         <div className="min-w-0 space-y-8">
-          <section className="rounded-3xl p-5 lg:p-6" style={{ background: pal.fundo, color: pal.texto }}>
-            <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-center lg:gap-8">
-            <CapaDesafio config={d.config} className="grid min-h-[140px] place-items-center rounded-2xl p-4 lg:min-h-[230px]">
-              <SeloIlustrado d={d} progresso={concluido ? undefined : total} marcadas={participo ? meu.bingo : undefined} carimbo={concluido ? new Date(d.meuParticipante!.concluido_em!).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "") : undefined} apagado={!concluido && !aberto} className="w-[92px] rotate-3 lg:w-[122px]" />
-            </CapaDesafio>
-            <div className="min-w-0">
-              <h1 className="mt-5 !text-[22px] !leading-tight !font-semibold tracking-tight !text-inherit [overflow-wrap:anywhere] lg:mt-0 lg:!text-[28px]">{d.titulo}</h1>
-              <p className="mt-1 text-[13px]">
+          <section>
+            <div className="text-center">
+              {concluido ? <SeloIlustrado d={d} carimbo={new Date(d.meuParticipante!.concluido_em!).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")} className="mx-auto w-[112px] rotate-3" /> : <DesenhoDoTipo id={tipoId} className={`mx-auto h-[84px] w-auto ${aberto ? "" : "opacity-50"}`} />}
+              <h1 className="mt-4 font-accent !text-[36px] !leading-[1.1] !font-normal !text-inherit text-balance italic [overflow-wrap:anywhere]">{d.titulo}</h1>
+              <p className="mt-2 text-[14px]">
                 {estado === "cancelado" ? "cancelado" : estado === "agendado" ? `começa em ${dia(d.inicio)}` : estado === "encerrado" ? `terminou em ${dia(d.fim)}` : diasRestantes(d.fim) === 0 ? "último dia" : diasRestantes(d.fim) === 1 ? "falta 1 dia" : `faltam ${diasRestantes(d.fim)} dias`}
                 {" · "}{nomesDeVisibilidade[visibilidadeDe(d)]}
               </p>
-              {d.descricao ? <p className="mt-3 text-[13px] leading-relaxed break-words whitespace-pre-wrap">{d.descricao}</p> : null}
-              <p className="mt-5 text-[40px] leading-none font-semibold tracking-tight" style={{ color: pal.acento }}>
-                {participo ? <>{num(total)}<span className="ml-2 text-[17px] font-normal tracking-normal" style={{ color: pal.texto }}>de {num(d.meta)} {unidadeDaMeta}</span></> : <>{num(d.meta)}<span className="ml-2 text-[17px] font-normal tracking-normal" style={{ color: pal.texto }}>{unidadeDaMeta}</span></>}
-              </p>
-              {participo ? <Segmentos valor={total} meta={d.meta} cor={pal.acento} className="mt-4" /> : null}
-              {ritmo ? <p className="mt-3 text-[13px]"><b className="font-semibold">{ritmo.ritmo}</b> para terminar a tempo</p> : d.config?.juntos ? <p className="mt-3 text-[13px]">todos somam para a mesma meta</p> : null}
+              {d.descricao ? <p className="mx-auto mt-3 max-w-[440px] text-[14px] leading-relaxed break-words whitespace-pre-wrap">{d.descricao}</p> : null}
             </div>
-            </div>
-            {concluido && participo ? <button type="button" onClick={() => setPartilharSelo(true)} className="mt-4 min-h-11 w-full rounded-full border border-current/40 px-4 text-sm font-semibold">compartilhar minha conquista</button> : null}
+            <div className="mt-5 rounded-[28px] bg-(--bloco) p-5">
+              <p className="flex items-baseline gap-2"><b className="text-[46px] leading-none font-semibold tracking-[-.05em]">{num(participo ? total : d.meta)}</b><span className="text-[15px]">{participo && total > d.meta ? `${unidadeDaMeta}, a meta era ${num(d.meta)}` : `${participo ? `de ${num(d.meta)} ` : ""}${unidadeDaMeta}`}</span></p>
+              {d.tipo === "bingo" ? (participo ? <Segmentos valor={total} meta={d.meta} cor="var(--marca)" className="mt-4" /> : null) : <Cartela id={tipoId} meta={d.meta} valor={total} className="mt-4" />}
+              {ritmo ? <p className="mt-4 text-[14px]"><b className="font-semibold">{ritmo.ritmo}</b> para terminar a tempo</p> : d.config?.juntos ? <p className="mt-4 text-[14px]">todos somam para a mesma meta</p> : null}
+            {concluido && participo ? <button type="button" onClick={() => setPartilharSelo(true)} className="mt-4 min-h-12 w-full rounded-full bg-(--marca) px-4 text-[15px] font-semibold text-(--estrela)">compartilhar minha conquista</button> : null}
             {partilharSelo && concluido && participo ? <CompartilharSelo d={d} fechar={() => setPartilharSelo(false)} /> : null}
             {!participo ? (
               <div className="mt-5">
@@ -370,8 +361,7 @@ function Detalhe() {
                     type="button"
                     disabled={ocupado}
                     onClick={entrar}
-                    className="min-h-12 w-full rounded-full px-4 font-semibold disabled:opacity-50"
-                    style={{ background: pal.acento, color: pal.fundo }}
+                    className="min-h-[52px] w-full rounded-full bg-(--marca) px-4 text-[15px] font-semibold text-(--estrela) disabled:opacity-50"
                   >
                     {d.entrada === "aprovacao"
                       ? "pedir para entrar"
@@ -384,6 +374,7 @@ function Detalhe() {
                 )}
               </div>
             ) : null}
+            </div>
           </section>
           {feedback ? (
             <p
@@ -579,20 +570,20 @@ function Detalhe() {
               {d.mostrar_ranking === false && !dono ? (
                 <p className="text-[13px] text-cinza">{num(d.numeroParticipantes ?? pessoas.length)} {(d.numeroParticipantes ?? pessoas.length) === 1 ? "pessoa" : "pessoas"} neste desafio. cada uma vê só o próprio progresso.</p>
               ) : (
-                <ul className="space-y-4">
+                <ul className="space-y-4 rounded-[26px] bg-creme-quente p-5 text-texto-post">
                   {pessoas.map((p) => (
                     <li key={p.usuario_id} className="flex items-center gap-3">
                       <Avatar pessoa={p.pessoa ?? null} tamanho={40} />
                       <span className="min-w-0 flex-1">
                         <span className="flex justify-between gap-2 text-[13px]"><span className="truncate font-semibold">{p.usuario_id === eu ? "você" : nomeDe(p.pessoa)}</span><span className="flex flex-none items-center gap-1">{p.concluido_em ? <Estrela className="size-4 text-bordo" /> : null}{num(p.progresso)}</span></span>
-                        <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-linha"><span className="block h-full rounded-full bg-bordo" style={{ width: `${Math.min(100, (100 * p.progresso) / Math.max(1, d.meta))}%` }} /></span>
+                        <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-(--vazio)"><span className="block h-full rounded-full bg-(--marca)" style={{ width: `${Math.min(100, (100 * p.progresso) / Math.max(1, d.meta))}%` }} /></span>
                       </span>
                     </li>
                   ))}
                 </ul>
               )}
               {participo && d.config?.juntos && d.mostrar_ranking === false ? <p className="mt-3 text-[13px] text-cinza">você somou <b className="font-semibold text-ameixa">{num(meu.progresso)}</b> e os outros, {num(d.outros ?? 0)}</p> : null}
-              {convida ? <button type="button" onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">{copiado ? "link copiado" : "convidar"}</button> : null}
+              {convida ? <button type="button" onClick={() => void compartilhar()} className="mt-4 min-h-12 w-full rounded-full bg-(--marca) px-5 text-[15px] font-semibold text-(--estrela)">{copiado ? "link copiado" : "convidar"}</button> : null}
               {convida && d.codigo && dono ? <p className="mt-2 text-center text-[13px] text-cinza">código <b className="font-semibold tracking-widest text-ameixa">{d.codigo}</b></p> : null}
             </Secao>
           ) : null}
@@ -655,7 +646,7 @@ function Detalhe() {
                 {dono && !d.cancelado_em ? (
                   <Link
                     href={`/desafios/${id}/editar`}
-                    className="flex min-h-14 items-center text-[15px] font-semibold text-ameixa"
+                    className="flex min-h-14 items-center text-[15px] font-medium text-texto-post"
                   >
                     editar
                   </Link>
@@ -720,7 +711,7 @@ function Detalhe() {
               </div>
         </PainelContextual>
       ) : null}
-    </main>
+    </div>
   );
 }
 export default function DesafioPage() {
