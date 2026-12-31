@@ -176,10 +176,10 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
           const tres = daVez[i].slice(0, 3);
           return (
             <li key={c.id} className="w-[86%] flex-none snap-center sm:w-[420px] lg:w-[calc((100%_-_24px)/3)] lg:min-w-[280px] lg:snap-start">
-              <div role="group" aria-label={c.nome} onClick={() => { irPara(i); if (window.matchMedia("(min-width: 1024px)").matches && i !== atual) { setAtual(i); setAberto(null); setLista(false); } }} className="relative flex h-[188px] cursor-pointer flex-col overflow-hidden rounded-[24px] p-4 lg:h-[174px] lg:rounded-xl lg:p-4" style={{ background: fundoClima, color: tinta }}>
+              <div role="group" aria-label={c.nome} onClick={() => { irPara(i); if (window.matchMedia("(min-width: 1024px)").matches && i !== atual) { setAtual(i); setAberto(null); setLista(false); } }} className="relative flex h-full min-h-[196px] cursor-pointer flex-col overflow-hidden rounded-[24px] p-4 lg:min-h-[180px]" style={{ background: fundoClima, color: tinta }}>
                 <p className="text-[12px] opacity-85">{i === 0 ? "clima da semana" : `clima ${i + 1} de ${climas.length}`}</p>
-                <p className="mt-1 max-w-[56%] font-revista text-[23px] leading-[1.08] lg:text-[20px]">{c.nome.toLowerCase()}</p>
-                <p className="mt-2 line-clamp-3 max-w-[48%] text-[12px] leading-snug opacity-85 lg:line-clamp-2">{c.descricao}</p>
+                <p className="mt-1 max-w-[72%] font-revista text-[23px] leading-[1.08] lg:text-[20px]">{c.nome.toLowerCase()}</p>
+                <p className="mt-2 mb-4 max-w-[54%] max-[359px]:max-w-none text-[13px] leading-snug opacity-85">{c.descricao}</p>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -197,7 +197,7 @@ export function PeloClima({ explorar }: { explorar: (q: string) => void }) {
                 </button>
                 <span aria-hidden className="pointer-events-none absolute right-3 bottom-4 flex items-end">
                   {tres.map((l, k) => (
-                    <span key={l.id} className="block w-[56px] sm:w-[62px] lg:w-[49px]" style={{ marginLeft: k ? -20 : 0, transform: k === 1 ? "translateY(-9px)" : `rotate(${k ? 8 : -8}deg)`, zIndex: k === 1 ? 2 : 1 }}>
+                    <span key={l.id} className="block w-[56px] max-[359px]:w-[40px] sm:w-[62px] lg:w-[49px]" style={{ marginLeft: k ? -20 : 0, transform: k === 1 ? "translateY(-9px)" : `rotate(${k ? 8 : -8}deg)`, zIndex: k === 1 ? 2 : 1 }}>
                       <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={l.cor} carregarLogo={i < 2} className="!w-full" />
                     </span>
                   ))}

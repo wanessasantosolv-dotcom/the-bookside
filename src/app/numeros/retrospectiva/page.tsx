@@ -9,7 +9,7 @@ export default function RetrospectivaAntiga() {
   const router = useRouter();
   useEffect(() => {
     const ano = anoDaRetrospectiva();
-    router.replace(ano ? `/retrospectivas/${ano}` : "/journal");
+    router.replace(ano ? `/retrospectivas/${ano}` : "/numeros?aba=memorias");
   }, [router]);
   return null;
 }

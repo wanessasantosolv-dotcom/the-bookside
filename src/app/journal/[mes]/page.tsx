@@ -91,7 +91,7 @@ function Leitura({ chave }: { chave: string }) {
         <p className="mt-2 text-[15px] text-cinza">
           a revista de {edicao.nome} fica disponível quando o mês começar.
         </p>
-        <Link href="/journal" className="mt-6 inline-block text-[13px] font-semibold text-bordo underline underline-offset-4">
+        <Link href="/numeros?aba=memorias" className="mt-6 inline-block text-[13px] font-semibold text-bordo underline underline-offset-4">
           ver retrospectivas
         </Link>
       </div>
@@ -136,7 +136,7 @@ function Leitura({ chave }: { chave: string }) {
         ) : (
           <span />
         )}
-        <Link href="/journal" className="font-semibold text-ameixa hover:text-bordo">
+        <Link href="/numeros?aba=memorias" className="font-semibold text-ameixa hover:text-bordo">
           retrospectivas
         </Link>
         {proxima ? (
@@ -281,7 +281,7 @@ export default function EdicaoPage() {
         <div className="largura-app mx-auto w-full max-w-[1180px] px-6 pb-16 lg:px-12 lg:pt-6">
           <header className="flex items-center justify-between pt-2 pb-2 lg:pt-0">
             <Voltar
-              padrao="/journal"
+              padrao="/numeros?aba=memorias"
               rotulo="retrospectivas"
             />
             <span className="text-[11px] font-semibold tracking-[.2em] text-ameixa uppercase">retrospectiva</span>

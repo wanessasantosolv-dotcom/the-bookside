@@ -323,7 +323,7 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
                       className={item}
                       onClick={async () => {
                         setMenu(false);
-                        if (!l.encerrada_em && !(await confirmar("encerrar esta leitura compartilhada? o histórico continua guardado em nossas leituras.", { sim: "encerrar leitura" }))) return;
+                        if (!l.encerrada_em && !(await confirmar("encerrar a leitura? a conversa e o progresso de vocês continuam guardados.", { sim: "encerrar leitura" }))) return;
                         await encerrarLeitura(l.id, !l.encerrada_em).catch(() => avisar("não foi possível salvar. tente de novo."));
                         recarregar();
                       }}
@@ -349,7 +349,7 @@ function Cabecalho({ l, eu, recarregar, marcos, aoMarco }: { l: Coread; eu: stri
                       className={`${item} text-bordo`}
                       onClick={async () => {
                         setMenu(false);
-                        if (!(await confirmar("excluir esta leitura compartilhada para todo mundo? a conversa, o progresso e as reações somem e não dá para desfazer.", { sim: "excluir para todos", perigo: true }))) return;
+                        if (!(await confirmar("excluir para todo mundo? a conversa, o progresso e as reações somem, e não dá para desfazer.", { sim: "excluir para todos", perigo: true }))) return;
                         setDestino("excluir");
                       }}
                     >

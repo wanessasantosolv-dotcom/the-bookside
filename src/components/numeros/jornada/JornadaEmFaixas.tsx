@@ -67,6 +67,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
   const edicoes = usePerfil((s) => s.edicoes);
   const revistas = meses.filter((m) => m.startsWith(String(ano)));
   const { pronto } = usePreparoDoAno(ano, true);
+  const [todas, setTodas] = useState(false);
   const aMostra = (lista: LivroSalvo[]) => lista.filter((l) => !livros.some((x) => x.id === l.id && x.oculto));
   const doAno = aMostra(leiturasConcluidas(livros).filter((l) => l.lidoEm?.startsWith(String(ano)))).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)).slice(0, 5);
   return (
@@ -103,7 +104,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
       <section aria-label="revistas literárias" className="mt-4 min-w-0 lg:col-span-2">
         <div className="mb-3 flex items-center justify-between gap-2">
           <Titulo>revistas literárias</Titulo>
-          <Link href={`/journal?ano=${ano}`} className="flex min-h-11 shrink-0 items-center text-[13px] font-semibold text-[var(--j-acc)]">ver todas</Link>
+          {revistas.length > 4 ? <button type="button" aria-expanded={todas} onClick={() => setTodas(!todas)} className="min-h-11 shrink-0 text-[13px] font-semibold text-[var(--j-acc)] lg:hidden">{todas ? "ver menos" : `ver as ${revistas.length}`}</button> : null}
         </div>
         {revistas.length ? <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
           {revistas.map((chave, i) => {
@@ -111,7 +112,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
             const todos = (!previa && edicoes?.[chave]?.livros) || livrosDoMes(livros, chave);
             const lidos = todos.filter((l) => l.concluido);
             const daCapa = aMostra((lidos.length ? lidos : todos) as LivroSalvo[]);
-            return <li key={chave} className={`min-w-0 ${i >= 4 ? "max-lg:hidden" : ""}`}><Revista chave={chave} previa={previa} livros={daCapa} /></li>;
+            return <li key={chave} className={`min-w-0 ${i >= 4 && !todas ? "max-lg:hidden" : ""}`}><Revista chave={chave} previa={previa} livros={daCapa} /></li>;
           })}
         </ul> : <p className="py-4 text-[15px] text-[var(--j-sec)]">nenhuma edição neste ano ainda.</p>}
       </section>
@@ -307,7 +308,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             {marcante.livros!.map((l) => <span key={l.id} className="block w-12 lg:w-16"><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
           </span>
         ) : <span aria-hidden className="absolute right-4 top-1/2 -translate-y-1/2 lg:right-5"><CapaLivro titulo={tituloLimpo(marcante.livro.titulo)} capa={marcante.livro.capa} oculto={marcante.livro.oculto} cor={corDoLivro(marcante.livro.id)} className="w-[56px] lg:w-[72px]" /></span>,
-        detalhe: <DetalheMarcantes key={visivel} n={n} alheia={alheia} />,
+        detalhe: <DetalheMarcantes key={visivel} n={n} />,
       });
 
     const favoritos = [...new Map(n.lidos.filter(l => l.amei || (!alheia && meusFavoritos?.includes(l.id))).map(l=>[l.id,l])).values()];
@@ -534,7 +535,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
               </span>
               <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-[#f1dfa0] text-[22px] text-[#75132c]">→</span>
             </Link>
-            <Link href={`/journal?ano=${visivel}`} className="relative mt-3 flex min-h-11 items-center justify-between border-t border-[#f6f0e5]/25 pt-2 text-[15px] font-semibold">retrospectivas mês a mês <span aria-hidden>›</span></Link>
+            <Link href={`/numeros?aba=memorias&ano=${visivel}`} className="relative mt-3 flex min-h-11 items-center justify-between border-t border-[#f6f0e5]/25 pt-2 text-[15px] font-semibold">retrospectivas mês a mês <span aria-hidden>›</span></Link>
           </div>
         </section> : null}
         <div className="mx-5 mb-5 min-w-0 lg:mx-10 lg:mb-6"><EstanteDoAno lidos={n.lidos} total={n.total} meta={n.meta} ano={visivel} alheia={alheia} rotulo={tituloLimpo(doAno.titulo)} botao={guardar("ano")} abrir={() => abrir("ano")} />{n.total ? <div className="mt-4"><CapasDoAno livros={doMaisNovo} /></div> : null}</div>

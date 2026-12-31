@@ -17,7 +17,7 @@ import { generosDasAutoras, type GeneroAutoria } from "@/lib/nacionalidade";
 import { extremosDeNota } from "@/lib/destaques-leitura";
 import { numero, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
-import { DESENHO, Frases, marcantesDoAno, type GeneroLido } from "./Detalhes";
+import { DESENHO, marcantesDoAno, type GeneroLido } from "./Detalhes";
 import { contar, Estrela, mesDe, nomeDePessoa, nota, Parede, tituloLimpo } from "./Pecas";
 
 /*
@@ -309,7 +309,7 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
 
 // ───────── os que marcaram: a premiação do ano ─────────
 
-export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }) {
+export function DetalheMarcantes({ n }: { n: Numeros }) {
   const lista = marcantesDoAno(n);
   const topo = lista.find((x) => x.rotulo === "maior nota") ?? lista[0];
   const resto = lista.filter((x) => x !== topo);
@@ -320,7 +320,6 @@ export function DetalheMarcantes({ n, alheia }: { n: Numeros; alheia?: boolean }
         <CartaoMarcante x={topo} destaque />
         {resto.map((x) => <CartaoMarcante key={x.rotulo} x={x} />)}
       </div>
-      {alheia ? null : <div className="mt-10 lg:[&>section]:mt-10"><Frases /></div>}
     </div>
   );
 }

@@ -18,7 +18,7 @@ export function Janela({ titulo, children, onFechar }: { titulo: string; childre
       role="dialog"
       aria-modal="true"
       aria-label={titulo}
-      className="fixed inset-0 z-50 grid place-items-center bg-ameixa/40 px-6"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#110d11]/50 px-6"
       onKeyDown={(e) => {
         if (e.key === "Escape") onFechar();
       }}
@@ -26,9 +26,9 @@ export function Janela({ titulo, children, onFechar }: { titulo: string; childre
         if (e.target === e.currentTarget) onFechar();
       }}
     >
-      <div className="w-full max-w-[380px] rounded-[12px] border border-linha bg-papel p-5">
-        <h2 className="font-revista text-[20px] text-ameixa">{titulo}</h2>
-        <div className="mt-3">{children}</div>
+      <div className="max-h-[85dvh] w-full max-w-[380px] overflow-y-auto rounded-[28px] bg-creme-quente p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,.5)]">
+        <h2 className="!text-[20px] leading-tight !font-semibold tracking-tight text-ameixa">{titulo}</h2>
+        <div className="mt-2">{children}</div>
       </div>
     </div>
   );

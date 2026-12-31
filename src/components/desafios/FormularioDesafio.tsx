@@ -4,12 +4,11 @@ import { pilulaDeFiltro } from "@/components/ui/Alternar";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useModoEscuro } from "@/components/Aparencia";
-import { CapaDesafio, CAPAS_DESAFIO } from "@/components/desafios/CapaDesafio";
+import { CapaDesafio } from "@/components/desafios/CapaDesafio";
 import { SeloIlustrado } from "@/components/desafios/SeloIlustrado";
-import { TEMAS_APP, temaApp } from "@/lib/temas";
+import { temaApp } from "@/lib/temas";
 import { meusClubes } from "@/lib/clubes";
 import { usePerfil } from "@/lib/perfil-store";
-import { lerIdentidade } from "@/lib/identidade";
 import { useConsulta } from "@/lib/social";
 import {
   casasDoBingo,
@@ -192,9 +191,6 @@ export function FormularioDesafio({
   );
   const [nome, setNome] = useState(original?.titulo ?? modelo?.titulo ?? "");
   const [descricao, setDescricao] = useState(original?.descricao ?? "");
-  const [capa, setCapa] = useState(original?.config?.capa ?? "tema");
-  const [selo, setSelo] = useState(original?.config?.selo ?? "postal");
-  const [tema, setTema] = useState(original?.config?.tema ?? "");
   const [genero, setGenero] = useState(original?.config?.genero ?? "");
   const [lista, setLista] = useState(original?.config?.lista?.join("\n") ?? "");
   const [novoTitulo, setNovoTitulo] = useState("");
@@ -250,22 +246,15 @@ export function FormularioDesafio({
     Math.round((Date.parse(fim) - Date.parse(inicio)) / 864e5) + 1;
   const podeSomar =
     vis !== "privado" && !bingo && tipo.tipo !== "dias" && tipoId !== "lista";
-  const identidadeClube =
-    vis === "clube"
-      ? lerIdentidade(clubes.dados?.find((c) => c.id === clubeId)?.identidade)
-      : null;
-  const temaHerdado =
-    temaApp(identidadeClube?.cor)?.id ?? temaApp(identidadeClube?.tema)?.id;
-  const temaEfetivo = tema || temaHerdado;
+  // cada tipo de desafio já tem a sua cara; os antigos guardam a que foi escolhida quando dava para personalizar
+  const visualAntigo = original?.config ? { ...(original.config.tema ? { tema: original.config.tema } : {}), ...(original.config.selo ? { selo: original.config.selo } : {}), ...(original.config.capa ? { capa: original.config.capa } : {}) } : {};
   const config =
     travado && original
-      ? { ...original.config, tema: temaEfetivo || undefined, selo: selo === "postal" ? undefined : selo, capa: capa === "tema" ? undefined : capa }
+      ? original.config
       : {
           ...(tipo.filtro ? { filtro: tipo.filtro } : {}),
           ...(podeSomar && juntos ? { juntos: true } : {}),
-          ...(temaEfetivo ? { tema: temaEfetivo } : {}),
-          ...(selo !== "postal" ? { selo } : {}),
-          ...(capa !== "tema" ? { capa } : {}),
+          ...visualAntigo,
           ...(tipoId === "genero" ? { genero: genero.trim() } : {}),
           ...(tipoId === "lista" ? { lista: titulos } : {}),
           ...(bingo ? { casas, registro, permitirRepetir: repetir } : {}),
@@ -308,7 +297,7 @@ export function FormularioDesafio({
     criado_em: "",
     modelo: dados.modelo ?? null,
   } as Desafio;
-  const variante = temaApp(temaEfetivo)?.[escuro ? "escuro" : "claro"];
+  const variante = temaApp(visualAntigo.tema)?.[escuro ? "escuro" : "claro"];
   const regrasOk =
     Number.isInteger(quantidade) &&
     quantidade >= 1 &&
@@ -324,7 +313,7 @@ export function FormularioDesafio({
       (Number.isInteger(Number(limite)) &&
         Number(limite) >= 1 &&
         Number(limite) <= 10000));
-  const etapas = ["o que vai contar?", "qual é a meta?", "quem participa?", "que cara ele tem?"];
+  const etapas = ["o que vai contar?", "qual é a meta?", "quem participa?", "tudo certo?"];
   const ultimo = etapas.length - 1;
   const podeAvancar = passo === 1 ? regrasOk : passo === 2 ? acessoOk : true;
   const irPara = (p: number) => { setPasso(p); window.scrollTo(0, 0); };
@@ -385,7 +374,7 @@ export function FormularioDesafio({
       </header>
       <Titulo className="mt-6">{etapas[passo]}</Titulo>
       {travado && passo === primeiro ? (
-        <p className="mt-2 max-w-[560px] text-[13px] leading-relaxed text-cinza">a meta e as regras não mudam mais, porque o desafio já começou para alguém. quem participa e o visual você ainda pode mudar.</p>
+        <p className="mt-2 max-w-[560px] text-[13px] leading-relaxed text-cinza">a meta e as regras não mudam mais, porque o desafio já começou para alguém. quem participa, o nome e a descrição você ainda pode mudar.</p>
       ) : null}
 
       {passo === 0 ? (
@@ -524,41 +513,6 @@ export function FormularioDesafio({
                 <div className="lg:hidden">{previa}</div>
                 <Campo rotulo="nome"><input className={campos} maxLength={80} value={nome} placeholder={titulo} onChange={(e) => setNome(e.target.value)} /></Campo>
                 <Campo rotulo="descrição, se quiser"><textarea className={`${campos} resize-none`} rows={3} maxLength={1000} value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="conte a ideia do desafio" /></Campo>
-                <section>
-                  <p className="text-[15px] font-semibold text-ameixa">cores</p>
-                  <div role="radiogroup" aria-label="cores" className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-6">
-                    {[{ id: "", nome: vis === "clube" ? "do clube" : "padrão", cores: null as string[] | null }, ...TEMAS_APP.map((t) => { const v = t[escuro ? "escuro" : "claro"]; return { id: t.id, nome: t.nome, cores: [v.fundo, v.acento, v.primaria] as string[] | null }; })].map((t) => (
-                      <button key={t.id || "padrao"} type="button" role="radio" aria-checked={tema === t.id} onClick={() => setTema(t.id)} className="min-w-0 text-center text-[11px] leading-tight text-cinza">
-                        <span className={`mx-auto flex h-11 overflow-hidden rounded-2xl ${tema === t.id ? "outline-2 outline-offset-2 outline-bordo" : ""}`}>
-                          {t.cores ? t.cores.map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />) : <span className="flex-1 bg-linha" />}
-                        </span>
-                        <span className="mt-2 block [overflow-wrap:anywhere]">{t.nome}</span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-                <section>
-                  <p className="text-[15px] font-semibold text-ameixa">fundo</p>
-                  <div role="radiogroup" aria-label="fundo do desafio" className="mt-3 grid grid-cols-3 gap-3">
-                    {CAPAS_DESAFIO.map((c) => (
-                      <button key={c.id} type="button" role="radio" aria-checked={capa === c.id} onClick={() => setCapa(c.id)} className="min-w-0 text-center text-[12px] text-cinza">
-                        <CapaDesafio config={{ ...config, capa: c.id }} className={`mb-2 grid aspect-[3/2] place-items-center rounded-2xl ${capa === c.id ? "outline-2 outline-offset-2 outline-bordo" : ""}`}><SeloIlustrado d={preview} progresso={0} className="w-8" /></CapaDesafio>
-                        {c.nome}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-                <section>
-                  <p className="text-[15px] font-semibold text-ameixa">selo</p>
-                  <div role="radiogroup" aria-label="formato do selo" className="mt-3 grid grid-cols-3 gap-3">
-                    {([["postal", "postal"], ["etiqueta", "etiqueta"], ["arco", "arco"]] as const).map(([valor, rotulo]) => (
-                      <button key={valor} type="button" role="radio" aria-checked={selo === valor} onClick={() => setSelo(valor)} className={`rounded-2xl p-3 text-[12px] font-semibold ${selo === valor ? "bg-rosa-fundo text-bordo" : "bg-papel text-cinza"}`}>
-                        <SeloIlustrado d={{ ...preview, config: { ...config, selo: valor } }} progresso={Math.max(1, Math.floor(quantidade / 2) || 1)} className="mx-auto mb-2 w-14 sm:w-16" />
-                        {rotulo}
-                      </button>
-                    ))}
-                  </div>
-                </section>
                 <section>
                   <Titulo>como vai funcionar</Titulo>
                   <p className="mt-2 text-[13px] leading-relaxed text-cinza">{porQueConta(preview)}</p>

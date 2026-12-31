@@ -136,47 +136,44 @@ function Conteudo({ filtro, comecar }: { filtro: Filtro; comecar: () => void }) 
       {minhas.length ? <ul className={`mt-4 ${cartoes}`}>{minhas.map((v) => cartaoDoVivo(v))}</ul> : leituras.erro ? null : (
         <Vazio gato="lendo" titulo={<>com quem você vai <em className="font-accent">ler?</em></>} texto="escolha um livro e chame alguém para ler junto."><Link href="/co-read/novo" className={botao}>ler com amigos</Link></Vazio>
       )}
+      <ParaComecar quais={minhas.length ? ["leitura", "publica"] : ["publica"]} />
       <div className="mt-8"><LeiturasPublicas /></div>
     </>;
   }
   if (filtro === "clubes") return <>
     {erros([clubes])}
-    {blocos.length ? <div className="mt-4">{grade(blocos)}</div> : clubes.erro ? null : (
+    {blocos.length ? <><div className="mt-4">{grade(blocos)}</div><ParaComecar quais={["clube"]} /></> : clubes.erro ? null : (
       <Vazio gato="espiando" titulo={<>comece um <em className="font-accent">clube</em></>} texto="junte a sua turma para ler o mesmo livro."><Link href="/clubes/novo" className={botao}>criar um clube</Link><button type="button" onClick={comecar} className={discreto}>tenho um código</button></Vazio>
     )}
   </>;
   const nada = !vivos.length && !blocos.length && !participando.length;
-  // lista que falhou ao carregar não é lista vazia: sem convite nesse caso
-  const faltam = ([
-    ["leitura", !leituras.erro && !vivos.some((v) => v.tipo === "leitura")],
-    ["publica", !leituras.erro && !vivos.some((v) => v.tipo === "leitura")],
-    ["clube", !clubes.erro && !blocos.length],
-    ["desafio", !desafios.erro && !participando.length],
-  ] as const).filter(([, falta]) => falta).map(([q]) => q);
-  // o que tem alguém esperando por você sobe
+  const minhas = vivos.filter((v) => v.tipo === "leitura");
+  const comLivro = blocos.filter((b) => b.lendo);
+  // cada parte com o seu título; o que tem alguém esperando por você sobe, e depois o que mexeu por último
   const secoes = [
-    { chave: "clubes", peso: semLivro.some((b) => b.chama) ? 2 : 0, no: semLivro.length ? <Secao key="clubes" id="t-clubes" titulo={vivos.some((v) => v.tipo === "clube") ? "outros clubes" : "clubes"}>{grade(semLivro)}</Secao> : null },
-    { chave: "desafios", peso: andando.some((x) => x.chama) ? 1 : 0, no: andando.length ? <Secao key="desafios" id="t-desafios" titulo="desafios"><ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{andando.slice(0, 3).map(cartaoDoDesafio)}</ul></Secao> : null },
-  ].sort((a, b) => b.peso - a.peso);
+    { chama: minhas.some((v) => v.chama), quando: minhas[0]?.quando ?? "", no: minhas.length ? <Secao key="leituras" id="t-leituras" titulo="leituras"><ul className={cartoes}>{minhas.map((v) => cartaoDoVivo(v))}</ul></Secao> : null },
+    { chama: blocos.some((b) => b.chama), quando: comLivro[0]?.quando ?? "", no: blocos.length ? <Secao key="clubes" id="t-clubes" titulo="clubes">{grade([...comLivro, ...semLivro])}</Secao> : null },
+    { chama: andando.some((x) => x.chama), quando: "", no: andando.length ? <Secao key="desafios" id="t-desafios" titulo="desafios"><ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{andando.slice(0, 3).map(cartaoDoDesafio)}</ul></Secao> : null },
+  ].sort((a, b) => Number(b.chama) - Number(a.chama) || b.quando.localeCompare(a.quando));
   return <>
     {erros([leituras, clubes, desafios])}
     <ConvitesDoInicio className="mt-4" horizontal />
-    {vivos.length ? (
-      <ul aria-label="lendo agora" className={`mt-4 ${cartoes}`}>
-        {vivos.map((v) => cartaoDoVivo(v))}
-      </ul>
-    ) : null}
-    {secoes.map((s) => s.no)}
-    {faltam.length ? (
-      <section aria-labelledby="t-comecar" className={nada ? "mt-4" : "mt-8"}>
-        <Titulo id="t-comecar" className="mb-3">para começar</Titulo>
-        <ul className={`grid items-stretch gap-3 sm:grid-cols-2 ${faltam.length === 3 ? "lg:grid-cols-3" : ""}`}>
-          {faltam.map((q) => <li key={q} className="min-w-0"><Convite qual={q} /></li>)}
-        </ul>
-      </section>
-    ) : null}
+    {secoes.map((x) => x.no)}
+    <ParaComecar quais={["leitura", "publica", "clube", "desafio"]} className={nada ? "mt-4" : "mt-8"} />
     {nada ? <p className="mt-3 text-center"><button type="button" onClick={comecar} className={discreto}>tenho um código</button></p> : null}
   </>;
+}
+
+/** o que dá para começar: fica sempre à mão, mesmo para quem já tem leituras, clubes e desafios */
+function ParaComecar({ quais, className = "mt-8" }: { quais: ("leitura" | "publica" | "clube" | "desafio")[]; className?: string }) {
+  return (
+    <section aria-labelledby="t-comecar" className={className}>
+      <Titulo id="t-comecar" className="mb-3">para começar</Titulo>
+      <ul className={`grid items-stretch gap-3 ${quais.length > 1 ? "sm:grid-cols-2" : ""}`}>
+        {quais.map((q) => <li key={q} className="min-w-0"><Convite qual={q} /></li>)}
+      </ul>
+    </section>
+  );
 }
 
 export function Juntos() {

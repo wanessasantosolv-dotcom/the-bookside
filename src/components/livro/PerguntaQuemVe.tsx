@@ -36,16 +36,17 @@ export function PerguntaQuemVe() {
   };
 
   return (
-    <Janela titulo="quem vê esta leitura?" onFechar={fechar}>
-      <p className="text-[15px] text-tinta-suave">“{tituloLimpo(livro.titulo)}” entrou em lendo.</p>
+    <Janela titulo="mostrar que você começou?" onFechar={fechar}>
+      <p className="text-[15px] leading-normal text-tinta-suave">{tituloLimpo(livro.titulo)} já está na sua lista de lendo. quem segue você pode acompanhar, ou a leitura fica só com você.</p>
       <div className="mt-5 flex flex-col gap-2">
-        <button type="button" autoFocus onClick={fechar} className="min-h-11 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">
-          todo mundo
+        <button type="button" autoFocus onClick={fechar} className="min-h-12 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">
+          pode mostrar
         </button>
-        <button type="button" onClick={ocultar} className="min-h-11 rounded-full border border-linha px-5 text-[15px] font-semibold text-bordo">
-          só eu
+        <button type="button" onClick={ocultar} className="min-h-12 rounded-full bg-papel px-5 text-[15px] font-semibold text-ameixa">
+          só para mim
         </button>
       </div>
+      <p className="mt-4 text-center text-[13px] text-cinza">dá para mudar quando quiser, na página do livro.</p>
     </Janela>
   );
 }

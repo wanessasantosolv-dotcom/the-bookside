@@ -161,12 +161,14 @@ function Curtir({ conversa, de, aoCurtir }: { conversa: ConversaDaResenha; de: s
 
 const FUNDOS_DO_SLIDE = [css.slideRosa, css.slideAmarelo, css.slideAzul];
 
-/** na aba do livro: a média e as três resenhas mais curtidas, uma por vez */
+/** na aba do livro: a média e as três resenhas mais curtidas, uma por vez; sem resenha, quem deu nota */
 export function OQueAcharam({ c, livro, aoVerTodas }: { c: Comunidade; livro: { id: string; titulo: string }; aoVerTodas: () => void }) {
   const [atual, setAtual] = useState(0);
   const notas = notasDoApp(c);
   const todas = avaliacoesDoLivro(c, livro);
-  const slides = todas.filter((a) => a.texto && !a.eu).sort(porCurtidas).slice(0, 3);
+  const slides = todas.filter((a) => a.texto).sort(porCurtidas).slice(0, 3);
+  const soNotas = slides.length ? [] : [...todas].sort(porCurtidas).slice(0, 3);
+  const naTela = slides.length || soNotas.length;
   if (!todas.length) return null;
   const media = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
   const varios = slides.length > 1;
@@ -203,13 +205,23 @@ export function OQueAcharam({ c, livro, aoVerTodas }: { c: Comunidade; livro: { 
         </ul>
       ) : null}
       {varios ? <p aria-hidden className="mt-3 flex justify-center gap-1.5">{slides.map((a, i) => <i key={a.pessoa.id} className={`h-1.5 rounded-full transition-[width] ${i === atual ? "w-5 bg-bordo" : "w-1.5 bg-linha"}`} />)}</p> : null}
-      <button type="button" onClick={aoVerTodas} className="mt-4 min-h-12 w-full rounded-full bg-papel text-[14px] font-semibold text-ameixa">{todas.length === 1 ? "ver a avaliação" : `ver todas as ${numero(todas.length)}`}</button>
+      {soNotas.length ? (
+        <ul className="mt-4 divide-y divide-linha rounded-3xl bg-creme-quente px-4">
+          {soNotas.map((a) => (
+            <li key={a.pessoa.id} className="flex items-center gap-3 py-2">
+              <Pessoa a={a} />
+              {a.nota ? <span role="img" aria-label={`${nota1(a.nota)} de 5`} className="flex-none text-[15px] tracking-[1px] text-ouro">{estrelas(a.nota)}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {todas.length > naTela ? <button type="button" onClick={aoVerTodas} className="mt-4 min-h-12 w-full rounded-full bg-papel text-[14px] font-semibold text-ameixa">ver todas as {numero(todas.length)}</button> : null}
     </section>
   );
 }
 
 function Pessoa({ a }: { a: Avaliacao }) {
-  const dentro = <><Avatar pessoa={a.pessoa} tamanho={30} /><span className="min-w-0"><b className="block truncate text-[13px] font-semibold">{nomeDe(a.pessoa)}</b>{a.segue || quandoFoi(a) ? <span className="block text-[12px] opacity-75">{a.segue ? "você segue" : haQuanto(quandoFoi(a))}</span> : null}</span></>;
+  const dentro = <><Avatar pessoa={a.pessoa} tamanho={30} /><span className="min-w-0"><b className="block truncate text-[13px] font-semibold">{a.eu ? "você" : nomeDe(a.pessoa)}</b>{a.segue || quandoFoi(a) ? <span className="block text-[12px] opacity-75">{a.segue ? "você segue" : haQuanto(quandoFoi(a))}</span> : null}</span></>;
   const classe = "flex min-h-11 min-w-0 flex-1 items-center gap-2";
   return a.pessoa.usuario ? <Link href={`/u/${a.pessoa.usuario}`} className={classe}>{dentro}</Link> : <span className={classe}>{dentro}</span>;
 }

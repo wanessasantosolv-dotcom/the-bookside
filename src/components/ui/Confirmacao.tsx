@@ -75,6 +75,10 @@ export function Confirmacao() {
   }, [pedido]);
 
   if (!pedido) return null;
+  // a pergunta vira o título; o que vem depois dela explica
+  const corte = pedido.texto.search(/\?["”]?(?=\s)/);
+  const fim = corte < 0 ? pedido.texto.length : corte + 1;
+  const pergunta = pedido.texto.slice(0, fim), explicacao = pedido.texto.slice(fim).trim();
   const aceitar = async () => {
     if (!pedido.link) return pedido.responder(true);
     try {
@@ -94,25 +98,26 @@ export function Confirmacao() {
       aria-modal="true"
       aria-label={pedido.texto}
       data-confirmacao
-      className="fixed inset-0 z-[120] m-0 grid size-full max-h-none max-w-none place-items-center border-0 bg-[#2a0f18]/55 px-6 backdrop:bg-transparent"
+      className="fixed inset-0 z-[120] m-0 grid size-full max-h-none max-w-none place-items-center border-0 bg-[#110d11]/50 px-6 backdrop:bg-transparent"
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget) pedido.responder(false);
       }}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div ref={caixa} className="max-h-[80dvh] w-full max-w-[340px] overflow-y-auto rounded-[24px] border border-linha bg-creme p-5 shadow-[0_24px_60px_-24px_#00000080]">
-        <p className="text-center text-[16px] leading-relaxed text-ameixa">{pedido.texto}</p>
+      <div ref={caixa} className="max-h-[80dvh] w-full max-w-[360px] overflow-y-auto rounded-[28px] bg-creme-quente p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,.5)]">
+        <p className="text-[20px] leading-tight font-semibold tracking-tight text-ameixa">{pergunta}</p>
+        {explicacao ? <p className="mt-2 text-[15px] leading-normal text-tinta-suave">{explicacao}</p> : null}
         {pedido.link ? (
           <input ref={campo} readOnly value={pedido.link} aria-label="link do livro" onFocus={(e) => e.currentTarget.select()} className="mt-3 h-11 w-full rounded-[12px] border border-bege bg-creme-quente px-3 text-[13px] text-ameixa" />
         ) : null}
         <div className="mt-5 flex flex-col gap-2">
           {pedido.nao && pedido.perigo ? (
-            <button type="button" onClick={() => pedido.responder(false)} className="min-h-11 rounded-full border border-bordo/40 px-5 text-[15px] font-semibold text-bordo">{pedido.nao}</button>
+            <button type="button" onClick={() => pedido.responder(false)} className="min-h-12 rounded-full bg-papel px-5 text-[15px] font-semibold text-ameixa">{pedido.nao}</button>
           ) : null}
-          <button type="button" onClick={aceitar} className="min-h-11 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">{pedido.sim}</button>
+          <button type="button" onClick={aceitar} className="min-h-12 rounded-full bg-bordo px-5 text-[15px] font-semibold text-creme">{pedido.sim}</button>
           {pedido.nao && !pedido.perigo ? (
-            <button type="button" onClick={() => pedido.responder(false)} className="min-h-11 rounded-full px-5 text-[15px] font-semibold text-bordo">{pedido.nao}</button>
+            <button type="button" onClick={() => pedido.responder(false)} className="min-h-12 rounded-full bg-papel px-5 text-[15px] font-semibold text-ameixa">{pedido.nao}</button>
           ) : null}
         </div>
       </div>

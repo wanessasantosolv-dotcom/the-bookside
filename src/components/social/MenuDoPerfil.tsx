@@ -72,7 +72,7 @@ export function MenuDoPerfil({ id, nome }: { id: string; nome: string }) {
 
   async function bloquear() {
     fechar();
-    if (!(await confirmar(`bloquear ${nome}? ela deixa de ver seu perfil e suas publicações, e você deixa de ver as dela. vocês deixam de se seguir. ela não é avisada. dá para desbloquear em configurações.`, { sim: "bloquear", perigo: true }))) return;
+    if (!(await confirmar(`bloquear ${nome}? vocês deixam de se seguir e de ver o perfil e as publicações um do outro. ninguém recebe aviso, e dá para desbloquear em configurações.`, { sim: "bloquear", perigo: true }))) return;
     setOcupado(true);
     try {
       await bloquearPessoa(id);

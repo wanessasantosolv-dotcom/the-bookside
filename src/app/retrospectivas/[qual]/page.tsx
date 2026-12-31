@@ -33,7 +33,7 @@ function DoMes({ chave }: { chave: string }) {
   const telas = useMemo(() => (estado === "futura" ? [] : telasDoMes(contar === false ? semOcultos : edicao, livros, semOcultos)), [edicao, estado, livros, semOcultos, contar]);
   const mes = edicao.nome.toLowerCase();
   if (perguntar && estado !== "futura") return <div className="flex flex-1 items-center justify-center p-5"><PerguntaOcultos className="w-full max-w-[420px]" /></div>;
-  return <Historia editorial telas={telas} nome={chave} periodo={`${mes} de ${edicao.ano}${estado === "previa" ? ", prévia" : ""}`} edicao={`/journal/${chave}`} fechar={`/journal?ano=${edicao.ano}`} vazio={estado === "futura" ? `a retrospectiva de ${mes} abre quando o mês começar.` : `nenhuma leitura registrada em ${mes}.`} />;
+  return <Historia editorial telas={telas} nome={chave} periodo={`${mes} de ${edicao.ano}${estado === "previa" ? ", prévia" : ""}`} edicao={`/journal/${chave}`} fechar={`/numeros?aba=memorias&ano=${edicao.ano}`} vazio={estado === "futura" ? `a retrospectiva de ${mes} abre quando o mês começar.` : `nenhuma leitura registrada em ${mes}.`} />;
 }
 
 function DoAno({ ano }: { ano: number }) {
@@ -96,8 +96,8 @@ function DoAno({ ano }: { ano: number }) {
   // a meta guardada é a do ano corrente
   const telas = useMemo(() => (aberto && anosProntos && autoriaPronta ? telasDoAno(calcularNumeros(livrosComAutoria, ano === new Date().getFullYear() ? meta : metaDoAno({ meta, metasPorAno }, ano), ano), { ...foco, selos, desafios, autoriasAnteriores, favoritosPerfil }, calcularNumeros(visiveis(livrosComAutoria), meta, ano)) : []), [aberto, anosProntos, autoriaPronta, livrosComAutoria, meta, metasPorAno, ano, foco, selos, desafios, autoriasAnteriores, favoritosPerfil]);
   if (perguntar && aberto) return <div className="flex flex-1 items-center justify-center p-5"><PerguntaOcultos className="w-full max-w-[420px]" /></div>;
-  if (aberto && !(anosProntos && autoriaPronta)) return <Preparando fechar={`/journal?ano=${ano}`} feitos={preparo.feitos} total={preparo.total} abrirAssimMesmo={preparo.abrirAssimMesmo} />;
-  return <Historia celestial telas={telas} nome={String(ano)} periodo={`seu ${ano}${ano === atual ? " · até agora" : ""}`} fechar={`/journal?ano=${ano}`} vazio={aberto && !anosProntos ? "preparando o seu ano…" : aberto ? `nenhuma leitura concluída em ${ano}.` : `a retrospectiva de ${ano} ainda não abriu.`} />;
+  if (aberto && !(anosProntos && autoriaPronta)) return <Preparando fechar={`/numeros?aba=memorias&ano=${ano}`} feitos={preparo.feitos} total={preparo.total} abrirAssimMesmo={preparo.abrirAssimMesmo} />;
+  return <Historia celestial telas={telas} nome={String(ano)} periodo={`seu ${ano}${ano === atual ? " · até agora" : ""}`} fechar={`/numeros?aba=memorias&ano=${ano}`} vazio={aberto && !anosProntos ? "preparando o seu ano…" : aberto ? `nenhuma leitura concluída em ${ano}.` : `a retrospectiva de ${ano} ainda não abriu.`} />;
 }
 
 /** /retrospectivas/2026 (o ano) e /retrospectivas/2026-11 (o mês) */

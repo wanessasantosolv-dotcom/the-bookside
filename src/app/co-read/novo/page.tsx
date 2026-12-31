@@ -15,6 +15,7 @@ import type { Coread } from "@/components/coread/calculos";
 import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
 import { corDoLivro } from "@/lib/cores";
 import { criarLeituraJunta, type LivroJunto } from "@/lib/lerjunto";
+import { tirarDoCaminho } from "@/lib/navegacao";
 import { usePerfil } from "@/lib/perfil-store";
 import { idsQueSigo, nomeDe, pessoasPorId, useConsulta, useMeuId, type PessoaResumo } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -98,7 +99,9 @@ function Criador() {
         { prazo: comPrazo ? prazo || null : null, inicio, nome, estilo, sem_spoiler: semSpoiler, publica, limite_pessoas: limitePessoas },
         amigas,
       );
-      router.push(`/co-read/${id}?criada=1`);
+      // o formulário já usado sai do caminho: o voltar da leitura não cai nele
+      tirarDoCaminho(location.pathname + location.search);
+      router.replace(`/co-read/${id}?criada=1`);
     } catch (x) {
       const e = x as { code?: string };
       setErro(

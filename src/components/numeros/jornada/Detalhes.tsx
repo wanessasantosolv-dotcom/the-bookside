@@ -5,12 +5,11 @@ import { MapaPaises } from "@/components/numeros/MapaPaises";
 import { MESES } from "@/lib/jornada";
 import { type Pais } from "@/lib/nacionalidade";
 import { numero, textoDias, diasDeLeitura, paginasDoLivro, type Numeros } from "@/lib/numeros";
-import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
+import { type LivroSalvo } from "@/lib/perfil-store";
 import { extremosDeNota, bandeira } from "@/lib/destaques-leitura";
 import { contar, Folha, nota, Parede } from "./Pecas";
 
 const palco = "px-5 pb-6 lg:px-10 lg:pb-10";
-const titulo = "text-[17px] font-semibold";
 
 export type GeneroLido = { nome: string; livros: LivroSalvo[] };
 
@@ -87,24 +86,3 @@ export const DESENHO = {
   ebook: ["M8 2h32a5 5 0 0 1 5 5v46a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z", "M9 8h30v38H9zM21 52h6M15 17h18M15 24h18M15 31h11"],
   audio: ["M24 12A21 21 0 0 0 3 33v18a5 5 0 0 0 5 5h3a4 4 0 0 0 4-4V39a4 4 0 0 0-4-4H8v-2a16 16 0 0 1 32 0v2h-3a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h3a5 5 0 0 0 5-5V33A21 21 0 0 0 24 12z", "M9 42v7M39 42v7"],
 } as const;
-
-/** as citações guardadas no Início e em Descobrir; a barra dos versos vira quebra de linha */
-export function Frases() {
-  const guardadas = usePerfil((s) => s.palavrasGuardadas) ?? [];
-  if (!guardadas.length) return null;
-  return (
-    <section className="mt-8 lg:mt-0">
-      <h3 className={`${titulo} lg:text-[22px] lg:font-bold`}>frases que você guardou</h3>
-      <ul className="mt-4 grid gap-8 lg:grid-cols-2 lg:gap-x-12">
-        {[...guardadas].sort((a, b) => b.em.localeCompare(a.em)).map((c) => (
-          <li key={c.id}>
-            <figure>
-              <blockquote className="font-revista text-[20px] leading-snug whitespace-pre-line lg:text-[22px]">“{c.texto.replace(/\s+\/\s+/g, "\n")}”</blockquote>
-              <figcaption className="mt-2 text-[15px] text-cinza">{c.autor}, <cite>{c.obra}</cite></figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}

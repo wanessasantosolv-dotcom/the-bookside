@@ -15,7 +15,7 @@ import type { Tela } from "./telas";
  * A retrospectiva aberta: um assunto por tela, que passa com um toque, com as
  * setas ou arrastando. Serve para o mês e para o ano.
  */
-export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/journal", aoFechar, celestial = false, editorial = false }: { telas: Tela[]; periodo: string; nome: string; edicao?: string; vazio: string; fechar?: string; aoFechar?: () => void; celestial?: boolean; editorial?: boolean }) {
+export function Historia({ telas, periodo, nome, edicao, vazio, fechar = "/numeros?aba=memorias", aoFechar, celestial = false, editorial = false }: { telas: Tela[]; periodo: string; nome: string; edicao?: string; vazio: string; fechar?: string; aoFechar?: () => void; celestial?: boolean; editorial?: boolean }) {
   const escuro = useModoEscuro();
   const [i, setI] = useState(0);
   const [compartilhando, setCompartilhando] = useState(false);

@@ -1,6 +1,6 @@
 /* o alto da página do livro: a cor vem da capa (--fundo, --base, --tinta…), posta na própria página */
-/* passa por trás do começo do cartão da leitura e se desfaz ali, sem alcançar o que está escrito em cima */
-.cor { position: absolute; inset: 0 0 -64px; background: var(--fundo); mask-image: linear-gradient(#000 calc(100% - 72px), transparent); pointer-events: none; }
+/* some aos poucos por trás do cartão da leitura, em curva, para não marcar uma linha */
+.cor { --some: linear-gradient(#000 calc(100% - 210px), rgb(0 0 0 / 94%) calc(100% - 176px), rgb(0 0 0 / 78%) calc(100% - 142px), rgb(0 0 0 / 52%) calc(100% - 104px), rgb(0 0 0 / 26%) calc(100% - 66px), rgb(0 0 0 / 8%) calc(100% - 28px), transparent); position: absolute; inset: 0 0 -150px; background: var(--fundo); -webkit-mask-image: var(--some); mask-image: var(--some); pointer-events: none; }
 .pilula { background: var(--pilula); color: var(--tinta); }
 .cheio { background: var(--realce); color: var(--sobre); }
 .painel { background: var(--painel); color: var(--tinta); box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff var(--aro), transparent), 0 14px 30px -22px rgba(40, 8, 18, .7); }
