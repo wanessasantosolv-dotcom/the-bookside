@@ -42,11 +42,14 @@ export function CapaDoClube({ livro, altura }: { livro: LivroDoClube; altura: nu
 }
 
 /** Os livros de uma pasta do clube, nas mesmas formas de ver da biblioteca pessoal (prateleira, móvel, grade e lista), sem ações da ficha pessoal. */
-export function PrateleirasDoClube({ livros, legenda, semLink = false }: {
+export function PrateleirasDoClube({ livros, legenda, semLink = false, aoLado, abaixo }: {
   livros: LivroDoClube[];
   legenda?: (livro: LivroDoClube) => ReactNode;
   /** sugestões ainda não têm página no clube: abrem a página do livro */
   semLink?: boolean;
+  /** o que fica na linha das formas de ver e logo abaixo dela */
+  aoLado?: ReactNode;
+  abaixo?: ReactNode;
 }) {
   const madeira = useMadeiraDoClube();
   const [jeito, mudarJeito] = useJeitoDoClube();
@@ -78,14 +81,15 @@ export function PrateleirasDoClube({ livros, legenda, semLink = false }: {
   const colunas = largura < 640 ? 3 : Math.max(4, Math.floor((largura + 20) / 160));
   const alturaGrade = Math.floor((largura - (colunas - 1) * 12) / colunas * 1.5);
   return <div className="min-w-0">
-    <div className="mt-3 mb-4 flex"><JeitoDeVer valor={jeito} onMudar={mudarJeito} /></div>
+    <div className="mt-2 mb-4 flex items-center"><JeitoDeVer valor={jeito} onMudar={mudarJeito} />{aoLado}</div>
+    {abaixo}
     <div ref={ref} className="min-w-0">
       {jeito === "grade" ? (
         <ul className="grid gap-x-3 gap-y-6" style={{ gridTemplateColumns: `repeat(${colunas}, minmax(0, 1fr))` }}>
           {livros.map(l => <li key={l.id} className="min-w-0">{capa(l, alturaGrade)}{legenda ? <div className="mt-2">{legenda(l)}</div> : null}</li>)}
         </ul>
       ) : jeito === "lista" ? (
-        <ul className="divide-y divide-linha">
+        <ul>
           {livros.map(l => <li key={l.id} className="flex items-center gap-4 py-3">
             <div className="flex-none">{capa(l, 84)}</div>
             <div className="min-w-0 flex-1">{legenda ? legenda(l) : <p className="text-[15px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>}</div>

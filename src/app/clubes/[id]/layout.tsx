@@ -12,9 +12,9 @@ import { ComConta } from "@/components/social/Estados";
 export default function ClubeLayout({ children }: { children: ReactNode }) {
   const { id } = useParams<{ id: string }>();
   const rota = usePathname();
-  // ajustes e boas-vindas têm topo próprio
+  // ajustes, boas-vindas e as estantes abertas têm topo próprio
   const imersivo = rota.endsWith("/bem-vinda");
-  const comTopo = !/\/(ajustes|bem-vinda)$/.test(rota);
+  const comTopo = !/\/(ajustes|bem-vinda|estante\/[^/]+)$/.test(rota);
   return (
     <AppShell aba="clubes" imersivo={imersivo}>
       <div className={`mx-auto flex w-full min-w-0 flex-1 flex-col ${imersivo ? "max-w-none" : "largura-app max-w-[720px] pb-10 lg:max-w-[1120px] lg:px-10"}`}>

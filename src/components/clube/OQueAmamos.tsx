@@ -1,7 +1,6 @@
 "use client";
 
-import { PrateleirasDoClube } from "@/components/clube/PrateleirasDoClube";
-import { Titulo } from "@/components/ui/Titulo";
+import { EstanteDoClube } from "@/components/clube/EstanteDoClube";
 import { useClube } from "@/components/clube/Contexto";
 import { fichasComAntigas, fichasDoClube, type Ficha } from "@/lib/clubes";
 import { useConsulta } from "@/lib/social";
@@ -27,12 +26,10 @@ export function useAmados() {
 }
 
 export function OQueAmamos() {
+  const { media } = useMediasDoClube();
   const amados = useAmados();
-  return (
-    <section aria-label="o que a gente amou">
-      <Titulo>o que a gente amou</Titulo>
-      <p className="mt-1 text-[13px] text-cinza">as maiores médias de avaliação do clube</p>
-      {amados.length ? <PrateleirasDoClube livros={amados} legenda={l => <p className="line-clamp-2 text-[12px] font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>} /> : <p className="mt-4 text-sm text-cinza">As leituras mais bem avaliadas aparecem aqui.</p>}
-    </section>
-  );
+  return <EstanteDoClube secao="amados" livros={amados} media={media} vazio="os livros com as maiores notas do clube aparecem aqui." legenda={l => <>
+    <p className="line-clamp-2 text-[12px] leading-snug font-semibold text-tinta">{tituloLimpo(l.livro.titulo)}</p>
+    <p className="text-[11px] text-cinza">★ {media(l.id).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</p>
+  </>} />;
 }

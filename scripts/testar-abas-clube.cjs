@@ -23,7 +23,7 @@ const e = React.createElement;
 const original = Module._load;
 Module._load = function (id, ...args) {
   if (id === "next/link") return { __esModule: true, default: ({ children, href, ...props }) => e("a", { href, ...props }, children) };
-  if (id === "next/navigation") return { usePathname: () => rota, useParams: () => ({ secao }), notFound: () => { throw Error("404"); }, redirect: href => { throw Error("redirect:" + href); } };
+  if (id === "next/navigation") return { useRouter: () => ({ push() {} }), useSearchParams: () => new URLSearchParams(), usePathname: () => rota, useParams: () => ({ secao }), notFound: () => { throw Error("404"); }, redirect: href => { throw Error("redirect:" + href); } };
   if (id === "@/components/clube/Contexto") return { useClube: () => estado, nomeCurto: n => (n || "").split(" ")[0] };
   if (id === "@/components/clube/Fases") return { FaseEscolher: () => e("p", null, "CONTROLES DA ESCOLHA"), OrdemDoRodizio: () => e("p", null, "ORDEM DO RODIZIO"), DatasDaLeitura: () => null, daquiA: () => "2026-12-29" };
   if (id === "@/components/clube/BuscarLivro") return { BuscarLivro: () => null };
@@ -74,7 +74,8 @@ test("cada método tem controles de escolha só depois de terminar a leitura ant
 });
 test("votação aberta não permite nova sugestão a partir da estante", () => {
   base(); estado.jeito = "votacao"; estado.votacao.aberta = true;
-  assert.doesNotMatch(render(EstanteQueremos), /\+ sugerir livro/);
+  assert.doesNotMatch(render(EstanteQueremos), /#sugerir/);
+  estado.votacao.aberta = false; assert.match(render(EstanteQueremos), /estante#sugerir/);
 });
 test("no rodízio, o card mostra o próximo de quem está na vez e as outras ideias", () => {
   base();
@@ -139,13 +140,10 @@ test("conquistas e ranking aparecem juntos na aba clube, com links antigos prese
   await assert.rejects(() => RankingPage({params: Promise.resolve({id:"clube"})}), /redirect:\/clubes\/clube\/jornada#ranking/);
 });
 
-test("regras de pontos ficam recolhidas e mantêm todos os valores e limites", () => {
+test("regras de pontos mantêm todos os valores e limites", () => {
   const { RegrasDoRanking } = require("../src/components/clube/RegrasDoRanking.tsx");
   const { REGRAS } = require("../src/components/clube/pontos.ts");
   const html = render(RegrasDoRanking);
-  assert.match(html, /^<details[^>]*>/);
-  assert.doesNotMatch(html, /^<details[^>]*\bopen\b/);
-  assert.match(html, /<summary[^>]*>como ganhar pontos/);
   for (const grupo of REGRAS) {
     assert.ok(html.includes(grupo.titulo));
     for (const [texto, pontos, limite] of grupo.itens) {

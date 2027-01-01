@@ -52,7 +52,7 @@ export function BuscarLivro({
           {rotulo}
         </label>
         {!emPainel ? <button type="button" onClick={aoFechar} className="min-h-10 px-2 text-[13px] font-semibold text-cinza">
-          Cancelar
+          cancelar
         </button> : null}
       </div>
       <input
@@ -60,7 +60,7 @@ export function BuscarLivro({
         autoFocus
         value={termo}
         onChange={(e) => setTermo(e.target.value)}
-        placeholder="Título ou autor"
+        placeholder="título ou autor"
         className={`mt-2 min-h-12 w-full rounded-xl border px-4 py-3 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-2 focus:ring-bordo/20 ${emPainel ? "border-bordo/45 bg-papel" : "border-linha bg-creme"}`}
       />
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}

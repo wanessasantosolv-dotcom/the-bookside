@@ -1,14 +1,11 @@
 "use client";
 
-import { Titulo } from "@/components/ui/Titulo";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { CapaAuto } from "@/components/CapaAuto";
-import { PrateleirasDoClube } from "@/components/clube/PrateleirasDoClube";
+import { EstanteDoClube } from "@/components/clube/EstanteDoClube";
 import { BuscarLivro } from "@/components/clube/BuscarLivro";
 import { useClube } from "@/components/clube/Contexto";
-import { PeriodoDoClube, useAnosDoClube } from "@/components/clube/Periodo";
-import { anoDe } from "@/components/clube/Conquistas";
 import { adicionarLidoAoClube, fichasDoClube, modoDe, progressoDoClube, quemTrouxe, type Ficha, type LivroDoClube, type Membro, type Progresso } from "@/lib/clubes";
 import { ehAviso } from "@/lib/conversa";
 import { atividadesDoClube, useConsulta } from "@/lib/social";
@@ -16,10 +13,10 @@ import { Avatar } from "@/components/social/Pessoas";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** Quem organiza monta o histórico: um livro que o clube leu antes de usar o app. */
-export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className = "min-h-11 text-[13px] font-semibold text-bordo", aoAdicionar }: { rotulo?: string; className?: string; aoAdicionar?: (l: LivroDoClube["livro"]) => void }) {
+export function AdicionarLido({ rotulo = "+ adicionar livro já lido", className = "min-h-11 text-[13px] font-semibold text-texto-post", aoAdicionar, aoFechar }: { rotulo?: string; className?: string; aoAdicionar?: (l: LivroDoClube["livro"]) => void; /** aberto por outro botão: começa na busca e avisa quando fecha */ aoFechar?: () => void }) {
   const { clube, recarregar } = useClube();
   const hoje = new Date();
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState(!!aoFechar);
   const [livro, setLivro] = useState<LivroDoClube["livro"] | null>(null);
   const [mes, setMes] = useState(`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`);
   const [ocupado, setOcupado] = useState(false);
@@ -28,6 +25,7 @@ export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className
     setAberto(false);
     setLivro(null);
     setErro(false);
+    aoFechar?.();
   };
   async function salvar() {
     if (!livro) return;
@@ -53,16 +51,16 @@ export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className
   if (!livro)
     return (
       <div className="mt-3">
-        <BuscarLivro rotulo="Qual livro o clube leu?" acao="Escolher" aoFechar={fechar} aoEscolher={(l) => setLivro(l)} />
+        <BuscarLivro rotulo="qual livro o clube leu?" acao="escolher" aoFechar={fechar} aoEscolher={(l) => setLivro(l)} />
       </div>
     );
   return (
-    <div className="mt-3 rounded-2xl border border-linha bg-creme-quente p-4">
+    <div className="mt-3 rounded-3xl bg-creme-quente p-5">
       <p className="text-[15px] text-tinta">
         <b className="font-semibold">{tituloLimpo(livro.titulo)}</b> <span className="text-cinza">· {livro.autor}</span>
       </p>
       <label className="mt-3 block">
-        <span className="text-[12px] font-semibold text-cinza">Quando o clube terminou</span>
+        <span className="text-[12px] font-semibold text-cinza">quando o clube terminou</span>
         <input
           type="month"
           value={mes}
@@ -71,37 +69,27 @@ export function AdicionarLido({ rotulo = "+ Adicionar livro já lido", className
           className="mt-1 block w-full rounded-xl border border-campo bg-creme px-4 py-3 text-[15px]"
         />
       </label>
-      <p className="mt-2 text-[12px] text-cinza">Depois, cada pessoa pode abrir o livro e deixar a nota dela.</p>
+      <p className="mt-2 text-[12px] text-cinza">depois, cada pessoa pode abrir o livro e deixar a nota dela.</p>
       <div className="mt-3 flex gap-2">
         <button type="button" disabled={ocupado || !mes} onClick={salvar} className="min-h-11 flex-1 rounded-pill bg-bordo px-5 text-[15px] font-semibold text-creme disabled:opacity-50">
-          {ocupado ? "Adicionando…" : "Adicionar aos lidos"}
+          {ocupado ? "adicionando…" : "adicionar aos lidos"}
         </button>
-        <button type="button" onClick={() => setLivro(null)} className="min-h-11 rounded-pill border border-bordo/40 px-4 text-[15px] font-semibold text-bordo">
-          Trocar livro
+        <button type="button" onClick={() => setLivro(null)} className="min-h-11 rounded-full bg-papel px-4 text-[15px] font-semibold text-texto-post">
+          trocar livro
         </button>
       </div>
-      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">Não deu para adicionar. Tente de novo.</p> : null}
+      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">não deu para adicionar. tente de novo.</p> : null}
     </div>
   );
 }
 
 export function Lidos() {
-  const { clube, lidos, livros, organizo, membros, eu } = useClube();
-  const anos = useAnosDoClube(livros);
-  const [ano, setAno] = useState<number | null>(null);
+  const { clube, lidos, organizo, membros, eu } = useClube();
+  const [adicionando, setAdicionando] = useState(false);
   const [abertoId, setAbertoId] = useState<string | null>(null);
-  const doPeriodo = ano === null ? lidos : lidos.filter((l) => anoDe(l) === ano);
   const fichas = useConsulta(() => fichasDoClube(lidos.map((l) => l.id)), [lidos.map((l) => l.id).join()]);
   const progresso = useConsulta(() => progressoDoClube(lidos.map((l) => l.id)), [lidos.map((l) => l.id).join()]);
   const recados = useConsulta(() => atividadesDoClube(clube.id), [clube.id]);
-  if (!lidos.length)
-    return organizo ? (
-      <section aria-label="Livros já lidos" className="mt-2">
-        <Titulo>já lemos</Titulo>
-        <p className="mt-1 text-[13px] text-cinza">O clube já existia antes do app? Adicione os livros que vocês leram.</p>
-        <AdicionarLido />
-      </section>
-    ) : <section><Titulo>já lemos</Titulo><p className="mt-3 text-sm text-cinza">Quando o clube terminar a primeira leitura, ela aparece aqui.</p></section>;
   const nRecados = (livroId: string) => (recados.dados ?? []).filter((a) => !ehAviso(a) && a.livro.id === livroId).length;
   const mediaDe = (id: string) => {
     const ns = (fichas.dados ?? []).filter((f: Ficha) => f.clube_livro_id === id && f.nota).map((f) => f.nota as number);
@@ -113,17 +101,11 @@ export function Lidos() {
     (progresso.dados ?? []).some((p) => p.clube_livro_id === livroId && p.usuario_id === usuarioId && p.status === "terminei");
   const abertoLivro = abertoId ? lidos.find((l) => l.id === abertoId) ?? null : null;
   return (
-    <section aria-labelledby="lidos" className="mt-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <Titulo id="lidos">
-          já lemos <span className="text-[15px] text-cinza">· {doPeriodo.length}</span>
-        </Titulo>
-        <PeriodoDoClube anos={anos} ano={ano} onMudar={setAno} />
-      </div>
-      {organizo ? <AdicionarLido /> : null}
-      <p className="mt-1 text-[12px] text-cinza">toque no livro para ver a conversa, ou nos rostinhos para ver quem já leu</p>
-      {!doPeriodo.length ? <p className="mt-3 text-[13px] text-cinza">Nenhum livro terminado em {ano}.</p> : null}
-      <PrateleirasDoClube livros={doPeriodo} legenda={l => {
+    <>
+      <EstanteDoClube secao="lidos" livros={lidos} porAno media={mediaDe}
+        acao={organizo ? { nome: "livro", rotulo: "adicionar um livro que o clube já leu", aoTocar: () => setAdicionando(true) } : null}
+        vazio={organizo ? "o clube já existia antes do app? adicione os livros que vocês leram." : "quando o clube terminar a primeira leitura, ela aparece aqui."}
+        legenda={l => {
           const m = mediaDe(l.id);
           const n = nRecados(l.livro.id);
           const quem = quemTrouxe(l, membros, eu, modoDe(clube));
@@ -132,10 +114,10 @@ export function Lidos() {
               <p className="line-clamp-2 text-[12px] font-semibold leading-snug text-tinta">{tituloLimpo(l.livro.titulo)}</p>
               <p className="text-[11px] text-cinza">
                 {m !== null ? `★ ${m.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}` : "sem notas"}
-                {l.encerrado_em ? ` · ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "")}` : ""}
+                {l.encerrado_em ? ` · ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }).replace(".", "").replace(" de ", " ")}` : ""}
               </p>
-              {quem ? <p className="line-clamp-1 text-[11px] italic text-cinza">{quem}</p> : null}
-              {n ? <p className="text-[11px] text-bordo">{n} {n === 1 ? "recado" : "recados"}</p> : null}
+              {quem ? <p className="line-clamp-1 text-[11px] text-cinza" title={quem}>{quem.replace(/^(escolhido por|sugestão de) /, "por ")}</p> : null}
+              {n ? <p className="text-[11px] text-cinza">{n} {n === 1 ? "recado" : "recados"}</p> : null}
               {membros.length > 1 ? (
                 <button
                   type="button"
@@ -151,13 +133,15 @@ export function Lidos() {
                       +{membros.length - leram.length}
                     </span>
                   ) : null}
-                  <span className="ml-1 text-[11px] font-semibold text-bordo">
+                  <span className="ml-1 text-[11px] font-semibold text-texto-post">
                     {leram.length}/{membros.length}
                   </span>
                 </button>
               ) : null}
           </>;
-      }} />
+      }}>
+        {adicionando ? <div className="mb-4"><AdicionarLido aoFechar={() => setAdicionando(false)} /></div> : null}
+      </EstanteDoClube>
       {abertoLivro ? (
         <QuemLeuFolha
           l={abertoLivro}
@@ -168,7 +152,7 @@ export function Lidos() {
           aoFechar={() => setAbertoId(null)}
         />
       ) : null}
-    </section>
+    </>
   );
 }
 
@@ -208,13 +192,13 @@ function QuemLeuFolha({ l, membros, eu, fichas, progresso, aoFechar }: {
           <div className="flex items-center gap-3">
             <CapaAuto livro={l.livro} className="h-[72px] w-12 flex-none rounded-[4px]" />
             <div className="min-w-0">
-              <p className="font-display text-[16px] font-medium text-bordo">{tituloLimpo(l.livro.titulo)}</p>
+              <p className="text-[16px] font-semibold text-texto-post">{tituloLimpo(l.livro.titulo)}</p>
               <p className="mt-1 text-[12px] text-cinza">{l.livro.autor}</p>
             </div>
           </div>
         </div>
-        <div className="flex flex-none items-baseline justify-between border-t border-linha px-5 pt-3 pb-1">
-          <h2 className="text-[15px] font-semibold text-bordo">quem já leu</h2>
+        <div className="flex flex-none items-baseline justify-between px-5 pt-3 pb-1">
+          <h2 className="!text-[15px] !font-semibold !text-texto-post">quem já leu</h2>
           <p className="text-[12px] font-semibold text-cinza">
             {leram} de {membros.length}
           </p>
@@ -223,7 +207,7 @@ function QuemLeuFolha({ l, membros, eu, fichas, progresso, aoFechar }: {
           {ordenados.map((mb) => {
             const s = statusDe(mb.usuario_id);
             return (
-              <li key={mb.usuario_id} className="flex items-center gap-3 border-b border-linha py-3 last:border-0">
+              <li key={mb.usuario_id} className="flex items-center gap-3 py-3">
                 <Avatar pessoa={mb.pessoa} tamanho={34} className={s.estado === "nao" ? "opacity-50" : ""} />
                 <div className="min-w-0 flex-1">
                   <p className={`text-[13px] font-semibold ${s.estado === "nao" ? "text-cinza" : "text-tinta"}`}>

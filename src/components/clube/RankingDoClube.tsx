@@ -1,10 +1,10 @@
 "use client";
 
-import { Alternar } from "@/components/ui/Alternar";
+import lavado from "@/components/ui/Lavado.module.css";
+import { Titulo } from "@/components/ui/Titulo";
 import Link from "next/link";
 import { ConvidarPeloApp } from "@/components/clube/ConvidarPeloApp";
 import { tempoJuntos } from "@/components/clube/Topo";
-import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { PainelContextual } from "@/components/PainelContextual";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useState } from "react";
@@ -17,7 +17,7 @@ import { Avatar } from "@/components/social/Pessoas";
 
 /** As pessoas do clube, com os pontos de cada uma na semana, no mês ou no ano. */
 
-const PERIODOS: [Periodo, string][] = [["semana", "semana"], ["mes", "mês"], ["ano", "ano"]];
+const PERIODOS: [Periodo, string][] = [["semana", "esta semana"], ["mes", "este mês"], ["ano", "este ano"]];
 
 function quandoZera(p: Periodo) {
   const hoje = new Date();
@@ -32,7 +32,7 @@ const UM: Record<string, string> = { "dias lendo": "dia lendo", recados: "recado
 export function RankingDoClube() {
   const { clube, membros, livros, eu } = useClube();
   const tempo = tempoJuntos(clube.criado_em);
-  const [convidando, setConvidando] = useState(false);
+  const [painel, setPainel] = useState<"convidar" | "regras" | null>(null);
   const d = useDadosDoClube();
   const fontes = useFontesDoRanking();
   const [periodo, setPeriodo] = useState<Periodo>("semana");
@@ -48,10 +48,12 @@ export function RankingDoClube() {
         {clube.descricao?.trim() ? <p className="font-accent text-[20px] leading-snug italic [overflow-wrap:anywhere]">{clube.descricao.trim()}</p> : null}
         <p className="mt-1 text-[13px] text-cinza">{tempo.v} {tempo.r}</p>
       </div>
-      <h2 id="titulo-ranking" className="sr-only">quem está no clube e os pontos de cada pessoa</h2>
-      <div className="flex items-center gap-2">
-        <Alternar rotulo="período" cheio={false} valor={periodo} aoMudar={setPeriodo} opcoes={PERIODOS.map(([id, nome]) => ({ id, nome }))} />
-        <span className="ml-auto text-[12px] text-cinza">{quandoZera(periodo)}</span>
+      <div className="flex items-center justify-between gap-3">
+        <Titulo id="titulo-ranking">quem leu mais</Titulo>
+        <label className="relative flex-none"><span className="sr-only">período</span>
+          <select value={periodo} onChange={(e) => setPeriodo(e.target.value as Periodo)} className="h-11 appearance-none bg-transparent pr-6 text-[14px] font-medium text-cinza">{PERIODOS.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}</select>
+          <svg aria-hidden className="pointer-events-none absolute top-1/2 right-0 size-4 -translate-y-1/2 text-cinza" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+        </label>
       </div>
 
       {!placar ? <Carregamento texto="contando os pontos…" className="py-8" /> : null}
@@ -60,7 +62,7 @@ export function RankingDoClube() {
       {/* os pontos de cada uma, de onde vieram */}
       {placar?.length ? (
         <section aria-label="pontos de cada pessoa" className="mt-4">
-          <ol className="space-y-4">
+          <ol className="space-y-1">
             {placar.map((p) => {
               const origens: [string, number][] = [
                 ["dias lendo", p.dias],
@@ -75,20 +77,19 @@ export function RankingDoClube() {
                 ["sequência", p.sequencia],
                 ["calhamaços", p.calhamacos],
               ];
+              const frente = !!lider && p.posicao === 1;
+              const contas = origens.filter(([, n]) => n > 0).map(([rotulo, n]) => `${n} ${n === 1 ? UM[rotulo] ?? rotulo : rotulo}`).join(", ");
+              const foto = <Avatar pessoa={pessoa(p.id)} tamanho={44} />, usuario = pessoa(p.id)?.usuario;
               return (
-                <li key={p.id} className="flex items-start gap-3">
-                  {pessoa(p.id)?.usuario ? <Link href={`/u/${pessoa(p.id)!.usuario}`} aria-label={`perfil de ${nome(p.id)}`} className="flex-none"><Avatar pessoa={pessoa(p.id)} tamanho={48} /></Link> : <Avatar pessoa={pessoa(p.id)} tamanho={48} />}
+                <li key={p.id} className={frente ? `${lavado.amarelo} mb-2 flex items-center gap-4 rounded-3xl p-4` : "flex min-h-16 items-center gap-4 px-4 py-2 text-texto-post"}>
+                  {usuario ? <Link href={`/u/${usuario}`} aria-label={`perfil de ${nome(p.id)}`} className="flex-none">{foto}</Link> : foto}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="truncate text-[15px] font-semibold">{nome(p.id)}</p>
-                      <p className="flex-none text-[15px] font-semibold tabular-nums">{lider && p.posicao === 1 ? <Estrela className="mr-1 inline size-4 align-[-2px] text-bordo" /> : null}{p.pontos}<span className="sr-only"> pontos</span></p>
+                      <p className={`flex-none font-semibold tabular-nums ${frente ? "text-[20px] leading-none" : "text-[15px]"}`}>{p.pontos || frente ? <>{p.pontos}<span className="sr-only"> pontos</span></> : <span className="text-[13px] font-normal text-cinza">ainda não pontuou</span>}</p>
                     </div>
-                    <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-bordo/10"><span className={`block h-full rounded-full ${p.posicao === 1 ? "bg-bordo" : "bg-manteiga"}`} style={{ width: `${lider ? (p.pontos / lider) * 100 : 0}%` }} /></span>
-                    {origens.some(([, n]) => n > 0) ? (
-                      <p className="mt-2 text-[12px] leading-snug text-cinza">{origens.filter(([, n]) => n > 0).map(([rotulo, n]) => `${n} ${n === 1 ? UM[rotulo] ?? rotulo : rotulo}`).join(" · ")}</p>
-                    ) : (
-                      <p className="mt-1 text-[12px] text-cinza">ainda sem pontos neste período</p>
-                    )}
+                    {frente ? <span aria-hidden className="mt-2 block h-2 rounded-full bg-current" /> : p.pontos ? <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-papel"><span className="block h-full rounded-full bg-[#efc45c]" style={{ width: `${(p.pontos / lider) * 100}%` }} /></span> : null}
+                    {contas ? <p className={`mt-2 text-[12px] leading-snug ${frente ? "" : "text-cinza"}`}>{contas}</p> : null}
                   </div>
                 </li>
               );
@@ -97,9 +98,12 @@ export function RankingDoClube() {
         </section>
       ) : null}
 
-      <button type="button" aria-haspopup="dialog" onClick={() => setConvidando(true)} className="mt-6 min-h-12 w-full rounded-full bg-bordo px-6 text-[15px] font-semibold text-creme">convidar</button>
-      {convidando ? <PainelContextual titulo="convidar" aoFechar={() => setConvidando(false)}><ConvidarPeloApp /></PainelContextual> : null}
-      <RegrasDoRanking />
+      <p className="mt-2 text-[12px] text-cinza">{quandoZera(periodo)}</p>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {([["convidar", "convidar"], ["regras", "como pontuar"]] as const).map(([id, rotulo]) => <button key={id} type="button" aria-haspopup="dialog" onClick={() => setPainel(id)} className="min-h-12 rounded-full bg-papel px-4 text-[15px] font-semibold text-texto-post">{rotulo}</button>)}
+      </div>
+      {painel === "convidar" ? <PainelContextual titulo="convidar" aoFechar={() => setPainel(null)}><ConvidarPeloApp /></PainelContextual> : null}
+      {painel === "regras" ? <PainelContextual titulo="como pontuar" aoFechar={() => setPainel(null)}><div className="mt-4"><RegrasDoRanking /></div></PainelContextual> : null}
     </section>
   );
 }

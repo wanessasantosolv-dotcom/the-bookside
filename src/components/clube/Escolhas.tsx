@@ -5,7 +5,7 @@ import { AbrirLivro } from "@/components/clube/AbrirLivro";
 import { CapaAuto } from "@/components/CapaAuto";
 import { nomeCurto, useClube } from "@/components/clube/Contexto";
 import { MudarSugestao } from "@/components/clube/MudarSugestao";
-import { PrateleirasDoClube } from "@/components/clube/PrateleirasDoClube";
+import { EstanteDoClube } from "@/components/clube/EstanteDoClube";
 import vivo from "@/components/comunidade/Comunidade.module.css";
 import { usePintura } from "@/components/comunidade/cores";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
@@ -53,7 +53,7 @@ export function FaixaDaIdeia({ l }: { l: LivroDoClube }) {
   );
 }
 
-export function EstanteQueremos({ naAbaEscolhas = false, emPrateleiras = false }: { naAbaEscolhas?: boolean; emPrateleiras?: boolean }) {
+export function EstanteQueremos({ naAbaEscolhas = false }: { naAbaEscolhas?: boolean }) {
   const { clube, sugeridos, membros, eu, souMembro, jeito, votacao, fase } = useClube();
   // As sugestões são registros do clube, não cópias da biblioteca pessoal.
   // Só a leitura escolhida sai da lista quando muda de estado.
@@ -64,42 +64,28 @@ export function EstanteQueremos({ naAbaEscolhas = false, emPrateleiras = false }
     return <>
       <p className="line-clamp-2 text-[12px] font-semibold leading-snug text-tinta">{tituloLimpo(l.livro.titulo)}</p>
       <p className="truncate text-[11px] text-cinza">{l.livro.autor}</p>
-      <p className="mt-1 truncate text-[11px] text-bordo" title={`por ${por}`}>por {por}</p>
+      <p className="truncate text-[11px] text-cinza" title={`por ${por}`}>por {por}</p>
     </>;
   };
+  const podeSugerir = souMembro && !(jeito === "votacao" && votacao.aberta) && !(jeito === "sorteio" && fase === "escolher" && (clube.metas as { sorteioAtual?: unknown } | null)?.sorteioAtual);
+  if (!naAbaEscolhas) return <EstanteDoClube secao="queremos-ler" livros={livros} legenda={legenda} semLink vazio="as próximas histórias começam com uma sugestão." acao={podeSugerir ? { nome: "livro", rotulo: "sugerir um livro para o clube", href: `/clubes/${clube.id}/estante#sugerir` } : null} />;
   return (
     <section id="queremos-ler" aria-labelledby="titulo-queremos" className="scroll-mt-24">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Titulo id="titulo-queremos">{naAbaEscolhas ? "as ideias" : "queremos ler"}</Titulo>
-        {!naAbaEscolhas ? <Link href={`/clubes/${clube.id}/estante`} className="inline-flex min-h-10 items-center text-[13px] font-semibold text-bordo">ver escolhas ›</Link> : <span className="text-[13px] text-cinza">{livros.length} {livros.length === 1 ? "livro" : "livros"}</span>}
+        <Titulo id="titulo-queremos">as ideias</Titulo>
+        <span className="text-[13px] text-cinza">{livros.length} {livros.length === 1 ? "livro" : "livros"}</span>
       </div>
       {livros.length ? (
-        emPrateleiras ? <PrateleirasDoClube livros={livros} legenda={legenda} semLink /> :
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">{livros.map((l) => <li key={l.id} className="min-w-0"><FaixaDaIdeia l={l} /></li>)}</ul>
       ) : <p className="mt-2 text-[13px] text-cinza">as próximas histórias começam com uma sugestão.</p>}
-      {!naAbaEscolhas && souMembro && !(jeito === "votacao" && votacao.aberta) && !(jeito === "sorteio" && fase === "escolher" && (clube.metas as { sorteioAtual?: unknown } | null)?.sorteioAtual) ? <Link href={`/clubes/${clube.id}/estante#sugerir`} className="mt-3 flex min-h-11 items-center justify-center rounded-pill border border-bordo/40 text-[15px] font-semibold text-bordo">+ sugerir livro</Link> : null}
     </section>
   );
 }
 
-export function EstanteEstamosLendo({ emPrateleiras = false }: { emPrateleiras?: boolean }) {
-  const { lendo, clube } = useClube();
-  if (!lendo) return emPrateleiras ? <section><Titulo>estamos lendo</Titulo><p className="mt-4 text-sm text-cinza">Nenhuma leitura em andamento.</p><Link href={`/clubes/${clube.id}/estante`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-bordo">ver escolhas ›</Link></section> : null;
-  const agendado = !!lendo.iniciado_em && lendo.iniciado_em.slice(0, 10) > new Date().toLocaleDateString("sv-SE");
-  return (
-    <section aria-labelledby="titulo-estamos-lendo">
-      <Titulo id="titulo-estamos-lendo">{agendado ? "próxima leitura" : "estamos lendo"}</Titulo>
-      {emPrateleiras ? <PrateleirasDoClube livros={[lendo]} legenda={l => <>
-        <p className="text-[12px] font-semibold leading-snug text-tinta">{tituloLimpo(l.livro.titulo)}</p>
-        <p className="text-[11px] text-cinza">{l.livro.autor}</p>
-      </>} /> : <Link href={`/clubes/${clube.id}/livro/${lendo.id}`} className="mt-3 flex items-center gap-4 rounded-2xl border border-linha bg-creme-quente p-3">
-        <CapaAuto livro={lendo.livro} className="h-[102px] w-[68px] flex-none rounded-[4px] shadow-sm" />
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold text-tinta">{tituloLimpo(lendo.livro.titulo)}</p>
-          <p className="mt-1 text-[13px] text-cinza">{lendo.livro.autor}</p>
-          <p className="mt-2 text-[12px] font-semibold text-bordo">ver leitura ›</p>
-        </div>
-      </Link>}
-    </section>
-  );
+export function EstanteEstamosLendo() {
+  const { lendo } = useClube();
+  return <EstanteDoClube secao="lendo" livros={lendo ? [lendo] : []} vazio="nenhuma leitura em andamento." legenda={l => <>
+    <p className="text-[12px] font-semibold leading-snug text-tinta">{tituloLimpo(l.livro.titulo)}</p>
+    <p className="text-[11px] text-cinza">{l.livro.autor}</p>
+  </>} />;
 }
