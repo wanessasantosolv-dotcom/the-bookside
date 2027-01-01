@@ -167,26 +167,52 @@ function PaginasPorMes({ meses, cor, altura }: { meses: { mes: string; paginas: 
     </div>
   );
 }
-function Resumo({ t, compacta, quem, util }: { t: Tela; quem?: string } & Medidas) {
+/** o resumo que vai para o compartilhar: os números, as melhores leituras com a nota e os destaques */
+function Resumo({ t, compacta, util, quem }: { t: Tela; quem?: string } & Medidas) {
   const m = t.mensal, ficha = t.celeste?.ficha;
-  const dados = m ? [
+  const justo = compacta || util < 500;
+  const numeros = m ? [
     { valor: n(m.total || m.andamento), rotulo: m.total ? (m.total === 1 ? "livro" : "livros") : "em andamento" },
     ...(m.paginas !== undefined ? [{ valor: n(m.paginas), rotulo: "páginas" }] : []),
-    ...(m.dias !== undefined ? [{ valor: n(m.dias), rotulo: m.dias === 1 ? "dia lendo" : "dias lendo" }] : []),
     ...(m.media !== undefined ? [{ valor: n1(m.media), rotulo: "nota média" }] : []),
+    ...(m.dias !== undefined ? [{ valor: n(m.dias), rotulo: m.dias === 1 ? "dia lendo" : "dias lendo" }] : []),
   ] : (ficha?.metricas ?? []);
-  const melhores = m ? m.favoritos : (ficha?.melhores ?? []).map((x) => x.livro);
-  const capas = [...melhores, ...(t.livros ?? []).filter((l) => !melhores.some((f) => f.id === l.id))].slice(0, 5);
-  const destaques = ficha?.destaques.slice(0, compacta ? 2 : 4) ?? [];
+  const notaMaior = m ? m.nota : ficha?.melhores[0]?.nota;
+  const todas = m ? m.favoritos : (ficha?.melhores ?? []).map((x) => x.livro);
+  // mês sem nota nenhuma: entram as capas do mês
+  const comNota = todas.length > 0 && !!notaMaior;
+  const fonte = comNota ? todas : t.livros ?? [];
+  const capas = fonte.slice(0, fonte.length > 5 ? 4 : 5), resto = fonte.length - capas.length;
+  const w = Math.min(justo ? 62 : 92, Math.floor((312 - 12 * (capas.length - 1)) / Math.max(1, capas.length)));
+  const genero = m?.generos[0];
+  const linhas = (m ? [
+    ...(genero && genero.qtd > (m.generos[1]?.qtd ?? 0) ? [{ rotulo: "gênero do mês", valor: genero.nome, sub: livros(genero.qtd) }] : []),
+    ...(m.autor ? [{ rotulo: "autoria mais lida", valor: m.autor.nome, sub: livros(m.autor.qtd) }] : []),
+    ...(m.foco ? [{ rotulo: "no modo foco", valor: m.foco < 60 ? `${m.foco} min` : `${Math.floor(m.foco / 60)}h${m.foco % 60 ? String(m.foco % 60).padStart(2, "0") : ""}`, sub: undefined }] : []),
+    ...(m.total && m.andamento ? [{ rotulo: "em andamento", valor: livros(m.andamento), sub: undefined }] : []),
+  ] : (ficha?.destaques ?? []).map((d) => ({ ...d, valor: d.rotulo.startsWith("autoria") ? d.valor : d.valor.charAt(0).toLowerCase() + d.valor.slice(1) }))).slice(0, 4);
+  const frase = m && !compacta && linhas.length < 3 ? t.celeste?.frase : undefined;
   return (
     <>
-      <Titulo a={m ? m.mes : String(ficha?.ano ?? t.titulo)} b={quem ? `de ${cortar(quem, 20)}` : "em livros"} size={compacta ? 28 : 34} />
-      <div style={{ display: "flex", gap: 8, margin: compacta ? "12px 0" : "18px 0" }}>{capas.map((l, i) => <Folha key={l.id} l={l} w={compacta ? 44 : util > 520 ? 56 : 50} i={i} />)}</div>
-      <div style={{ borderRadius: 26, background: VIDRO, padding: compacta ? 15 : "18px 20px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: compacta ? "13px 12px" : ficha ? "14px 12px" : "19px 12px" }}>
-        {dados.slice(0, 4).map((d) => <Dado key={d.rotulo} {...d} size={compacta ? 24 : 29} />)}
-        {destaques.map((d) => <div key={d.rotulo} style={{ minWidth: 0 }}><span style={{ fontSize: 12, fontWeight: 500, opacity: 0.75 }}>{d.rotulo}</span><i style={{ display: "block", fontFamily: serif, fontSize: d.valor.length > 16 ? 16 : 19, lineHeight: 1.15, overflowWrap: "anywhere" }}>{cortar(d.valor.toLowerCase() === d.valor || d.rotulo.startsWith("autoria") ? d.valor : d.valor.charAt(0).toLowerCase() + d.valor.slice(1), 42)}</i></div>)}
-        {melhores.length && (m || (!compacta && util > 520)) ? <div style={{ gridColumn: "1 / 3", display: "flex", gap: 12, alignItems: "center" }}>{melhores.length === 1 ? <Folha l={melhores[0]} w={compacta ? 30 : 36} /> : <Astro size={26} />}<div style={{ minWidth: 0 }}><span style={{ fontSize: 12, fontWeight: 500, opacity: 0.75 }}>{melhores.length > 1 ? "com a maior nota" : m ? "o livro do mês" : "o livro do ano"}</span><i style={{ display: "block", fontFamily: serif, fontSize: melhores.length === 1 && melhores[0].titulo.length > 24 ? 17 : 22, lineHeight: 1.12 }}>{melhores.length > 1 ? livros(melhores.length) : cortar(melhores[0].titulo, 52)}</i></div></div> : null}
-        {t.celeste?.frase && !compacta && util > 460 ? <i style={{ gridColumn: "1 / 3", fontFamily: serif, fontSize: 15.5, lineHeight: 1.28 }}>“{cortar(t.celeste.frase, 90)}”</i> : null}
+      <h2 style={{ margin: 0, flex: "none", fontSize: justo ? 28 : 36, fontWeight: 600, lineHeight: 1.05, letterSpacing: "-.045em" }}>{m ? m.mes : ficha?.ano ?? t.titulo} <i style={{ fontFamily: serif, fontSize: "1.1em", fontWeight: 400, letterSpacing: "-.02em" }}>{quem ? `de ${cortar(quem, 14)}` : "em livros"}</i></h2>
+      <div style={{ display: "flex", justifyContent: numeros.length > 2 ? "space-between" : "flex-start", gap: numeros.length > 2 ? 8 : 34, marginTop: justo ? 13 : 24, flex: "none" }}>{numeros.slice(0, 4).map((d) => <Dado key={d.rotulo} {...d} size={justo ? 22 : 27} />)}</div>
+      <Vao />
+      {capas.length ? <div style={{ flex: "none" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><i style={{ fontFamily: serif, fontSize: justo ? 17 : 21 }}>{comNota ? (capas.length === 1 ? "melhor leitura" : "melhores leituras") : "leituras do mês"}</i>{resto > 0 ? <Texto size={12.5}>e mais {livros(resto)}</Texto> : null}</div>
+        <div style={{ display: "flex", gap: 12, marginTop: justo ? 8 : 12, justifyContent: capas.length === 3 ? "space-between" : "flex-start", alignItems: "center" }}>
+          {capas.map((l, i) => <span key={l.id} style={{ display: "grid", justifyItems: "center", gap: justo ? 5 : 9 }}><Folha l={l} w={capas.length > 1 || compacta ? w : justo ? 100 : linhas.length < 2 ? 160 : 112} i={i * 2} />{comNota && capas.length > 1 ? <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: justo ? 12 : 13.5, fontWeight: 600 }}><Astro size={justo ? 12 : 14} />{n1(notaMaior!)}</span> : null}</span>)}
+          {capas.length === 1 ? <span style={{ minWidth: 0 }}><i style={{ display: "block", fontFamily: serif, fontSize: capas[0].titulo.length > 28 ? 19 : 25, lineHeight: 1.12 }}>{cortar(capas[0].titulo, 60)}</i>{comNota ? <span style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 9, fontSize: 14, fontWeight: 600 }}><Astro size={15} />{n1(notaMaior!)}</span> : null}</span> : null}
+        </div>
+      </div> : null}
+      <Vao />
+      <div style={{ display: "grid", gap: compacta ? 7 : justo ? 8 : 13, flex: "none" }}>
+        {linhas.map((d) => (
+          <div key={d.rotulo} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+            <span style={{ flex: "none", fontSize: justo ? 12 : 13.5, fontWeight: 600, lineHeight: 1.3 }}>{d.rotulo}{d.sub ? <span style={{ display: compacta ? "inline" : "block", fontSize: 12, fontWeight: 500, opacity: 0.72 }}>{compacta ? ` · ${d.sub}` : d.sub}</span> : null}</span>
+            <i style={{ minWidth: 0, textAlign: "right", fontFamily: serif, fontSize: Math.min(compacta && d.valor.length > 16 ? 15.5 : justo ? 18 : 21, d.valor.length > 34 ? 14 : d.valor.length > 20 ? 17 : 21), lineHeight: 1.12, whiteSpace: d.valor.length <= 24 ? "nowrap" : undefined, overflowWrap: "anywhere" }}>{cortar(d.valor, compacta ? 34 : 56)}</i>
+          </div>
+        ))}
+        {frase ? <i style={{ fontFamily: serif, fontSize: 17, lineHeight: 1.28 }}>“{cortar(frase, 90)}”</i> : null}
       </div>
     </>
   );
