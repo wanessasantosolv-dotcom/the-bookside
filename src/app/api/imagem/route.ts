@@ -29,12 +29,12 @@ function doStorage(alvo: URL) {
 /* na borda: sem a partida lenta de uma função comum, e a capa fica no cache da rede */
 export const runtime = "edge";
 
-/** a Open Library e o Internet Archive recusam pedidos de servidor que não se apresentam */
-async function origem(alvo: URL) {
-  const pedir = () => fetch(alvo, {
-    headers: { "User-Agent": "TheBookside/1.0 (+https://the-bookside.vercel.app)", Accept: "image/avif,image/webp,image/*,*/*;q=0.8" },
-    signal: AbortSignal.timeout(12000),
-  });
+/** a Open Library e o Internet Archive não aceitam pedidos da borda: vão pela função comum */
+const ACERVO = /(^|\.)(openlibrary|archive)\.org$/;
+async function origem(alvo: URL, req: NextRequest) {
+  const pedir = () => ACERVO.test(alvo.hostname)
+    ? fetch(new URL(`/api/acervo?url=${encodeURIComponent(alvo.href)}`, req.url), { signal: AbortSignal.timeout(24000) })
+    : fetch(alvo, { signal: AbortSignal.timeout(12000) });
   const r = await pedir();
   return r.status >= 500 || r.status === 429 ? pedir() : r;
 }
@@ -66,13 +66,13 @@ export async function GET(req: NextRequest) {
     return new NextResponse("site não permitido", { status: 400 });
   alvo.protocol = "https:";
   try {
-    const r = await origem(alvo);
+    const r = await origem(alvo, req);
     const corpo = r.ok ? await r.arrayBuffer() : new ArrayBuffer(0);
     // alguns acervos mandam a imagem sem dizer que é imagem: vale o começo do arquivo
     const declarado = r.headers.get("content-type") ?? "";
     const tipo = declarado.startsWith("image/") ? declarado : tipoPeloConteudo(corpo);
     if (!r.ok || !tipo)
-      return new NextResponse("sem imagem", { status: 404, headers: { "x-origem": `${r.status} ${declarado.slice(0, 40)}` } });
+      return new NextResponse("sem imagem", { status: 404, headers: { "x-origem": r.headers.get("x-origem") ?? `${r.status} ${declarado.slice(0, 40)}` } });
     return new NextResponse(corpo, {
       headers: {
         "Content-Type": tipo,
