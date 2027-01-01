@@ -213,10 +213,9 @@ const COR_AUTORIA: Record<CategoriaAutoria, string> = {
   feminina: "var(--color-grafico-1)", masculina: "var(--color-grafico-2)", "nao-binaria": "var(--color-grafico-4)",
   outra: "var(--color-grafico-5)", mista: "var(--color-grafico-6)", desconhecida: "var(--color-bege)",
 };
+const CORES_DA_LISTA = ["rosa", "azul", "verde", "amarelo", "laranja"] as const;
 export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: GeneroLido[]; alheia?: boolean }) {
-  const blocos = generos.length > 6 ? [...generos.slice(0, 5), { nome: "outros", livros: generos.slice(5).flatMap((g) => g.livros) }] : generos;
-  const [escolhido, setEscolhido] = useState(0);
-  const atual = blocos[escolhido] ?? blocos[0];
+  const [aberto, setAberto] = useState<string | null>(null);
 
   const chave = [...new Set(n.lidos.flatMap((l) => autoresDoLivro(l.autor)))].sort().join("|");
   const [autorias, setAutorias] = useState<Record<string, GeneroAutoria | null> | null>(null);
@@ -232,46 +231,27 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
   const partes = autorias ? diversidadeDeAutoria(n.lidos, (a) => corrigidas.get(a.toLowerCase()) ?? autorias[a.toLowerCase()]).filter((p) => p.qtd) : [];
   const ranking = rankingDeAutores(n.lidos).filter((a) => autoriaConhecida(a.nome) && a.qtd > 1).slice(0, 3);
 
-  const maiorG = Math.max(1, ...blocos.map((g) => g.livros.length));
-  const topo = blocos[0];
   return (
     <div className="w-full px-5 pb-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-12 lg:px-10">
       <div className="min-w-0">
-      {topo ? (
-        <>
-          <div className={`${lavado.rosa} flex items-center gap-4 rounded-3xl p-5 [--acento:currentColor]`}>
-            <span aria-hidden className="flex flex-none">
-              {topo.livros.slice(0, 3).map((l, k) => <span key={`${l.id}-${k}`} className="w-[46px] flex-none lg:w-[58px]" style={{ marginLeft: k ? -14 : 0 }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[13px]">o gênero do ano</span>
-              <span className="mt-1 block text-[22px] leading-tight font-semibold tracking-tight break-words">{topo.nome}</span>
-              <span className="mt-1 block text-[13px]">{contar(topo.livros.length)}{n.total ? ` · ${Math.round((topo.livros.length * 100) / n.total)}%` : ""}</span>
-            </span>
-          </div>
-          <ul className="mt-3">
-            {blocos.map((g, i) => {
-              const outros = g.nome === "outros";
-              return (
-                <li key={g.nome}>
-                  <button type="button" aria-pressed={i === escolhido} onClick={() => setEscolhido(i)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 py-3 text-left">
-                    <b className={`text-[15px] font-semibold ${outros ? "opacity-60" : ""} ${i === escolhido ? "text-[var(--acento)]" : ""}`}>{g.nome}</b>
-                    <small className="text-[13px] opacity-65 tabular-nums">{g.livros.length}</small>
-                    {outros ? null : <span aria-hidden className="col-span-2 h-2 overflow-hidden rounded-full bg-current/10"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(g.livros.length * 100) / maiorG}%`, opacity: i === 0 ? 1 : i < 3 ? .75 : .55 }} /></span>}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          {atual ? (
-            <section aria-live="polite" className="mt-4">
-              <p className="mb-3 text-[13px] opacity-75">{atual.nome} · {contar(atual.livros.length)}</p>
-              <Parede livros={atual.livros} />
-            </section>
-          ) : null}
-        </>
-      ) : <p className="text-sm opacity-70">Nenhum gênero registrado.</p>}
-
+      {generos.length ? (
+        <ul>
+          {generos.map((g, i) => {
+            const on = aberto === g.nome;
+            return (
+              <li key={g.nome}>
+                <button type="button" aria-expanded={on} aria-label={`${g.nome}, ${contar(g.livros.length)}`} onClick={() => setAberto(on ? null : g.nome)} className="flex min-h-[68px] w-full items-center gap-4 text-left text-texto-post">
+                  <span aria-hidden className={`${lavado[CORES_DA_LISTA[i % CORES_DA_LISTA.length]]} grid size-10 flex-none place-items-center rounded-xl text-[15px] font-semibold tabular-nums`}>{g.livros.length}</span>
+                  <span className="min-w-0 flex-1 text-[15px] leading-tight font-semibold break-words">{g.nome}</span>
+                  {on ? null : <span aria-hidden className="flex flex-none">{g.livros.slice(0, 3).map((l, k) => <span key={`${l.id}-${k}`} className="relative block w-[34px]" style={{ marginLeft: k ? -14 : 0, zIndex: 3 - k }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}</span>}
+                  <svg aria-hidden className={`size-4 flex-none text-cinza transition-transform motion-reduce:transition-none ${on ? "rotate-90" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
+                </button>
+                {on ? <div className="pt-1 pb-5"><Parede livros={g.livros} /></div> : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p className="text-[15px] text-cinza">nenhum gênero registrado.</p>}
       </div>
       <div className="min-w-0">
       <section className="mt-8 lg:mt-0">

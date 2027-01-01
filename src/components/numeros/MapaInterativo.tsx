@@ -17,8 +17,10 @@ function centro(d: string) {
   return caixas.sort((a,b)=>b.area-a.area)[0];
 }
 const pontos = new Map(mapa.paises.map(p=>[p.c, centro(p.d)]));
-export function MapaInterativo({ paises, selecionado, selecionar, cor = "currentColor", fundo = "var(--color-creme)", destaque = "var(--acento, #711427)" }: {
+export function MapaInterativo({ paises, selecionado, selecionar, cor = "currentColor", fundo = "var(--color-creme)", destaque = "var(--acento, #711427)", limpo = false }: {
   paises: Lugar[]; selecionado?: string; selecionar: (pais: Lugar) => void; cor?: string; fundo?: string; destaque?: string;
+  /** solto no cartão: sem moldura, botões nem bandeiras; aproxima com os dedos ou com dois cliques */
+  limpo?: boolean;
 }) {
   const [v,setV] = useState(inicial);
   const atual = useRef(v); atual.current=v;
@@ -48,21 +50,22 @@ export function MapaInterativo({ paises, selecionado, selecionar, cor = "current
       mudar({...atual.current,x:atual.current.x+novo.x-velho.x,y:atual.current.y+novo.y-velho.y});
     }
   }
+  const max=Math.max(1,...paises.map(p=>p.qtd));
   const por=new Map(paises.filter(p=>p.codigo).map(p=>[p.codigo!.toUpperCase(),p]));
-  return <div data-retro-interativo className="min-w-0 rounded-2xl border border-current/15 p-2" onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
-    <div className="flex justify-end gap-1 pb-2">
+  return <div data-retro-interativo className={limpo?"relative min-w-0":"min-w-0 rounded-2xl border border-current/15 p-2"} onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()}>
+    {limpo?(v.z>1?<button type="button" onClick={()=>mudar(inicial)} className="absolute right-0 bottom-0 z-10 min-h-11 rounded-full bg-(--bloco) px-4 text-[13px] font-semibold">ver tudo</button>:null):<div className="flex justify-end gap-1 pb-2">
       <button type="button" aria-label="Reduzir mapa" disabled={v.z<=1} onClick={()=>zoom(v.z/1.5)} className="grid size-9 place-items-center rounded-full border border-current/25 disabled:opacity-40">−</button>
       <button type="button" aria-label="Ampliar mapa" disabled={v.z>=5} onClick={()=>zoom(v.z*1.5)} className="grid size-9 place-items-center rounded-full border border-current/25 disabled:opacity-40">+</button>
       <button type="button" aria-label="Restaurar mapa" onClick={()=>mudar(inicial)} className="rounded-full border border-current/25 px-3 text-xs">restaurar</button>
-    </div>
-    <svg ref={svg} aria-label="Mapa-múndi interativo" viewBox={`0 0 ${mapa.w} ${mapa.h}`} className="block w-full cursor-grab overflow-hidden active:cursor-grabbing" style={{touchAction:"none",background:fundo}}
+    </div>}
+    <svg ref={svg} aria-label="Mapa-múndi interativo" viewBox={`0 0 ${mapa.w} ${mapa.h}`} className="block w-full cursor-grab overflow-hidden active:cursor-grabbing" style={{touchAction:limpo&&v.z<=1?"pan-y":"none",background:limpo?"transparent":fundo}} onDoubleClick={limpo?e=>{const r=svg.current!.getBoundingClientRect();zoom(v.z*1.8,(e.clientX-r.left)*mapa.w/r.width,(e.clientY-r.top)*mapa.h/r.height)}:undefined}
       onPointerDown={e=>{if(!dedos.current.size)moveu.current=false;dedos.current.set(e.pointerId,ponto(e));if(e.pointerType!=="mouse")e.currentTarget.setPointerCapture(e.pointerId);}}
       onPointerMove={mover} onPointerUp={e=>{dedos.current.delete(e.pointerId);if(!moveu.current){const alvo=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-pais]")?.getAttribute("data-pais");const p=alvo&&por.get(alvo);if(p)selecionar(p);}}} onPointerCancel={e=>dedos.current.delete(e.pointerId)} onPointerLeave={e=>{if(e.pointerType==="mouse")dedos.current.delete(e.pointerId);}}>
       <g data-mapa-transform transform={`translate(${v.x} ${v.y}) scale(${v.z})`}>
-        {mapa.paises.map((p,i)=>{const l=por.get(p.c);return <path key={i} data-pais={l?p.c:undefined} d={p.d} fill={l?destaque:cor} fillOpacity={l?(selecionado===l.nome?1:.65):.18} stroke={fundo} strokeWidth={.4/v.z} />;})}
-        {[...por].map(([c,l])=>{const p=pontos.get(c);return p?<text key={c} data-pais={c} x={p.x} y={p.y} fontSize={11/v.z} textAnchor="middle" dominantBaseline="central" style={{cursor:"pointer"}}>{bandeira(l.codigo)}</text>:null;})}
+        {mapa.paises.map((p,i)=>{const l=por.get(p.c);return <path key={i} data-pais={l?p.c:undefined} d={p.d} fill={l?destaque:cor} fillOpacity={l?(selecionado===l.nome?1:limpo?.5+.25*l.qtd/max:.65):limpo?.12:.18} stroke={limpo?"none":fundo} strokeWidth={.4/v.z} />;})}
+        {limpo?null:[...por].map(([c,l])=>{const p=pontos.get(c);return p?<text key={c} data-pais={c} x={p.x} y={p.y} fontSize={11/v.z} textAnchor="middle" dominantBaseline="central" style={{cursor:"pointer"}}>{bandeira(l.codigo)}</text>:null;})}
       </g>
     </svg>
-    <p className="mt-1 text-center text-[11px] opacity-70">arraste, amplie ou selecione um país</p>
+    {limpo?null:<p className="mt-1 text-center text-[11px] opacity-70">arraste, amplie ou selecione um país</p>}
   </div>;
 }

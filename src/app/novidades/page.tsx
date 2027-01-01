@@ -191,7 +191,7 @@ function Lista() {
 
   return (
     <>
-      <MenuSecoes rotulo="filtrar novidades" ativa={filtro} itens={FILTROS.map((f) => ({ ...f, onClick: () => { setFiltro(f.id); setLimite(30); } }))} className="-mx-5 mt-2 lg:-ml-3 lg:mr-0 lg:!justify-start" />
+      <MenuSecoes rotulo="filtrar novidades" ativa={filtro} itens={FILTROS.map((f) => ({ ...f, onClick: () => { setFiltro(f.id); setLimite(30); } }))} className="-mx-5 mt-2 lg:mx-0" />
       {lista.erro ? <p role="alert" className="mt-3 text-[13px] text-bordo">não deu para atualizar. os últimos avisos continuam aqui.</p> : null}
       {aviso ? <p role="alert" className="mt-3 text-[13px] text-bordo">{aviso}</p> : null}
       <div className={`mt-4 grid items-start gap-8 ${naDireita.length ? "lg:grid-cols-2 lg:gap-16" : "max-w-[560px]"}`}>

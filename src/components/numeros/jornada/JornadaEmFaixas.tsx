@@ -491,7 +491,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           <div className="largura-app mx-auto w-full min-w-0 px-5 pb-8 lg:px-10">
             <MenuSecoes rotulo="Seções da jornada" ativa={aba}
               itens={ABAS_JORNADA.map(a => ({ ...a, onClick: () => trocarAba(a.id) }))}
-              className="mx-auto mb-5 max-w-[900px] [--menu-secao-texto:var(--j-texto)] [--menu-secao-suave:var(--j-sec)] [--menu-secao-acento:var(--j-acc)] lg:mb-8" />
+              className="-mx-5 mb-4 lg:mx-0 lg:mb-6" />
             {aba === "memorias" ? null : perguntar ? <PerguntaOcultos className="mb-5" /> : temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="mb-3" /> : null}
             {aba === "ano" ? (
               <div className="grid min-w-0 gap-3">

@@ -6,6 +6,7 @@ import {ritmoDeLeitura} from "@/lib/ofensiva";
 import {supabase} from "@/lib/supabase";
 import Link from "next/link";
 import {concluidasNoAno} from "@/lib/leituras";
+import lavado from "@/components/ui/Lavado.module.css";
 import styles from "@/components/perfil/carteirinha.module.css";
 export const pontosEstrela=Array.from({length:14},(_,i)=>{const a=i*Math.PI/7-Math.PI/2,r=i%2===0?29:11;return `${32+Math.cos(a)*r},${32+Math.sin(a)*r}`}).join(" ");
 /** cor: a da estrela; fundo: a do cartão */
@@ -24,10 +25,12 @@ const niveis=[
 ];
 type Nivel=typeof niveis[number];
 function nivelDe(n:number){return [...niveis].reverse().find(x=>x.dias<=n)??niveis[0]}
-/** o fundo do cartão num tom profundo da cor da estrela; a estrela em si não muda de cor */
+/** um céu de noite, com um canto na cor do nível; a estrela em si não muda de cor */
 function fundoDaEstrela(n:Nivel){
- return {background:`radial-gradient(80% 70% at 50% 28%, color-mix(in srgb, ${n.fundo} 86%, #fff), transparent 80%), linear-gradient(160deg, ${n.fundo}, color-mix(in srgb, ${n.fundo} 72%, #000))`,color:"#fbf2e6"} as CSSProperties;
+ return {background:`radial-gradient(75% 60% at 100% 100%, color-mix(in srgb, ${n.fundo} 82%, transparent), transparent 78%), radial-gradient(90% 75% at 50% 26%, #39407c, transparent 78%), linear-gradient(165deg, #262a5a, #181a3d)`,color:"#fbf2e6"} as CSSProperties;
 }
+/** as estrelinhas do fundo, sempre no mesmo lugar */
+function Pontinhos(){return <svg aria-hidden viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 size-full">{Array.from({length:54},(_,i)=><circle key={i} cx={(i*73.13+11)%320} cy={(i*97.79+23)%400} r={i%9===0?1.5:i%4===0?1:.6} fill="#fbf2e6" opacity={.25+i%5*.12}/>)}</svg>}
 function useEstrela(){const livros=usePerfil(s=>s.livros);const [agora,setAgora]=useState(()=>new Date());useEffect(()=>{const atualizar=()=>setAgora(new Date());const t=window.setInterval(atualizar,30000);window.addEventListener("focus",atualizar);return()=>{clearInterval(t);window.removeEventListener("focus",atualizar)}},[]);return useMemo(()=>ritmoDeLeitura(livros,agora),[livros,agora]);}
 function Estrela({nivel,dias,classe=""}:{nivel:Nivel;dias:number;classe?:string}){
  const id=useId(),intensidade=Math.min(1,Math.max(0,dias/30)),aurora=nivel.dias===350,prisma=nivel.dias===300,celestial=nivel.dias===365;
@@ -49,7 +52,7 @@ function Ceu({dias,mes}:{dias:string[];mes:string}){
 }
 const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const SEMANA=[{n:"seg",d:1},{n:"ter",d:2},{n:"qua",d:3},{n:"qui",d:4},{n:"sex",d:5},{n:"sáb",d:6},{n:"dom",d:0}];
-const SEMANA_EXTENSO:Record<number,string>={0:"aos domingos",1:"às segundas",2:"às terças",3:"às quartas",4:"às quintas",5:"às sextas",6:"aos sábados"};
+const SEMANA_NOME:Record<number,string>={0:"domingo",1:"segunda",2:"terça",3:"quarta",4:"quinta",5:"sexta",6:"sábado"};
 const diasEm=(n:number)=>`${n} ${n===1?"dia":"dias"}`;
 const diaDaSemana=(d:string)=>new Date(Number(d.slice(0,4)),Number(d.slice(5,7))-1,Number(d.slice(8,10))).getDay();
 const FRASES=["Cada página acende uma luz.","Seu céu está ficando cheio de histórias.","Ler no seu jeito também é brilhar.","Hoje é um bom dia para acender mais uma.","Uma página por vez e a estrela cresce.","Quem lê, nunca está sozinha no escuro.","Seu próximo capítulo já está esperando."];
@@ -98,12 +101,14 @@ export function MinhaEstrela(){
  <div className={styles.cartao} data-virada={virada}>
   <div inert={virada} style={estilo} className={`relative overflow-hidden px-5 pb-6 pt-5 text-center ${face} ${styles.lado} ${styles.frente}`}>
    <button type="button" onClick={()=>setVirada(true)} aria-label="virar o cartão e ver a coleção de estrelas" className="absolute right-3 top-3 z-10 flex h-11 items-center gap-2 rounded-full bg-current/8 px-4 text-[13px] font-semibold"><IconeVirar/>virar</button>
-   <Estrela nivel={nivel} dias={s.recentes} classe="mx-auto mt-3 size-44"/>
-   <p className="mt-1 text-[28px] leading-tight font-semibold tracking-tight">{nivel.nome}</p>
-   <p className="mt-1 text-[13px]">sua estrela em {ano} · {diasEm(total)} de leitura</p>
-   {proximo?<><div className="mx-auto mt-5 h-2 max-w-[320px] overflow-hidden rounded-full bg-current/12"><div className="h-full rounded-full transition-all" style={{background:nivel.cor,width:progresso+"%"}}/></div>
-   <p className="mt-3 text-[13px]">{falta<=7?"falta pouco: ":""}mais <b className="font-semibold">{diasEm(falta)}</b> e ela vira <b className="font-semibold">{proximo.nome}</b></p></>:<p className="mt-4 text-[13px]">você chegou ao brilho mais alto do ano</p>}
+   <Pontinhos/>
+   <div className="relative">
+   <Estrela nivel={nivel} dias={s.recentes} classe="mx-auto mt-6 size-52 lg:size-60"/>
+   <p className="mt-1 font-accent text-[36px] leading-tight italic">{nivel.nome}</p>
+   <p className="mt-1 text-[14px]">{diasEm(total)} de leitura{proximo?<>. {falta===1?"falta":"faltam"} <b className="font-semibold">{falta}</b> para {proximo.nome}</>:". você chegou ao brilho mais alto do ano"}</p>
+   {proximo?<div className="mx-auto mt-4 h-2 max-w-[280px] overflow-hidden rounded-full bg-current/15"><div className="h-full rounded-full transition-all" style={{background:nivel.cor,width:progresso+"%"}}/></div>:null}
    <p className="font-accent mx-auto mt-4 max-w-[280px] text-[17px] leading-snug italic">{fraseDoDia(total,s.mesAtual+"-"+String(new Date().getDate()))}</p>
+   </div>
   </div>
   <div inert={!virada} style={estilo} className={`relative overflow-hidden px-4 pb-5 pt-5 ${face} ${styles.lado} ${styles.verso}`}>
    <div className="flex items-center justify-between gap-3 pl-1"><div><p className="text-[17px] font-semibold">coleção de estrelas</p><p className="text-[13px]">{niveis.filter(n=>n.dias>0&&n.dias<=total).length} de {niveis.length-1} brilhos</p></div>
@@ -112,10 +117,12 @@ export function MinhaEstrela(){
   </div>
  </div>
  <div className="grid content-center gap-8 lg:min-h-full">
- {maxSemana>0?<section><p className="text-[20px] leading-tight font-semibold tracking-tight">você lê mais <i className="font-accent font-normal text-[var(--j-acc)]">{SEMANA_EXTENSO[lider!.d]}</i></p>{periodo?<p className="mt-1 text-[13px] text-[var(--j-sec)]">{periodo.forte?"quase sempre ":"geralmente "}{periodo.txt}</p>:null}
-  <div className="mt-4 flex justify-between">{porSemana.map(x=>{const t=14+Math.round(34*x.q/maxSemana),topo=x.q===maxSemana;return <span key={x.n} role="img" aria-label={`${x.n}: ${diasEm(x.q)}`} className="flex flex-col items-center gap-2"><span className="grid size-12 place-items-center"><svg aria-hidden viewBox="0 0 64 64" width={t} height={t}><polygon points={pontosEstrela} fill="var(--j-acc)" opacity={topo?1:.3}/></svg></span><span className={`text-[12px] ${topo?"font-bold":"text-[var(--j-sec)]"}`}>{x.n}</span></span>})}</div></section>:null}
- <section aria-label="números do ano" className="flex justify-between gap-3">
-  {[{v:String(dias.length),r:"dias neste mês"},{v:String(concluidos),r:concluidos===1?"livro no ano":"livros no ano"},{v:horas+" h",r:"em foco"}].map(x=><div key={x.r} className="min-w-0"><p className="text-[28px] leading-none font-semibold tracking-tight">{x.v}</p><p className="mt-1 text-[12px] text-[var(--j-sec)]">{x.r}</p></div>)}
+ {maxSemana>0?<section className={`${lavado.rosa} relative rounded-3xl p-5 lg:p-7`}>
+  <p className="text-[13px]">o seu dia de ler</p><p className="font-accent text-[36px] leading-tight italic">{SEMANA_NOME[lider!.d]}</p>{periodo?<p className="text-[13px]">{periodo.forte?"quase sempre ":"geralmente "}{periodo.txt}</p>:null}
+  <svg aria-hidden viewBox="0 0 64 64" className="absolute top-5 right-5 size-14"><polygon points={pontosEstrela} fill="currentColor"/></svg>
+  <div className="mt-5 grid grid-cols-7 items-end gap-3">{porSemana.map(x=>{const topo=x.q===maxSemana;return <span key={x.n} role="img" aria-label={`${x.n}: ${diasEm(x.q)}`} className="flex flex-col items-center gap-2"><span className="w-full max-w-9 rounded-[9px] bg-current" style={{height:12+Math.round(56*x.q/maxSemana),opacity:topo?1:.22}}/><span className={`text-[12px] ${topo?"font-semibold":""}`}>{x.n}</span></span>})}</div></section>:null}
+ <section aria-label="números do ano" className="flex justify-between gap-3 px-1">
+  {[{v:String(dias.length),r:dias.length===1?"dia neste mês":"dias neste mês"},{v:String(concluidos),r:concluidos===1?"livro no ano":"livros no ano"},{v:horas+" h",r:"em foco"}].map(x=><div key={x.r} className="min-w-0"><p className="text-[28px] leading-none font-semibold tracking-tight text-texto-post">{x.v}</p><p className="mt-1 text-[13px] text-cinza">{x.r}</p></div>)}
  </section>
  </div>
  <section><Titulo extra={<Link href={`/numeros/calendario?ano=${ano}`} className="flex min-h-11 items-center text-[15px] font-semibold text-[var(--j-acc)]">calendário ›</Link>}>seu ano em dias</Titulo>

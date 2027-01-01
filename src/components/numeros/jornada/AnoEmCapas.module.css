@@ -1,5 +1,5 @@
 /* a jornada só usa a paleta do app: amarelo manteiga, creme e bordô (no escuro, preto e amarelo) */
-.ano { background: radial-gradient(120% 140% at 100% 0,#fbeecb,transparent 60%), radial-gradient(120% 120% at 0 100%,#f8e2b0,transparent 60%), #fbe3a6; color: #75132c; }
+.ano { background: radial-gradient(120% 140% at 100% 0,#fbeecb,transparent 60%), radial-gradient(120% 120% at 0 100%,#f8e2b0,transparent 60%), #fbe3a6; color: #4a0d1c; }
 .assunto { background: var(--color-creme-quente); color: var(--color-bordo); }
 .segundo { background: #f3cf7a; }
 .terceiro { background: #f8e6bb; }

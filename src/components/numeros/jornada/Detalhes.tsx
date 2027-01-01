@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { MapaPaises } from "@/components/numeros/MapaPaises";
+import { useRef, useState } from "react";
+import { MapaInterativo } from "@/components/numeros/MapaInterativo";
+import lavado from "@/components/ui/Lavado.module.css";
+import { useBloco } from "@/components/ui/TelaCheia";
+import { Titulo } from "@/components/ui/Titulo";
+import { quantosContinentes } from "@/lib/conquistas";
 import { MESES } from "@/lib/jornada";
 import { type Pais } from "@/lib/nacionalidade";
 import { numero, textoDias, diasDeLeitura, paginasDoLivro, type Numeros } from "@/lib/numeros";
 import { type LivroSalvo } from "@/lib/perfil-store";
 import { extremosDeNota, bandeira } from "@/lib/destaques-leitura";
-import { contar, Folha, nota, Parede } from "./Pecas";
-
-const palco = "px-5 pb-6 lg:px-10 lg:pb-10";
+import { contar, nota, Parede } from "./Pecas";
 
 export type GeneroLido = { nome: string; livros: LivroSalvo[] };
 
@@ -43,38 +45,48 @@ export function marcantesDoAno(n: Numeros) {
 
 export type PaisLido = { pais: Pais; qtd: number; livros: LivroSalvo[] };
 
+const cartao = "rounded-3xl p-5 lg:p-7";
+
 export function DetalhePaises({ lista, total, alheia }: { lista: PaisLido[]; total: number; alheia?: boolean }) {
   const [nome, setNome] = useState(lista[0].pais.nome);
+  const topo = useRef<HTMLDivElement>(null);
   const p = lista.find((x) => x.pais.nome === nome) ?? lista[0];
   const sem = total - lista.reduce((t, x) => t + x.qtd, 0);
+  const continentes = quantosContinentes(lista.map((x) => x.pais.codigo));
+  const daLista = (x: string) => { setNome(x); topo.current?.scrollIntoView({ block: "start", behavior: "smooth" }); };
   return (
-    <div className="flex flex-1 flex-col lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:pb-8">
-      <div className="px-5 [--color-bege:var(--texto)] [--color-papel:var(--color-creme-quente)] lg:pr-0 lg:pl-10">
-        <div className="lg:mx-auto lg:max-w-[calc((100dvh-300px)*1.7)]">
-          <MapaPaises lista={lista} semMoldura selecionado={p.pais.nome} corDoPais={(x) => (x.nome === p.pais.nome ? "var(--acento)" : "var(--apoio)")} onSelecionar={(x) => setNome(x.nome)} />
+    <div className="w-full px-5 pb-10 lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start lg:gap-x-8 lg:px-10">
+      <div ref={topo} className="min-w-0 scroll-mt-20">
+        <div style={useBloco()} className={`${lavado.azul} ${cartao}`}>
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="flex items-baseline gap-2"><b className="text-[44px] leading-none font-semibold tracking-[-.04em] tabular-nums">{lista.length}</b><span className="text-[17px] font-medium">{lista.length === 1 ? "país" : "países"}</span></p>
+            {continentes ? <p className="text-[13px]">{continentes} {continentes === 1 ? "continente" : "continentes"}</p> : null}
+          </div>
+          <div className="mt-3"><MapaInterativo limpo paises={lista.map((x) => ({ ...x.pais, qtd: x.qtd }))} selecionado={p.pais.nome} selecionar={(x) => setNome(x.nome)} destaque="currentColor" /></div>
+        </div>
+        <div role="group" aria-label="escolher um país" className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
+          {lista.map((x) => <button key={x.pais.nome} type="button" aria-pressed={x === p} onClick={() => setNome(x.pais.nome)} className={`min-h-11 flex-none rounded-full px-4 text-[14px] font-semibold ${x === p ? "bg-[var(--color-texto-post)] text-creme" : "bg-papel text-texto-post"}`}>{bandeira(x.pais.codigo)} {x.pais.nome} {x.qtd}</button>)}
         </div>
       </div>
-      <div aria-live="polite" className={`${palco} mt-3 lg:row-span-2 lg:mt-0`}>
-        <p className="text-[13px] opacity-75">{p === lista[0] ? "o país que você mais leu" : "país"}</p>
-        <h3 className="mt-1 text-[22px] leading-tight font-semibold tracking-tight break-words lg:text-[28px]">{bandeira(p.pais.codigo)} {p.pais.nome}</h3>
-        <p className="mt-1 mb-3 text-[13px] opacity-70">{contar(p.qtd)}</p>
-        <Parede livros={p.livros} />
-        <p className="mt-3 text-[13px] opacity-80">{[...new Set(p.livros.map(l => l.autor).filter(Boolean))].join(" · ")}</p>
-      </div>
-      <Folha className="lg:pt-4! lg:pb-0!">
-        <ul>
+      <div className="min-w-0">
+        <section aria-live="polite" className={`mt-3 bg-creme-quente ${cartao} lg:mt-0`}>
+          <div className="flex items-baseline justify-between gap-3"><Titulo className="min-w-0 break-words">{p.pais.nome}</Titulo><span className="flex-none text-[13px] text-cinza">{contar(p.qtd)}</span></div>
+          <div className="mt-4"><Parede livros={p.livros} /></div>
+        </section>
+        {lista.length > 1 ? <ul className="mt-4">
           {lista.map((x) => (
             <li key={x.pais.nome}>
-              <button type="button" aria-pressed={x === p} onClick={() => setNome(x.pais.nome)} className="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 py-3 text-left">
-                <b className={`text-[15px] font-semibold ${x === p ? "text-[var(--acento)]" : ""}`}>{bandeira(x.pais.codigo)} {x.pais.nome}</b>
-                <small className="text-[13px] opacity-65 tabular-nums">{x.qtd}</small>
-                <span aria-hidden className="col-span-2 h-2 overflow-hidden rounded-full bg-current/10"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(x.qtd * 100) / lista[0].qtd}%`, opacity: x === p ? 1 : .55 }} /></span>
+              <button type="button" aria-label={`${x.pais.nome}, ${contar(x.qtd)}`} onClick={() => daLista(x.pais.nome)} className="flex min-h-14 w-full items-center gap-4 text-left text-texto-post">
+                <span aria-hidden className="w-8 flex-none text-[26px] leading-none">{bandeira(x.pais.codigo)}</span>
+                <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{x.pais.nome}</span>
+                <span className="flex-none text-[13px] text-cinza tabular-nums">{contar(x.qtd)}</span>
+                <svg aria-hidden className="size-4 flex-none text-cinza" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
               </button>
             </li>
           ))}
-        </ul>
-        <p className="mt-2 text-[12px] text-cinza">{sem > 0 ? `${contar(sem)} sem país identificado. ` : ""}{alheia ? "Pelo Wikidata." : "Pelo Wikidata e pelas suas correções."}</p>
-      </Folha>
+        </ul> : null}
+        <p className="mt-3 text-[12px] text-cinza">{sem > 0 ? `${contar(sem)} sem país identificado. ` : ""}{alheia ? "pelo Wikidata." : "pelo Wikidata e pelas suas correções."}</p>
+      </div>
     </div>
   );
 }

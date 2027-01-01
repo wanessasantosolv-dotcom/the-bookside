@@ -9,64 +9,41 @@ import { numero, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import type { GeneroLido, PaisLido } from "./Detalhes";
 import { mesDe, tituloLimpo } from "./Pecas";
+import { Lombadas } from "./Lombadas";
 import css from "./AnoEmCapas.module.css";
 
 const Capa = ({ l, className = "" }: { l: LivroSalvo; className?: string }) => (
   <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className={`[&>span:last-child]:hidden ${className}`} />
 );
 
-/** as capas de ponta a ponta, sempre em fileiras completas; o que não coube vira "+n" na última */
-function Mosaico({ livros, colunas, fileiras, minimo }: { livros: LivroSalvo[]; colunas: number; fileiras: number; minimo: number }) {
-  const n = livros.length;
-  if (n < minimo)
-    return <span className="flex gap-3 px-4 pt-4 lg:px-7 lg:pt-7">{livros.map((l, i) => <span key={`${l.id}-${i}`} className="block w-[76px] lg:w-[92px]"><Capa l={l} className="w-full" /></span>)}</span>;
-  const cols = Math.min(colunas, n);
-  const cabem = Math.min(fileiras, Math.floor(n / cols)) * cols;
-  const sobra = n - cabem;
-  return (
-    <span className="grid gap-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-      {livros.slice(0, cabem).map((l, i) => (
-        <span key={`${l.id}-${i}`} className="relative block overflow-hidden">
-          <Capa l={l} className="w-full !rounded-none !shadow-none" />
-          {sobra && i === cabem - 1 ? <span className="absolute inset-0 grid place-items-center bg-[#2b0a14]/70 text-[13px] font-semibold text-white lg:text-[17px]">+{sobra + 1}</span> : null}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** o ano em capas: elas primeiro, o total e a meta embaixo; tocar abre os detalhes do ano */
+/** o ano numa prateleira: o total no alto, uma lombada por livro e a meta embaixo; tocar abre os detalhes do ano */
 export function AnoEmCapas({ livros, n, autores, botao, abrir }: { livros: LivroSalvo[]; n: Numeros; autores: number; botao: Ref<HTMLButtonElement>; abrir: () => void }) {
   const pct = n.meta ? Math.min(100, Math.round((n.total / n.meta) * 100)) : 0;
   const dados = [
     ...(n.paginasConhecidas ? [{ v: numero(n.paginas), r: "páginas" }] : []),
     ...(autores ? [{ v: numero(autores), r: autores === 1 ? "autor" : "autores" }] : []),
   ];
+  const ultimo = livros.find((l) => l.lidoEm && !l.lidoSoAno && !l.oculto);
   return (
-    <button ref={botao} data-jornada-ano type="button" onClick={abrir} className={`${css.ano} block w-full min-w-0 overflow-hidden rounded-3xl text-left transition-transform duration-150 active:scale-[.99] motion-reduce:transition-none`}>
+    <button ref={botao} data-jornada-ano type="button" onClick={abrir} className={`${css.ano} block w-full min-w-0 overflow-hidden rounded-3xl p-5 text-left transition-transform duration-150 active:scale-[.99] motion-reduce:transition-none lg:p-7`}>
       <span className="sr-only">ver detalhes do ano: </span>
-      {livros.length ? <span aria-hidden className="block">
-        <span className="block lg:hidden"><Mosaico livros={livros} colunas={7} fileiras={4} minimo={4} /></span>
-        <span className="hidden lg:block"><Mosaico livros={livros} colunas={15} fileiras={3} minimo={8} /></span>
-      </span> : null}
-      <span className="block p-4 lg:p-7">
-        <span className="flex items-end justify-between gap-4">
-          <span data-jornada-total className="flex min-w-0 items-baseline gap-2">
-            <span className="text-[56px] leading-[.85] font-semibold tracking-[-.04em] tabular-nums lg:text-[84px]"><Conta valor={numero(n.total)} /></span>
-            <span className="text-[17px] font-medium lg:text-[22px]">{n.total === 1 ? "livro" : "livros"}</span>
-          </span>
-          <span className="flex flex-none gap-4 text-right lg:gap-11">
-            {dados.map((d) => <span key={d.r}><span className="block text-[17px] leading-tight font-semibold tabular-nums lg:text-[28px]">{d.v}</span><span className="block text-[12px] opacity-80">{d.r}</span></span>)}
-            {n.media ? <span className="hidden lg:block"><span className="block text-[28px] leading-tight font-semibold tabular-nums">{n.media.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span><span className="block text-[12px] opacity-80">sua média</span></span> : null}
-          </span>
+      <span className="flex items-start justify-between gap-4">
+        <span data-jornada-total className="flex min-w-0 items-baseline gap-2">
+          <span className="text-[56px] leading-[.85] font-semibold tracking-[-.04em] tabular-nums lg:text-[72px]"><Conta valor={numero(n.total)} /></span>
+          <span className="text-[17px] font-medium lg:text-[20px]">{n.total === 1 ? "livro" : "livros"}</span>
         </span>
-        {n.meta ? (
-          <span className="mt-5 block">
-            <span className="flex items-baseline justify-between gap-2 text-[13px]"><span>meta do ano</span><span className="font-semibold">{numero(n.total)} de {numero(n.meta)} · {n.total >= n.meta ? "batida" : `${n.meta - n.total === 1 ? "falta" : "faltam"} ${numero(n.meta - n.total)}`}</span></span>
-            <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-current/15"><span className="block h-full rounded-full bg-current" style={{ width: `${pct}%` }} /></span>
-          </span>
-        ) : null}
+        <span className="flex-none text-right text-[13px] leading-[1.6] lg:text-[15px]">
+          {dados.map((d) => <span key={d.r} className="block"><b className="text-[15px] font-semibold tabular-nums lg:text-[17px]">{d.v}</b> {d.r}</span>)}
+        </span>
       </span>
+      {livros.length ? <span className="mt-6 block"><Lombadas livros={livros} /></span> : null}
+      {ultimo ? <span className="mt-4 block truncate text-[13px]">o último: <b className="font-semibold">{tituloLimpo(ultimo.titulo)}</b></span> : null}
+      {n.meta ? (
+        <span className="mt-4 block">
+          <span className="flex items-baseline justify-between gap-2 text-[13px]"><span>meta do ano</span><span className="font-semibold">{numero(n.total)} de {numero(n.meta)} · {n.total >= n.meta ? "batida" : `${n.meta - n.total === 1 ? "falta" : "faltam"} ${numero(n.meta - n.total)}`}</span></span>
+          <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-current/15"><span className="block h-full rounded-full bg-current" style={{ width: `${pct}%` }} /></span>
+        </span>
+      ) : null}
     </button>
   );
 }
