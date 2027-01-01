@@ -26,7 +26,7 @@ for (const ext of [".ts",".tsx"]) require.extensions[ext] = (mod,arquivo) => mod
   compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}
 }).outputText,arquivo);
 let imagem;
-global.Image = class { constructor(){ imagem=this; this.naturalWidth=200; this.naturalHeight=300; } };
+global.Image = function(){ imagem={naturalWidth:200,naturalHeight:300}; return imagem; };
 const {CapaLivro,urlCapaCache} = require("../src/components/CapaLivro.tsx");
 const capa = "https://books.google.com/books/content?id=edicao-original";
 const proxy=urlCapaCache(capa);

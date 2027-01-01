@@ -91,9 +91,10 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     await page.keyboard.press("Escape");
     await modal.waitFor({state:"hidden"});
     await page.goto(`${base}/livro/fixture-local`);
-    await page.getByRole("button", { name: "começar uma releitura" }).click();
+    await page.getByRole("region", { name: "sua leitura" }).getByRole("button", { name: "reler", exact: true }).click();
     await page.getByRole("button", { name: "começar releitura", exact: true }).click();
-    await page.getByRole("button", { name: "terminei", exact: true }).click();
+    await page.getByRole("button", { name: "status: lendo agora. trocar" }).filter({ visible: true }).click();
+    await page.getByRole("menuitemradio", { name: "lido", exact: true }).click();
     await page.getByRole("button", { name: /^guardar/  }).click();
     const celebracao = page.getByRole("dialog").filter({ hasText: "Uma obra" });
     await celebracao.waitFor();
@@ -105,15 +106,19 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     assert.equal(livros[0].releituras.length, 2);
     assert.equal(livros[0].releituras[0].lidoSoMes, true);
     console.log("OK releitura registrada, celebração global e histórico preservado");
-    // os desafios têm de abrir pelo endereço próprio e pelos antigos, sem ficar indo e voltando
-    for (const [endereco, destino] of [["/desafios", "/desafios"], ["/inicio?aba=desafios", "/desafios"], ["/comunidade?aba=desafios", "/desafios"], ["/desafios?codigo=ABC123", "/desafios"]]) {
+    // os desafios moram em juntos: os endereços antigos e o convite levam para lá, sem ficar indo e voltando
+    for (const [endereco, codigo] of [["/desafios", null], ["/inicio?aba=desafios", null], ["/comunidade?aba=desafios", null], ["/desafios?codigo=ABC123", "ABC123"]]) {
       await page.goto(`${base}${endereco}`);
-      await page.getByRole("heading", { name: "desafios", exact: true }).waitFor();
+      await page.getByRole("heading", { name: "juntos", exact: true }).waitFor();
       await page.waitForTimeout(1500);
-      assert.equal(new URL(page.url()).pathname, destino);
+      const url = new URL(page.url());
+      assert.equal(url.pathname, "/juntos");
+      assert.equal(url.searchParams.get("ver"), "desafios");
+      assert.equal(url.searchParams.get("codigo"), codigo);
     }
-    console.log("OK desafios abrem pelo endereço próprio, pelos antigos e pelo convite");
-    await page.getByRole("link", {name:"Como funcionam os desafios?"}).click();
+    console.log("OK desafios abrem em juntos pelos endereços antigos e pelo convite");
+    // sem conta a lista não aparece, então a ajuda abre pelo endereço próprio
+    await page.goto(`${base}/desafios/ajuda`);
     await page.getByRole("heading", {name:"como funcionam os desafios?"}).waitFor();
     await page.getByText("Como funcionam o ranking e o mural?", {exact:true}).click();
     await page.getByText(/o mural é exclusivo de participantes/).waitFor();
