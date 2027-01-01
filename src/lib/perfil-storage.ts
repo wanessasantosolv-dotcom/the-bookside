@@ -4,7 +4,7 @@ import type { StateStorage } from "zustand/middleware";
 
 // Apenas caches que podem ser reconstruídos, nunca sessão, estante, notas ou rascunhos.
 const CACHE_RECRIAVEL = new Set([
-  "bookside-cores-capa-v1", "bookside-autorias-v1", "bookside-paises-v1",
+  "bookside-cores-capa-v1", "bookside-autorias-v1", "bookside-paises-v1", "bookside-paises-v2",
   "bookside-autoria-genero-v1", "bookside-classificacao-v8", "bookside-indicacoes-v3",
 ]);
 const LIMITE = 1024 * 1024;
