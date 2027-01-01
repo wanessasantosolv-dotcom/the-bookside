@@ -1,15 +1,17 @@
 "use client";
 
-/**
- * De onde é cada autora: Wikidata (gratuito, sem chave). Procura a pessoa pelo nome,
- * pega a cidadania (P27) e o país (nome em português + código para a bandeira).
- * Nome igual não é a mesma pessoa: só vale quem escreve, e na dúvida fica sem país.
- * Guarda no aparelho para não perguntar de novo.
- */
-const CACHE = "bookside-paises-v2";
-const API = "https://www.wikidata.org/w/api.php?format=json&origin=*";
+import { CONFERIDAS, simples, type Ent, type Pais } from "@/lib/autoria";
+import { supabase } from "@/lib/supabase";
 
-export type Pais = { nome: string; codigo?: string };
+export type { Pais };
+
+/**
+ * De onde é cada autora. Nome igual não é a mesma pessoa, então a busca é pelo livro:
+ * o servidor acha a autoria da obra na Open Library e a cidadania no Wikidata (/api/autoria);
+ * o que as bases não conhecem vai para a IA. Guarda no aparelho para não perguntar de novo.
+ */
+const CACHE = "bookside-paises-v3";
+const API = "https://www.wikidata.org/w/api.php?format=json&origin=*";
 
 function lerCache(): Record<string, Pais | null> {
   try {
@@ -31,80 +33,52 @@ export const bandeira = (codigo?: string) =>
     ? String.fromCodePoint(...[...codigo].map((c) => 0x1f1a5 + c.charCodeAt(0)))
     : "🌍";
 
-type Ent = {
-  claims?: Record<
-    string,
-    { mainsnak?: { datavalue?: { value?: { id?: string } | string } } }[]
-  >;
-  labels?: Record<string, { value: string }>;
-};
-
-/** autorias que não estão no Wikidata e têm o mesmo nome de outra pessoa que está (conferidas à mão) */
-const CONFERIDAS: Record<string, Pais> = {
-  "ian fraser": { nome: "Brasil", codigo: "BR" }, // de Salvador, "Cartografia para caminhos incertos"
-};
-const simples = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-
-/** ocupações (P106) de quem publica livros */
-const ESCREVE = new Set([
-  "Q36180", "Q482980", "Q6625963", "Q49757", "Q214917", "Q1930187", "Q15949613", "Q4853732", "Q11774202", "Q333634", "Q28389", "Q201788", "Q4964182",
-  "Q715301", "Q1114448", "Q191633", "Q644687", "Q18844224", "Q15980158", "Q864380", "Q18814623", "Q3579035", "Q12144794", "Q4263842", "Q1607826", "Q27431213",
-]);
-const idsDe = (e: Ent | undefined, p: string) => (e?.claims?.[p] ?? []).map((c) => (c.mainsnak?.datavalue?.value as { id?: string } | undefined)?.id).filter(Boolean) as string[];
-
-/** entre as pessoas achadas, a que escreveu os livros; null quando mais de uma serviria */
-export function escolherAutoria<T extends Ent>(autor: string, achadas: { nome: string; ent: T }[]): T | null {
-  const pessoas = achadas.filter((x) => idsDe(x.ent, "P31").includes("Q5") && idsDe(x.ent, "P27").length);
-  const iguais = pessoas.filter((x) => simples(x.nome) === simples(autor));
-  const escreve = (x: { ent: T }) => idsDe(x.ent, "P106").some((o) => ESCREVE.has(o));
-  const grupo = [iguais.filter(escreve), iguais, pessoas.filter(escreve)].find((g) => g.length) ?? [];
-  const umPais = (g: typeof grupo) => new Set(g.map((x) => idsDe(x.ent, "P27").at(-1))).size === 1;
-  if (!grupo.length) return null;
-  if (umPais(grupo)) return grupo[0].ent;
-  // nomes iguais, países diferentes: só decide se uma só tem obra conhecida
-  const comObra = grupo.filter((x) => x.ent.claims?.P800?.length);
-  return comObra.length && umPais(comObra) ? comObra[0].ent : null;
+type Achado = { autor: string; titulo?: string };
+/** undefined = não deu para perguntar (tenta de novo depois); null = ninguém sabe ainda */
+async function paisPeloLivro({ autor, titulo }: Achado): Promise<Pais | null | undefined> {
+  const q = new URLSearchParams({ autor });
+  if (titulo) q.set("titulo", titulo);
+  const r = await fetch(`/api/autoria?${q}`);
+  if (!r.ok) return undefined;
+  return ((await r.json()) as { pais: Pais | null }).pais;
 }
 
-async function paisDaAutora(autor: string): Promise<Pais | null> {
-  const busca = (await fetch(
-    `${API}&action=wbsearchentities&type=item&limit=7&language=pt&uselang=pt&search=${encodeURIComponent(autor)}`,
-  ).then((r) => r.json())) as { search?: { id: string; label?: string; match?: { text?: string } }[] };
-  const achados = busca.search ?? [];
-  if (!achados.length) return null;
-  const ents = (await fetch(
-    `${API}&action=wbgetentities&props=claims&ids=${achados.map((a) => a.id).join("|")}`,
-  ).then((r) => r.json())) as { entities?: Record<string, Ent> };
-  const pessoa = escolherAutoria(autor, achados.flatMap((a) => { const ent = ents.entities?.[a.id]; return ent ? [{ nome: a.match?.text ?? a.label ?? "", ent }] : []; }));
-  const paisId = (
-    pessoa?.claims?.P27?.at(-1)?.mainsnak?.datavalue?.value as { id?: string }
-  )?.id;
-  if (!paisId) return null;
-  const p = (await fetch(
-    `${API}&action=wbgetentities&props=labels|claims&languages=pt|en&ids=${paisId}`,
-  ).then((r) => r.json())) as { entities?: Record<string, Ent> };
-  const ent = p.entities?.[paisId];
-  const nome = ent?.labels?.pt?.value ?? ent?.labels?.en?.value;
-  const codigo = ent?.claims?.P297?.[0]?.mainsnak?.datavalue?.value;
-  return nome
-    ? { nome, codigo: typeof codigo === "string" ? codigo : undefined }
-    : null;
+/** o que as bases abertas não conhecem, perguntado de uma vez só à IA; só para quem tem conta */
+async function paisesPelaIA(faltam: Achado[]): Promise<Record<string, Pais | null> | null> {
+  const comTitulo = faltam.filter((f) => f.titulo).slice(0, 40);
+  const token = comTitulo.length ? (await supabase?.auth.getSession())?.data.session?.access_token : undefined;
+  if (!token) return null;
+  const r = await fetch("/api/ia/autoria", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ livros: comTitulo }) });
+  if (!r.ok) return null;
+  return ((await r.json()) as { paises: Record<string, Pais | null> }).paises;
 }
 
-/** os países de várias autoras (devagar, de 5 em 5, guardando no aparelho) */
+/** um livro da estante de cada autoria: é por ele que se sabe de qual pessoa se trata */
+async function comTitulos(autores: string[]): Promise<Achado[]> {
+  const { usePerfil } = await import("@/lib/perfil-store");
+  const livros = usePerfil.getState().livros;
+  return autores.map((autor) => ({ autor, titulo: livros.find((l) => l.autor?.toLowerCase() === autor.toLowerCase())?.titulo }));
+}
+
+/** os países de várias autoras (de 5 em 5, guardando no aparelho) */
 export async function paisesDasAutoras(autores: string[]) {
   const cache = lerCache();
-  const faltam = [...new Set(autores)].filter(
-    (a) => a && !a.startsWith("autoria") && !(simples(a) in CONFERIDAS) && !(a.toLowerCase() in cache),
-  );
-  for (let i = 0; i < faltam.length; i += 5) {
-    const lote = faltam.slice(i, i + 5);
-    const r = await Promise.all(
-      lote.map((a) => paisDaAutora(a).catch(() => undefined)),
-    );
-    lote.forEach((a, k) => {
-      if (r[k] !== undefined) cache[a.toLowerCase()] = r[k]!;
-    });
+  const nomes = [...new Set(autores)].filter((a) => a && !a.startsWith("autoria") && !(simples(a) in CONFERIDAS) && !(a.toLowerCase() in cache));
+  if (nomes.length) {
+    const faltam = await comTitulos(nomes);
+    const semResposta: Achado[] = [];
+    for (let i = 0; i < faltam.length; i += 5) {
+      const lote = faltam.slice(i, i + 5);
+      const r = await Promise.all(lote.map((f) => paisPeloLivro(f).catch(() => undefined)));
+      lote.forEach((f, k) => {
+        if (r[k]) cache[f.autor.toLowerCase()] = r[k]!;
+        else if (r[k] === null) semResposta.push(f);
+      });
+      gravarCache(cache);
+    }
+    const pelaIA = semResposta.length ? await paisesPelaIA(semResposta).catch(() => null) : null;
+    // só fica guardado como "ninguém sabe" o que a IA também não soube
+    for (const f of semResposta) if (pelaIA && f.autor in pelaIA) cache[f.autor.toLowerCase()] = pelaIA[f.autor];
     gravarCache(cache);
   }
   for (const a of autores) if (a && CONFERIDAS[simples(a)]) cache[a.toLowerCase()] = CONFERIDAS[simples(a)];
