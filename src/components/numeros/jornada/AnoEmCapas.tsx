@@ -9,21 +9,20 @@ import { numero, type Numeros } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import type { GeneroLido, PaisLido } from "./Detalhes";
 import { mesDe, tituloLimpo } from "./Pecas";
-import { Lombadas } from "./Lombadas";
+import { PilhasDoAno } from "./PilhasDoAno";
 import css from "./AnoEmCapas.module.css";
 
 const Capa = ({ l, className = "" }: { l: LivroSalvo; className?: string }) => (
   <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className={`[&>span:last-child]:hidden ${className}`} />
 );
 
-/** o ano numa prateleira: o total no alto, uma lombada por livro e a meta embaixo; tocar abre os detalhes do ano */
+/** o resumo do ano: o total no alto, os livros empilhados por mês e a meta embaixo; tocar abre os detalhes do ano */
 export function AnoEmCapas({ livros, n, autores, botao, abrir }: { livros: LivroSalvo[]; n: Numeros; autores: number; botao: Ref<HTMLButtonElement>; abrir: () => void }) {
   const pct = n.meta ? Math.min(100, Math.round((n.total / n.meta) * 100)) : 0;
   const dados = [
     ...(n.paginasConhecidas ? [{ v: numero(n.paginas), r: "páginas" }] : []),
     ...(autores ? [{ v: numero(autores), r: autores === 1 ? "autor" : "autores" }] : []),
   ];
-  const ultimo = livros.find((l) => l.lidoEm && !l.lidoSoAno && !l.oculto);
   return (
     <button ref={botao} data-jornada-ano type="button" onClick={abrir} className={`${css.ano} block w-full min-w-0 overflow-hidden rounded-3xl p-5 text-left transition-transform duration-150 active:scale-[.99] motion-reduce:transition-none lg:p-7`}>
       <span className="sr-only">ver detalhes do ano: </span>
@@ -36,8 +35,7 @@ export function AnoEmCapas({ livros, n, autores, botao, abrir }: { livros: Livro
           {dados.map((d) => <span key={d.r} className="block"><b className="text-[15px] font-semibold tabular-nums lg:text-[17px]">{d.v}</b> {d.r}</span>)}
         </span>
       </span>
-      {livros.length ? <span className="mt-6 block"><Lombadas livros={livros} /></span> : null}
-      {ultimo ? <span className="mt-4 block truncate text-[13px]">o último: <b className="font-semibold">{tituloLimpo(ultimo.titulo)}</b></span> : null}
+      {livros.length ? <span className="mt-6 block"><PilhasDoAno livros={livros} /></span> : null}
       {n.meta ? (
         <span className="mt-4 block">
           <span className="flex items-baseline justify-between gap-2 text-[13px]"><span>meta do ano</span><span className="font-semibold">{numero(n.total)} de {numero(n.meta)} · {n.total >= n.meta ? "batida" : `${n.meta - n.total === 1 ? "falta" : "faltam"} ${numero(n.meta - n.total)}`}</span></span>
