@@ -214,6 +214,7 @@ const COR_AUTORIA: Record<CategoriaAutoria, string> = {
   outra: "var(--color-grafico-5)", mista: "var(--color-grafico-6)", desconhecida: "var(--color-bege)",
 };
 const CORES_DA_LISTA = ["rosa", "azul", "verde", "amarelo", "laranja"] as const;
+const BARRA_DA_COR = { rosa: "#dd8fb4", azul: "#8fb2dc", verde: "#a9c26a", amarelo: "#efc45c", laranja: "#eaa26c" };
 export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: GeneroLido[]; alheia?: boolean }) {
   const [aberto, setAberto] = useState<string | null>(null);
 
@@ -242,8 +243,10 @@ export function DetalheGeneros({ n, generos, alheia }: { n: Numeros; generos: Ge
               <li key={g.nome}>
                 <button type="button" aria-expanded={on} aria-label={`${g.nome}, ${contar(g.livros.length)}`} onClick={() => setAberto(on ? null : g.nome)} className="flex min-h-[68px] w-full items-center gap-4 text-left text-texto-post">
                   <span aria-hidden className={`${lavado[CORES_DA_LISTA[i % CORES_DA_LISTA.length]]} grid size-10 flex-none place-items-center rounded-xl text-[15px] font-semibold tabular-nums`}>{g.livros.length}</span>
-                  <span className="min-w-0 flex-1 text-[15px] leading-tight font-semibold break-words">{g.nome}</span>
-                  {on ? null : <span aria-hidden className="flex flex-none">{g.livros.slice(0, 3).map((l, k) => <span key={`${l.id}-${k}`} className="relative block w-[34px]" style={{ marginLeft: k ? -14 : 0, zIndex: 3 - k }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} oculto={l.oculto} cor={corDoLivro(l.id)} className="w-full [&>span:last-child]:hidden" /></span>)}</span>}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] leading-tight font-semibold break-words">{g.nome}</span>
+                    <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-papel"><span className="block h-full rounded-full" style={{ width: `${(g.livros.length * 100) / generos[0].livros.length}%`, background: BARRA_DA_COR[CORES_DA_LISTA[i % CORES_DA_LISTA.length]] }} /></span>
+                  </span>
                   <svg aria-hidden className={`size-4 flex-none text-cinza transition-transform motion-reduce:transition-none ${on ? "rotate-90" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg>
                 </button>
                 {on ? <div className="pt-1 pb-5"><Parede livros={g.livros} /></div> : null}
