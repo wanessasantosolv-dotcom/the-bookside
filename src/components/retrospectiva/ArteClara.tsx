@@ -207,9 +207,9 @@ function Resumo({ t, compacta, util, quem }: { t: Tela; quem?: string } & Medida
       <Vao />
       <div style={{ display: "grid", gap: compacta ? 7 : justo ? 8 : 13, flex: "none" }}>
         {linhas.map((d) => (
-          <div key={d.rotulo} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
-            <span style={{ flex: "none", fontSize: justo ? 12 : 13.5, fontWeight: 600, lineHeight: 1.3 }}>{d.rotulo}{d.sub ? <span style={{ display: compacta ? "inline" : "block", fontSize: 12, fontWeight: 500, opacity: 0.72 }}>{compacta ? ` · ${d.sub}` : d.sub}</span> : null}</span>
-            <i style={{ minWidth: 0, textAlign: "right", fontFamily: serif, fontSize: Math.min(compacta && d.valor.length > 16 ? 15.5 : justo ? 18 : 21, d.valor.length > 34 ? 14 : d.valor.length > 20 ? 17 : 21), lineHeight: 1.12, whiteSpace: d.valor.length <= 24 ? "nowrap" : undefined, overflowWrap: "anywhere" }}>{cortar(d.valor, compacta ? 34 : 56)}</i>
+          <div key={d.rotulo} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: compacta ? 8 : 14 }}>
+            <span style={{ flex: "none", fontSize: compacta ? 11 : justo ? 12 : 13.5, fontWeight: 600, lineHeight: 1.3 }}>{d.rotulo}{d.sub ? <span style={{ display: compacta ? "inline" : "block", fontSize: compacta ? 11 : 12, fontWeight: 500, opacity: 0.72 }}>{compacta ? ` · ${d.sub}` : d.sub}</span> : null}</span>
+            <i style={{ minWidth: 0, textAlign: "right", fontFamily: serif, fontSize: Math.min(compacta && d.valor.length > 16 ? 14.5 : justo ? 18 : 21, d.valor.length > 34 ? 14 : d.valor.length > 20 ? 17 : 21), lineHeight: 1.12, whiteSpace: d.valor.length <= 24 ? "nowrap" : undefined, overflowWrap: "anywhere" }}>{cortar(d.valor, compacta ? 34 : 56)}</i>
           </div>
         ))}
         {frase ? <i style={{ fontFamily: serif, fontSize: 17, lineHeight: 1.28 }}>“{cortar(frase, 90)}”</i> : null}
