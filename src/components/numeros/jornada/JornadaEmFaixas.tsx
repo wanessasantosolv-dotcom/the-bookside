@@ -22,6 +22,7 @@ import { visiveis } from "@/lib/ocultos";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { useConsulta, useMeuId } from "@/lib/social";
 import { Titulo } from "@/components/ui/Titulo";
+import { CartaoRetro } from "@/components/retrospectiva/CartaoRetro";
 import { MenuSecoes } from "@/components/ui/MenuSecoes";
 import { Compartilhar } from "./Compartilhar";
 import { Corrigir } from "./Corrigir";
@@ -78,20 +79,7 @@ function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; 
   return (
     <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-5">
       {pronto ? (
-        <Link href={`/retrospectivas/${ano}`} className="group relative flex min-h-60 min-w-0 flex-col justify-between overflow-hidden rounded-3xl bg-[#241a3a] bg-[image:radial-gradient(120%_120%_at_100%_0%,#6b2148,transparent_60%),radial-gradient(120%_120%_at_0%_100%,#33447e,transparent_60%)] p-6 text-[#fbf2e6] lg:min-h-72 lg:p-8">
-          <span className="relative z-10">
-            <span className="flex items-center gap-2 text-[13px] text-[#fbdb91]"><Estrela className="size-4 flex-none" />retrospectiva{ano === atual ? " até agora" : ""}</span>
-            <span className="mt-2 block text-[28px] leading-tight font-semibold tracking-tight lg:text-[34px]">seu {ano}<br /><i className="font-accent font-normal text-[#fbdb91]">em livros</i></span>
-          </span>
-          <span className="relative z-10 flex items-center gap-4">
-            <span className="flex min-h-11 items-center rounded-full bg-[#fbdb91] px-5 text-[13px] font-semibold text-[#241a3a]">ver retrospectiva</span>
-            <span className="text-[13px]">{contar(total)}</span>
-          </span>
-          {/* as mais bem avaliadas do ano, em pé, saindo da borda */}
-          <span aria-hidden className="absolute top-8 -right-4 flex transition-transform duration-500 group-hover:-translate-x-2 motion-reduce:transition-none lg:top-10 lg:right-8">
-            {doAno.slice(0, 4).map((l, i) => <span key={l.id} className={`w-20 flex-none lg:w-32 ${i ? "-ml-12 lg:-ml-16" : ""} ${i > 1 ? "max-lg:hidden" : ""}`} style={{ transform: `translateY(${i * 10}px) rotate(${-4 + i * 4}deg)`, zIndex: 4 - i }}><CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-full !shadow-[0_20px_30px_-14px_rgba(0,0,0,.8)] [&>span:last-child]:hidden" /></span>)}
-          </span>
-        </Link>
+        <CartaoRetro grande href={`/retrospectivas/${ano}`} periodo={String(ano)} livros={doAno} />
       ) : null}
       <Link href={`/caderno?ano=${ano}`} className={`${lavado.azul} group relative flex min-h-52 min-w-0 flex-col justify-between overflow-hidden rounded-3xl p-6 lg:min-h-72 lg:p-8 ${pronto ? "" : "lg:col-span-2"}`}>
         <span className="relative z-10 max-w-[56%]">
@@ -504,6 +492,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
             {aba === "ano" ? (
               <div className="grid min-w-0 gap-3">
                 <AnoEmCapas livros={doMaisNovo} n={n} autores={autoresDoAno} botao={guardar("ano")} abrir={() => abrir("ano")} />
+                {!alheia && temRetrospectiva(visivel, atual, n.total) ? <CartaoRetro cor="rosa" href={`/retrospectivas/${visivel}`} periodo={String(visivel)} livros={[...n.lidos].sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0))} /> : null}
                 <SemPaginas lidos={n.lidos} />
                 {n.total ? null : <p className="text-[15px] text-[var(--j-sec)]">Nenhuma leitura concluída em {visivel}. <Link href="/estantes" className="font-semibold text-[var(--j-acc)]">ir para as estantes</Link></p>}
                 {linhas.length || cumpridos.length ? <section aria-label="seu ano em detalhes" className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-6">

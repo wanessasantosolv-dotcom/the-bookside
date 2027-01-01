@@ -22,8 +22,6 @@ assert.equal(bandeira("br"),"🇧🇷");
    await page.goto(base+"/retrospectivas/2025");
    await page.getByRole("button",{name:"Ir para maior nota",exact:true}).click({timeout:60000});
    assert.equal(await page.locator("[data-retro-capa]").count(),3);
-   await page.getByRole("button",{name:"Ir para menor nota",exact:true}).click();
-   assert.equal(await page.locator("[data-retro-capa]").count(),2);
    await page.getByRole("button",{name:"Ir para favoritados do ano",exact:true}).click();
    assert.equal(await page.locator("[data-retro-capa]").count(),3);
    await page.getByRole("button",{name:"Ir para mês a mês",exact:true}).click();

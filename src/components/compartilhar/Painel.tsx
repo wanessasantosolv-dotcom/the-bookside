@@ -39,7 +39,7 @@ const opcao = (on: boolean) => `min-h-11 text-[15px] font-semibold decoration-2 
  * A prévia, as cores e os botões de qualquer arte. A imagem é feita antes do
  * toque: o iPhone só abre o compartilhar se a resposta for imediata.
  */
-export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco = false, mensagem, impedido, arrastar, escala = 1, mostrarCores = true, modoInicial = "claro", permitirCopiar = false, naPagina, miniaturas = false, compacto = false, adesivo, topo, children, arte, slides, atual, escolher }: {
+export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco = false, mensagem, impedido, arrastar, escala = 1, mostrarCores = true, mostrarVersao = true, modoInicial = "claro", permitirCopiar = false, naPagina, miniaturas = false, compacto = false, adesivo, topo, children, arte, slides, atual, escolher }: {
   /** nome do arquivo */
   nome: string;
   /** muda quando o conteúdo da arte muda */
@@ -57,6 +57,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
   arrastar?: (d: 1 | -1) => void;
   escala?: number;
   mostrarCores?: boolean;
+  /** a arte tem versão clara e escura */
+  mostrarVersao?: boolean;
   /** Versão inicial da arte; o usuário pode alternar. */
   modoInicial?: Modo;
   /** Permite copiar a arte inteira como PNG. */
@@ -267,8 +269,8 @@ export function Painel({ nome, versao, corInicial, corDaCapa, capaDepoisDoBranco
       {topo}
       <div className="flex flex-wrap justify-center gap-x-5">
         {ehAdesivo ? null : <><div role="group" aria-label="Formato" className="flex gap-5">{FORMATOS.map(([f, n]) => <button key={f} type="button" aria-pressed={formato === f} onClick={() => setFormato(f)} className={opcao(formato === f)}>{n}</button>)}</div>
-        <span aria-hidden className="my-3 w-px bg-bege" /></>}
-        <div role="group" aria-label="Versão" className="flex gap-5">{(["claro", "escuro"] as const).map((m) => <button key={m} type="button" aria-pressed={modo === m} onClick={() => setModo(m)} className={opcao(modo === m)}>{m === "claro" ? "Claro" : "Escuro"}</button>)}</div>
+        {mostrarVersao ? <span aria-hidden className="my-3 w-px bg-bege" /> : null}</>}
+        {mostrarVersao ? <div role="group" aria-label="Versão" className="flex gap-5">{(["claro", "escuro"] as const).map((m) => <button key={m} type="button" aria-pressed={modo === m} onClick={() => setModo(m)} className={opcao(modo === m)}>{m === "claro" ? "Claro" : "Escuro"}</button>)}</div> : null}
       </div>
       {miniaturas ? (
         <>

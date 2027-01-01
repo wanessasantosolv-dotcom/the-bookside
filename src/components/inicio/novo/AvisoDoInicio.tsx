@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BannerAno } from "@/components/retrospectiva/BannerAno";
+import { CartaoRetro } from "@/components/retrospectiva/CartaoRetro";
 import { MetaDoAno } from "./MetaDoAno";
 import { usePreparoDoAno } from "@/lib/anos-de-publicacao";
 import { concluidasNoAno } from "@/lib/leituras";
+import { livrosDoMes } from "@/lib/journal";
 import { mesDoReview } from "@/lib/numeros";
 import { unirDescubraFechados } from "@/lib/descubra-fechados";
 import { usePerfil } from "@/lib/perfil-store";
@@ -18,8 +19,8 @@ const Fechar = ({ rotulo, aoFechar, className = "" }: { rotulo: string; aoFechar
 );
 
 /**
- * Uma linha só, abaixo da leitura, um aviso por vez: a retrospectiva (a do ano fica até
- * 31 de dezembro; depois mora na jornada, em memórias), a meta do ano novo e o perfil.
+ * Abaixo da leitura, um aviso por vez: a retrospectiva do ano (em dezembro e janeiro; depois
+ * mora na jornada), a do mês, a meta do ano novo e o perfil.
  * Fechar, ou abrir a retrospectiva, passa a vez para o próximo.
  */
 export function AvisoDoInicio({ className = "" }: { className?: string }) {
@@ -28,11 +29,14 @@ export function AvisoDoInicio({ className = "" }: { className?: string }) {
   const livros = usePerfil((s) => s.livros);
 
   // ── retrospectiva
-  const ano = agora.getMonth() === 11 ? agora.getFullYear() : null;
+  const ano = agora.getMonth() === 11 ? agora.getFullYear() : agora.getMonth() === 0 ? agora.getFullYear() - 1 : null;
   const preparo = usePreparoDoAno(ano ?? agora.getFullYear(), ano !== null);
-  const anual = ano !== null && preparo.pronto && concluidasNoAno(livros, ano).length > 0;
+  const doAno = ano !== null && preparo.pronto ? concluidasNoAno(livros, ano) : [];
   const review = mesDoReview(agora);
-  const chaveRetro = anual ? `${ano}` : review ? `${review.ano}-${String(review.mes + 1).padStart(2, "0")}` : null;
+  const retros = [
+    ...(doAno.length ? [{ chave: `${ano}`, periodo: `${ano}` }] : []),
+    ...(review ? [{ chave: `${review.ano}-${String(review.mes + 1).padStart(2, "0")}`, periodo: MESES[review.mes] }] : []),
+  ].map((r) => ({ ...r, guardado: `bookside-aviso-retro-${email}-${r.chave}` }));
 
   // ── meta do ano novo (a segunda quinzena de dezembro e os primeiros dias de janeiro)
   const meta = usePerfil((s) => s.meta);
@@ -51,7 +55,7 @@ export function AvisoDoInicio({ className = "" }: { className?: string }) {
   const [vistos, setVistos] = useState<string[] | null>(null);
   // fica também na conta: fechou uma vez, não volta em nenhum aparelho
   const fechados = usePerfil((s) => s.descubraFechados);
-  const chaves = [chaveRetro && `bookside-aviso-retro-${email}-${chaveRetro}`, chaveMeta];
+  const chaves = [...retros.map((r) => r.guardado), chaveMeta];
   const lista = chaves.join("|");
   useEffect(() => {
     setVistos(lista.split("|").filter((c) => { try { return !!c && !!localStorage.getItem(c); } catch { return false; } }));
@@ -61,16 +65,10 @@ export function AvisoDoInicio({ className = "" }: { className?: string }) {
   const marcar = (c: string) => { try { localStorage.setItem(c, "1"); } catch {} setVistos([...vistos, c]); atualizar({ descubraFechados: unirDescubraFechados(fechados, [naConta(c)]) }); };
   const jaVisto = (c: string) => vistos.includes(c) || !!fechados?.includes(naConta(c));
 
-  if (chaveRetro && !jaVisto(chaves[0]!)) {
-    const nome = anual ? `seu ${ano}` : `seu ${MESES[review!.mes]}`;
-    return (
-      <div className={`flex items-center overflow-hidden rounded-xl bg-[#232b48] text-[#f6f0e5] ${className}`}>
-        <div className="min-w-0 flex-1" onClickCapture={() => marcar(chaves[0]!)}>
-          <BannerAno href={`/retrospectivas/${chaveRetro}`} inicio={nome} aria={`Ver retrospectiva: ${nome} em livros`} className="!rounded-none !pr-1" />
-        </div>
-        <Fechar rotulo="Fechar o aviso da retrospectiva" aoFechar={() => marcar(chaves[0]!)} />
-      </div>
-    );
+  const retro = retros.find((r) => !jaVisto(r.guardado));
+  if (retro) {
+    const lidos = retro.chave.length === 4 ? doAno : livrosDoMes(livros, retro.chave);
+    return <CartaoRetro href={`/retrospectivas/${retro.chave}`} periodo={retro.periodo} livros={[...lidos].sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0))} aoAbrir={() => marcar(retro.guardado)} aoFechar={() => marcar(retro.guardado)} className={className} />;
   }
 
   const escolhida = metasPorAno?.[alvo];
