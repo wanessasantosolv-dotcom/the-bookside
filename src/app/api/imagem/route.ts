@@ -15,6 +15,7 @@ const PERMITIDOS = [
   "m.media-amazon.com",
   "images-na.ssl-images-amazon.com",
   "gr-assets.com",
+  "mzstatic.com",
   "skoob.com.br",
   "s3.amazonaws.com",
 ];

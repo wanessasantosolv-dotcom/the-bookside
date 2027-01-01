@@ -9,7 +9,7 @@ import { capaIndisponivel } from "@/lib/validar-capa";
  * aquecimento da estante. Quem guarda os arquivos no aparelho é o public/sw.js.
  */
 
-const DO_CATALOGO = ["books.google.com", "books.googleusercontent.com", "covers.openlibrary.org", "archive.org"];
+const DO_CATALOGO = ["books.google.com", "books.googleusercontent.com", "covers.openlibrary.org", "archive.org", "mzstatic.com"];
 
 /** As fontes de catálogo usam o cache de imagens do próprio Bookside. */
 export function urlCapaCache(capa?: string) {
@@ -28,13 +28,15 @@ const prontas = new Set<string>();
 /** capas que só abrem direto da origem (o nosso cache não conseguiu) */
 const diretas = new Set<string>();
 /* fica lembrado por uma semana: na próxima visita elas já vão direto, sem perder a viagem pelo nosso cache */
-const LEMBRETE = "bookside-capas-diretas";
+const LEMBRETE = "bookside-capas-diretas-2";
 const SEMANA = 7 * 864e5;
 let lembrou = false;
 function lembrar() {
   if (lembrou || typeof window === "undefined") return;
   lembrou = true;
   try {
+    // a lista antiga é de antes de o nosso cache aceitar a Open Library
+    localStorage.removeItem("bookside-capas-diretas");
     const g = JSON.parse(localStorage.getItem(LEMBRETE) ?? "null") as { em: number; capas: string[] } | null;
     if (g && Date.now() - g.em < SEMANA) g.capas.forEach((c) => diretas.add(c));
     else localStorage.removeItem(LEMBRETE);
