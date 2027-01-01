@@ -29,6 +29,24 @@ function doStorage(alvo: URL) {
 /* na borda: sem a partida lenta de uma função comum, e a capa fica no cache da rede */
 export const runtime = "edge";
 
+/** a Open Library e o Internet Archive recusam pedidos de servidor que não se apresentam */
+async function origem(alvo: URL) {
+  const pedir = () => fetch(alvo, {
+    headers: { "User-Agent": "TheBookside/1.0 (+https://the-bookside.vercel.app)", Accept: "image/avif,image/webp,image/*,*/*;q=0.8" },
+    signal: AbortSignal.timeout(12000),
+  });
+  const r = await pedir();
+  return r.status >= 500 || r.status === 429 ? pedir() : r;
+}
+function tipoPeloConteudo(corpo: ArrayBuffer) {
+  const b = new Uint8Array(corpo.slice(0, 12));
+  if (b[0] === 0xff && b[1] === 0xd8) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50) return "image/png";
+  if (b[0] === 0x47 && b[1] === 0x49) return "image/gif";
+  if (b[0] === 0x52 && b[8] === 0x57) return "image/webp";
+  return "";
+}
+
 export async function GET(req: NextRequest) {
   const url = req.nextUrl.searchParams.get("url");
   let alvo: URL;
@@ -48,11 +66,14 @@ export async function GET(req: NextRequest) {
     return new NextResponse("site não permitido", { status: 400 });
   alvo.protocol = "https:";
   try {
-    const r = await fetch(alvo);
-    const tipo = r.headers.get("content-type") ?? "";
-    if (!r.ok || !tipo.startsWith("image/"))
-      return new NextResponse("sem imagem", { status: 404 });
-    return new NextResponse(await r.arrayBuffer(), {
+    const r = await origem(alvo);
+    const corpo = r.ok ? await r.arrayBuffer() : new ArrayBuffer(0);
+    // alguns acervos mandam a imagem sem dizer que é imagem: vale o começo do arquivo
+    const declarado = r.headers.get("content-type") ?? "";
+    const tipo = declarado.startsWith("image/") ? declarado : tipoPeloConteudo(corpo);
+    if (!r.ok || !tipo)
+      return new NextResponse("sem imagem", { status: 404, headers: { "x-origem": `${r.status} ${declarado.slice(0, 40)}` } });
+    return new NextResponse(corpo, {
       headers: {
         "Content-Type": tipo,
         "Cache-Control": "public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800, immutable",

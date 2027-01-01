@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import css from "@/components/comunidade/Comunidade.module.css";
 import { usePintura } from "@/components/comunidade/cores";
 import { Estrelas } from "@/components/comunidade/Publicacao";
+import { useCortado } from "@/components/ui/useCortado";
 import { lembrarLivros } from "@/lib/catalogo";
 import type { LivroSalvo } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -15,23 +16,15 @@ const semAspas = (t: string) => t.trim().replace(/^["“”'«]+|["“”'»]+$/
 /** uma resenha inteira num cartão da cor da capa: o livro, a nota, o texto e a citação andam juntos */
 export function CartaoDaResenha({ l, quando, menu, proteger }: { l: LivroSalvo; quando?: string; menu?: ReactNode; /** cobre o texto quando há spoiler */ proteger?: (texto: ReactNode) => ReactNode }) {
   const [aberta, setAberta] = useState(false);
-  const [longa, setLonga] = useState(false);
-  const texto = useRef<HTMLParagraphElement>(null);
+  const { medir, cortado } = useCortado(aberta, l.resenha);
   const livro = { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa };
   const pintura = usePintura(livro);
   const titulo = tituloLimpo(l.titulo);
-  useEffect(() => {
-    const el = texto.current;
-    if (!el || aberta) return;
-    const olho = new ResizeObserver(() => setLonga(el.scrollHeight > el.clientHeight + 4));
-    olho.observe(el);
-    return () => olho.disconnect();
-  }, [l.resenha, aberta]);
   const citacao = l.citacao ? semAspas(l.citacao) : "";
   const corpo = (
     <>
-      <p ref={texto} className={`text-[15px] leading-normal break-words whitespace-pre-line ${aberta ? "" : "line-clamp-5"}`}>{(l.resenha ?? "").trim()}</p>
-      {longa || aberta ? <button type="button" aria-expanded={aberta} onClick={() => setAberta((v) => !v)} className="min-h-10 text-[13px] font-semibold">{aberta ? "recolher" : "continuar lendo"}</button> : null}
+      <p ref={medir} className={`text-[15px] leading-normal break-words whitespace-pre-line ${aberta ? "" : "line-clamp-5"}`}>{(l.resenha ?? "").trim()}</p>
+      {cortado || aberta ? <button type="button" aria-expanded={aberta} onClick={() => setAberta((v) => !v)} className="min-h-10 text-[13px] font-semibold">{aberta ? "ver menos" : "ver mais"}</button> : null}
     </>
   );
   return (

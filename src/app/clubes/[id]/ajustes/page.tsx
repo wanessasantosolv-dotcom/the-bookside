@@ -194,8 +194,6 @@ function Editar() {
           <Linha id="jeito" nome="próximo livro" cor="amarelo" aoAbrir={setPainel}>{JEITOS.find(([j]) => j === inicial.jeito)?.[1] ?? "quem organiza"}</Linha>
           <Linha id="encontros" nome="encontros" cor="azul" aoAbrir={setPainel}>{ENCONTROS.find(([m]) => m === inicial.encontros)?.[1]}</Linha>
           <Linha id="limite" nome="ideias por mês" cor="verde" aoAbrir={setPainel}>{inicial.limite ?? "livre"}</Linha>
-        </ul>
-        <ul className="mt-4">
           <Linha id="convite" nome="convidar" cor="laranja" aoAbrir={setPainel}>{conviteVencido(clube) ? "gerar link" : "link e código"}</Linha>
           <Linha id="pessoas" nome="pessoas" cor="rosa" aoAbrir={setPainel}><span aria-hidden className="flex -space-x-2">{emOrdem(membros, eu).slice(0, 4).map((m) => <Avatar key={m.usuario_id} pessoa={m.pessoa} tamanho={28} />)}</span><span className="sr-only">{membros.length}</span></Linha>
         </ul>

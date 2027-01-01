@@ -63,10 +63,15 @@ function Revista({ chave, livros, previa }: { chave: string; livros: LivroSalvo[
   );
 }
 
+/** a retrospectiva é um presente de fim de ano: a do ano corrente só aparece em dezembro; as que já fecharam ficam */
+const temRetrospectiva = (ano: number, atual: number, total: number) => total > 0 && (ano < atual || new Date().getMonth() === 11);
+
 function MemoriasDaJornada({ ano, atual, total, livros, meses }: { ano: number; atual: number; total: number; livros: LivroSalvo[]; meses: string[] }) {
   const edicoes = usePerfil((s) => s.edicoes);
   const revistas = meses.filter((m) => m.startsWith(String(ano)));
-  const { pronto } = usePreparoDoAno(ano, true);
+  const comRetro = temRetrospectiva(ano, atual, total);
+  const preparo = usePreparoDoAno(ano, comRetro);
+  const pronto = comRetro && preparo.pronto;
   const [todas, setTodas] = useState(false);
   const aMostra = (lista: LivroSalvo[]) => lista.filter((l) => !livros.some((x) => x.id === l.id && x.oculto));
   const doAno = aMostra(leiturasConcluidas(livros).filter((l) => l.lidoEm?.startsWith(String(ano)))).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)).slice(0, 5);
@@ -241,7 +246,8 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
   const meta = de ? de.meta : minhaMeta;
   const metasPorAno = de ? undefined : minhasMetas;
   const atual = new Date().getFullYear();
-  const [ano, setAno] = useState(atual);
+  /** null: ninguém escolheu o ano ainda */
+  const [ano, setAno] = useState<number | null>(null);
   const concluidas = useMemo(() => leiturasConcluidas(livros), [livros]);
   const meses = useMemo(() => {
     if (!organizada) return [];
@@ -252,7 +258,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     () => [...new Set([atual, ...meses.map((m) => Number(m.slice(0, 4))), ...concluidas.map((l) => Number(diaDaData(l.lidoEm)?.slice(0, 4)))].filter((a) => a >= 1900 && a <= atual))].sort((a, b) => b - a),
     [concluidas, atual, meses],
   );
-  const visivel = anos.includes(ano) ? ano : atual;
+  // a virada do ano não esvazia a tela: até a primeira leitura do ano novo, fica o último ano com livros
+  const comLeitura = useMemo(() => Math.max(0, ...concluidas.map((l) => Number(diaDaData(l.lidoEm)?.slice(0, 4)) || 0).filter((a) => a <= atual)) || atual, [concluidas, atual]);
+  const visivel = ano !== null && anos.includes(ano) ? ano : anos.includes(comLeitura) ? comLeitura : atual;
   const n = useMemo(() => calcularNumeros(livros, visivel === atual ? meta : metaDoAno({ meta, metasPorAno }, visivel), visivel), [livros, meta, metasPorAno, visivel, atual]);
   const paises = usePaises(n.lidos);
   const generos = useGeneros(n.lidos);
@@ -395,7 +403,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     const ler = (evento?: Event) => {
       const q = new URLSearchParams(window.location.search);
       const y = Number(q.get("ano"));
-      setAno(y >= 1900 && y <= atual ? y : atual);
+      setAno(y >= 1900 && y <= atual ? y : null);
       const ver = q.get("ver") as Id | null;
       const secao = q.get("aba");
       if (organizada) setAba(ver ? "ano" : window.location.hash === "#minha-estrela" || secao === "ritmo" ? "ritmo" : secao === "memorias" ? "memorias" : "ano");
@@ -524,7 +532,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           </div>
         ) : <>
         {perguntar ? <PerguntaOcultos className="mx-5 mb-5 lg:mx-10" /> : temOcultos && contarOcultos !== null ? <EscolhaOcultos contar={contarOcultos} className="mx-5 mb-3 lg:mx-10" /> : null}
-        {!alheia ? <section aria-label="retrospectivas" className="mx-5 mb-5 lg:mx-10">
+        {!alheia && temRetrospectiva(visivel, atual, n.total) ? <section aria-label="retrospectivas" className="mx-5 mb-5 lg:mx-10">
           <div className="inverso relative overflow-hidden rounded-[16px] bg-[#75132c] px-4 py-4 text-[#f6f0e5] lg:px-6 lg:py-5">
             <Estrela cor="#f1dfa0" className="pointer-events-none absolute -right-5 -top-7 size-[128px] opacity-[.13] lg:size-[176px]" />
             <Link href={`/retrospectivas/${visivel}`} className="relative flex min-h-16 items-center justify-between gap-3">

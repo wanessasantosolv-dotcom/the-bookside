@@ -148,6 +148,8 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
         {usuario ? <span className="mt-1 max-w-full truncate text-[14px]">@{usuario}</span> : null}
         <span className="mt-4 grid min-h-11 place-items-center rounded-full bg-creme-quente/70 px-5 text-[13px] font-semibold text-texto-post">editar perfil</span>
       </Link>
+      {/* um bloco só: a distância entre as linhas é sempre a mesma */}
+      <div>
       {grupos.map((g, n) => {
         const antes = grupos.slice(0, n).reduce((t, x) => t + x.itens.length, 0);
         return (
@@ -163,6 +165,7 @@ export function Configuracoes({ secao }: { secao?: Secao }) {
           </div>
         );
       })}
+      </div>
       <div>
         <button type="button" onClick={sair} className="min-h-12 w-full rounded-full bg-papel text-[15px] font-semibold text-erro">
           sair da conta

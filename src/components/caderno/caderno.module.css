@@ -126,29 +126,24 @@
 .tituloCaderno small{font-size:12px;font-weight:500;opacity:.75}
 .espacoTopo{min-width:40px}
 .painelFerramentas{width:100%;display:flex;justify-content:center;padding:8px 14px max(14px,env(safe-area-inset-bottom));color:#75132c}
-.ferramentas{display:flex;align-items:center;gap:12px;max-width:100%;border:1px solid #d7cfc4;background:#fffaf2;border-radius:22px;padding:6px 9px;box-shadow:0 5px 18px #38252c15}
-.folhear{display:flex;align-items:center;gap:2px;min-width:138px;justify-content:space-between;padding-inline:2px}
-.folhear button{height:44px;width:40px;display:grid;place-items:center;border-radius:14px}
+/* o mesmo vidro claro do menu de baixo do app: sem contorno, sem bloco escuro; folhear fica solto em cima */
+.ferramentas{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%;color:var(--color-texto-post)}
+.folhear{display:flex;align-items:center;gap:2px}
+.folhear button{height:44px;width:44px;display:grid;place-items:center;border-radius:99px}
 .folhear button:disabled{opacity:.25}
-.folhear span{font-size:12px;white-space:nowrap;font-weight:600}
-.acoesCaderno{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-left:1px solid #d7cfc4;padding-left:10px}
-.acoesCaderno button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:55px;min-width:76px;padding:4px 8px;border-radius:15px;font-size:11px;font-weight:600;white-space:nowrap}
-.acoesCaderno button:hover,.folhear button:hover:not(:disabled){background:#ead8dc}
-.acoesCaderno .acaoPrincipal{background:#75132c;color:#fff4e5}
-.acoesCaderno .acaoPrincipal:hover{background:#5b0c21}
+.folhear span{min-width:74px;text-align:center;font-size:13px;white-space:nowrap;color:var(--color-cinza)}
+.acoesCaderno{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px;border-radius:99px;background:color-mix(in srgb,var(--color-creme-quente) 82%,transparent);backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px rgb(255 255 255/.55),0 14px 30px -14px rgb(56 37 44/.28)}
+.acoesCaderno button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-height:54px;min-width:84px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:500;white-space:nowrap}
+.acoesCaderno button:hover,.folhear button:hover:not(:disabled){background:color-mix(in srgb,currentColor 7%,transparent)}
+.acoesCaderno .acaoPrincipal,.acoesCaderno .acaoPrincipal:hover{background:#fff;color:var(--color-texto-post);font-weight:600;box-shadow:0 4px 12px -4px rgb(56 37 44/.22)}
 @media(max-width:640px){
-  .ferramentas{width:min(100%,416px);flex-direction:column;gap:2px;padding:4px 5px 5px;border-radius:20px}
-  .folhear{width:100%;padding:0 12px;min-height:38px}
-  .folhear button{height:36px}
-  .acoesCaderno{width:100%;border-left:0;border-top:1px solid #d7cfc4;padding:5px 0 0;gap:2px}
-  .acoesCaderno button{min-width:0;min-height:52px;font-size:10px;padding:4px 2px}
+  .ferramentas{width:min(100%,416px);gap:2px}
+  .acoesCaderno{width:100%}
+  .acoesCaderno button{min-width:0;padding:4px 2px}
   .tituloCaderno{font-size:14px;gap:5px}
   .raiz[data-interface="caderno"] .meio{padding-block:8px}
 }
-:global(html[data-modo=escuro]) .painelFerramentas{color:#fbdb91}
-:global(html[data-modo=escuro]) .ferramentas{background:#302820;border-color:#594a3c}
-:global(html[data-modo=escuro]) .acoesCaderno{border-color:#594a3c}
-:global(html[data-modo=escuro]) .acoesCaderno button:hover,:global(html[data-modo=escuro]) .folhear button:hover:not(:disabled){background:#493c30}
-:global(html[data-modo=escuro]) .acoesCaderno .acaoPrincipal{background:#fbdb91;color:#3b0716}
+:global(html[data-modo=escuro]) .acoesCaderno{box-shadow:inset 0 0 0 1px rgb(255 255 255/.09),0 14px 30px -14px #000}
+:global(html[data-modo=escuro]) .acoesCaderno .acaoPrincipal{background:rgb(255 255 255/.13);box-shadow:none}
 .raiz[data-interface="caderno"].colando .meio{padding:0}
 .raiz[data-interface="caderno"].colando .livro[data-duplo="sim"]{--lw:min(calc((100cqw - 60px)/2),calc((100cqh - 28px)/1.62),560px)}

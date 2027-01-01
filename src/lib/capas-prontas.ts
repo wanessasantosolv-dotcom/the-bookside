@@ -27,6 +27,29 @@ export function urlCapaCache(capa?: string) {
 const prontas = new Set<string>();
 /** capas que só abrem direto da origem (o nosso cache não conseguiu) */
 const diretas = new Set<string>();
+/* fica lembrado por uma semana: na próxima visita elas já vão direto, sem perder a viagem pelo nosso cache */
+const LEMBRETE = "bookside-capas-diretas";
+const SEMANA = 7 * 864e5;
+let lembrou = false;
+function lembrar() {
+  if (lembrou || typeof window === "undefined") return;
+  lembrou = true;
+  try {
+    const g = JSON.parse(localStorage.getItem(LEMBRETE) ?? "null") as { em: number; capas: string[] } | null;
+    if (g && Date.now() - g.em < SEMANA) g.capas.forEach((c) => diretas.add(c));
+    else localStorage.removeItem(LEMBRETE);
+  } catch { /* sem armazenamento */ }
+}
+function vaiDireto(capa: string) {
+  lembrar();
+  diretas.add(capa);
+  // sem internet tudo falha: isso não diz nada sobre a capa
+  if (!navigator.onLine) return;
+  try {
+    const g = JSON.parse(localStorage.getItem(LEMBRETE) ?? "null") as { em: number } | null;
+    localStorage.setItem(LEMBRETE, JSON.stringify({ em: g?.em ?? Date.now(), capas: [...diretas].slice(-400) }));
+  } catch { /* sem armazenamento */ }
+}
 
 const endereco = (capa?: string) => (capa && diretas.has(capa) ? capa : urlCapaCache(capa));
 
@@ -52,7 +75,7 @@ export function useImagemDaCapa(capa: string | undefined, { onFalha, logo = fals
   }
   function falha() {
     if (!capa) return;
-    if (src && src !== capa) { diretas.add(capa); trocou((n) => n + 1); return; }
+    if (src && src !== capa) { vaiDireto(capa); trocou((n) => n + 1); return; }
     setFalhou(capa);
     onFalha?.(capa);
   }
@@ -64,7 +87,7 @@ export function useImagemDaCapa(capa: string | undefined, { onFalha, logo = fals
     const img = new Image();
     img.onload = () => {
       if (prontas.has(cache) || capaIndisponivel(capa, img.naturalWidth, img.naturalHeight)) return;
-      diretas.add(capa);
+      vaiDireto(capa);
       prontas.add(capa);
       setCarregada(capa);
     };
@@ -110,13 +133,15 @@ function puxar() {
     const fim = () => { abertas--; puxar(); };
     img.fetchPriority = "low";
     img.onload = () => { if (!capaIndisponivel(capa, img.naturalWidth, img.naturalHeight)) prontas.add(src); fim(); };
-    img.onerror = fim;
+    // o nosso cache não conseguiu: a cópia vem da origem, ainda antes de a pessoa abrir a estante
+    img.onerror = () => { if (src !== capa && navigator.onLine) { vaiDireto(capa); fila.push(capa); } fim(); };
     img.src = src;
   }
 }
 
 /** baixa com calma as capas que ainda não abriram; em internet economizando dados, só as primeiras */
 export function aquecerCapas(capas: (string | undefined)[]) {
+  lembrar();
   const rede = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const economizar = rede?.saveData || /2g/.test(rede?.effectiveType ?? "");
   for (const capa of capas.slice(0, economizar ? 24 : 800)) {

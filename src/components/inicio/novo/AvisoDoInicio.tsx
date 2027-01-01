@@ -7,6 +7,7 @@ import { MetaDoAno } from "./MetaDoAno";
 import { usePreparoDoAno } from "@/lib/anos-de-publicacao";
 import { concluidasNoAno } from "@/lib/leituras";
 import { mesDoReview } from "@/lib/numeros";
+import { unirDescubraFechados } from "@/lib/descubra-fechados";
 import { usePerfil } from "@/lib/perfil-store";
 import { usePassos } from "@/lib/primeiros-passos";
 
@@ -48,15 +49,19 @@ export function AvisoDoInicio({ className = "" }: { className?: string }) {
 
   /** o que já foi aberto ou fechado neste aparelho; null até ler, para nada piscar */
   const [vistos, setVistos] = useState<string[] | null>(null);
+  // fica também na conta: fechou uma vez, não volta em nenhum aparelho
+  const fechados = usePerfil((s) => s.descubraFechados);
   const chaves = [chaveRetro && `bookside-aviso-retro-${email}-${chaveRetro}`, chaveMeta];
   const lista = chaves.join("|");
   useEffect(() => {
     setVistos(lista.split("|").filter((c) => { try { return !!c && !!localStorage.getItem(c); } catch { return false; } }));
   }, [lista]);
   if (!email || !vistos) return null;
-  const marcar = (c: string) => { try { localStorage.setItem(c, "1"); } catch {} setVistos([...vistos, c]); };
+  const naConta = (c: string) => c.replace(`-${email}-`, "-").toLowerCase();
+  const marcar = (c: string) => { try { localStorage.setItem(c, "1"); } catch {} setVistos([...vistos, c]); atualizar({ descubraFechados: unirDescubraFechados(fechados, [naConta(c)]) }); };
+  const jaVisto = (c: string) => vistos.includes(c) || !!fechados?.includes(naConta(c));
 
-  if (chaveRetro && !vistos.includes(chaves[0]!)) {
+  if (chaveRetro && !jaVisto(chaves[0]!)) {
     const nome = anual ? `seu ${ano}` : `seu ${MESES[review!.mes]}`;
     return (
       <div className={`flex items-center overflow-hidden rounded-xl bg-[#232b48] text-[#f6f0e5] ${className}`}>
@@ -69,7 +74,7 @@ export function AvisoDoInicio({ className = "" }: { className?: string }) {
   }
 
   const escolhida = metasPorAno?.[alvo];
-  if ((dezembro || janeiro) && escolhida === undefined && !(janeiro && meta != null) && !vistos.includes(chaveMeta)) {
+  if ((dezembro || janeiro) && escolhida === undefined && !(janeiro && meta != null) && !jaVisto(chaveMeta)) {
     if (metaAberta) return <div className={className}><MetaDoAno aoFechar={() => marcar(chaveMeta)} /></div>;
     return (
       <div className={`flex items-center rounded-[16px] bg-manteiga text-[#3b2a2f] ${className}`}>

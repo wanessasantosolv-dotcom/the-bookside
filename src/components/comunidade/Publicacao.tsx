@@ -1,5 +1,6 @@
 "use client";
 
+import { useCortado } from "@/components/ui/useCortado";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
@@ -129,15 +130,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, outrasCu
   const router = useRouter();
   const pintura = usePintura(a.livro);
   const longo = (texto?.length ?? 0) > 170 || (texto?.split("\n").length ?? 0) > 4;
-  // "ver mais" só quando sobra texto escondido nesta largura de tela
-  const [caixa, setCaixa] = useState<HTMLElement | null>(null);
-  const [cortado, setCortado] = useState(false);
-  useEffect(() => {
-    if (!caixa || lerTudo) return;
-    const olho = new ResizeObserver(() => setCortado(caixa.scrollHeight > caixa.clientHeight + 6));
-    olho.observe(caixa);
-    return () => olho.disconnect();
-  }, [caixa, lerTudo, texto]);
+  const { medir, cortado } = useCortado(lerTudo, texto);
   const resposta = n ? `${n} ${n === 1 ? "comentário" : "comentários"}` : "comentar";
 
   const solta = encontro || ehSolto(a.livro);
@@ -150,7 +143,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, outrasCu
   }
 
   const verMais = !inteira && (cortado || lerTudo) ? <button type="button" onClick={() => setLerTudo(!lerTudo)} aria-expanded={lerTudo} className="min-h-9 text-[13px] font-semibold text-cinza">{lerTudo ? "ver menos" : "ver mais"}</button> : null;
-  const corpo = texto ? <><p ref={setCaixa} className={`break-words whitespace-pre-line ${inteira ? "text-[15px]" : "text-[13px]"} leading-normal ${solta && !longo ? "font-semibold" : ""} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
+  const corpo = texto ? <><p ref={medir} className={`break-words whitespace-pre-line ${inteira ? "text-[15px]" : "text-[13px]"} leading-normal ${solta && !longo ? "font-semibold" : ""} ${lerTudo ? "" : "line-clamp-4"}`}>{texto}</p>{verMais}</> : null;
   const botao = "flex h-11 min-w-11 items-center gap-2 text-[13px] font-semibold";
   const faixa = inteira ? <div className="lg:hidden"><FaixaDoLivro a={a} /></div> : <FaixaDoLivro a={a} />;
 
@@ -169,7 +162,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, outrasCu
           <span className="ml-auto flex-none"><Etiqueta a={a} /></span>
         </div>
         {a.clube ? <p className="truncate text-[12px] text-cinza">no clube {a.clube.nome}</p> : null}
-        {a.tipo === "trecho" && texto ? <Citacao a={a} texto={texto} lerTudo={lerTudo} verMais={verMais} pintura={pintura} medir={setCaixa} inteira={!!inteira} />
+        {a.tipo === "trecho" && texto ? <Citacao a={a} texto={texto} lerTudo={lerTudo} verMais={verMais} pintura={pintura} medir={medir} inteira={!!inteira} />
           : <>
             {corpo ? <div className="mt-1">{solta || a.tipo === "clube" ? corpo : <ResenhaProtegida autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={texto}>{corpo}</ResenhaProtegida>}</div> : null}
             {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}

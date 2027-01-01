@@ -2,6 +2,7 @@
 
 import { Alternar } from "@/components/ui/Alternar";
 import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
+import { useCortado } from "@/components/ui/useCortado";
 import { Titulo } from "@/components/ui/Titulo";
 import css from "./Livro.module.css";
 import Link from "next/link";
@@ -147,6 +148,16 @@ function Coracao({ cheio }: { cheio?: boolean }) {
   return <svg aria-hidden className="size-[18px] flex-none" viewBox="0 0 24 24" fill={cheio ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z" /></svg>;
 }
 
+/** o começo da resenha no cartão; "ver mais" abre o resto ali mesmo */
+function TextoDoSlide({ texto }: { texto: string }) {
+  const [aberto, setAberto] = useState(false);
+  const { medir, cortado } = useCortado(aberto, texto);
+  return <>
+    <p ref={medir} className={`text-[15px] leading-[1.45] font-medium break-words whitespace-pre-line ${aberto ? "" : "line-clamp-6"}`}>{texto}</p>
+    {cortado || aberto ? <button type="button" aria-expanded={aberto} onClick={() => setAberto((v) => !v)} className="min-h-10 text-[13px] font-semibold">{aberto ? "ver menos" : "ver mais"}</button> : null}
+  </>;
+}
+
 /** o coração da avaliação: curte a publicação dela no feed */
 function Curtir({ conversa, de, aoCurtir }: { conversa: ConversaDaResenha; de: string; aoCurtir: Comunidade["curtirResenha"] }) {
   const [ocupado, setOcupado] = useState(false);
@@ -193,7 +204,7 @@ export function OQueAcharam({ c, livro, aoVerTodas }: { c: Comunidade; livro: { 
               {a.nota ? <span role="img" aria-label={`${nota1(a.nota)} de 5`} className="text-[17px] leading-none tracking-[1.500px]">{estrelas(a.nota)}</span> : null}
               <div className="mt-3 flex-1">
                 <ResenhaProtegida autor={a.pessoa.id} livro={{ id: a.livroId, titulo: livro.titulo }} marcada={a.spoiler} texto={a.texto}>
-                  <p className="line-clamp-6 text-[15px] leading-[1.45] font-medium break-words whitespace-pre-line">{a.texto}</p>
+                  <TextoDoSlide texto={a.texto} />
                 </ResenhaProtegida>
               </div>
               <div className="mt-3 -mb-1 flex items-center gap-2">
@@ -313,15 +324,7 @@ const verbo: Record<string, string> = { lido: "leu", lendo: "está lendo", quero
 
 function LinhaDaAvaliacao({ a, titulo, aoCurtir }: { a: Avaliacao; titulo: string; aoCurtir: Comunidade["curtirResenha"] }) {
   const [aberta, setAberta] = useState(false);
-  // "ver mais" só quando sobra texto escondido nesta largura de tela
-  const [caixa, setCaixa] = useState<HTMLElement | null>(null);
-  const [cortada, setCortada] = useState(false);
-  useEffect(() => {
-    if (!caixa || aberta) return;
-    const olho = new ResizeObserver(() => setCortada(caixa.scrollHeight > caixa.clientHeight + 6));
-    olho.observe(caixa);
-    return () => olho.disconnect();
-  }, [caixa, aberta]);
+  const { medir, cortado } = useCortado(aberta, a.texto);
   const perfil = a.pessoa.usuario && !a.eu ? `/u/${a.pessoa.usuario}` : null;
   const nome = a.eu ? "você" : nomeDe(a.pessoa);
   const quando = quandoFoi(a) ? haQuanto(quandoFoi(a)) : "";
@@ -340,8 +343,8 @@ function LinhaDaAvaliacao({ a, titulo, aoCurtir }: { a: Avaliacao; titulo: strin
             <Curtir conversa={a.conversa} de={nome} aoCurtir={aoCurtir} />
             <Link href={`/atividade/${a.conversa.id}`} aria-label={`comentários da avaliação de ${nome}`} className="flex min-h-11 min-w-11 items-center gap-1.5 text-[13px] font-semibold tabular-nums"><svg aria-hidden className="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinejoin="round"><path d="M20.500 11.500a8 8 0 0 1-11.700 7L4 20l1.500-4.700A8 8 0 1 1 20.500 11.500z" /></svg>{a.conversa.comentarios || ""}</Link>
           </> : undefined}>
-            <p ref={setCaixa} className={`mt-1 text-[14.500px] leading-normal break-words whitespace-pre-line text-texto-post ${aberta ? "" : "line-clamp-4"}`}>{a.texto}</p>
-            {cortada || aberta ? <button type="button" aria-expanded={aberta} onClick={() => setAberta((v) => !v)} className="min-h-9 text-[13px] font-semibold text-cinza">{aberta ? "ver menos" : "ver mais"}</button> : null}
+            <p ref={medir} className={`mt-1 text-[14.500px] leading-normal break-words whitespace-pre-line text-texto-post ${aberta ? "" : "line-clamp-4"}`}>{a.texto}</p>
+            {cortado || aberta ? <button type="button" aria-expanded={aberta} onClick={() => setAberta((v) => !v)} className="min-h-9 text-[13px] font-semibold text-cinza">{aberta ? "ver menos" : "ver mais"}</button> : null}
           </ResenhaProtegida>
         ) : null}
       </div>

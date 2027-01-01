@@ -25,7 +25,8 @@ self.addEventListener("push", (e) => {
     await self.registration.showNotification(titulo, {
       body: corpo,
       icon: "/icons/icon-192.png?v=3",
-      badge: "/icons/favicon-96.png",
+      // no Android o sistema pinta de uma cor só o que não é transparente: precisa ser só a estrela
+      badge: "/icons/aviso-96.png",
       tag,
       renotify: true,
       timestamp: Date.now(),

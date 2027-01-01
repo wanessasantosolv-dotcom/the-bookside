@@ -598,16 +598,16 @@ export function Caderno({ visita }: { visita?: { livros: LivroSalvo[]; prefs: Pr
             <nav aria-label="Ferramentas do caderno" className={css.ferramentas}>
               <div className={css.folhear}>
                 <button type="button" aria-label={pag === 0 ? "Voltar à capa" : "Folha anterior"} disabled={verCapa} onClick={() => { if (pag === 0) setVerCapa(true); else ir(pag - passo); }}><IconeCaderno nome="esquerda"/></button>
-                <span aria-live="polite">{verCapa ? "Capa" : duplo && pag+1<total ? `${pag+1}–${pag+2} de ${total}` : `${pag+1} de ${total}`}</span>
+                <span aria-live="polite">{verCapa ? "capa" : duplo && pag+1<total ? `${pag+1}–${pag+2} de ${total}` : `${pag+1} de ${total}`}</span>
                 <button type="button" aria-label={verCapa ? "Abrir o caderno" : "Próxima folha"} disabled={!verCapa && pag + passo > limite} onClick={() => verCapa ? abrirCaderno() : ir(pag + passo)}><IconeCaderno nome="direita"/></button>
               </div>
               {visita ? <div className="flex items-center justify-center gap-3 py-2">
                 <label className="text-sm font-semibold text-bordo">ano <select className="ml-2 rounded-full border border-campo bg-creme px-3 py-1" value={ano} onChange={ev => { setAno(ev.target.value); setPag(0); setVerCapa(true); }}>{anos.map(a => <option key={a} value={a}>{a}</option>)}</select></label>
               </div> : <div className={css.acoesCaderno}>
-                <button type="button" onClick={() => setPainel({tipo:"indice"})}><IconeCaderno nome="paginas"/><span>Páginas</span></button>
-                <button type="button" className={css.acaoPrincipal} onClick={() => verCapa ? abrirCaderno() : setColando(true)}><IconeCaderno nome={verCapa?"livro":"decorar"}/><span>{verCapa?"Abrir":"Decorar"}</span></button>
-                <button type="button" onClick={() => setPainel({tipo:"aparencia"})}><IconeCaderno nome="aparencia"/><span>Aparência</span></button>
-                <button type="button" onClick={() => setPainel({tipo:"compartilhar"})}><IconeCaderno nome="compartilhar"/><span>Compartilhar</span></button>
+                <button type="button" onClick={() => setPainel({tipo:"indice"})}><IconeCaderno nome="paginas"/><span>páginas</span></button>
+                <button type="button" className={css.acaoPrincipal} onClick={() => verCapa ? abrirCaderno() : setColando(true)}><IconeCaderno nome={verCapa?"livro":"decorar"}/><span>{verCapa?"abrir":"decorar"}</span></button>
+                <button type="button" onClick={() => setPainel({tipo:"aparencia"})}><IconeCaderno nome="aparencia"/><span>aparência</span></button>
+                <button type="button" onClick={() => setPainel({tipo:"compartilhar"})}><IconeCaderno nome="compartilhar"/><span>compartilhar</span></button>
               </div>}
             </nav>
           </>
