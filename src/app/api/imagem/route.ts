@@ -56,6 +56,8 @@ export async function GET(req: NextRequest) {
       headers: {
         "Content-Type": tipo,
         "Cache-Control": "public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800, immutable",
+        // a capa de um endereço não muda: a rede da Vercel pode ficar com ela por um ano
+        "Vercel-CDN-Cache-Control": "public, max-age=31536000, stale-while-revalidate=31536000",
       },
     });
   } catch {

@@ -4,6 +4,7 @@
  * As formas de ver uma estante — as MESMAS na estante pessoal e na biblioteca do
  * clube: prateleiras, leque de capas e estante de pé (lombadas).
  */
+import { urlCapaCache } from "@/lib/capas-prontas";
 import { MarcaLido } from "@/components/listas/Lidos";
 import { PrateleiraMadeira } from "@/components/estantes/Biblioteca";
 import Link from "next/link";
@@ -241,7 +242,7 @@ function LombadaLivro({
           {/* a arte da capa vira a lombada, com o título em pé por cima */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={l.capa}
+            src={urlCapaCache(l.capa)}
             alt=""
             loading="lazy"
             onError={() => setFalhou(true)}

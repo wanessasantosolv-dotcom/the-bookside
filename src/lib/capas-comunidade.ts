@@ -25,18 +25,34 @@ export const useCapasDaComunidade = create<{ disponivel: boolean; capas: Record<
 export const capaEnviada = (capa?: string) => !!capa && (capa.startsWith("data:") || capa.includes("/storage/v1/object/public/imagens/"));
 
 let carregando: Promise<void> | null = null;
+const GUARDADAS = "bookside-capas-comunidade-v1";
+/** usa as da última visita até a resposta chegar: a capa não troca na frente da pessoa */
+let jaUsadas = false;
+function usarGuardadas() {
+  // uma vez só, marcada antes de avisar: quem escuta as capas volta a chamar esta função
+  if (jaUsadas) return;
+  jaUsadas = true;
+  try {
+    const capas = JSON.parse(localStorage.getItem(GUARDADAS) ?? "null");
+    if (capas && !useCapasDaComunidade.getState().disponivel) useCapasDaComunidade.setState({ capas });
+  } catch { /* sem armazenamento */ }
+}
 
 /** as capas aprovadas, uma vez por visita (tenta de novo se ainda não havia sessão) */
 export function carregarCapasDaComunidade(): Promise<void> {
   if (!supabase) return Promise.resolve();
   const cliente = supabase;
+  usarGuardadas();
   return (carregando ??= (async () => {
     const { data: sessao } = await cliente.auth.getSession();
     if (!sessao.session) throw new Error("sem sessão");
     const { data, error } = await cliente.rpc("capas_aprovadas");
     if (error) throw error;
     const lista = (data ?? []) as { chave: string; url: string }[];
-    useCapasDaComunidade.setState({ disponivel: true, capas: Object.fromEntries(lista.map((c) => [c.chave, c.url])) });
+    const capas = Object.fromEntries(lista.map((c) => [c.chave, c.url]));
+    const iguais = JSON.stringify(capas) === JSON.stringify(useCapasDaComunidade.getState().capas);
+    useCapasDaComunidade.setState(iguais ? { disponivel: true } : { disponivel: true, capas });
+    try { localStorage.setItem(GUARDADAS, JSON.stringify(capas)); } catch { /* sem armazenamento */ }
   })().catch(() => {
     carregando = null;
   }));

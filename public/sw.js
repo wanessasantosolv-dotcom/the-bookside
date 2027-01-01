@@ -59,7 +59,7 @@ self.addEventListener("notificationclick", (e) => {
 });
 
 /* ───── abrir sem internet ─────
-   Só guarda o que é do próprio app: telas e arquivos. Nada de /api nem do banco.
+   Só guarda o que é do próprio app: telas, arquivos e capas de livros. Nada dos dados do banco.
    Telas: internet primeiro (para nunca mostrar versão velha); sem sinal, a cópia guardada.
    Arquivos com nome único (/_next/static, fontes, ícones): a cópia guardada primeiro. */
 const CAIXA = "bookside-v1";
@@ -73,9 +73,41 @@ async function guardar(pedido, resposta) {
   if (chaves.length > 300) await Promise.all(chaves.slice(0, chaves.length - 300).map((k) => caixa.delete(k)));
 }
 
+/* ───── capas ─────
+   A capa de um endereço nunca muda, então a cópia do aparelho vale primeiro e aparece na hora.
+   Duas origens: as do catálogo, pelo /api/imagem, e as enviadas, no armazenamento público de imagens. */
+const CAIXA_CAPAS = "bookside-capas-v1";
+const MAX_CAPAS = 1500;
+let guardadas = 0;
+const ehCapa = (url) => url.origin === self.location.origin
+  ? url.pathname === "/api/imagem"
+  : url.hostname.endsWith(".supabase.co") && url.pathname.startsWith("/storage/v1/object/public/imagens/");
+
+async function guardarCapa(caixa, endereco, resposta) {
+  try {
+    await caixa.put(endereco, resposta);
+    // confere o limite de vez em quando, e as mais antigas saem
+    if (++guardadas % 40 === 0) {
+      const chaves = await caixa.keys();
+      if (chaves.length > MAX_CAPAS) await Promise.all(chaves.slice(0, chaves.length - MAX_CAPAS).map((k) => caixa.delete(k)));
+    }
+  } catch { /* sem espaço no aparelho: a capa aparece, só não fica guardada */ }
+}
+
+async function capa(e, url) {
+  const caixa = await caches.open(CAIXA_CAPAS).catch(() => null);
+  const pronta = await caixa?.match(url.href, { ignoreVary: true });
+  if (pronta) return pronta;
+  // de fora, pede com CORS: dá para conferir se veio mesmo uma imagem antes de guardar
+  const r = url.origin === self.location.origin ? await fetch(e.request) : await fetch(url.href, { mode: "cors", credentials: "omit" }).catch(() => fetch(e.request));
+  if (caixa && r.ok && (r.headers.get("content-type") || "").startsWith("image/")) e.waitUntil(guardarCapa(caixa, url.href, r.clone()));
+  return r;
+}
+
 self.addEventListener("fetch", (e) => {
   const pedido = e.request;
   const url = new URL(pedido.url);
+  if (pedido.method === "GET" && ehCapa(url)) return e.respondWith(capa(e, url));
   if (pedido.method !== "GET" || url.origin !== self.location.origin) return;
   if (FIXOS.test(url.pathname)) {
     e.respondWith(caches.match(pedido).then((c) => c || fetch(pedido).then((r) => {

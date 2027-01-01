@@ -10,6 +10,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AvisoOffline } from "@/components/AvisoOffline";
 import { PerfilHidratacao } from "@/components/PerfilHidratacao";
+import { AquecerCapas } from "@/components/AquecerCapas";
 import { RegistrarSW } from "@/components/RegistrarSW";
 import { AteAqui } from "@/components/leituras/AteAqui";
 import { FolhaDeRegistro } from "@/components/leituras/FolhaDeRegistro";
@@ -176,6 +177,7 @@ export default function RootLayout({
         <FolhaDeRegistro />
         <AteAqui />
         <RegistrarSW />
+        <AquecerCapas />
         <AnalyticsBookside />
         <Aparencia />
         <Celebracao />

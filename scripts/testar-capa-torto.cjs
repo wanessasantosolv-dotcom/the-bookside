@@ -27,12 +27,13 @@ for (const ext of [".ts",".tsx"]) require.extensions[ext] = (mod,arquivo) => mod
 }).outputText,arquivo);
 let imagem;
 global.Image = class { constructor(){ imagem=this; this.naturalWidth=200; this.naturalHeight=300; } };
-const {CapaLivro,urlCapaCache} = require("../src/components/CapaLivro.tsx");
+let {CapaLivro,urlCapaCache} = require("../src/components/CapaLivro.tsx");
 const capa = "https://books.google.com/books/content?id=edicao-original";
 const proxy=urlCapaCache(capa);
 const props={titulo:"Torto Arado",cor:"#711427",capa,carregarLogo:true,tentarDiretaEmParalelo:true};
 const render = (p=props) => { indice=0; efeitos=[]; return CapaLivro(p).props.children[0]; };
-const reset=()=>{estados=[];imagem=undefined;};
+// cada cenário começa sem nenhuma capa já aberta na visita
+const reset=()=>{estados=[];imagem=undefined;for(const k of Object.keys(require.cache)) if(/CapaLivro|capas-prontas/.test(k)) delete require.cache[k]; ({CapaLivro}=require("../src/components/CapaLivro.tsx"));};
 const evento={currentTarget:{naturalWidth:200,naturalHeight:300}};
 reset();
 assert.equal(render().props.src,proxy);

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { corDoLivro } from "@/lib/cores";
 import { useCapaDoLivro } from "@/lib/catalogo";
-import { capaIndisponivel } from "@/lib/validar-capa";
+import { urlCapaCache, useImagemDaCapa } from "@/lib/capas-prontas";
 import { tintaSobre, useCorDaCapa } from "@/lib/corDaCapa";
 import { estrelas } from "@/lib/estantes";
 import type { LivroSalvo, StatusLivro } from "@/lib/perfil-store";
@@ -143,38 +143,19 @@ export function CapaDoLivro({
   className?: string;
 }) {
   const [falhou, setFalhou] = useState<string[]>([]);
-  const [carregada, setCarregada] = useState<string>();
   const capa = useCapaDoLivro(livro, falhou);
-  const marcarFalha = (url: string) => setFalhou(v => v.includes(url) ? v : [...v, url]);
-  const pronta = !!capa && carregada === capa && !falhou.includes(capa);
+  const { src, pronta, img } = useImagemDaCapa(capa, { onFalha: (url) => setFalhou(v => v.includes(url) ? v : [...v, url]) });
   return (
     <span
       data-capa
-      style={{ height: altura, width: altura * 2 / 3, background: "transparent" }}
+      style={{ height: altura, width: altura * 2 / 3, background: src && !pronta ? "var(--color-papel)" : "transparent" }}
       className={`relative inline-flex aspect-[2/3] w-auto min-w-0 max-w-full flex-none flex-col justify-between overflow-hidden rounded-[4px] text-left text-[#fffefa] shadow-[2px_3px_6px_-2px_rgba(59,37,27,.35)] ${className}`}
     >
-      {pronta ? null : <CapaTecido chave={tituloLimpo(livro.titulo)} titulo={livro.titulo} autor={livro.autor} />}
-      {capa ? (
+      {/* a capa de tecido é para livro sem imagem; enquanto a imagem carrega, só aparece se demorar */}
+      {pronta ? null : <span className={src ? "capa-espera" : "contents"}><CapaTecido chave={tituloLimpo(livro.titulo)} titulo={livro.titulo} autor={livro.autor} /></span>}
+      {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={capa}
-          src={capa}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          ref={el => {
-            if (el?.complete) {
-              const invalida = capaIndisponivel(capa, el.naturalWidth, el.naturalHeight);
-              if (invalida || carregada !== capa) queueMicrotask(() => invalida ? marcarFalha(capa) : setCarregada(capa));
-            }
-          }}
-          onError={() => marcarFalha(capa)}
-          onLoad={e => {
-            if (capaIndisponivel(capa, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)) marcarFalha(capa);
-            else setCarregada(capa);
-          }}
-          className={`absolute inset-0 block size-full object-cover object-center ${pronta ? "opacity-100" : "opacity-0"}`}
-        />
+        <img key={src} {...img} alt="" className={`absolute inset-0 block size-full object-cover object-center transition-opacity duration-150 motion-reduce:transition-none ${pronta ? "opacity-100" : "opacity-0"}`} />
       ) : null}
       {livro.oculto ? <SeloOculto /> : null}
     </span>
@@ -236,7 +217,7 @@ export function Lombada({ livro, altura }: { livro: LivroSalvo; altura: number }
             aria-hidden
             className="absolute inset-0 scale-110"
             style={{
-              backgroundImage: `url("${livro.capa}")`,
+              backgroundImage: `url("${urlCapaCache(livro.capa)}")`,
               backgroundSize: "auto 420%",
               backgroundPosition: `${posX}% ${posY}%`,
               backgroundRepeat: "no-repeat",

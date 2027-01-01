@@ -913,3 +913,8 @@ html[data-modo="escuro"] .barra-estrela { --estrela: url("data:image/svg+xml,%3C
 .barra-estrela::-moz-range-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--color-bordo) var(--v, 0%), var(--color-linha) var(--v, 0%)); }
 .barra-estrela::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -11px; background: var(--estrela) center / contain no-repeat; }
 .barra-estrela::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 0; background: var(--estrela) center / contain no-repeat; }
+
+/* o que fica no lugar da capa enquanto ela carrega: só aparece se demorar, para não piscar antes da imagem */
+.capa-espera { animation: capa-espera .2s .8s both; }
+span.capa-espera:has(> *) { position: absolute; inset: 0; display: flex; }
+@keyframes capa-espera { from { opacity: 0; } }

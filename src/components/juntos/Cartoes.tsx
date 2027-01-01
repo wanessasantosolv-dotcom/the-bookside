@@ -1,5 +1,6 @@
 "use client";
 
+import { urlCapaCache } from "@/lib/capas-prontas";
 import Link from "next/link";
 import { CapaAuto } from "@/components/CapaAuto";
 import { IconeDoClube } from "@/components/clube/Topo";
@@ -35,7 +36,7 @@ function FundoDaCapa({ livro, escuro }: { livro: { id: string; titulo: string; a
     <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] [transform:translateZ(0)] [-webkit-mask-image:-webkit-radial-gradient(white,black)]">
       {capa ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={capa} alt="" className={`absolute -inset-10 size-[calc(100%+80px)] max-w-none object-cover blur-[26px] ${escuro ? "brightness-[.5] saturate-[1.2]" : "saturate-[1.1]"}`} />
+        <img src={urlCapaCache(capa)} alt="" className={`absolute -inset-10 size-[calc(100%+80px)] max-w-none object-cover blur-[26px] ${escuro ? "brightness-[.5] saturate-[1.2]" : "saturate-[1.1]"}`} />
       ) : null}
       <span className="absolute inset-0" style={{ background: escuro ? "linear-gradient(160deg, rgba(20,10,14,.25), rgba(20,10,14,.55))" : "linear-gradient(160deg, rgba(252,249,242,.72), rgba(252,249,242,.9))" }} />
     </span>
