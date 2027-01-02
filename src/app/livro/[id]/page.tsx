@@ -48,6 +48,7 @@ import {
 import { chaveTitulo, livroLembrado, livroPeloCodigo, useCapaDoLivro, type LivroBusca } from "@/lib/catalogo";
 import { edicoesDaObra } from "@/lib/edicoes-da-obra";
 import { useDadosDaEdicao } from "@/lib/dados-da-edicao";
+import { idiomaConfere } from "@/lib/idioma-da-edicao";
 import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { corDoLivro } from "@/lib/cores";
 import { coresVivas, useCores } from "@/lib/corDaCapa";
@@ -152,11 +153,12 @@ livro: LivroSalvo & { sinopse?: string; buscandoSinopse?: boolean; ano?: number;
       .catch(() => setCritica(null));
   }, [mais, critica, livro.titulo, livro.autor]);
   const longa = (livro.sinopse?.length ?? 0) > 360;
+  const idioma = idiomaConfere(livro.idioma, livro.titulo);
   const ficha = [
     livro.paginas ? ["páginas", String(livro.paginas)] : null,
     livro.ano ? ["publicação", String(livro.ano)] : null,
     livro.editora ? ["editora", livro.editora] : null,
-    livro.idioma ? ["idioma", idiomas[livro.idioma] ?? livro.idioma] : null,
+    idioma ? ["idioma", idiomas[idioma] ?? idioma] : null,
     pais ? ["quem escreveu é de", `${pais.nome} ${bandeira(pais.codigo)}`] : null,
     livro.isbn ? ["ISBN", livro.isbn] : null,
   ].filter((x): x is string[] => !!x);

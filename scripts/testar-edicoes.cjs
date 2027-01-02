@@ -32,4 +32,12 @@ for (const [autor, a, b, mais] of [
   ["Sarah J. Maas", "Corte de Espinhos e Rosas", "Corte de névoa e fúria (Vol. 2 Corte de espinhos e rosas)"],
   ["autoria desconhecida", "Poemas", "Poemas"],
 ]) assert.ok(!junta(autor, a, b, mais), `não podiam juntar: ${a} / ${b}`);
+const { idiomaConfere } = require("../src/lib/idioma-da-edicao.ts");
+for (const [idioma, titulo, certo] of [
+  ["en", "10 minutos e 38 segundos neste mundo estranho", undefined],
+  ["en", "O peso do pássaro morto: uma história", undefined],
+  ["en", "The Forty Rules of Love", "en"], ["en", "No Country for Old Men", "en"], ["en", "Do Androids Dream of Electric Sheep?", "en"], ["en", "Verity", "en"],
+  ["pt", "Um defeito de cor", "pt"], ["pt", "Verity", "pt"], ["pt", "The Bastard of Istanbul", undefined],
+  ["es", "Cien años de soledad", "es"], ["es", "La casa de los espíritus", "es"], ["fr", "Le Petit Prince", "fr"], [undefined, "Kitchen", undefined],
+]) assert.equal(idiomaConfere(idioma, titulo), certo, `${idioma}: ${titulo}`);
 console.log("edições ok");
