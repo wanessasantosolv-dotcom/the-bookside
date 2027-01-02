@@ -11,18 +11,16 @@ import { chaveTitulo } from "@/lib/catalogo";
 import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { CURADORIAS } from "@/lib/curadorias";
 import { livrosDaCuradoria } from "@/lib/curadoria-visual";
-import { pistaDe } from "@/lib/livreiro-acervo";
 import { usePerfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
-/** Prioriza a sinopse em português. A pista editorial fica como último recurso. */
-export function TextoDoLivro({ livro, grande = false }: { livro: { id: string; titulo: string; autor: string; isbn?: string; sinopse?: string }; grande?: boolean }) {
-  const pista = pistaDe(livro.titulo);
+/** A sinopse em português, quando existe. */
+export function TextoDoLivro({ livro }: { livro: { id: string; titulo: string; autor: string; isbn?: string; sinopse?: string } }) {
   const {texto: sinopse, buscando} = useSinopseEmPortugues(livro);
   const [aberta, setAberta] = useState(false);
   if (!sinopse) {
     if (buscando) return <Carregamento texto="buscando sinopse…"/>;
-    return pista ? <div><p className="mb-1 text-[11px] font-semibold text-cinza">pista do livreiro</p><p className={`font-revista text-ameixa ${grande ? "text-[20px] leading-[1.35] lg:text-[16px]" : "text-[16px] leading-[1.4]"}`}>{pista}</p></div> : <p className="text-[12px] text-cinza">sinopse ainda não disponível</p>;
+    return <p className="text-[12px] text-cinza">sinopse ainda não disponível</p>;
   }
   return (
     <div>

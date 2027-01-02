@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   // (o ?codigo= do convite segue junto no redirecionamento)
   async redirects() {
     return [
+      // o livreiro saiu do app: atalhos antigos caem no explorar
+      { source: "/descobrir/biblioteca", destination: "/descobrir", permanent: false },
       { source: "/ler-junto", destination: "/co-read", permanent: true },
       { source: "/ler-junto/novo", destination: "/co-read/novo", permanent: true },
       { source: "/ler-junto/:id", destination: "/co-read/:id", permanent: true },

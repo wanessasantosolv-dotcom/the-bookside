@@ -931,6 +931,17 @@ export async function marcarEncontro(
   }).catch(() => {});
 }
 
+/** muda o dia ou o lugar de um encontro já marcado; o clube recebe um aviso só */
+export async function mudarEncontro(clubeId: string, id: string, e: { titulo: string; quando: string; local: string }) {
+  const { data, error } = await db().rpc("mudar_encontro", { p_id: id, p_titulo: e.titulo.trim(), p_quando: e.quando, p_local: e.local.trim() });
+  if (!error && data) return;
+  if (!error) throw new Error("sem permissão");
+  // banco ainda sem a função: do jeito antigo, desmarca e marca de novo
+  if (error.code !== "PGRST202" && error.code !== "42883") throw error;
+  await desmarcarEncontro(id);
+  await marcarEncontro(clubeId, e);
+}
+
 // ───────── presença nos encontros ─────────
 
 export type RespostaPresenca = "vou" | "talvez" | "nao";

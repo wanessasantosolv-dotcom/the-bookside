@@ -5,7 +5,6 @@ import { avisar as avisarRapido } from "@/lib/aviso";
 
 import { PainelEmAlta } from "@/components/descobrir/PainelEmAlta";
 import { enderecoDaLista } from "@/components/listas/Listas";
-import { ConviteLivreiro } from "@/components/biblioteca/ConviteLivreiro";
 import { VersoCarta } from "@/components/entrelinhas/Carta";
 import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import Link from "next/link";
@@ -95,11 +94,7 @@ export function ConteudoDescobrir() {
         </div>
         {hidratado && !buscando ? (
           <div className="mt-3 flex min-w-0 flex-col gap-6 lg:mt-5 lg:gap-8">
-            {/* no computador, a indicação e o livreiro lado a lado, da mesma altura */}
-            <div className="contents lg:grid lg:grid-cols-2 lg:gap-6">
-              <UmaPorVez estantes={estantes} />
-              <ConviteLivreiro />
-            </div>
+            <UmaPorVez estantes={estantes} />
             <PeloClima explorar={explorar} />
             <ConviteEntrelinhas />
           </div>

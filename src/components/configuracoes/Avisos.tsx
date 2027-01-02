@@ -5,7 +5,7 @@ import { avisar } from "@/lib/aviso";
 import { Chavinha, type CorDoAjuste } from "@/components/ui/LinhaDeAjuste";
 import { desligarAvisos, ligarAvisos, PREFERENCIAS_PADRAO, situacaoDosAvisos, testarAvisos, type Preferencias, type Situacao } from "@/lib/avisos";
 
-type Tipo = "comentario" | "resposta" | "curtida" | "seguidor" | "convite" | "clube" | "clube_entrou" | "clube_terminou" | "conjunto" | "encontro" | "emprestimo" | "lembrete" | "resumo";
+type Tipo = "comentario" | "resposta" | "curtida" | "seguidor" | "convite" | "clube" | "clube_entrou" | "clube_terminou" | "clube_vez" | "clube_prazo" | "clube_votacao" | "clube_ficha" | "conjunto" | "encontro" | "emprestimo" | "lembrete" | "resumo";
 const TIPOS: { id: Tipo; nome: string; dica: string; /** abre um grupo com este nome */ grupo?: string }[] = [
   { id: "comentario", grupo: "pessoas", nome: "comentários", dica: "quando comentam na sua atividade" },
   { id: "resposta", nome: "respostas", dica: "quando respondem um comentário seu" },
@@ -13,9 +13,13 @@ const TIPOS: { id: Tipo; nome: string; dica: string; /** abre um grupo com este 
   { id: "seguidor", nome: "novos seguidores", dica: "quando alguém começa a te seguir" },
   { id: "convite", grupo: "clubes", nome: "convites", dica: "quando te chamam para um clube" },
   { id: "clube", nome: "próxima leitura e sugestões", dica: "quando o clube escolhe um livro ou alguém sugere" },
+  { id: "clube_vez", nome: "sua vez de escolher", dica: "no rodízio, quando chega a sua vez" },
+  { id: "clube_votacao", nome: "votação", dica: "quando abre e quando está acabando" },
+  { id: "clube_prazo", nome: "prazo da leitura", dica: "quando faltam 3 dias e você não terminou" },
   { id: "clube_entrou", nome: "quem entrou", dica: "quando chega gente nova no clube" },
   { id: "clube_terminou", nome: "quem terminou", dica: "quando alguém termina o livro do clube" },
-  { id: "encontro", nome: "encontros", dica: "encontro marcado e lembrete na véspera" },
+  { id: "clube_ficha", nome: "fichas", dica: "quando alguém publica a ficha do livro" },
+  { id: "encontro", nome: "encontros", dica: "marcado, mudado, cancelado e na véspera" },
   { id: "conjunto", grupo: "suas leituras", nome: "leituras em conjunto e desafios", dica: "recados, reações, quem entrou, desafio acabando" },
   { id: "emprestimo", nome: "livros emprestados", dica: "um aviso por semana se algum passar de 30 dias fora" },
   { id: "lembrete", nome: "lembrete de leitura", dica: "um aviso por dia, no horário que você escolher" },
@@ -28,6 +32,10 @@ const DESENHO: Record<Tipo, [string, CorDoAjuste]> = {
   seguidor: ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M18 8v6M15 11h6", "laranja"],
   clube: ["M4 5h5v15H4zM9 5h5v15H9zM15 6l4-1 3 14-4 1z", "amarelo"],
   convite: ["M4 6h16v12H4zM4 7l8 6 8-6", "rosa"],
+  clube_vez: ["M12 3l2.600 5.600 6 .700-4.500 4 1.300 6-5.400-3-5.400 3 1.300-6-4.500-4 6-.700z", "laranja"],
+  clube_votacao: ["M5 11l4 4 10-10M4 20h16", "azul"],
+  clube_prazo: ["M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "rosa"],
+  clube_ficha: ["M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", "amarelo"],
   clube_entrou: ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M18 8v6M15 11h6", "verde"],
   clube_terminou: ["M6 21V4M6 5h11l-2 4 2 4H6", "laranja"],
   encontro: ["M4 6h16v14H4zM4 10h16M8 3v5M16 3v5", "azul"],

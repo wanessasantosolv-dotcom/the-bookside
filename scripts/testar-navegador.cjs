@@ -140,7 +140,6 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
     await passeio.waitFor();
     const etapas = Number(await passeio.getAttribute("aria-valuemax"));
     assert(Number.isInteger(etapas) && etapas >= 11);
-    let viuLivreiro = false;
     for (let i=1;i<=etapas;i++) {
       await cadastro.getByText(`${i} de ${etapas}`,{exact:true}).waitFor();
       assert(await cadastro.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -151,44 +150,13 @@ const base = `http://127.0.0.1:${process.env.BOOKSIDE_TEST_PORT ?? 4317}`;
         const controles = await cadastro.locator("[data-foco-demo-controles]").boundingBox();
         assert(topo && arte && controles && topo.y + topo.height <= arte.y + 1 && arte.y + arte.height <= controles.y + 1, "o mascote não pode cobrir o título nem o cronômetro");
       }
-      if (await cadastro.getByAltText("o livreiro na biblioteca de livros coloridos").count()) viuLivreiro = true;
       if (i<etapas) await cadastro.getByRole("button",{name:"próximo",exact:true}).click();
     }
-    assert.ok(viuLivreiro, "o passeio mostra o livreiro");
     await cadastro.getByRole("button",{name:"voltar",exact:true}).click();
     await cadastro.getByText(`${etapas-1} de ${etapas}`,{exact:true}).waitFor();
     await cadastro.getByRole("button",{name:"pular passeio"}).click();
     await cadastro.waitForURL("**/inicio");
     console.log("OK busca vazia e todas as telas do passeio no celular");
-    // Livreiro: cenário cobre a viewport, compositor fixo e controles de refinamento.
-    await page.goto(`${base}/descobrir/biblioteca`);
-    const mundo = page.locator("[data-topo-proprio][data-fase]");
-    await mundo.getByRole("heading",{name:"O livreiro"}).waitFor();
-    await mundo.locator("#livreiro-opcoes button").first().click();
-    await mundo.getByRole("button",{name:"Indicar já"}).click();
-    await mundo.getByRole("button",{name:"Quero ler",exact:true}).waitFor();
-    await mundo.getByRole("button",{name:"Refinar",exact:false}).click();
-    await mundo.getByRole("button",{name:"Mais curto",exact:true}).waitFor({state:"attached"});
-    assert.equal(await page.getByRole("navigation",{name:"Principal"}).count(),0);
-    for (const largura of [320,390,1280]) {
-      await page.setViewportSize({width:largura,height:844});
-      const campo = mundo.getByRole("textbox",{name:"Seu pedido ao livreiro"});
-      const caixa = await campo.boundingBox();
-      assert(caixa && caixa.y + caixa.height <= 845 && caixa.y + caixa.height >= 810);
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    }
-    await mundo.getByRole("button",{name:"Fechar a conversa"}).click();
-    const arte = mundo.locator('img[data-ativa="sim"]');
-    await page.waitForFunction(() => document.querySelector('img[data-ativa="sim"]')?.naturalWidth > 0);
-    for (const largura of [320,390,1280]) {
-      await page.setViewportSize({width:largura,height:844});
-      const box = await arte.boundingBox();
-      assert(box && box.width >= largura-1, "o cenário ocupa a largura toda");
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    }
-    await mundo.getByRole("button",{name:"Voltar à conversa"}).click();
-    await mundo.getByRole("textbox",{name:"Seu pedido ao livreiro"}).waitFor();
-    console.log("OK livreiro imersivo: composição, refinamento, capas e cenário na largura toda");
     assert.deepEqual(erros,[]);
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -35,6 +35,7 @@ import {
   fichasDe,
   livroPessoalDoClube,
   marcarEncontro,
+  mudarEncontro,
   marcarMarca,
   marcarProgresso,
   minhasSugestoesNoMes,
@@ -766,8 +767,9 @@ function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: E
     setOcupado(true);
     setErro(false);
     try {
-      if (editar) await desmarcarEncontro(editar.id);
-      await marcarEncontro(clube.id, { titulo: lendo ? `Encontro: ${tituloLimpo(lendo.livro.titulo)}` : "Encontro do clube", quando: new Date(`${data}T${h}:00`).toISOString(), local });
+      const dados = { titulo: lendo ? `Encontro: ${tituloLimpo(lendo.livro.titulo)}` : "Encontro do clube", quando: new Date(`${data}T${h}:00`).toISOString(), local };
+      if (editar) await mudarEncontro(clube.id, editar.id, dados);
+      else await marcarEncontro(clube.id, dados);
       recarregar();
       aoFechar();
     } catch {

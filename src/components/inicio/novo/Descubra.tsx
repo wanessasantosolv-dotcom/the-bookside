@@ -293,17 +293,6 @@ const ITENS: Item[] = [
       </div>
     ),
   },
-  {
-    id: "livreiro", href: "/descobrir/biblioteca", titulo: "Peça ao livreiro", texto: "Diga o que quer sentir e ele separa a estante certa para você.", cta: "falar com o livreiro",
-    fundo: "linear-gradient(160deg,#6E1730,#A4344E)",
-    arte: (
-      <div className="relative h-full w-full bg-[#F7E3D0]">
-        <Image src="/biblioteca/sala-rosa-pensando.webp" alt="" fill sizes="340px" className="object-cover object-[30%_52%]" />
-        <span className="absolute top-2.5 right-2.5 max-w-[62%] animate-[pop_.5s_.2s_both] rounded-[14px_14px_3px_14px] bg-creme px-3 py-1.5 text-[11.5px] font-semibold text-ameixa shadow-md">quero algo acolhedor e curto</span>
-        <span className="absolute right-2.5 bottom-2.5 max-w-[56%] animate-[pop_.5s_.7s_both] rounded-[14px_14px_14px_3px] bg-bordo px-3 py-1.5 text-[11.5px] font-semibold text-creme shadow-md">separei 3 para você ✦</span>
-      </div>
-    ),
-  },
 ];
 
 /** Descobertas para quem ainda não conhece tudo o que o app faz: cartões grandes, de arrastar, que o leitor dispensa. */
@@ -342,7 +331,7 @@ export function Descubra({ className = "" }: { className?: string }) {
   } : CARTA;
   const poucos = livros.length < 4;
   // claros e escuros se alternam, e cores parecidas (o azul da jornada e o índigo do ritmo, os vinhos) ficam longe
-  const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "livreiro", "caderno", "dica", "ritmo", "exemplar", "publica", "desafios", "juntos"];
+  const ORDEM = ["importar", "carta", "foco", "jornada", "comunidade", "caderno", "dica", "ritmo", "exemplar", "publica", "desafios", "juntos"];
   const dispensados = new Set(unirDescubraFechados(fechados));
   const lista = [...(poucos ? [IMPORTAR] : []), carta, ...ITENS, itemDica(), RITMO, ...(semDesafioAtivo ? [DESAFIOS] : [])]
     .filter((i) => !dispensados.has(i.id))

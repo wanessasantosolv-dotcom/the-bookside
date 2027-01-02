@@ -11,7 +11,11 @@ export function RegistrarSW() {
     const limpar = () => {
       if (document.visibilityState !== "visible") return;
       void (navigator as Navigator & { clearAppBadge?: () => Promise<void> }).clearAppBadge?.().catch(() => {});
-      void navigator.serviceWorker.getRegistration().then((r) => r?.getNotifications().then((l) => l.forEach((n) => n.close()))).catch(() => {});
+      void navigator.serviceWorker.getRegistration().then((r) => {
+        // no Android o app fica dias aberto em segundo plano: sem isto, os avisos seguem com o desenho antigo
+        void r?.update().catch(() => {});
+        return r?.getNotifications().then((l) => l.forEach((n) => n.close()));
+      }).catch(() => {});
     };
     limpar();
     document.addEventListener("visibilitychange", limpar);
