@@ -9,6 +9,7 @@ const PLURAL = {
   seguidor: (n) => `${n} novos seguidores`,
   conjunto: (n) => `${n} novidades nas leituras e desafios`,
   clube: (n) => `${n} novidades no clube`,
+  convite: (n) => `${n} convites para clubes`,
 };
 
 /* chega uma por vez; de novo no mesmo assunto (mesma "tag"), vira uma só: "3 curtidas novas" */
@@ -26,7 +27,7 @@ self.addEventListener("push", (e) => {
       body: corpo,
       icon: "/icons/icon-192.png?v=3",
       // no Android o sistema pinta de uma cor só o que não é transparente: precisa ser só a estrela
-      badge: "/icons/aviso-96.png",
+      badge: "/icons/aviso-96.png?v=2",
       tag,
       renotify: true,
       timestamp: Date.now(),

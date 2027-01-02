@@ -11,12 +11,44 @@ import { CorpoDaFicha, NotaDaFicha } from "@/components/ficha/CorpoDaFicha";
 import { ComSpoiler } from "@/components/marginalia/ComSpoiler";
 import { useDadosDoClube } from "@/components/clube/Conquistas";
 import { ListaDeMensagens } from "@/components/clube/Mensagem";
+import { PainelContextual } from "@/components/PainelContextual";
 import { Avatar } from "@/components/social/Pessoas";
 import { ehAviso } from "@/lib/conversa";
-import { apagarLivroDoClube, fichasComAntigas, fichasDe, pessoaDaFicha, type Ficha } from "@/lib/clubes";
+import { apagarLivroDoClube, fichasComAntigas, fichasDe, mudarDatasDaLeitura, pessoaDaFicha, type Ficha, type LivroDoClube } from "@/lib/clubes";
 import { atividadesDoClube, useConsulta } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import { CLASSE_VOLTAR, SetaVoltar } from "@/components/Voltar";
+
+const noCampo = (iso: string | null) => { if (!iso) return ""; const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+/** quem organiza corrige quando o clube leu: vale no histórico, na retrospectiva e no cartão da leitura */
+function QuandoLemos({ l, aoFechar }: { l: LivroDoClube; aoFechar: () => void }) {
+  const { recarregar } = useClube();
+  const [inicio, setInicio] = useState(noCampo(l.iniciado_em));
+  const [fim, setFim] = useState(noCampo(l.encerrado_em) || noCampo(new Date().toISOString()));
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState(false);
+  const hoje = noCampo(new Date().toISOString());
+  const vale = !!fim && fim <= hoje && (!inicio || inicio <= fim);
+  async function salvar() {
+    setOcupado(true);
+    setErro(false);
+    try { await mudarDatasDaLeitura(l.id, inicio || null, fim); recarregar(); aoFechar(); }
+    catch { setErro(true); setOcupado(false); }
+  }
+  const campo = "mt-1 block min-h-12 w-full min-w-0 rounded-2xl bg-papel px-4 text-[16px] text-texto-post";
+  return (
+    <PainelContextual titulo="quando o clube leu" aoFechar={aoFechar}>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <label className="min-w-0 text-[13px] font-semibold text-texto-post">começou em<input type="date" value={inicio} max={fim || hoje} onChange={(e) => setInicio(e.target.value)} className={campo} /></label>
+        <label className="min-w-0 text-[13px] font-semibold text-texto-post">terminou em<input type="date" value={fim} min={inicio || undefined} max={hoje} onChange={(e) => setFim(e.target.value)} className={campo} /></label>
+      </div>
+      {fim && inicio && inicio > fim ? <p role="alert" className="mt-2 text-[13px] text-erro">o término precisa ser depois do começo.</p> : null}
+      {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">não deu para salvar. tente de novo.</p> : null}
+      <button type="button" disabled={ocupado || !vale} onClick={() => void salvar()} className="mt-5 min-h-12 w-full rounded-full bg-bordo text-[15px] font-semibold text-creme disabled:opacity-60">{ocupado ? "salvando…" : "salvar"}</button>
+    </PainelContextual>
+  );
+}
 
 const num = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
@@ -123,6 +155,7 @@ export default function LivroDoClubePage() {
   const router = useRouter();
   const l = livros.find((x) => x.id === id);
   const [recap, setRecap] = useState(false);
+  const [mudandoData, setMudandoData] = useState(false);
   const dadosDoClube = useDadosDoClube();
   // quem acabou de encerrar a leitura chega com ?recap=1
   useEffect(() => { if (new URLSearchParams(window.location.search).has("recap")) setRecap(true); }, []);
@@ -165,6 +198,7 @@ export default function LivroDoClubePage() {
         <div className="min-w-0">
           <p className="text-[12px] font-semibold text-cinza">
             {l.estado === "lido" ? `Lido${l.encerrado_em ? ` em ${new Date(l.encerrado_em).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}` : ""}` : l.estado === "lendo" ? "Lendo agora" : "Sugestão"}
+            {organizo && l.estado === "lido" ? <button type="button" onClick={() => setMudandoData(true)} className="-my-3 ml-1 min-h-11 px-1 text-bordo">mudar a data</button> : null}
           </p>
           <h2 className="mt-1 font-revista text-[28px] leading-tight text-ameixa">{tituloLimpo(l.livro.titulo)}</h2>
           <p className="text-[13px] text-cinza">{l.livro.autor}</p>
@@ -189,6 +223,7 @@ export default function LivroDoClubePage() {
         />
       ) : null}
 
+      {mudandoData ? <QuandoLemos l={l} aoFechar={() => setMudandoData(false)} /> : null}
       {escrever && fichas.dados ? (
         <div id="ficha" className="mt-5 scroll-mt-20">
           <FichaDoClube l={l} fichas={fichas.dados} />

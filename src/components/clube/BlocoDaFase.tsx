@@ -12,6 +12,10 @@ import { ResumoSpoiler } from "@/components/leituras/SpoilersNaPista";
 import { Pista } from "@/components/clube/Pista";
 import { Estrela as Estrela7 } from "@/components/numeros/jornada/Pecas";
 import { nomeCurto, useClube, type Fase } from "@/components/clube/Contexto";
+import { avisar } from "@/lib/aviso";
+import { livroPessoalDoClube, responderInicio } from "@/lib/clubes";
+import { useParaComecar } from "@/lib/comecar-no-clube";
+import { usePerfil } from "@/lib/perfil-store";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 /** a estrela de sete pontas do i da marca */
@@ -174,8 +178,9 @@ function useMedida(): { pct: number; legenda: string } | null {
 }
 
 /** O que falta você fazer agora; sem nada pendente, um "tudo certo". */
-function useMinhaVez(): { texto: string; alvo: string } | { feito: string } | null {
-  const { fase, eu, souMembro, sugeridos, progresso, fichasDaVez, jeito, votacao, encontro, rodizio } = useClube();
+function useMinhaVez(): { texto: string; alvo: string; /** o toque já começa a leitura */ comecar?: boolean } | { feito: string } | null {
+  const { fase, lendo, eu, souMembro, sugeridos, progresso, fichasDaVez, jeito, votacao, encontro, rodizio } = useClube();
+  const livros = usePerfil((s) => s.livros);
   if (!souMembro || !eu) return null;
   if (fase === "escolher") {
     if (jeito === "rodizio") return rodizio.escolhas.has(eu) ? { feito: "Seu livro está escolhido" } : { texto: "Escolher meu livro", alvo: "minha-acao" };
@@ -185,7 +190,8 @@ function useMinhaVez(): { texto: string; alvo: string } | { feito: string } | nu
   if (fase === "lendo") {
     const p = progresso.find((x) => x.usuario_id === eu);
     if (p?.status === "terminei") return { feito: "Você terminou" };
-    return { texto: p && (p.numero ?? 0) > 0 ? "Marcar página" : "Comecei a ler", alvo: "minha-acao" };
+    const naEstante = lendo ? livroPessoalDoClube(livros, lendo.livro)?.status : undefined;
+    return p?.status === "lendo" || (p?.numero ?? 0) > 0 || naEstante === "lendo" || naEstante === "lido" ? { texto: "Marcar página", alvo: "minha-acao" } : { texto: "Começar a ler", alvo: "minha-acao", comecar: true };
   }
   if (fase === "encontro") return encontro ? { texto: "Vou ou não vou", alvo: "encontro" } : null;
   return fichasDaVez.some((f) => f.autor === eu) ? { feito: "Sua nota foi" } : { texto: "Dar minha nota", alvo: "minha-acao" };
@@ -203,7 +209,7 @@ function irPara(id: string) {
  * O que ele abre (marcar página, dar a nota…) aparece logo abaixo.
  */
 export function BlocoDaFase() {
-  const { clube, fase, lendo, membros, progresso, fichasDaVez, eu, organizo } = useClube();
+  const { clube, fase, lendo, membros, progresso, fichasDaVez, eu, organizo, recarregar } = useClube();
   const frases = useFrases();
   const medida = useMedida();
   const vez = useMinhaVez();
@@ -241,7 +247,15 @@ export function BlocoDaFase() {
     : fechando ? "depois vocês escolhem o próximo livro"
       : [agendado && livro?.iniciado_em ? `começa ${dia(livro.iniciado_em)}` : fase === "encontro" ? `encontro ${medida?.legenda ?? "marcado"}` : medida?.legenda ?? (livro ? `desde ${dia(livro.iniciado_em ?? livro.criado_em)}` : ""), escolheu ? `${escolheu} escolheu` : ""].filter(Boolean).join(" · ");
   const texto = vez && !("feito" in vez) ? vez.texto.toLowerCase() : fechando ? "ver as notas" : "ver detalhes";
-  function abrirAcao() {
+  const [comecando, setComecando] = useState(false);
+  async function abrirAcao() {
+    if (livro && vez && "comecar" in vez && vez.comecar) {
+      setComecando(true);
+      try { await responderInicio(livro, true); useParaComecar.getState().tirar(livro.id); recarregar(); }
+      catch { avisar("não deu para salvar. tente de novo."); }
+      finally { setComecando(false); }
+      return;
+    }
     if (fase === "encontro") return irPara("encontro");
     setAberto(!aberto);
     // o que abre fica embaixo da corridinha, fora da tela do celular: leva a pessoa até lá
@@ -281,7 +295,7 @@ export function BlocoDaFase() {
         )}
         <div className="relative z-20 mt-4 flex items-center gap-2">
           {escolhendo ? <Link id="minha-acao" href={`/clubes/${clube.id}/estante`} className={classeBotao}><Estrela7 className="size-4" />ver as ideias</Link> : (
-            <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={painel ? "minha-acao" : undefined} onClick={abrirAcao} className={classeBotao}><Estrela7 className="size-4" />{texto}</button>
+            <button type="button" aria-expanded={fase === "encontro" ? undefined : aberto} aria-controls={painel ? "minha-acao" : undefined} disabled={comecando} onClick={() => void abrirAcao()} className={classeBotao}><Estrela7 className="size-4" />{comecando ? "salvando…" : texto}</button>
           )}
           {organizo && livro && !escolhendo && !fechando ? (
             <div className="relative">

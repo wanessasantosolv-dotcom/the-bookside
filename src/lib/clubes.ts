@@ -1,6 +1,7 @@
 "use client";
 
 import type { LivroSalvo } from "@/lib/perfil-store";
+import { useParaComecar } from "@/lib/comecar-no-clube";
 import { dadosDaEntrada, mesmaObra, paginaNaEdicao } from "@/lib/jornada-leitura";
 import { livrosDe } from "@/lib/estantes-publicas";
 import { identidadeParaGravar } from "@/lib/identidade";
@@ -611,7 +612,7 @@ export async function comecarLeitura(
     .update({ estado: "lendo", rodada, prazo, iniciado_em })
     .eq("id", livroId);
   if (error) throw error;
-  // quem começou a leitura já vê o livro na própria estante
+  // quem escolheu também responde se começa agora ou depois
   void sincronizarMinhaEstante(true);
   // aparece no feed de quem é do clube
   const livro = livros.find((l) => l.id === livroId)?.livro;
@@ -631,12 +632,31 @@ export async function mudarPrazo(livroId: string, prazo: string | null) {
   if (!data?.length) throw new Error("sem permissão");
 }
 
-export async function encerrarLeitura(livroId: string) {
+/** quando o clube terminou: o dia da última pessoa a terminar; sem isso, o prazo que já passou ou hoje ("aaaa-mm-dd") */
+export function fimDaLeitura(l: Pick<LivroDoClube, "id" | "prazo" | "iniciado_em">, progresso: Pick<Progresso, "clube_livro_id" | "status" | "atualizado_em">[], agora = new Date()): string {
+  const dia = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const hoje = dia(agora);
+  const fins = progresso.filter((p) => p.clube_livro_id === l.id && p.status === "terminei").map((p) => dia(new Date(p.atualizado_em))).sort();
+  const fim = fins.at(-1) ?? (l.prazo && l.prazo.slice(0, 10) < hoje ? l.prazo.slice(0, 10) : hoje);
+  const inicio = l.iniciado_em ? dia(new Date(l.iniciado_em)) : "";
+  return fim > hoje ? hoje : fim < inicio ? (inicio > hoje ? hoje : inicio) : fim;
+}
+const meioDia = (dia: string) => new Date(`${dia}T12:00:00`).toISOString();
+
+export async function encerrarLeitura(livroId: string, dia?: string) {
+  const quando = dia ?? await Promise.all([livroDoClube(livroId), progressoDe(livroId)]).then(([l, p]) => (l ? fimDaLeitura(l, p) : undefined)).catch(() => undefined);
   const { error } = await db()
     .from("clube_livros")
-    .update({ estado: "lido", encerrado_em: new Date().toISOString() })
+    .update({ estado: "lido", encerrado_em: quando ? meioDia(quando) : new Date().toISOString() })
     .eq("id", livroId);
   if (error) throw error;
+}
+
+/** corrige quando o clube começou e terminou um livro já lido */
+export async function mudarDatasDaLeitura(livroId: string, inicio: string | null, fim: string) {
+  const { data, error } = await db().from("clube_livros").update({ encerrado_em: meioDia(fim), ...(inicio ? { iniciado_em: meioDia(inicio) } : {}) }).eq("id", livroId).select("id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("sem permissão");
 }
 
 /** O clube nem começou o livro da vez: ele volta para as sugestões, sem rodada, prazo nem data de início. */
@@ -1092,7 +1112,7 @@ let ultimaSincronizacao = 0;
 
 /**
  * O que a pessoa lê no clube aparece na estante e nos números dela:
- * - a leitura da vez entra como "lendo" (se ainda não estiver lá);
+ * - a leitura da vez só entra como "lendo" depois que a pessoa diz que começou: até lá, o app pergunta;
  * - encerrar a rodada não conclui a leitura pessoal: cada membro decide na tela do clube.
  * Cada livro do clube é levado uma vez só: se a pessoa tirar da estante depois, ele não volta.
  */
@@ -1119,6 +1139,7 @@ export async function sincronizarEstanteComClubes(
     .select("clube_id")
     .eq("usuario_id", eu);
   const clubes = (minhas ?? []).map((m) => m.clube_id as string);
+  const perguntar: LivroDoClube[] = [];
   if (!clubes.length) return;
   const livros = await db()
     .from("clube_livros")
@@ -1171,11 +1192,16 @@ export async function sincronizarEstanteComClubes(
     };
     {
       const retomar = retomarClube === l.clube_id;
-      if (!meu && !retomar && (feitos.includes(chave) || estante.removidos?.some(r => r.id === l.livro.id))) continue;
+      if (!meu && !retomar && feitos.includes(chave)) continue;
       const marca = (await progressoDe(l.id).catch(() => [])).find((p) => p.usuario_id === eu);
       if (marca?.status === "terminei") {
         if (!meu?.lidoEm && meu?.status !== "lido" && (!meu?.iniciadoEm || (marca.atualizado_em && meu.iniciadoEm <= marca.atualizado_em)))
           estante.editar(base, { status: "lido", lidoEm: marca.atualizado_em, paginas: meu?.paginas ?? l.livro.paginas, paginaAtual: meu?.paginas ?? l.livro.paginas });
+        continue;
+      }
+      // escolher o livro do clube não mexe na estante de ninguém: cada pessoa diz se começa agora ou depois
+      if (meu?.status !== "lendo" && marca?.status !== "lendo") {
+        if (!marca && (retomar || !feitos.includes(chave)) && dadosDaEntrada(meu, l.livro, retomar)) perguntar.push(l);
         continue;
       }
       const dados = dadosDaEntrada(meu, l.livro, retomar, marca?.unidade === "pagina" ? marca.numero ?? 0 : 0, marca?.atualizado_em);
@@ -1183,13 +1209,15 @@ export async function sincronizarEstanteComClubes(
       const atual = livroPessoalDoClube(estante.livros, l.livro);
       if (atual?.status === "lendo" && (atual.paginaAtual ?? 0) > 0 && (!atual.unidadeProgresso || atual.unidadeProgresso === "pagina")) {
         const n = paginaNaEdicao(atual.paginaAtual ?? 0, atual.paginas, l.livro.paginas);
-        if (!marca || (marca.unidade === "pagina" && (marca.numero ?? 0) < n)) await marcarMarca(l.id, "pagina", n).catch(() => {});
+        if (!marca || marca.status === "nao_comecei" || (marca.unidade === "pagina" && (marca.numero ?? 0) < n)) await marcarMarca(l.id, "pagina", n).catch(() => {});
       }
     }
     novos.push(chave);
     const naEstante = livroPessoalDoClube(estante.livros, l.livro);
     if (naEstante) lendoPeloClube[l.id] = { clube: l.clube_id, livro: naEstante.id };
   }
+  const nomes = perguntar.length ? (await db().from("clubes").select("id,nome").in("id", perguntar.map((l) => l.clube_id))).data ?? [] : [];
+  useParaComecar.getState().definir(perguntar.map((leitura) => ({ leitura, clube: (nomes.find((c) => c.id === leitura.clube_id)?.nome as string | undefined) ?? "clube" })));
   try {
     localStorage.setItem(LENDO_PELO_CLUBE, JSON.stringify(lendoPeloClube));
   } catch {
@@ -1204,6 +1232,17 @@ export async function sincronizarEstanteComClubes(
     } catch {
       /* sem localStorage */
     }
+}
+
+/** "quer começar agora?": agora entra em lendo; depois fica em quero ler, e a resposta vale em todos os aparelhos */
+export async function responderInicio(l: LivroDoClube, agora: boolean) {
+  await marcarProgresso(l.id, agora ? "lendo" : "nao_comecei");
+  const perfil = usePerfil.getState();
+  const meu = livroPessoalDoClube(perfil.livros, l.livro);
+  const base = { id: meu?.id ?? l.livro.id, titulo: meu?.titulo ?? l.livro.titulo, autor: meu?.autor ?? l.livro.autor, capa: meu?.capa ?? l.livro.capa };
+  const paginas = meu?.paginas ?? l.livro.paginas;
+  if (agora) perfil.editarLivro(base, { status: "lendo", ...(paginas ? { paginas } : {}), iniciadoEm: new Date().toISOString(), ...(meu?.status === "pausado" ? { iniciadoEm: meu.iniciadoEm } : {}) });
+  else if (!meu || meu.status === "tenho") perfil.editarLivro(base, { status: "quero", ...(paginas ? { paginas } : {}) });
 }
 
 /** Sincroniza a estante com os clubes usando o perfil local (sem publicar no feed: o clube já avisou). */

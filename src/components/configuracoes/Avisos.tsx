@@ -5,15 +5,18 @@ import { avisar } from "@/lib/aviso";
 import { Chavinha, type CorDoAjuste } from "@/components/ui/LinhaDeAjuste";
 import { desligarAvisos, ligarAvisos, PREFERENCIAS_PADRAO, situacaoDosAvisos, testarAvisos, type Preferencias, type Situacao } from "@/lib/avisos";
 
-type Tipo = "comentario" | "resposta" | "curtida" | "seguidor" | "clube" | "conjunto" | "encontro" | "emprestimo" | "lembrete" | "resumo";
-const TIPOS: { id: Tipo; nome: string; dica: string }[] = [
-  { id: "comentario", nome: "comentários", dica: "quando comentam na sua atividade" },
+type Tipo = "comentario" | "resposta" | "curtida" | "seguidor" | "convite" | "clube" | "clube_entrou" | "clube_terminou" | "conjunto" | "encontro" | "emprestimo" | "lembrete" | "resumo";
+const TIPOS: { id: Tipo; nome: string; dica: string; /** abre um grupo com este nome */ grupo?: string }[] = [
+  { id: "comentario", grupo: "pessoas", nome: "comentários", dica: "quando comentam na sua atividade" },
   { id: "resposta", nome: "respostas", dica: "quando respondem um comentário seu" },
   { id: "curtida", nome: "curtidas", dica: "atividades, comentários e estantes" },
   { id: "seguidor", nome: "novos seguidores", dica: "quando alguém começa a te seguir" },
-  { id: "clube", nome: "clubes", dica: "sugestão de livro e próxima leitura" },
+  { id: "convite", grupo: "clubes", nome: "convites", dica: "quando te chamam para um clube" },
+  { id: "clube", nome: "próxima leitura e sugestões", dica: "quando o clube escolhe um livro ou alguém sugere" },
+  { id: "clube_entrou", nome: "quem entrou", dica: "quando chega gente nova no clube" },
+  { id: "clube_terminou", nome: "quem terminou", dica: "quando alguém termina o livro do clube" },
   { id: "encontro", nome: "encontros", dica: "encontro marcado e lembrete na véspera" },
-  { id: "conjunto", nome: "leituras em conjunto e desafios", dica: "recados, reações, quem entrou, desafio acabando" },
+  { id: "conjunto", grupo: "suas leituras", nome: "leituras em conjunto e desafios", dica: "recados, reações, quem entrou, desafio acabando" },
   { id: "emprestimo", nome: "livros emprestados", dica: "um aviso por semana se algum passar de 30 dias fora" },
   { id: "lembrete", nome: "lembrete de leitura", dica: "um aviso por dia, no horário que você escolher" },
   { id: "resumo", nome: "resumo da semana", dica: "domingo de manhã, o que os amigos terminaram" },
@@ -24,6 +27,9 @@ const DESENHO: Record<Tipo, [string, CorDoAjuste]> = {
   curtida: ["M12 20s-8-4.7-8-10.5C4 6.5 6 5 8 5c1.8 0 3.2 1 4 2.5C12.8 6 14.2 5 16 5c2 0 4 1.5 4 4.5C20 15.3 12 20 12 20z", "rosa"],
   seguidor: ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M18 8v6M15 11h6", "laranja"],
   clube: ["M4 5h5v15H4zM9 5h5v15H9zM15 6l4-1 3 14-4 1z", "amarelo"],
+  convite: ["M4 6h16v12H4zM4 7l8 6 8-6", "rosa"],
+  clube_entrou: ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M18 8v6M15 11h6", "verde"],
+  clube_terminou: ["M6 21V4M6 5h11l-2 4 2 4H6", "laranja"],
   encontro: ["M4 6h16v14H4zM4 10h16M8 3v5M16 3v5", "azul"],
   conjunto: ["M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-6 9a6 6 0 0 1 12 0m1-9a3 3 0 1 0-1-5.8M17 14a5 5 0 0 1 4 6", "verde"],
   emprestimo: ["M4 9h13l-3-3M20 15H7l3 3", "rosa"],
@@ -97,6 +103,7 @@ export function Avisos() {
           <div className="mt-2">
             {TIPOS.map((x) => (
               <div key={x.id}>
+                {x.grupo ? <h3 className="pt-5 pb-1 !text-[13px] !font-semibold text-cinza">{x.grupo}</h3> : null}
                 <Chavinha d={DESENHO[x.id][0]} cor={DESENHO[x.id][1]} ligado={prefs[x.id]} desabilitado={ocupado} nome={x.nome} dica={x.dica} aoMudar={(v) => void gravar({ ...prefs, [x.id]: v }, true, true)} />
                 {x.id === "lembrete" && prefs.lembrete ? (
                   <label className="mb-2 ml-14 flex items-center justify-between gap-3 text-[13px] text-cinza">horário do lembrete
@@ -106,7 +113,7 @@ export function Avisos() {
               </div>
             ))}
             <div>
-              <Chavinha d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" cor="azul" ligado={prefs.silencio} desabilitado={ocupado} nome="horário de silêncio" dica="sem avisos nesse período (o lembrete que você marcou continua)" aoMudar={(v) => void gravar({ ...prefs, silencio: v }, true, true)} />
+              <Chavinha d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" cor="azul" ligado={prefs.silencio} desabilitado={ocupado} nome="horário de silêncio" dica="os avisos desse período esperam e chegam quando ele acaba" aoMudar={(v) => void gravar({ ...prefs, silencio: v }, true, true)} />
               {prefs.silencio ? (
                 <div className="mb-2 ml-14 flex items-center gap-2 text-[13px] text-cinza">
                   das <Horario rotulo="começa o silêncio" valor={prefs.silencio_ini} aoMudar={(h) => void gravar({ ...prefs, silencio_ini: h }, true, true)} />

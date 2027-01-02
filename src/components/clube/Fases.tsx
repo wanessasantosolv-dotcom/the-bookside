@@ -18,7 +18,7 @@ import { erroAoSugerir, LimiteDeSugestoes, MudarSugestao } from "@/components/cl
 import { AbrirLivro } from "@/components/clube/AbrirLivro";
 import { MolduraDaEscolha, TituloDaEscolha } from "@/components/clube/MolduraDaEscolha";
 import { FaseVotacao, MolduraCor } from "@/components/clube/Votacao";
-import { metasCom, useClube, nomeCurto } from "@/components/clube/Contexto";
+import { metasCom, filaDoRodizio, useClube, nomeCurto } from "@/components/clube/Contexto";
 import { Avatares } from "@/components/clube/Pecas";
 import { Avatar } from "@/components/social/Pessoas";
 import {
@@ -28,7 +28,9 @@ import {
   desmarcarEncontro,
   editarClube,
   encerrarLeitura,
+  fimDaLeitura,
   voltarParaSugestoes,
+  responderInicio,
   sincronizarMinhaEstante,
   fichasDe,
   livroPessoalDoClube,
@@ -178,11 +180,14 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
   const { clube, rodizio, eu, organizo, recarregar, lendo } = useClube();
   const [ordem, setOrdem] = useState<string[] | null>(null);
   const [erro, setErro] = useState(false);
-  const ids = ordem ?? rodizio.ordem.map((m) => m.usuario_id);
+  // a mesma sequência da fila: começa em quem está lendo agora. quem escolheu a última leitura
+  // marca o ponto da volta e não sai do lugar; as outras pessoas mudam entre si
+  const ids = ordem ?? filaDoRodizio(rodizio).map((m) => m.usuario_id);
+  const preso = (i: number) => i < 0 || i >= ids.length || ids[i] === rodizio.ultimo?.usuario_id;
   const pessoa = (id: string) => rodizio.ordem.find((m) => m.usuario_id === id);
 
   async function mover(i: number, para: number) {
-    if (para < 0 || para >= ids.length) return;
+    if (preso(i) || preso(para)) return;
     const nova = [...ids];
     [nova[i], nova[para]] = [nova[para], nova[i]];
     setOrdem(nova);
@@ -208,7 +213,7 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
           const escolheuAtual = rodizio.lendo?.usuario_id === id;
           const proximo = rodizio.escolhas.get(id);
           const livro = escolheuAtual ? lendo ?? undefined : proximo;
-          const marca = escolheuAtual ? "livro atual" : rodizio.vez?.usuario_id === id ? (rodizio.lendo ? "escolhe depois" : "é a vez") : null;
+          const marca = escolheuAtual ? "lendo agora" : rodizio.vez?.usuario_id === id ? (rodizio.lendo ? "escolhe depois" : "é a vez") : null;
           return (
             <li key={id} className={`flex items-center ${compacto ? "gap-2 py-2" : "gap-3 py-3"}`}>
               <span className={`grid flex-none ${compacto ? "size-5 !text-[11px]" : "size-6"} place-items-center rounded-full text-[12px] font-semibold ${marca ? "bg-bordo text-creme" : "border border-linha text-cinza"}`}>{i + 1}</span>
@@ -222,12 +227,12 @@ export function OrdemDoRodizio({ titulo, compacto }: { titulo?: string; compacto
                 {escolheuAtual && proximo && !compacto ? <p className="truncate text-[12px] text-cinza">na próxima vez: {tituloLimpo(proximo.livro.titulo)}</p> : null}
               </div>
               {livro && !compacto ? <CapaAuto livro={livro.livro} className="h-12 w-8 flex-none rounded-[4px]" /> : null}
-              {organizo && ids.length > 1 ? (
+              {organizo && ids.length > 2 && !preso(i) ? (
                 <span className="flex flex-none flex-col">
-                  <button type="button" aria-label={`Subir ${nomeCurto(m.pessoa.nome)}`} disabled={i === 0} onClick={() => mover(i, i - 1)} className={`grid place-items-center text-bordo disabled:opacity-25 ${compacto ? "h-[17px] w-7" : "h-6 w-9"}`}>
+                  <button type="button" aria-label={`Subir ${nomeCurto(m.pessoa.nome)}`} disabled={preso(i - 1)} onClick={() => mover(i, i - 1)} className={`grid place-items-center text-bordo disabled:opacity-25 ${compacto ? "h-[17px] w-7" : "h-6 w-9"}`}>
                     <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 15 6-6 6 6" /></svg>
                   </button>
-                  <button type="button" aria-label={`Descer ${nomeCurto(m.pessoa.nome)}`} disabled={i === ids.length - 1} onClick={() => mover(i, i + 1)} className={`grid place-items-center text-bordo disabled:opacity-25 ${compacto ? "h-[17px] w-7" : "h-6 w-9"}`}>
+                  <button type="button" aria-label={`Descer ${nomeCurto(m.pessoa.nome)}`} disabled={preso(i + 1)} onClick={() => mover(i, i + 1)} className={`grid place-items-center text-bordo disabled:opacity-25 ${compacto ? "h-[17px] w-7" : "h-6 w-9"}`}>
                     <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                   </button>
                 </span>
@@ -639,6 +644,15 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
   const [salvo, setSalvo] = useState(false);
   const [erro, setErro] = useState(false);
   const [perguntarTermino, setPerguntarTermino] = useState(false);
+  const naoComecei = !atual && meu?.status !== "lendo" && pessoal?.status !== "lendo" && pessoal?.status !== "lido";
+
+  async function comecar() {
+    setOcupado(true);
+    setErro(false);
+    try { await responderInicio(l, true); recarregar(); }
+    catch { setErro(true); }
+    finally { setOcupado(false); }
+  }
 
   async function salvar(fim: boolean, termino?: Termino) {
     const n = fim ? total || Number(pagina) || 0 : paginaNaEdicao(Number(pagina), total, total);
@@ -684,11 +698,22 @@ export function MeuProgresso({ l }: { l: LivroDoClube }) {
       </div>
     );
   const pct = total && atual ? Math.min(100, Math.round((atual / total) * 100)) : null;
+  if (naoComecei)
+    return (
+      <div className="rounded-[16px] bg-creme-quente p-4">
+        <p className="text-[15px] font-semibold text-texto-post">você ainda não começou</p>
+        <p className="mt-0.5 text-[13px] text-cinza">quando começar, o livro entra em lendo na sua estante.</p>
+        <button type="button" disabled={ocupado} onClick={() => void comecar()} className={`${botao} mt-3`}>{ocupado ? "salvando…" : "começar a ler"}</button>
+        <button type="button" disabled={ocupado} onClick={() => setPerguntarTermino(true)} className={`${link} mt-1`}>já terminei o livro</button>
+        {perguntarTermino ? <PerguntaTermino titulo={tituloLimpo(l.livro.titulo)} autor={l.livro.autor} capa={l.livro.capa} anterior={pessoal} onCancelar={() => setPerguntarTermino(false)} onConfirmar={(t) => void salvar(true, t)} /> : null}
+        {erro ? <p role="alert" className="text-[13px] text-erro">não deu para salvar. tente de novo.</p> : null}
+      </div>
+    );
   return (
     <div className="rounded-[16px] bg-creme-quente p-4">
       <div className="flex items-baseline justify-between">
         <p className="text-[13px] font-semibold text-tinta">Minha leitura</p>
-        <p className="text-[12px] text-cinza">{pct !== null ? `${pct}%` : atual ? `pág. ${atual}` : "ainda não comecei"}</p>
+        <p className="text-[12px] text-cinza">{pct !== null ? `${pct}%` : atual ? `pág. ${atual}` : meu?.status === "lendo" || pessoal?.status === "lendo" ? "no começo" : "ainda não comecei"}</p>
       </div>
       {pct !== null ? (
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-linha">
@@ -780,10 +805,12 @@ function MarcarEncontro({ aoFechar, editar }: { aoFechar: () => void; editar?: E
   );
 }
 
-function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
-  const { lendo, recarregar } = useClube();
+function EncerrarLeitura({ texto = "Encerrar leitura", direto = false }: { texto?: string; /** num painel só disso, já começa na pergunta */ direto?: boolean }) {
+  const { lendo, progresso, recarregar } = useClube();
+  /** o dia em que o clube terminou, perguntado antes de encerrar */
+  const [fim, setFim] = useState<string | null>(null);
   const router = useRouter();
-  const [certeza, setCerteza] = useState(false);
+  const [certeza, setCerteza] = useState(direto);
   const [ocupado, setOcupado] = useState<null | "lido" | "sugestoes" | "tirar">(null);
   const [tirando, setTirando] = useState(false);
   const [erro, setErro] = useState(false);
@@ -800,7 +827,7 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
     setOcupado(como);
     setErro(false);
     try {
-      if (como === "lido") await encerrarLeitura(lendo.id);
+      if (como === "lido") await encerrarLeitura(lendo.id, fim ?? undefined);
       else if (como === "sugestoes") await voltarParaSugestoes(lendo.id);
       else await apagarLivroDoClube(lendo.id);
       // quem encerrou e nem começou já vê a própria estante como estava
@@ -814,13 +841,23 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
   }
   const opcao = "flex min-h-12 w-full flex-col items-start justify-center rounded-[16px] border border-linha bg-papel px-4 py-3 text-left disabled:opacity-50";
   return (
-    <div className="mt-2 text-[13px] text-tinta">
+    <div className="mt-2 text-left text-[13px] text-tinta">
       <p className="px-1 font-semibold text-ameixa">O clube chegou a ler {titulo}?</p>
       <div className="mt-3 grid gap-2">
-        <button type="button" disabled={!!ocupado} onClick={() => void fazer("lido")} className={opcao}>
-          <span className="text-[15px] font-semibold text-ameixa">{ocupado === "lido" ? "Encerrando…" : "Sim, terminamos"}</span>
-          <span className="text-[12px] text-cinza">vai para o histórico de lidos do clube; cada membro decide na própria estante</span>
-        </button>
+        {fim !== null ? (
+          <div className="rounded-[16px] bg-papel p-4">
+            <label className="block text-[15px] font-semibold text-ameixa">quando terminaram?
+              <input type="date" value={fim} min={lendo.iniciado_em ? isoDe(new Date(lendo.iniciado_em)) : undefined} max={daquiA(0)} onChange={(e) => setFim(e.target.value)} className="mt-2 block min-h-12 w-full min-w-0 rounded-xl border border-linha bg-creme-quente px-3 text-[16px] font-normal text-texto-post" />
+            </label>
+            <p className="mt-2 text-[12px] text-cinza">é essa data que vale no histórico, na retrospectiva e no cartão da leitura.</p>
+            <button type="button" disabled={!!ocupado || !fim || fim > daquiA(0)} onClick={() => void fazer("lido")} className={`${botao} mt-3`}>{ocupado === "lido" ? "encerrando…" : "encerrar leitura"}</button>
+          </div>
+        ) : (
+          <button type="button" disabled={!!ocupado} onClick={() => setFim(fimDaLeitura(lendo, progresso))} className={opcao}>
+            <span className="text-[15px] font-semibold text-ameixa">Sim, terminamos</span>
+            <span className="text-[12px] text-cinza">vai para o histórico de lidos do clube; cada membro decide na própria estante</span>
+          </button>
+        )}
         <button type="button" disabled={!!ocupado} onClick={() => void fazer("sugestoes")} className={opcao}>
           <span className="text-[15px] font-semibold text-ameixa">{ocupado === "sugestoes" ? "Voltando…" : "Nem começamos · voltar para as sugestões"}</span>
           <span className="text-[12px] text-cinza">não entra nos lidos e pode ser escolhido de novo depois</span>
@@ -840,7 +877,7 @@ function EncerrarLeitura({ texto = "Encerrar leitura" }: { texto?: string }) {
           </button>
         )}
       </div>
-      <button type="button" onClick={() => { setCerteza(false); setTirando(false); }} className="mt-1 min-h-10 px-1 font-semibold text-cinza">Cancelar</button>
+      {direto ? null : <button type="button" onClick={() => { setCerteza(false); setTirando(false); setFim(null); }} className="mt-1 min-h-10 px-1 font-semibold text-cinza">Cancelar</button>}
       <p className="px-1 text-[12px] text-cinza">Quem ainda não tinha começado o livro tem ele de volta na estante como estava antes.</p>
       {erro ? <p role="alert" className="mt-2 text-erro">Não deu para salvar. Tente de novo.</p> : null}
     </div>
@@ -927,7 +964,7 @@ export function AjustesDaLeitura({ aoFechar }: { aoFechar: () => void }) {
   if (!lendo) return null;
   const item = "block min-h-11 w-full px-3 text-left text-[15px] text-ameixa hover:bg-creme-quente focus-visible:bg-creme-quente";
   if (abrindo === "prazo") return <PainelContextual titulo="prazo da leitura" aoFechar={aoFechar}><MudarPrazo l={lendo} aoFechar={aoFechar} /></PainelContextual>;
-  if (abrindo === "encerrar") return <PainelContextual titulo="encerrar leitura" aoFechar={aoFechar}><EncerrarLeitura /></PainelContextual>;
+  if (abrindo === "encerrar") return <PainelContextual titulo="encerrar leitura" aoFechar={aoFechar}><EncerrarLeitura direto /></PainelContextual>;
   if (abrindo === "capa") return <TrocarCapa titulo={tituloLimpo(lendo.livro.titulo)} autor={lendo.livro.autor} atual={lendo.livro.capa} onFechar={aoFechar} onEscolher={async nova => { try { await trocarCapaNoClube(lendo, nova); recarregar(); aoFechar(); } catch { setErro(true); setAbrindo(null); } }} />;
   return <div ref={ref} role="group" aria-label="Opções da leitura" className="absolute right-0 top-full z-30 w-[220px] overflow-hidden rounded-xl border border-linha bg-papel py-1 shadow-lg">
     <button type="button" className={item} onClick={() => setAbrindo("prazo")}>{lendo.prazo ? "Mudar prazo" : "Colocar prazo"}</button><button type="button" className={item} onClick={() => setAbrindo("capa")}>Trocar capa</button><button type="button" className={`${item} border-t border-linha !text-bordo`} onClick={() => setAbrindo("encerrar")}>Encerrar leitura</button>{erro ? <p role="alert" className="px-3 py-2 text-xs text-erro">A capa não salvou.</p> : null}
@@ -1332,8 +1369,9 @@ export function NotaPendente() {
   function naoComecei(l: LivroDoClube) {
     const { meu, base } = baseDe(l);
     const antes = antesDoClube(l);
-    if (meu && antes) editarLivro(base, { status: antes, ...(antes === "quero" ? { paginaAtual: 0, iniciadoEm: undefined } : {}) });
-    else if (meu && meu.status === "lendo") removerLivro(meu.id);
+    if (meu?.status !== "lendo") return guardarResposta(l.id);
+    if (antes) editarLivro(base, { status: antes, ...(antes === "quero" ? { paginaAtual: 0, iniciadoEm: undefined } : {}) });
+    else removerLivro(meu.id);
     guardarResposta(l.id);
   }
 
@@ -1352,7 +1390,7 @@ export function NotaPendente() {
       <div className="mt-4 grid gap-2">
         <button type="button" disabled={ocupado} onClick={() => setTermino(pendente)} className={botao}>Terminei · registrar como lido</button>
         <button type="button" disabled={ocupado} onClick={() => continuar(pendente)} className={botaoLeve}>Ainda estou lendo</button>
-        <button type="button" disabled={ocupado} onClick={() => naoComecei(pendente)} className={botaoLeve}>{(() => { const antes = antesDoClube(pendente); return antes ? `Nem comecei · voltar para ${NOME_DO_STATUS[antes]}` : "Nem comecei · tirar da estante"; })()}</button>
+        <button type="button" disabled={ocupado} onClick={() => naoComecei(pendente)} className={botaoLeve}>{(() => { const antes = antesDoClube(pendente); const meu = livroPessoalDoClube(livros, pendente.livro); return meu?.status !== "lendo" ? "Nem comecei · deixar como está" : antes ? `Nem comecei · voltar para ${NOME_DO_STATUS[antes]}` : "Nem comecei · tirar da estante"; })()}</button>
         <button type="button" disabled={ocupado} onClick={() => guardarResposta(pendente.id)} className={link}>Não alterar minha estante</button>
       </div>
       {erro ? <p role="alert" className="mt-2 text-erro">Não deu para salvar. Tente de novo.</p> : null}

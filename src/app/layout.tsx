@@ -3,6 +3,7 @@ import { AberturaApp } from "@/components/AberturaApp";
 import { Aparencia } from "@/components/Aparencia";
 import { PerguntaSeTerminou } from "@/components/PerguntaSeTerminou";
 import { CompletarPaginas } from "@/lib/dados-da-edicao";
+import { PerguntaComecar } from "@/components/clube/PerguntaComecar";
 import { PerguntaQuemVe } from "@/components/livro/PerguntaQuemVe";
 import { Celebracao } from "@/components/Celebracao";
 import { AvisoConquista } from "@/components/conquistas/Conquistas";
@@ -184,6 +185,7 @@ export default function RootLayout({
         <Celebracao />
         <PerguntaSeTerminou />
         <PerguntaQuemVe />
+        <PerguntaComecar />
         <CompletarPaginas />
         <AvisoConquista />
         <AvisoOffline />

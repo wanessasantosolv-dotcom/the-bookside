@@ -7,12 +7,14 @@ export const CHAVE_PUBLICA = "BAXC4XJprdXSJuIamqMjaU0PJijyoquJizGK6Z-cbIPYWBud3p
 
 export type Preferencias = {
   comentario: boolean; resposta: boolean; curtida: boolean; seguidor: boolean; clube: boolean;
+  convite: boolean; clube_entrou: boolean; clube_terminou: boolean;
   conjunto: boolean; encontro: boolean; emprestimo: boolean;
   lembrete: boolean; hora_lembrete: number; resumo: boolean;
   silencio: boolean; silencio_ini: number; silencio_fim: number;
 };
 export const PREFERENCIAS_PADRAO: Preferencias = {
   comentario: true, resposta: true, curtida: true, seguidor: true, clube: true,
+  convite: true, clube_entrou: true, clube_terminou: true,
   conjunto: true, encontro: true, emprestimo: true,
   lembrete: false, hora_lembrete: 20, resumo: false,
   silencio: true, silencio_ini: 22, silencio_fim: 8,

@@ -47,7 +47,12 @@ export const jeitoDe = (c: Pick<Clube, "escolha">): Jeito => (c.escolha === "vot
  * (metas.rodizio, os ids na ordem; quem entrou depois vai para o fim). A escolha
  * de cada pessoa é a primeira sugestão na ordem de preferência dela, então dá para saber os próximos.
  */
-export type Rodizio = { ordem: Membro[]; vez: Membro | null; lendo: Membro | null; escolhas: Map<string, LivroDoClube> };
+/** a fila como as pessoas leem: começa em quem está lendo agora (ou na vez) e dá a volta */
+export function filaDoRodizio(r: Rodizio): Membro[] {
+  const inicio = Math.max(0, r.ordem.findIndex((m) => m.usuario_id === (r.lendo ?? r.vez)?.usuario_id));
+  return [...r.ordem.slice(inicio), ...r.ordem.slice(0, inicio)];
+}
+export type Rodizio = { ordem: Membro[]; vez: Membro | null; lendo: Membro | null; /** quem escolheu a última leitura, em andamento ou já encerrada */ ultimo: Membro | null; escolhas: Map<string, LivroDoClube> };
 export function rodizioDe(c: Pick<Clube, "metas">, membros: Membro[], livros: LivroDoClube[]): Rodizio {
   const salva = ((c.metas as { rodizio?: string[] } | null | undefined)?.rodizio ?? []).filter((id) => membros.some((m) => m.usuario_id === id));
   const resto = [...membros].filter((m) => !salva.includes(m.usuario_id)).sort((a, b) => a.entrou_em.localeCompare(b.entrou_em));
@@ -60,6 +65,7 @@ export function rodizioDe(c: Pick<Clube, "metas">, membros: Membro[], livros: Li
   for (const l of livros.filter((x) => x.estado === "sugerido").sort(porPreferencia))
     if (l.sugerido_por && !escolhas.has(l.sugerido_por)) escolhas.set(l.sugerido_por, l);
   return {
+    ultimo: i >= 0 ? ordem[i] : null,
     ordem,
     vez: ordem.length ? ordem[(i + 1) % ordem.length] : null,
     lendo: ultima?.estado === "lendo" && i >= 0 ? ordem[i] : null,

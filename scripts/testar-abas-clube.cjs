@@ -24,7 +24,7 @@ const original = Module._load;
 Module._load = function (id, ...args) {
   if (id === "next/link") return { __esModule: true, default: ({ children, href, ...props }) => e("a", { href, ...props }, children) };
   if (id === "next/navigation") return { useRouter: () => ({ push() {} }), useSearchParams: () => new URLSearchParams(), usePathname: () => rota, useParams: () => ({ secao }), notFound: () => { throw Error("404"); }, redirect: href => { throw Error("redirect:" + href); } };
-  if (id === "@/components/clube/Contexto") return { useClube: () => estado, nomeCurto: n => (n || "").split(" ")[0] };
+  if (id === "@/components/clube/Contexto") return { filaDoRodizio: (r) => { const i = Math.max(0, r.ordem.findIndex((m) => m.usuario_id === (r.lendo ?? r.vez)?.usuario_id)); return [...r.ordem.slice(i), ...r.ordem.slice(0, i)]; }, useClube: () => estado, nomeCurto: n => (n || "").split(" ")[0] };
   if (id === "@/components/clube/Fases") return { FaseEscolher: () => e("p", null, "CONTROLES DA ESCOLHA"), OrdemDoRodizio: () => e("p", null, "ORDEM DO RODIZIO"), DatasDaLeitura: () => null, daquiA: () => "2026-12-29" };
   if (id === "@/components/clube/BuscarLivro") return { BuscarLivro: () => null };
   if (id === "@/components/clube/Sugestoes") return { SugerirLivro: () => e("p", null, "SUGERIR"), SugestoesPorPessoa: () => e("p", null, "PREFERENCIAS") };
@@ -83,9 +83,13 @@ test("no rodízio, o card mostra o próximo de quem está na vez e as outras ide
   const [eu, ravena] = [m("eu", "Ana"), m("rav", "Ravena")];
   const dela = { ...ler("d", "Livro da Ravena", "sugerido"), sugerido_por: "rav", preferencia: 1 }, outra = { ...ler("o", "Outra ideia dela", "sugerido"), sugerido_por: "rav", preferencia: 2 };
   Object.assign(estado, { membros: [eu, ravena], sugeridos: [a, outra, dela], fase: "lendo", lendo: { ...b, estado: "lendo" }, rodizio: { ordem: [eu, ravena], vez: ravena, lendo: eu, escolhas: new Map() } });
+  // com uma leitura em andamento, a fila abre nela: qual é o livro e quem escolheu
+  const atual = render(EscolhasPage);
+  assert.match(atual, /leitura atual do clube.*Segundo livro.*foi você que escolheu.*suas ideias para a próxima vez.*Primeiro livro/);
+  Object.assign(estado, { fase: "escolher", lendo: null, rodizio: { ...estado.rodizio, lendo: null } });
   const html = render(EscolhasPage);
   assert.match(html, /aria-selected="true"[^>]*>.*Ravena/);
-  assert.match(html, /o próximo livro do clube.*Livro da Ravena.*Ravena também quer ler.*Outra ideia dela/);
+  assert.match(html, /é a vez dessa escolha.*Livro da Ravena.*Ravena também quer ler.*Outra ideia dela/);
   assert.doesNotMatch(html, /Primeiro livro/);
   assert.match(html, /\+ sugerir livro/);
 });
