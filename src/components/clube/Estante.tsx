@@ -51,7 +51,7 @@ export function AdicionarLido({ rotulo = "+ adicionar livro já lido", className
   if (!livro)
     return (
       <div className="mt-3">
-        <BuscarLivro rotulo="qual livro o clube leu?" acao="escolher" aoFechar={fechar} aoEscolher={(l) => setLivro(l)} />
+        <BuscarLivro rotulo="qual livro o clube leu?" aoFechar={fechar} aoEscolher={(l) => setLivro(l)} />
       </div>
     );
   return (

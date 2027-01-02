@@ -43,7 +43,7 @@ export function MudarSugestao({ l, className = "" }: { l: LivroDoClube; classNam
       </button>
       {tela === "trocar" ? (
         <PainelContextual titulo="trocar por outro livro" aoFechar={fechar}>
-          <BuscarLivro emPainel rotulo="buscar por título ou autor" acao="trocar" aoFechar={fechar} aoEscolher={async (livro) => {
+          <BuscarLivro emPainel rotulo="buscar por título ou autor" aoFechar={fechar} aoEscolher={async (livro) => {
             try { await trocarMinhaSugestao(l.id, livro); }
             catch { throw new Error("não deu para trocar agora. tente de novo."); }
             fechar();

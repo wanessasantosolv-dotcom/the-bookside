@@ -1,19 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /** abre a câmera, lê o código de barras do livro e devolve o ISBN */
-export function LeitorDeCodigo({ aoLer }: { aoLer: (isbn: string) => void }) {
+export function LeitorDeCodigo({ aoLer, className, children }: { aoLer: (isbn: string) => void; className?: string; children: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setAberto(true)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-dashed border-[#c7b8aa] text-[13.5px] font-semibold text-bordo">
-        <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-          <path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2M7 8.5v7M10 8.5v7M13.5 8.5v7M17 8.5v7" />
-        </svg>
-        escanear o código de barras
-      </button>
+      <button type="button" aria-label="escanear o código de barras" onClick={() => setAberto(true)} className={className}>{children}</button>
       {aberto ? <Camera fechar={() => setAberto(false)} aoLer={(c) => { setAberto(false); aoLer(c); }} /> : null}
     </>
   );

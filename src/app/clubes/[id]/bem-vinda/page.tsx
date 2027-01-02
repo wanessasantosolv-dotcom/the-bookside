@@ -285,7 +285,6 @@ export default function BemVindaPage() {
             <div className="mt-5">
               <BuscarLivro
                 rotulo="buscar um livro"
-                acao="sugerir"
                 aoFechar={ir}
                 aoEscolher={async (l) => {
                   try {

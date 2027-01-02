@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { CampoDeBusca } from "@/components/busca/Pecas";
 import { CapaAuto } from "@/components/CapaAuto";
 import { ComConta } from "@/components/social/Estados";
 import { Avatar } from "@/components/social/Pessoas";
@@ -130,10 +131,7 @@ function Criador() {
       {passo === 0 ? (
         <section aria-label="o livro">
           {titulo("o que vocês", "vão ler?")}
-          <label className="mt-5 flex h-[52px] items-center gap-3 rounded-full bg-papel px-5 focus-within:outline-2 focus-within:outline-bordo">
-            <svg aria-hidden className="size-5 flex-none text-cinza" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" /></svg>
-            <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="título ou autoria" aria-label="procurar um livro" className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-texto-post !outline-none placeholder:text-cinza" />
-          </label>
+          <CampoDeBusca className="mt-5" codigo valor={busca} aoMudar={setBusca} rotulo="procurar um livro" />
           <Titulo className="mt-6 mb-3">{procurando ? "resultados" : "da sua estante"}</Titulo>
           {procurando && estado === "carregando" && !resultados.length ? <Carregamento texto="buscando livros…" /> : null}
           <ul className="grid grid-cols-3 gap-x-3 gap-y-4 px-1 sm:grid-cols-4">

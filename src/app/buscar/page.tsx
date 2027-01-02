@@ -6,26 +6,37 @@ import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/Perg
 import { dadosBibliograficos } from "@/lib/dados-bibliograficos";
 import { isbnCanonico } from "@/lib/catalogo-identificadores";
 import { livroNaEstante } from "@/lib/identidade-livro";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { CapaAuto } from "@/components/CapaAuto";
 import { ConvidarAmigos } from "@/components/busca/ConvidarAmigos";
-import { LeitorDeCodigo } from "@/components/busca/LeitorDeCodigo";
+import { AtalhosDeLivro, CampoDeBusca, FaixaDeCapas, LinhaDeLivro } from "@/components/busca/Pecas";
+import { EmAlta } from "@/components/busca/EmAlta";
 import { PessoasDaBusca } from "@/components/busca/Pessoas";
-import { AtalhosDaBusca, lembrarBusca } from "@/components/busca/Atalhos";
+import { AtalhosDaBusca, CaminhosDaBusca, lembrarBusca } from "@/components/busca/Atalhos";
 import { ComConta } from "@/components/social/Estados";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { EstadoBusca, LinkCadastrar } from "@/components/EstadoBusca";
 import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
 import { todasAsEstantes } from "@/lib/estantes";
-import { usePerfil } from "@/lib/perfil-store";
-import { tituloLimpo } from "@/lib/titulo-limpo";
+import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 import { Topo } from "@/components/ui/Topo";
 
 const FILTROS = ["tudo", "livros", "pessoas"] as const;
 type Filtro = (typeof FILTROS)[number];
+
+/** o mínimo para guardar; o que vem da busca traz o resto */
+type Achado = Pick<LivroBusca, "id" | "titulo" | "autor"> & Partial<LivroBusca>;
+
+/** o convite muda com a estante: em lidos, o que está em andamento; em lendo, o que espera na fila */
+function conviteDaEstante(status: LivroSalvo["status"], livros: LivroSalvo[]) {
+  const de = (...s: NonNullable<LivroSalvo["status"]>[]) => s.flatMap((x) => livros.filter((l) => l.titulo && !l.oculto && (l.status ?? "lendo") === x).sort((a, b) => (b.adicionadoEm ?? "").localeCompare(a.adicionadoEm ?? ""))).slice(0, 15);
+  if (status === "lido") return { titulo: "já terminou algum destes?", livros: de("lendo", "quero") };
+  if (status === "lendo") return { titulo: "vai começar algum destes?", livros: de("quero", "pausado") };
+  if (status === "pausado" || status === "abandonado") return { titulo: "parou algum destes?", livros: de("lendo") };
+  if (status === "quero") return { titulo: "", livros: [] };
+  return { titulo: "da sua estante", livros: de("lendo", "lido", "quero") };
+}
 
 function Busca() {
   const params = useSearchParams();
@@ -39,10 +50,14 @@ function Busca() {
   const [filtro, setFiltro] = useState<Filtro>(() => FILTROS.find((f) => f === params.get("ver")) ?? "tudo");
   const ver: Filtro = naEstante ? "livros" : filtro;
 
-  const estante =
-    todasAsEstantes(proprias ?? []).find(
-      (e) => e.id === params.get("estante"),
-    ) ?? todasAsEstantes([])[2];
+  // dá para trocar de estante sem sair da busca
+  const [estanteId, setEstanteId] = useState(() => params.get("estante"));
+  const opcoes = todasAsEstantes(proprias ?? []).filter((e) => e.status || e.propria);
+  const estante = opcoes.find((e) => e.id === estanteId) ?? todasAsEstantes([])[2];
+  // com nada digitado, o que já está no app e faz sentido para esta estante
+  const [aoAbrir, setAoAbrir] = useState(livros);
+  useEffect(() => { if (hidratado) setAoAbrir(usePerfil.getState().livros); }, [hidratado, estanteId]);
+  const convite = useMemo(() => conviteDaEstante(estante.status, aoAbrir), [estante.status, aoAbrir]);
   const { estado, resultados } = useBuscaLivros(busca);
   // guarda nas recentes a busca em que a pessoa parou um pouco
   useEffect(() => {
@@ -51,9 +66,9 @@ function Busca() {
     return () => clearTimeout(t);
   }, [estado, resultados.length, busca]);
 
-  const [concluir, setConcluir] = useState<LivroBusca | null>(null);
+  const [concluir, setConcluir] = useState<Achado | null>(null);
 
-  function estaNaEstante(obra: LivroBusca) {
+  function estaNaEstante(obra: Achado) {
     const l = livroNaEstante(livros, obra);
     if (!l) return false;
     if (!params.get("estante")) return true;
@@ -62,7 +77,7 @@ function Busca() {
       : !!l.estantes?.includes(estante.id);
   }
 
-  function adicionar(l: LivroBusca, termino?: Termino) {
+  function adicionar(l: Achado, termino?: Termino) {
     if (estante.status === "lido" && !termino) return setConcluir(l);
     const base = {
       id: l.id,
@@ -93,130 +108,52 @@ function Busca() {
 
   return (
     <div data-sem-mais className="largura-app flex flex-1 flex-col px-6 pb-8 lg:max-w-[760px] lg:px-16 lg:pt-8">
-      <Topo padrao={naEstante ? `/estantes/${estante.id}` : "/inicio"} rotulo={naEstante ? estante.nome : "início"} className="animate-subir">{naEstante ? "buscar livro" : "o que você procura?"}</Topo>
-      {naEstante ? (
-        <p className="mt-2 text-[13px] text-cinza">
-          adicionando em <b className="text-bordo">{estante.nome}</b>
-        </p>
-      ) : null}
+      <Topo padrao={naEstante ? `/estantes/${estante.id}` : "/inicio"} rotulo={naEstante ? estante.nome : "início"} className="animate-subir" direita={naEstante ? (
+        <label className="relative flex min-h-10 flex-none items-center gap-1 rounded-full bg-papel pr-2.5 pl-4 text-[13px] font-semibold text-texto-post focus-within:outline-2 focus-within:outline-current/40 [[data-modo=escuro]_&]:bg-white/10">
+          <span aria-hidden className="max-w-[104px] truncate">{estante.nome}</span>
+          <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m7 10 5 5 5-5" /></svg>
+          <select aria-label="guardar em" value={estante.id} onChange={(e) => setEstanteId(e.target.value)} className="absolute inset-0 w-full cursor-pointer appearance-none !text-[16px] opacity-0">{opcoes.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}</select>
+        </label>
+      ) : undefined}>{naEstante ? "buscar livro" : "o que você procura?"}</Topo>
 
-      <label className="relative mt-5 block">
-        <span className="sr-only">{naEstante ? "buscar um livro" : "buscar livro, autor ou pessoa"}</span>
-        <svg
-          aria-hidden
-          className="absolute top-1/2 left-4 -translate-y-1/2"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#715F65"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="m16 16 4.5 4.5" />
-        </svg>
-        <input
-          type="search"
-          autoFocus
-          placeholder={ver === "pessoas" ? "nome ou @usuário" : ver === "livros" ? "título, autor ou isbn" : "livro, autor ou pessoa"}
-          autoComplete="off"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          className="h-[52px] w-full rounded-pill border border-campo bg-creme-quente pr-12 pl-[44px] text-[15px] shadow-[0_8px_20px_-14px_#3b071655] outline-none placeholder:text-cinza focus:border-bordo focus:ring-1 focus:ring-bordo [&::-webkit-search-cancel-button]:hidden"
-        />
-        {busca ? (
-          <button type="button" aria-label="limpar a busca" onClick={() => setBusca("")} className="absolute top-1/2 right-2.5 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-rosa-fundo text-[13px] text-bordo">✕</button>
-        ) : null}
-      </label>
-
-      {ver !== "pessoas" && !busca ? <LeitorDeCodigo aoLer={setBusca} /> : null}
+      <CampoDeBusca className="mt-4" autoFocus valor={busca} aoMudar={setBusca} rotulo={naEstante ? "buscar um livro" : "buscar livro, autoria ou pessoa"} placeholder={ver === "pessoas" ? "nome ou @usuário" : ver === "livros" ? "título, autoria ou isbn" : "livro, autoria ou pessoa"} />
 
       {naEstante ? null : (
         <Filtros rotulo="o que buscar" className="mt-3" valor={filtro} aoMudar={setFiltro} opcoes={FILTROS.map((f) => ({ id: f, nome: f }))} />
       )}
+      {ver !== "pessoas" && !busca ? <AtalhosDeLivro className="mt-3" volta="/buscar" aoLer={setBusca} /> : null}
 
-      {ver !== "pessoas" && (estado !== "sugestoes" || naEstante || ver === "livros") ? (
+      {ver !== "pessoas" && !busca && hidratado ? (
         <>
-      {estado === "sugestoes" ? (
-        <p className="mt-6 text-[13px] text-tinta-suave">
-          Digite o título, a autoria ou o ISBN do livro.{" "}
-          <Link href="/descobrir" className="font-semibold text-bordo hover:underline">
-            Procurando ideias? Descobrir →
-          </Link>
-        </p>
-      ) : naEstante ? null : (
-        <span className="mt-3 block" />
-      )}
-      <EstadoBusca
-        estado={estado}
-        vazio={!resultados.length}
-        termo={busca}
-        volta="/buscar"
-      />
-      <ul className="mt-2 space-y-3">
-        {(estado === "carregando" || estado === "sugestoes" ? [] : ver === "tudo" ? resultados.slice(0, 5) : resultados).map((l, i) => {
+          {naEstante ? null : <AtalhosDaBusca buscar={setBusca} />}
+          {naEstante ? <FaixaDeCapas titulo={convite.titulo} livros={convite.livros} aoEscolher={(l) => adicionar(l)} marcado={estaNaEstante} /> : null}
+          <ComConta carregando={<></>}><EmAlta fora={livros} aoEscolher={naEstante ? (l) => adicionar(l) : undefined} marcado={estaNaEstante} /></ComConta>
+        </>
+      ) : null}
+
+      {ver !== "pessoas" && estado !== "sugestoes" ? (
+        <>
+      <div className="mt-4"><EstadoBusca estado={estado} vazio={!resultados.length} termo={busca} volta="/buscar" /></div>
+      <ul>
+        {(estado === "carregando" ? [] : ver === "tudo" ? resultados.slice(0, 5) : resultados).map((l) => {
           const ok = hidratado && estaNaEstante(l);
-          const destaque = i === 0 && !naEstante;
           const salvo = livroNaEstante(livros, l);
-          const href = `/livro/${salvo?.id ?? l.id}`;
           // Um registro antigo pode não ter ISBN. A leitora decide se o resultado é outra edição.
           const outraEdicao = hidratado && salvo && salvo.id !== l.id && (l.isbn || l.asin) &&
             !(isbnCanonico(l.isbn) && isbnCanonico(l.isbn) === isbnCanonico(salvo.isbn)) &&
             !(l.asin && l.asin.toUpperCase() === salvo.asin?.toUpperCase()) &&
             !livros.some(x => x.id === l.id || (isbnCanonico(l.isbn) && isbnCanonico(l.isbn) === isbnCanonico(x.isbn)));
-          const guardarOutra = outraEdicao ? <button type="button" onClick={async () => {
-            if (!(await confirmar("guardar esta edição separadamente em quero ler? o histórico do outro exemplar será mantido.", { sim: "guardar" }))) return;
-            editarLivro(dadosBibliograficos(l), { status: "quero", edicaoSeparada: true, paginas: l.paginas, ano: l.ano });
-          }} className="min-h-11 px-3 text-left text-[13px] font-semibold text-bordo">guardar outra edição em quero ler</button> : null;
           const idioma = l.idioma && l.idioma !== "pt" ? ({ en: "em inglês", es: "em espanhol", fr: "em francês", it: "em italiano", de: "em alemão" } as Record<string, string>)[l.idioma] ?? `em ${l.idioma}` : null;
-          const etiquetas = [ok ? "✓ na sua estante" : null, idioma, l.ano ? String(l.ano) : null, l.paginas ? `${l.paginas} págs` : null, l.isbn ? `ISBN ${l.isbn}` : null].filter((x): x is string => !!x);
-          const seta = <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none text-bordo/70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>;
-          if (destaque)
-            return (
-              <li key={l.id}>
-                <Link href={href} className="relative flex items-center gap-4 rounded-[24px] bg-[linear-gradient(150deg,#F6E3B2,#FBF0D3)] p-4 text-[#711427] shadow-[0_16px_30px_-22px_#3b071688] transition-transform active:scale-[.99]">
-                  <CapaAuto livro={l} cor={l.cor} className="w-[88px] flex-none -rotate-2 [&>span:last-child]:hidden" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] font-extrabold tracking-[.14em] uppercase opacity-70">✦ melhor resultado</span>
-                    <span className="font-revista mt-2 block text-[22px] leading-[1.08]">{tituloLimpo(l.titulo)}</span>
-                    {l.autor ? <span className="mt-1 block truncate text-[13px] text-[#6b4a50]">{l.autor}</span> : null}
-                    {etiquetas.length ? (
-                      <span className="mt-2 flex flex-wrap gap-2">
-                        {etiquetas.map((t) => <span key={t} className="rounded-full bg-white/60 px-2 py-1 text-[11px] font-bold">{t}</span>)}
-                      </span>
-                    ) : null}
-                  </span>
-                  <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none text-[#711427]/70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
-                </Link>
-                {guardarOutra}
-              </li>
-            );
           return (
-            <li key={l.id} className="flex flex-wrap items-center gap-3 rounded-[24px] border border-linha/70 bg-creme-quente p-3 shadow-[0_10px_22px_-18px_#3b071666]">
-              <Link href={href} className="flex min-w-0 flex-1 items-center gap-4">
-                <CapaAuto livro={l} cor={l.cor} className="w-[54px] flex-none [&>span:last-child]:hidden" />
-                <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 block text-[15px] leading-[1.2] font-extrabold text-ameixa">{tituloLimpo(l.titulo)}</span>
-                  {l.autor ? <span className="mt-1 block truncate text-[13px] text-cinza">{l.autor}</span> : null}
-                  {etiquetas.length ? (
-                    <span className="mt-2 flex flex-wrap gap-2">
-                      {etiquetas.map((t) => (
-                        <span key={t} className={`rounded-full px-2 py-1 text-[11px] font-extrabold tracking-[.04em] uppercase ${t.startsWith("✓") ? "bg-rosa-fundo text-bordo" : "border border-linha text-cinza"}`}>{t}</span>
-                      ))}
-                    </span>
-                  ) : null}
-                </span>
-                {naEstante ? null : seta}
-              </Link>
-              {naEstante ? (
-                <button type="button" disabled={ok} onClick={() => adicionar(l)}
-                  className={`flex h-11 flex-none items-center rounded-pill border px-3 text-[11px] font-semibold whitespace-nowrap ${ok ? "border-linha bg-linha/70 text-cinza" : "border-bordo text-bordo hover:bg-rosa-fundo"}`}>
-                  {ok ? "adicionado" : `+ ${estante.nome}`}
-                </button>
-              ) : null}
-              {guardarOutra && <div className="basis-full border-t border-linha">{guardarOutra}</div>}
-            </li>
+            <LinhaDeLivro key={l.id} livro={l} href={`/livro/${salvo?.id ?? l.id}`}
+              detalhe={[l.ano ? String(l.ano) : null, l.paginas ? `${l.paginas} páginas` : null, idioma].filter(Boolean).join(" · ") || undefined}
+              destaque={ok ? (naEstante ? `em ${estante.nome}` : "na sua estante") : undefined}
+              acao={naEstante ? "mais" : "seta"} marcado={ok} aoEscolher={naEstante ? () => adicionar(l) : undefined}>
+              {outraEdicao ? <button type="button" onClick={async () => {
+                if (!(await confirmar("guardar esta edição separadamente em quero ler? o histórico do outro exemplar será mantido.", { sim: "guardar" }))) return;
+                editarLivro(dadosBibliograficos(l), { status: "quero", edicaoSeparada: true, paginas: l.paginas, ano: l.ano });
+              }} className="ml-[74px] min-h-11 text-left text-[13px] font-semibold text-texto-post underline underline-offset-4">guardar outra edição em quero ler</button> : null}
+            </LinhaDeLivro>
           );
         })}
       </ul>
@@ -226,14 +163,11 @@ function Busca() {
       {estado === "pronto" && resultados.length ? (
         <LinkCadastrar termo={busca} volta="/buscar" />
       ) : null}
-      {estado === "sugestoes" ? (
-        <LinkCadastrar termo="" volta="/buscar" />
-      ) : null}
         </>
       ) : null}
       {ver !== "livros" ? (
         <ComConta>
-          {ver === "tudo" && !busca.trim() ? <AtalhosDaBusca buscar={setBusca} /> : null}
+          {ver === "tudo" && !busca.trim() ? <CaminhosDaBusca /> : null}
           <PessoasDaBusca termo={busca} resumo={ver === "tudo" && busca.trim().length >= 2} aoVerTodas={() => setFiltro("pessoas")} />
           {busca.trim() ? null : <ConvidarAmigos />}
         </ComConta>
@@ -246,9 +180,7 @@ function Busca() {
           onConfirmar={(termino) => { adicionar(concluir, termino); setConcluir(null); }}
         />
       ) : null}
-      <p className={`mt-6 text-center text-[11px] text-cinza ${ver === "pessoas" ? "hidden" : ""}`}>
-        busca e capas: Google Books e Open Library
-      </p>
+      {ver !== "pessoas" && estado === "pronto" && resultados.length ? <p className="mt-2 text-center text-[11px] text-cinza">busca e capas: Google Books e Open Library</p> : null}
     </div>
   );
 }

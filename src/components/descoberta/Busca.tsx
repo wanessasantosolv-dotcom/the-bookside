@@ -200,7 +200,7 @@ export function Busca({
         }}
         className="flex gap-2"
       >
-        <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-[8px] border border-linha bg-creme-quente px-3 focus-within:border-bordo">
+        <label className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full bg-papel pr-2 pl-[18px] focus-within:outline-2 focus-within:outline-current/40 [[data-modo=escuro]_&]:bg-white/10">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden className="flex-none text-cinza">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
@@ -212,7 +212,7 @@ export function Busca({
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             placeholder={placeholder}
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-ameixa outline-none placeholder:text-cinza"
+            className="h-full min-w-0 flex-1 bg-transparent !text-[16px] text-texto-post !outline-none placeholder:text-cinza [&::-webkit-search-cancel-button]:hidden"
           />
           {texto ? (
             <button type="button" onClick={limpar} aria-label="Limpar pesquisa" className="grid size-8 flex-none place-items-center text-cinza hover:text-bordo">
@@ -224,7 +224,7 @@ export function Busca({
           type="button"
           onClick={() => setPainel(true)}
           aria-label={`Refinar descoberta${filtros.length ? ` (${filtros.length})` : ""}`}
-          className={`relative grid h-12 w-12 flex-none place-items-center rounded-[8px] border ${filtros.length ? "border-bordo text-bordo" : "border-linha text-tinta-suave"} bg-creme-quente hover:border-bordo`}
+          className={`relative grid size-[52px] flex-none place-items-center rounded-full ${filtros.length ? "bg-[#fbe3a6] text-[#4a0d1c]" : "bg-papel text-texto-post [[data-modo=escuro]_&]:bg-white/10"}`}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
             <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />

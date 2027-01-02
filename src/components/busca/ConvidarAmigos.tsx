@@ -22,7 +22,7 @@ export function ConvidarAmigos() {
   const pessoa = { nome: perfil.nome || perfil.usuario, foto: perfil.foto, frase: perfil.frase, tema: perfil.tema, capaImagem: perfil.capaImagem, capaPosY: perfil.capaPosY, favoritos };
   return (
     <>
-      <button type="button" onClick={() => setAberto(true)} className="mt-6 flex w-full items-center gap-4 rounded-[16px] border border-dashed border-[#c7b8aa] px-4 py-4 text-left text-ameixa">
+      <button type="button" onClick={() => setAberto(true)} className="mt-6 flex w-full items-center gap-4 rounded-3xl bg-papel px-4 py-4 text-left text-texto-post [[data-modo=escuro]_&]:bg-white/10">
         <span aria-hidden className="relative h-[52px] w-[40px] flex-none -rotate-6 overflow-hidden rounded-[8px] bg-[#711427] shadow-[0_6px_12px_-8px_rgba(0,0,0,.5)]">
           <span className="absolute inset-x-0 top-0 h-[18px] bg-[#FBDB91]" />
           {perfil.foto ? (
@@ -33,7 +33,7 @@ export function ConvidarAmigos() {
           <span className="absolute top-[38px] left-[5px] h-[3px] w-[14px] rounded bg-[#FBF2E6]/50" />
         </span>
         <span className="min-w-0 flex-1">
-          <b className="block text-[15px] font-extrabold">convidar <i className="font-normal text-bordo" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>alguém</i></b>
+          <b className="block text-[15px] font-semibold">convidar <i className="font-normal" style={{ fontFamily: "var(--font-fraunces), Georgia, serif" }}>alguém</i></b>
           <span className="block text-[13px] text-cinza">mande sua carteirinha com o link do perfil</span>
         </span>
         <span aria-hidden className="text-bordo">→</span>

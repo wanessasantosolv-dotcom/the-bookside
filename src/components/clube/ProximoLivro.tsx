@@ -60,7 +60,6 @@ export function ProximoLivro() {
         <div className="mt-3">
           <BuscarLivro
             rotulo="Sugerir um livro"
-            acao="Sugerir"
             aoFechar={() => setBuscando(false)}
             aoEscolher={async (livro) => {
               try {

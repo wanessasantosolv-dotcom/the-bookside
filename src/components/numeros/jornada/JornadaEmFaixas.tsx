@@ -246,9 +246,8 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
     () => [...new Set([atual, ...meses.map((m) => Number(m.slice(0, 4))), ...concluidas.map((l) => Number(diaDaData(l.lidoEm)?.slice(0, 4)))].filter((a) => a >= 1900 && a <= atual))].sort((a, b) => b - a),
     [concluidas, atual, meses],
   );
-  // a virada do ano não esvazia a tela: até a primeira leitura do ano novo, fica o último ano com livros
-  const comLeitura = useMemo(() => Math.max(0, ...concluidas.map((l) => Number(diaDaData(l.lidoEm)?.slice(0, 4)) || 0).filter((a) => a <= atual)) || atual, [concluidas, atual]);
-  const visivel = ano !== null && anos.includes(ano) ? ano : anos.includes(comLeitura) ? comLeitura : atual;
+  const doPassado = useMemo(() => concluidas.filter((l) => l.lidoEm?.startsWith(String(atual - 1))).sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0)).slice(0, 3), [concluidas, atual]);
+  const visivel = ano !== null && anos.includes(ano) ? ano : atual;
   const n = useMemo(() => calcularNumeros(livros, visivel === atual ? meta : metaDoAno({ meta, metasPorAno }, visivel), visivel), [livros, meta, metasPorAno, visivel, atual]);
   const paises = usePaises(n.lidos);
   const generos = useGeneros(n.lidos);
@@ -494,7 +493,10 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
                 <AnoEmCapas livros={doMaisNovo} n={n} autores={autoresDoAno} botao={guardar("ano")} abrir={() => abrir("ano")} />
                 {!alheia && temRetrospectiva(visivel, atual, n.total) ? <CartaoRetro cor="rosa" href={`/retrospectivas/${visivel}`} periodo={String(visivel)} livros={[...n.lidos].sort((a, b) => (b.nota ?? 0) - (a.nota ?? 0))} /> : null}
                 <SemPaginas lidos={n.lidos} />
-                {n.total ? null : <p className="text-[15px] text-[var(--j-sec)]">Nenhuma leitura concluída em {visivel}. <Link href="/estantes" className="font-semibold text-[var(--j-acc)]">ir para as estantes</Link></p>}
+                {n.total ? null : visivel === atual && !alheia ? <>
+                  <p className="text-[15px] text-[var(--j-sec)]">o primeiro livro que você terminar em {visivel} aparece aqui.</p>
+                  {doPassado.length ? <CartaoRetro cor="rosa" href={`/retrospectivas/${atual - 1}`} periodo={String(atual - 1)} livros={doPassado} /> : null}
+                </> : <p className="text-[15px] text-[var(--j-sec)]">nenhuma leitura concluída em {visivel}.</p>}
                 {linhas.length || cumpridos.length ? <section aria-label="seu ano em detalhes" className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-6">
                   {linhas.map((f, i) => (
                     <CartaoDoAssunto key={f.id} titulo={ROTULOS[f.id]} resumo={`${f.titulo}${f.sub ? ` · ${f.sub}` : ""}`} botao={guardar(f.id)} abrir={() => abrir(f.id)} className={vao(i)}>

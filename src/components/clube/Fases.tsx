@@ -515,7 +515,6 @@ function FaseEscolherOutros({ abrirSugestao = false }: { abrirSugestao?: boolean
               <BuscarLivro
                 emPainel
                 rotulo="Buscar por título ou autor"
-                acao="Sugerir"
                 aoFechar={() => setBuscando(null)}
                 aoEscolher={async (livro) => {
                   try {

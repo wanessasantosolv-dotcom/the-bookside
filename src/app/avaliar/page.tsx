@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { CapaAuto } from "@/components/CapaAuto";
+import { CampoDeBusca, LinhaDeLivro } from "@/components/busca/Pecas";
+import { Titulo } from "@/components/ui/Titulo";
 import { EstadoBusca, LinkCadastrar } from "@/components/EstadoBusca";
 import { useHidratado } from "@/components/PerfilHidratacao";
 import { chaveTitulo, lembrarLivros, useBuscaLivros } from "@/lib/catalogo";
@@ -64,23 +65,12 @@ export default function EscolherLivroParaAvaliar() {
   }
   const lista = (titulo: string, itens: Item[]) =>
     itens.length ? (
-      <section className="mt-6">
-        <h2 className="text-[13px] font-semibold text-cinza">{titulo}</h2>
-        <ul className="mt-1 divide-y divide-linha">
+      <section className="mt-7">
+        <Titulo>{titulo}</Titulo>
+        <ul className="mt-1">
           {itens.map((l) => {
             const s = situacao(l);
-            return (
-              <li key={l.id}>
-                <button type="button" onClick={() => abrir(l)} className="flex w-full items-center gap-4 py-3 text-left">
-                  <CapaAuto livro={l} className="h-[66px] w-11 flex-none rounded-[4px]" />
-                  <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 text-[15px] leading-snug text-ameixa">{tituloLimpo(l.titulo)}</span>
-                    <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
-                    <span className={`block text-[12px] ${s.destaque ? "font-semibold text-bordo" : "text-cinza"}`}>{s.texto}</span>
-                  </span>
-                </button>
-              </li>
-            );
+            return <LinhaDeLivro key={l.id} livro={l} detalhe={s.destaque ? undefined : s.texto} destaque={s.destaque ? s.texto : undefined} aoEscolher={() => abrir(l)} />;
           })}
         </ul>
       </section>
@@ -90,14 +80,7 @@ export default function EscolherLivroParaAvaliar() {
     <AppShell aba="estantes">
       <div data-sem-mais className="mx-auto w-full max-w-lg px-6 pt-2 pb-28 lg:pt-8">
         <Topo padrao="/perfil/resenhas">escrever uma resenha</Topo>
-        <input
-          type="search"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="título ou autoria"
-          aria-label="Buscar o livro"
-          className="mt-4 h-12 w-full rounded-pill border border-campo bg-creme-quente px-5 text-[16px] outline-none placeholder:text-cinza focus:border-bordo"
-        />
+        <CampoDeBusca className="mt-4" codigo valor={busca} aoMudar={setBusca} rotulo="buscar o livro" />
         {hidratado ? (
           <>
             {lista("já avaliados no clube", doClube)}

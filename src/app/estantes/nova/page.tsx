@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { TelaApp } from "@/components/AppShell";
+import { CampoDeBusca } from "@/components/busca/Pecas";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import lavado from "@/components/ui/Lavado.module.css";
@@ -25,11 +26,10 @@ export default function NovaEstantePage() {
   const [descricao, setDescricao] = useState("");
   const [publica, setPublica] = useState(false);
   const [escolhidos, setEscolhidos] = useState<Escolhido[]>([]);
-  const [procurando, setProcurando] = useState(false);
   const [busca, setBusca] = useState("");
   const [quantos, setQuantos] = useState(12);
   const procura = busca.trim().length >= 2;
-  const { estado, resultados } = useBuscaLivros(procurando ? busca : "", { sugerir: false });
+  const { estado, resultados } = useBuscaLivros(busca, { sugerir: false });
   // os mais recentes da estante primeiro
   const daEstante = useMemo(
     () => livros.filter((l) => l.titulo && !l.oculto).sort((a, b) => (b.lidoEm ?? b.iniciadoEm ?? b.adicionadoEm ?? "").localeCompare(a.lidoEm ?? a.iniciadoEm ?? a.adicionadoEm ?? "")),
@@ -38,7 +38,7 @@ export default function NovaEstantePage() {
   const tem = (l: Escolhido) => escolhidos.some((x) => chaveTitulo(x.titulo) === chaveTitulo(l.titulo));
   const alternar = (l: Escolhido) =>
     setEscolhidos((v) => (tem(l) ? v.filter((x) => chaveTitulo(x.titulo) !== chaveTitulo(l.titulo)) : [...v, { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, paginas: l.paginas }]));
-  const mostrar: Escolhido[] = procurando && procura ? resultados.slice(0, 12) : daEstante.slice(0, quantos);
+  const mostrar: Escolhido[] = procura ? resultados.slice(0, 12) : daEstante.slice(0, quantos);
   const n = escolhidos.length;
   const quantosLivros = n === 1 ? "1 livro" : `${n} livros`;
 
@@ -65,14 +65,9 @@ export default function NovaEstantePage() {
           <p className="mt-2 text-[13px]">{n ? quantosLivros : "nenhum livro ainda"} · {publica ? "aparece no perfil" : "só você vê"}</p>
         </div>
 
-        <div className="mt-6 flex items-center justify-between gap-3">
-          <Titulo>já põe alguns livros</Titulo>
-          <button type="button" aria-label="procurar um livro" aria-expanded={procurando} onClick={() => { setProcurando((v) => !v); setBusca(""); }} className="grid size-11 flex-none place-items-center rounded-full bg-papel text-ameixa">
-            <svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={procurando ? "M6 6l12 12M18 6L6 18" : "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"} /></svg>
-          </button>
-        </div>
-        {procurando ? <input type="search" autoFocus value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="título ou autoria" aria-label="título ou autoria" className="mt-3 h-12 w-full rounded-full bg-papel px-5 text-[16px] text-ameixa outline-none focus:outline-2 focus:outline-bordo" /> : null}
-        {procurando && procura && estado === "carregando" && !mostrar.length ? <Carregamento texto="buscando livros…" /> : null}
+        <Titulo className="mt-7">já põe alguns livros</Titulo>
+        <CampoDeBusca className="mt-3" codigo valor={busca} aoMudar={setBusca} rotulo="procurar um livro" />
+        {procura && estado === "carregando" && !mostrar.length ? <Carregamento texto="buscando livros…" /> : null}
         {mostrar.length ? (
           <ul className="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-6">
             {mostrar.map((l) => {
@@ -87,8 +82,8 @@ export default function NovaEstantePage() {
               );
             })}
           </ul>
-        ) : <p className="mt-4 text-[15px] text-cinza">{procurando && procura && estado !== "carregando" ? "nenhum livro com esse nome." : procurando ? "" : "sua estante ainda está vazia. procure um livro pelo nome."}</p>}
-        {!(procurando && procura) && daEstante.length > quantos ? <button type="button" onClick={() => setQuantos((v) => v + 12)} className="mt-4 min-h-11 self-center px-4 text-[13px] font-semibold text-cinza">mostrar mais</button> : null}
+        ) : <p className="mt-4 text-[15px] text-cinza">{procura && estado !== "carregando" ? "nenhum livro com esse nome." : "sua estante ainda está vazia. procure um livro pelo nome."}</p>}
+        {!procura && daEstante.length > quantos ? <button type="button" onClick={() => setQuantos((v) => v + 12)} className="mt-4 min-h-11 self-center px-4 text-[13px] font-semibold text-cinza">mostrar mais</button> : null}
 
         <button type="button" role="switch" aria-checked={publica} onClick={() => setPublica(!publica)} className="mt-6 flex w-full items-center gap-4 rounded-[20px] bg-creme-quente p-4 text-left">
           <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold text-texto-post">mostrar no meu perfil</span><span className="block text-[13px] text-cinza">quem visita você pode ver esta lista</span></span>

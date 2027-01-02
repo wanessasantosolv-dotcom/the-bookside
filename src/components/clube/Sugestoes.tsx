@@ -25,7 +25,6 @@ export function SugerirLivro({ cheio = false }: { cheio?: boolean }) {
   return (
     <BuscarLivro
       rotulo="Sugerir um livro"
-      acao="Sugerir"
       aoFechar={() => setBuscando(false)}
       aoEscolher={async (livro) => {
         try {
@@ -264,7 +263,6 @@ export function SugestoesPorPessoa() {
                       <div className="mt-2">
                         <BuscarLivro
                           rotulo="Trocar por outro livro"
-                          acao="Trocar"
                           aoFechar={() => setOpcoes(null)}
                           aoEscolher={async (livro) => {
                             try {

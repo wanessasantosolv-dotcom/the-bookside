@@ -1,13 +1,14 @@
 "use client";
 
 import { Carregamento } from "@/components/ui/EstadoVisual";
-import { useState } from "react";
-import { CapaAuto } from "@/components/CapaAuto";
+import { useMemo, useState } from "react";
+import { CampoDeBusca, LinhaDeLivro } from "@/components/busca/Pecas";
 import { useBuscaLivros, type LivroBusca } from "@/lib/catalogo";
 import type { LivroDoClube } from "@/lib/clubes";
-import { tituloLimpo } from "@/lib/titulo-limpo";
+import { usePerfil } from "@/lib/perfil-store";
 
-export const livroDaBusca = (l: LivroBusca): LivroDoClube["livro"] => ({
+type Achado = Pick<LivroBusca, "id" | "titulo" | "autor"> & Partial<LivroBusca>;
+export const livroDaBusca = (l: Achado): LivroDoClube["livro"] => ({
   id: l.id,
   titulo: l.titulo,
   autor: l.autor,
@@ -18,13 +19,11 @@ export const livroDaBusca = (l: LivroBusca): LivroDoClube["livro"] => ({
 /** Busca simples de livro: digita, toca no resultado. Usada para sugerir e para escolher a leitura. */
 export function BuscarLivro({
   rotulo,
-  acao,
   aoEscolher,
   aoFechar,
   emPainel = false,
 }: {
   rotulo: string;
-  acao: string;
   aoEscolher: (l: LivroDoClube["livro"]) => Promise<void> | void;
   aoFechar: () => void;
   emPainel?: boolean;
@@ -33,8 +32,11 @@ export function BuscarLivro({
   const [enviando, setEnviando] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const busca = useBuscaLivros(termo, { sugerir: false });
+  // antes de digitar, o que a pessoa quer ler: costuma ser o que ela vai sugerir
+  const livros = usePerfil((s) => s.livros);
+  const daEstante = useMemo(() => livros.filter((l) => l.titulo && !l.oculto && (l.status === "quero" || l.status === "tenho")).slice(-12).reverse(), [livros]);
 
-  async function escolher(l: LivroBusca) {
+  async function escolher(l: Achado) {
     setEnviando(l.id);
     setErro(null);
     try {
@@ -46,7 +48,7 @@ export function BuscarLivro({
   }
 
   return (
-    <div className={emPainel ? "mt-4" : "rounded-2xl border border-linha bg-creme-quente p-4"}>
+    <div className={emPainel ? "mt-4" : "rounded-3xl bg-creme-quente p-4"}>
       <div className={emPainel ? "sr-only" : "flex items-center justify-between gap-3"}>
         <label htmlFor="buscar-livro" className="text-[13px] font-semibold text-ameixa">
           {rotulo}
@@ -55,36 +57,15 @@ export function BuscarLivro({
           cancelar
         </button> : null}
       </div>
-      <input
-        id="buscar-livro"
-        autoFocus
-        value={termo}
-        onChange={(e) => setTermo(e.target.value)}
-        placeholder="título ou autor"
-        className={`mt-2 min-h-12 w-full rounded-xl border px-4 py-3 text-[16px] outline-none placeholder:text-cinza/70 focus:border-bordo focus:ring-2 focus:ring-bordo/20 ${emPainel ? "border-bordo/45 bg-papel" : "border-linha bg-creme"}`}
-      />
+      <CampoDeBusca className="mt-2" id="buscar-livro" autoFocus codigo valor={termo} aoMudar={setTermo} rotulo={rotulo} />
       {erro ? <p role="alert" className="mt-2 text-[13px] text-erro">{erro}</p> : null}
-      <ul className="mt-3 max-h-[360px] space-y-1 overflow-y-auto">
+      <ul className={`mt-3 overflow-y-auto ${emPainel ? "max-h-[46dvh]" : "max-h-[360px]"}`}>
         {busca.estado === "carregando" ? <li><Carregamento texto="buscando livros…"/></li> : null}
-        {busca.resultados.slice(0, 8).map((l) => (
-          <li key={l.id}>
-            <button
-              type="button"
-              disabled={!!enviando}
-              onClick={() => escolher(l)}
-              className={`flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-creme disabled:opacity-60 ${emPainel ? "border border-linha bg-papel" : ""}`}
-            >
-              <CapaAuto livro={l} className="h-14 w-10 flex-none rounded-[4px]" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold text-tinta">{tituloLimpo(l.titulo)}</span>
-                <span className="block truncate text-[12px] text-cinza">{l.autor}</span>
-              </span>
-              <span className={`flex-none text-[12px] font-semibold ${emPainel ? "rounded-full bg-bordo px-3 py-2 text-creme" : "text-bordo"}`}>{enviando === l.id ? "…" : acao}</span>
-            </button>
-          </li>
+        {(termo.trim().length < 2 ? daEstante : busca.resultados.slice(0, 8)).map((l) => (
+          <LinhaDeLivro key={l.id} livro={l} acao="mais" ocupado={enviando === l.id} desligado={!!enviando} aoEscolher={() => void escolher(l)} />
         ))}
         {termo.trim().length >= 2 && busca.estado !== "carregando" && !busca.resultados.length ? (
-          <li className="px-1 py-3 text-[13px] text-cinza">Nada encontrado. Tente outro título.</li>
+          <li className="px-1 py-3 text-[13px] text-cinza">nenhum livro com esse nome. tente outro título.</li>
         ) : null}
       </ul>
     </div>

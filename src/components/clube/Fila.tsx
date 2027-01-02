@@ -131,7 +131,7 @@ export function FilaDoClube() {
       {painel?.tipo === "ordem" ? <PainelContextual titulo="a ordem da vez" aoFechar={fechar}><OrdemDoRodizio /></PainelContextual> : null}
       {painel?.tipo === "sugerir" ? (
         <PainelContextual titulo="sugerir um livro" aoFechar={fechar}>
-          <BuscarLivro emPainel rotulo="Buscar por título ou autor" acao="Sugerir" aoFechar={fechar} aoEscolher={async (livro) => {
+          <BuscarLivro emPainel rotulo="Buscar por título ou autor" aoFechar={fechar} aoEscolher={async (livro) => {
             try { await sugerir(clube.id, livro, ""); }
             catch { throw new Error(erroAoSugerir(clube, organizo)); }
             if (eu) setEscolhida(eu);
@@ -142,7 +142,7 @@ export function FilaDoClube() {
       ) : null}
       {painel?.tipo === "trocar" ? (
         <PainelContextual titulo="trocar por outro livro" aoFechar={fechar}>
-          <BuscarLivro emPainel rotulo="Buscar por título ou autor" acao="Trocar" aoFechar={fechar} aoEscolher={async (livro) => {
+          <BuscarLivro emPainel rotulo="Buscar por título ou autor" aoFechar={fechar} aoEscolher={async (livro) => {
             try { await trocarMinhaSugestao(painel.livro.id, livro); }
             catch { throw new Error("não deu para trocar agora."); }
             fechar();

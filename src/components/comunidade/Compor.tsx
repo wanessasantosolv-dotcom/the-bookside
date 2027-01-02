@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CampoDeBusca, LinhaDeLivro } from "@/components/busca/Pecas";
 import { CapaAuto } from "@/components/CapaAuto";
-import { CapaLivro } from "@/components/CapaLivro";
 import cartao from "@/components/comunidade/Comunidade.module.css";
 import { usePintura } from "@/components/comunidade/cores";
 import { CampoComMencoes } from "@/components/comunidade/Mencoes";
@@ -11,7 +11,6 @@ import { acompanharTeclado } from "@/components/PainelContextual";
 import { Avatar } from "@/components/social/Pessoas";
 import { Carregamento } from "@/components/ui/EstadoVisual";
 import { useBuscaLivros } from "@/lib/catalogo";
-import { corDoLivro } from "@/lib/cores";
 import { usePerfil } from "@/lib/perfil-store";
 import { enquetesProntas, LIMITE_DO_TRECHO, publicarAtividade, type LivroAtividade } from "@/lib/social";
 import { tituloLimpo } from "@/lib/titulo-limpo";
@@ -212,16 +211,11 @@ function EscolherLivro({ aoEscolher, aoVoltar }: { aoEscolher: (l: LivroAtividad
     <div>
       <div className="flex items-center gap-2 p-1">
         <button type="button" onClick={aoVoltar} aria-label="voltar ao texto" className="grid size-11 flex-none place-items-center text-bordo"><svg aria-hidden className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 5-7 7 7 7" /></svg></button>
-        <input type="search" autoFocus value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="título ou autoria" aria-label="procurar livro" className="h-12 min-w-0 flex-1 rounded-full bg-papel px-5 text-[16px] [[data-modo=escuro]_&]:bg-white/10 outline-none placeholder:text-cinza focus:outline-2 focus:outline-bordo" />
+        <CampoDeBusca className="min-w-0 flex-1" autoFocus codigo valor={termo} aoMudar={setTermo} rotulo="procurar livro" />
       </div>
-      <ul className="mt-3">
+      <ul className="mt-3 px-2">
         {[...daEstante, ...deFora].map((l) => (
-          <li key={l.id}>
-            <button type="button" onClick={() => aoEscolher({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa })} className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-2 py-2 text-left hover:bg-papel">
-              <CapaLivro titulo={tituloLimpo(l.titulo)} capa={l.capa} cor={corDoLivro(l.id)} className="w-8 flex-none [&>span:last-child]:hidden" />
-              <span className="min-w-0"><span className="block truncate text-[15px] font-semibold">{tituloLimpo(l.titulo)}</span><span className="block truncate text-[12px] text-cinza">{l.autor}</span></span>
-            </button>
-          </li>
+          <LinhaDeLivro key={l.id} livro={l} aoEscolher={() => aoEscolher({ id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa })} />
         ))}
       </ul>
       {t.length >= 2 && busca.estado === "carregando" ? <Carregamento texto="buscando livros…" /> : null}

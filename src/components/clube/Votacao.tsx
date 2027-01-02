@@ -151,7 +151,6 @@ export function FaseVotacao({ abrirSugestao = false }: { abrirSugestao?: boolean
                 <BuscarLivro
                   emPainel
                   rotulo="Buscar por título ou autor"
-                  acao="Sugerir"
                   aoFechar={() => setBuscando(false)}
                   aoEscolher={async (livro) => {
                     try { await sugerir(clube.id, livro, ""); }
