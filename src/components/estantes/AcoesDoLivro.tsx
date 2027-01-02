@@ -1,11 +1,14 @@
 "use client";
 
 import { dadosDoTermino, PerguntaTermino, type Termino } from "@/components/PerguntaTermino";
+import { FormEmprestar } from "@/components/livro/FormEmprestar";
 import { useState, type ReactNode } from "react";
 import { NOME_STATUS, statusDe, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
+import { avisar } from "@/lib/aviso";
 import { temReleituraAberta } from "@/lib/leituras";
 import { todasAsEstantes } from "@/lib/estantes";
 import { adicionarNaLista, tirarDaLista } from "@/lib/listas";
+import { tituloLimpo } from "@/lib/titulo-limpo";
 import { usePerfil, type LivroSalvo, type StatusLivro } from "@/lib/perfil-store";
 
 const ORDEM_STATUS: StatusLivro[] = ["lendo", "lido", "quero", "pausado", "abandonado"];
@@ -66,6 +69,7 @@ export function useAcoesDoLivro() {
   const [removendo, setRemovendo] = useState<LivroSalvo | null>(null);
   const [concluindo, setConcluindo] = useState<LivroSalvo | null>(null);
   const [voltando, setVoltando] = useState<{ livro: LivroSalvo; status: "lendo" | "quero" } | null>(null);
+  const [emprestando, setEmprestando] = useState<LivroSalvo | null>(null);
   const [cancelando, setCancelando] = useState<LivroSalvo | null>(null);
   const minhas = todasAsEstantes(proprias ?? []).filter((e) => e.propria);
 
@@ -118,6 +122,9 @@ export function useAcoesDoLivro() {
         // sem o exemplar, um livro que está só em "meus livros" não teria onde ficar: sai da biblioteca, com confirmação
         onClick: () => (statusDe(l) === "tenho" ? setRemovendo(l) : editarLivro(base(l), l.soNaLista ? { status: "tenho", paginas: l.paginas } : { possuido: !l.possuido })),
       }] : []),
+      l.emprestado
+        ? { tipo: "botao" as const, nome: `voltou pra mim · está com ${l.emprestado.para}`, onClick: () => { editarLivro(base(l), { emprestado: undefined, possuido: true }); avisar("de volta em casa"); } }
+        : { tipo: "botao" as const, nome: "emprestei para alguém", onClick: () => setEmprestando(l) },
       ...(podeSoTer(l) ? [{ tipo: "botao" as const, nome: "deixar só como meu exemplar", onClick: () => editarLivro(base(l), { status: "tenho" }) }] : []),
       ...(!l.soNaLista ? [{ tipo: "botao" as const, nome: l.oculto ? "mostrar este livro para os outros" : "ocultar dos outros", onClick: () => editarLivro(base(l), { oculto: !l.oculto }) }] : []),
       { tipo: "botao", nome: "remover da biblioteca", perigo: true, onClick: () => setRemovendo(l) },
@@ -126,7 +133,16 @@ export function useAcoesDoLivro() {
 
   const estantesDoLivro = (l: LivroSalvo) => minhas.filter((e) => l.estantes?.includes(e.id)).map((e) => e.nome);
 
-  const janela = voltando ? (
+  const janela = emprestando ? (
+    <Janela titulo="com quem ele está?" onFechar={() => setEmprestando(null)}>
+      <p className="mb-4 text-[15px] text-tinta-suave">{tituloLimpo(emprestando.titulo)} fica em emprestados até voltar.</p>
+      <FormEmprestar aoCancelar={() => setEmprestando(null)} aoEmprestar={(emprestado) => {
+        editarLivro(base(emprestando), { emprestado, possuido: true, ...(emprestando.soNaLista ? { status: "tenho", paginas: emprestando.paginas } : {}) });
+        avisar(`emprestado para ${emprestado.para}`);
+        setEmprestando(null);
+      }} />
+    </Janela>
+  ) : voltando ? (
     <PerguntaReleitura
       onFechar={() => setVoltando(null)}
       planejada={voltando.status === "quero"}

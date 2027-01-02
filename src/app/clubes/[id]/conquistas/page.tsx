@@ -1,7 +1,5 @@
-import { redirect } from "next/navigation";
+import { JornadaDoClube } from "@/components/clube/JornadaDoClube";
 
-// o ranking e os selos agora vivem na jornada do clube
-export default async function ConquistasPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  redirect(`/clubes/${id}/jornada`);
+export default function ConquistasPage() {
+  return <JornadaDoClube />;
 }

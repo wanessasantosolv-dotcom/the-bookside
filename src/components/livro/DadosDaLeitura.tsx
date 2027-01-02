@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { dataParcial } from "@/lib/estantes";
-import { formatos } from "@/lib/formatos";
 import { diasDeLeitura } from "@/lib/numeros";
-import type { FormatoLivro, LivroSalvo, StatusLivro } from "@/lib/perfil-store";
+import type { LivroSalvo, StatusLivro } from "@/lib/perfil-store";
 
 const data = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" }) : null);
 const link = "min-h-11 text-left text-[13px] font-semibold text-bordo";
@@ -14,11 +13,10 @@ function Linha({ nome, valor }: { nome: string; valor: string | null | undefined
   return <div className="flex min-h-12 items-center justify-between gap-4 px-4"><dt className="text-[15px]">{nome}</dt><dd className="text-right text-[15px] text-cinza">{valor}</dd></div>;
 }
 
-/** datas, formato e leituras anteriores: o que é da pessoa sobre esta leitura */
-export function DadosDaLeitura({ livro, status, onFormato, onCancelarReleitura, onCorrigirDuplicata }: {
+/** datas e leituras anteriores: o que é da pessoa sobre esta leitura */
+export function DadosDaLeitura({ livro, status, onCancelarReleitura, onCorrigirDuplicata }: {
   livro: LivroSalvo;
   status: StatusLivro;
-  onFormato: (f: FormatoLivro | undefined) => void;
   onCancelarReleitura: () => void;
   onCorrigirDuplicata: (indice: number, manterAnterior: boolean) => void;
 }) {
@@ -34,17 +32,6 @@ export function DadosDaLeitura({ livro, status, onFormato, onCancelarReleitura, 
         {status === "lido" ? <Linha nome="terminou" valor={dataParcial(livro) ?? data(livro.lidoEm) ?? "sem data"} /> : null}
         {dias ? <Linha nome="tempo de leitura" valor={dias === 1 ? "1 dia" : `${dias} dias`} /> : null}
         {status === "pausado" || status === "abandonado" ? <Linha nome={status === "pausado" ? "pausado desde" : "abandonado em"} valor={data(livro.paradoEm ?? livro.atualizadoEm)} /> : null}
-        {status !== "quero" ? (
-          <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-4 py-2">
-            <dt className="text-[15px]">formato</dt>
-            <dd role="radiogroup" aria-label="formato da leitura" className="flex gap-1">
-              {formatos.map((f) => {
-                const on = livro.formato === f.id;
-                return <button key={f.id} type="button" role="radio" aria-checked={on} onClick={() => onFormato(on ? undefined : f.id)} className={`min-h-11 rounded-full px-3 text-[13px] font-semibold ${on ? "bg-bordo text-creme" : "text-cinza hover:text-bordo"}`}>{f.curto}</button>;
-              })}
-            </dd>
-          </div>
-        ) : null}
       </dl>
       {releituras.length ? (
         <div className="mt-1 flex flex-wrap gap-x-5 px-4">

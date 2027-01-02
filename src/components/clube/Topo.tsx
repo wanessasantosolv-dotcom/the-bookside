@@ -77,7 +77,8 @@ export function TopoDoClube() {
   const abas = [
     { href: base, nome: "leitura", ativa: rota === base || /^\/conversa(\/|$)/.test(resto) },
     { href: `${base}/estante`, nome: "livros", ativa: /^\/(estante|escolhas|livro)(\/|$)/.test(resto) },
-    { href: `${base}/jornada`, nome: "a gente", ativa: /\/(jornada|conquistas|pessoas|ranking|ano)(\/|$)/.test(resto) },
+    { href: `${base}/jornada`, nome: "ranking", ativa: /\/(jornada|pessoas|ranking|ano)(\/|$)/.test(resto) },
+    { href: `${base}/conquistas`, nome: "conquistas", ativa: /\/conquistas(\/|$)/.test(resto) },
   ];
   // na leitura o alto é o livro da vez; nas outras abas fica só o nome do clube, para o conteúdo aparecer logo
   const naLeitura = abas[0].ativa;

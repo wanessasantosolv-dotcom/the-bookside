@@ -6,7 +6,8 @@ import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { avisar } from "@/lib/aviso";
 import { dataParcial } from "@/lib/estantes";
 import { percentualDoLivro, rotuloDoProgresso } from "@/lib/progresso-modelo";
-import type { LivroSalvo, StatusLivro } from "@/lib/perfil-store";
+import { EscolherFormato } from "./EscolherFormato";
+import type { FormatoLivro, LivroSalvo, StatusLivro } from "@/lib/perfil-store";
 import css from "./Livro.module.css";
 
 const dia = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", ...(new Date(iso).getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }) : null);
@@ -16,11 +17,13 @@ const segundo = `${botao} ${css.pilula} flex-none`;
 const Tocar = () => <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="size-3.5 flex-none"><path d="M7 4.2c0-.8.9-1.3 1.6-.9l12 7.8c.6.4.6 1.4 0 1.8l-12 7.8c-.7.4-1.6 0-1.6-.9z" /></svg>;
 
 /** o momento da leitura num cartão só, com a ação que faz sentido agora */
-export function PainelDaLeitura({ livro, status, onMarcar, onReler }: { livro: LivroSalvo; status: StatusLivro | null; onMarcar: (s: StatusLivro) => void; onReler: () => void }) {
+export function PainelDaLeitura({ livro, status, onMarcar, onReler, onFormato }: { livro: LivroSalvo; status: StatusLivro | null; onFormato: (f: FormatoLivro | undefined) => void; onMarcar: (s: StatusLivro) => void; onReler: () => void }) {
   const p = percentualDoLivro(livro);
   const relendo = status !== "lido" && !!livro.releituras?.length;
   const rotulo = rotuloDoProgresso(livro).replace(/^./, (c) => c.toLowerCase());
   const caixa = (conteudo: ReactNode) => <section aria-label="sua leitura" className={`${css.painel} rounded-3xl p-4`}>{conteudo}</section>;
+
+  const formato = <EscolherFormato rotulo={status === "lendo" ? "como está lendo" : "como leu"} valor={livro.formato} aoMudar={onFormato} ligado={css.pilula} solto="opacity-75" className="mt-3 pl-1" />;
 
   // ainda sem lista de leitura: as três escolhas à mostra, um toque cada
   if (status === null || status === "tenho") return caixa(
@@ -54,7 +57,8 @@ export function PainelDaLeitura({ livro, status, onMarcar, onReler }: { livro: L
         </div>
         {quando ? <p className="text-right text-[13px]">terminou em<b className="block text-[15px] font-semibold">{quando}</b></p> : null}
       </div>
-      <div className="mt-4 flex gap-2">
+      {formato}
+      <div className="mt-3 flex gap-2">
         <Link href={`/livro/${livro.id}/avaliar`} className={principal}>{livro.resenha || livro.nota ? "minha ficha" : "escrever minha ficha"}</Link>
         <button type="button" onClick={onReler} className={segundo}>reler</button>
       </div>
@@ -74,7 +78,8 @@ export function PainelDaLeitura({ livro, status, onMarcar, onReler }: { livro: L
         <span aria-hidden className={`${css.realce} absolute top-1/2 -translate-1/2`} style={{ left: `${p}%` }}><Estrela className="size-5" /></span>
       </div>
     ) : null}
-    <div className="mt-5 flex gap-2">
+    {formato}
+    <div className="mt-3 flex gap-2">
       {parado ? <>
         <button type="button" onClick={() => onMarcar("lendo")} className={principal}><Tocar />voltar a ler</button>
         <button type="button" onClick={() => onMarcar("lido")} className={segundo}>terminei</button>

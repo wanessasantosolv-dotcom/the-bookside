@@ -3,14 +3,11 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Janela } from "@/components/estantes/AcoesDoLivro";
+import { FormEmprestar } from "@/components/livro/FormEmprestar";
 import { avisar } from "@/lib/aviso";
 import css from "./Livro.module.css";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
-const hoje = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
 const bonita = (iso: string) => {
   const [a, m, d] = iso.split("-");
   return a && m && d ? `${d}/${m}/${a}` : iso;
@@ -28,7 +25,6 @@ export function MeuExemplar({
   onMudar: (d: Partial<LivroSalvo>) => void;
 }) {
   const [emprestando, setEmprestando] = useState(false);
-  const [nome, setNome] = useState("");
   const tenho = !!livro.possuido || !!livro.emprestado;
   const emp = livro.emprestado;
 
@@ -62,29 +58,7 @@ export function MeuExemplar({
               voltou pra mim
             </button>
           ) : emprestando ? (
-            <form
-              className="flex flex-wrap gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const para = nome.trim();
-                if (!para) return;
-                onMudar({ emprestado: { para, em: hoje() }, possuido: true });
-                setEmprestando(false);
-                setNome("");
-              }}
-            >
-              <input
-                autoFocus
-                value={nome}
-                onChange={(e) => setNome(e.target.value)}
-                placeholder="para quem?"
-                maxLength={60}
-                aria-label="para quem você emprestou"
-                className="h-11 min-w-0 flex-1 rounded-full border border-campo bg-creme px-4 text-[15px] outline-none focus:border-bordo"
-              />
-              <button type="submit" className={`${botao} bg-bordo text-creme`}>emprestar</button>
-              <button type="button" onClick={() => setEmprestando(false)} className={`${botao} text-tinta-suave`}>cancelar</button>
-            </form>
+            <FormEmprestar aoCancelar={() => setEmprestando(false)} aoEmprestar={(emprestado) => { onMudar({ emprestado, possuido: true }); setEmprestando(false); }} />
           ) : (
             <button type="button" onClick={() => setEmprestando(true)} className={`${botao} border border-bordo text-bordo`}>
               emprestei para alguém

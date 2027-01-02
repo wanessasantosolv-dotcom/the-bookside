@@ -42,6 +42,7 @@ Module._load = function (id, ...args) {
 };
 const { AtalhoEscolhas, EstanteEstamosLendo, EstanteQueremos } = require("../src/components/clube/Escolhas.tsx");
 const JornadaPage = require("../src/app/clubes/[id]/jornada/page.tsx").default;
+const ConquistasPage = require("../src/app/clubes/[id]/conquistas/page.tsx").default;
 const RankingPage = require("../src/app/clubes/[id]/ranking/page.tsx").default;
 const EstantePage = require("../src/app/clubes/[id]/estante/page.tsx").default;
 const SecaoPage = require("../src/app/clubes/[id]/estante/[secao]/page.tsx").default;
@@ -93,16 +94,16 @@ test("no rodízio, o card mostra o próximo de quem está na vez e as outras ide
   assert.doesNotMatch(html, /Primeiro livro/);
   assert.match(html, /\+ sugerir livro/);
 });
-test("três abas, clube sem navegação secundária", async () => {
+test("quatro abas, clube sem navegação secundária", async () => {
   base(); rota="/clubes/clube/estante";
   let html = render(TopoDoClube);
   assert.match(html,/href="\/clubes\/clube\/estante" aria-current="page"/);
-  for (const nome of ["leitura","livros","a gente"]) assert.match(html,new RegExp(nome+"<"));
-  for (const caminho of ["jornada", "conquistas", "ranking"]) {
+  for (const nome of ["leitura","livros","ranking","conquistas"]) assert.match(html,new RegExp(nome+"<"));
+  for (const caminho of ["jornada", "ranking"]) {
     rota="/clubes/clube/"+caminho; html = render(TopoDoClube);
     assert.match(html, /href="\/clubes\/clube\/jornada" aria-current="page"/);
-    assert.doesNotMatch(html, />ranking<|>conquistas</);
   }
+  rota="/clubes/clube/conquistas"; assert.match(render(TopoDoClube), /href="\/clubes\/clube\/conquistas" aria-current="page"/);
   await assert.rejects(() => EscolhasAntiga({ params: Promise.resolve({ id: "clube" }) }), /redirect:\/clubes\/clube\/estante/);
 });
 
@@ -137,9 +138,10 @@ test("subseções mantêm a aba estante selecionada e voltam ao índice", () => 
   assert.match(render(TopoDoClube), /href="\/clubes\/clube\/estante" aria-current="page"/);
 });
 
-test("conquistas e ranking aparecem juntos na aba clube, com links antigos preservados", async () => {
+test("o ranking e as conquistas têm cada um a sua aba, com links antigos preservados", async () => {
   const html = render(JornadaPage);
-  assert.match(html, /ranking do clube.*conquistas do clube/);
+  assert.doesNotMatch(html, /conquistas do clube/);
+  assert.match(render(ConquistasPage), /conquistas do clube/);
   assert.match(html, /id="ranking"/);
   await assert.rejects(() => RankingPage({params: Promise.resolve({id:"clube"})}), /redirect:\/clubes\/clube\/jornada#ranking/);
 });

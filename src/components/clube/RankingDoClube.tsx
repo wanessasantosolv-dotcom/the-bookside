@@ -43,7 +43,7 @@ export function RankingDoClube() {
   const lider = placar?.[0]?.pontos ?? 0;
 
   return (
-    <section id="ranking" aria-labelledby="titulo-ranking" className="mx-auto w-full max-w-[720px] scroll-mt-16 px-4 pt-4 pb-6 lg:max-w-none lg:px-0">
+    <section id="ranking" aria-labelledby="titulo-ranking" className="mx-auto w-full max-w-[720px] scroll-mt-16 px-4 pt-4 pb-6 lg:px-0">
       <div className="mb-5 text-center">
         {clube.descricao?.trim() ? <p className="font-accent text-[20px] leading-snug italic [overflow-wrap:anywhere]">{clube.descricao.trim()}</p> : null}
         <p className="mt-1 text-[13px] text-cinza">{tempo.v} {tempo.r}</p>

@@ -497,7 +497,7 @@ export default function LivroPage() {
           </div>
         </div>
           <div className="relative z-10 mx-auto w-full max-w-[760px] px-4 lg:px-0">
-            <PainelDaLeitura livro={livro} status={status} onMarcar={(s) => marcar(s)} onReler={reler} />
+            <PainelDaLeitura livro={livro} status={status} onMarcar={(s) => marcar(s)} onReler={reler} onFormato={(formato) => editarLivro(base, { formato })} />
           </div>
         </div>
 
@@ -525,7 +525,6 @@ export default function LivroPage() {
                 {temLeitura ? <DadosDaLeitura
                   livro={livro}
                   status={status}
-                  onFormato={(formato) => editarLivro(base, { formato })}
                   onCancelarReleitura={cancelarReleitura}
               onCorrigirDuplicata={async (indice, manterAnterior) => {
                 const salvo = usePerfil.getState().livros.find((item) => item.id === livro.id);

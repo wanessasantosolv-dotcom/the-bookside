@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { CapaDoLivro, statusDe, NOME_STATUS, type AcaoDoMenu } from "@/components/estantes/Biblioteca";
+import { EscolherFormato } from "@/components/livro/EscolherFormato";
 import lavado from "@/components/ui/Lavado.module.css";
 import { tituloLimpo } from "@/lib/titulo-limpo";
-import type { LivroSalvo } from "@/lib/perfil-store";
+import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
 
 /** apertar e segurar a capa abre o menu de ações; um toque curto continua abrindo a ficha */
 export function useSegurarLivro(aoSegurar?: (l: LivroSalvo) => void) {
@@ -46,16 +47,18 @@ const D = {
   casa: "M4 11l8-7 8 7v9H4zM9 20v-6h6v6",
   olho: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM4 4l16 16",
   lixo: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",
+  emprestar: "M3 8h13M12 4l4 4-4 4M21 16H8M12 12l-4 4 4 4",
   voltar: "M4 9h10a5 5 0 0 1 0 10h-4M4 9l4-4M4 9l4 4",
 };
 const Desenho = ({ d, cheio, className = "size-[21px]" }: { d: string; cheio?: boolean; className?: string }) => <svg aria-hidden className={`flex-none ${className}`} viewBox="0 0 24 24" {...TRACO} fill={cheio ? "currentColor" : "none"}><path d={d} /></svg>;
-const desenhoDe = (n: string) => (n.includes("exemplar") ? D.casa : n.includes("progresso") ? D.progresso : n.includes("releitura") ? D.voltar : /ocultar|mostrar/.test(n) ? D.olho : n.includes("remover") ? D.lixo : n.includes("editar") ? D.editar : D.livro);
+const desenhoDe = (n: string) => (/^(emprestei|voltou)/.test(n) ? D.emprestar : n.includes("exemplar") ? D.casa : n.includes("progresso") ? D.progresso : n.includes("releitura") ? D.voltar : /ocultar|mostrar/.test(n) ? D.olho : n.includes("remover") ? D.lixo : n.includes("editar") ? D.editar : D.livro);
 /** os nomes curtos da folha; nos outros menus a ação continua com o nome inteiro */
 const curto = (n: string) => (n === "ocultar dos outros" ? "só eu vejo" : n === "mostrar este livro para os outros" ? "mostrar para os outros" : n === "remover da biblioteca" ? "tirar da estante" : n === "marcar como meu exemplar" ? "tenho o exemplar" : n === "desmarcar como meu exemplar" ? "não tenho mais o exemplar" : n);
 
 /** folha de baixo com o que dá para fazer com o livro: o essencial em quatro botões e o resto numa lista curta */
 export function FolhaDoLivro({ livro, acoes, onFechar }: { livro: LivroSalvo; acoes: AcaoDoMenu[]; onFechar: () => void }) {
   const [parte, setParte] = useState<"" | "status" | "listas">("");
+  const formato = usePerfil((s) => s.livros.find((l) => l.id === livro.id)?.formato);
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") onFechar(); };
     document.addEventListener("keydown", tecla);
@@ -109,6 +112,9 @@ export function FolhaDoLivro({ livro, acoes, onFechar }: { livro: LivroSalvo; ac
             {listas.map((a) => { const dentro = a.nome.startsWith("tirar"); return <li key={a.nome}><button type="button" aria-pressed={dentro} onClick={() => fazer(a)} className={item}><span className="min-w-0 flex-1 truncate">{a.nome.replace(/^(pôr em|tirar de) “|”$/g, "")}</span>{dentro ? <Desenho d="M5 13l4 4L19 7" className="size-5 !text-bordo" /> : null}</button></li>; })}
             <li><Link href="/estantes/nova" onClick={onFechar} className={`${item} font-semibold`}>+ nova lista</Link></li>
           </ul>
+        ) : null}
+        {status !== "quero" && status !== "tenho" && !livro.soNaLista ? (
+          <EscolherFormato rotulo={status === "lendo" ? "como está lendo" : "como leu"} valor={formato} aoMudar={(f) => usePerfil.getState().editarLivro(livro, { formato: f })} ligado="bg-papel text-ameixa" solto="text-cinza" className="mx-4 mt-4 min-h-13 rounded-[22px] bg-creme-quente py-1.5 pr-1.5 pl-4" />
         ) : null}
         <ul className={grupo}>{livro.soNaLista ? null : linha({ tipo: "link", nome: "editar livro", href: `/livro/${livro.id}?editar=1` })}{resto.map(linha)}</ul>
         {perigo.length ? <ul className={grupo}>{perigo.map(linha)}</ul> : null}

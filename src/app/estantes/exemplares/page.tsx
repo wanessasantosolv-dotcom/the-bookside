@@ -18,13 +18,13 @@ const Volta = <svg viewBox="0 0 24 24" className={ICONE} {...tra} aria-hidden><p
 type Passo = { icone: ReactNode; titulo: string; texto: ReactNode };
 
 const MARCAR: Passo[] = [
-  { icone: Casa, titulo: "na página do livro", texto: <>abra o livro e desça até <b className="text-ameixa">meu exemplar</b>. ligue a chavinha de “você tem este livro?”: pronto, ele está na sua casa. não precisa pôr em quero ler nem em outra lista.</> },
-  { icone: Dedo, titulo: "direto na estante", texto: <>nas suas estantes, <b className="text-ameixa">aperte e segure a capa</b> e escolha “marcar como meu exemplar”. dá para marcar vários em sequência.</> },
+  { icone: Casa, titulo: "na página do livro", texto: <>abra o livro e toque em <b className="text-ameixa">tem em casa?</b>, embaixo do título: pronto, ele está na sua casa. não precisa pôr em quero ler nem em outra lista.</> },
+  { icone: Dedo, titulo: "direto na estante", texto: <>nas suas estantes, <b className="text-ameixa">aperte e segure a capa</b> e escolha “tenho o exemplar”. dá para marcar vários em sequência.</> },
 ];
 
 const EMPRESTAR: Passo[] = [
-  { icone: Mao, titulo: "emprestou para alguém?", texto: <>na página do livro, em <b className="text-ameixa">meu exemplar</b>, toque em “emprestei para alguém” e escreva o nome. o bookside guarda com quem está e desde quando.</> },
-  { icone: Volta, titulo: "voltou para casa", texto: <>quando devolverem, toque em <b className="text-ameixa">voltou pra mim</b> e ele sai dos emprestados.</> },
+  { icone: Mao, titulo: "emprestou para alguém?", texto: <><b className="text-ameixa">aperte e segure a capa</b>, toque em “emprestei para alguém” e escreva o nome. o bookside guarda com quem está e desde quando.</> },
+  { icone: Volta, titulo: "voltou para casa", texto: <>quando devolverem, aperte a capa de novo e toque em <b className="text-ameixa">voltou pra mim</b> e ele sai dos emprestados.</> },
 ];
 
 function Passos({ itens, inicio = 1 }: { itens: Passo[]; inicio?: number }) {
