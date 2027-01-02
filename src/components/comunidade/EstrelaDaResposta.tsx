@@ -1,6 +1,7 @@
+import { useId } from "react";
 import { VALENDO } from "@/lib/ate-aqui";
 
-/* uma estrela para cada resposta de "até aqui, está valendo?": a com sono, a morna, a que brilha e a que pega fogo.
+/* a mesma estrela, cada vez mais cheia, para "até aqui, está valendo?": vazia, pela metade, inteira e explodindo.
    são só destas respostas; as estrelas das notas continuam como sempre. */
 
 const pontas = (cx: number, cy: number, r: number, giro = 0) =>
@@ -12,30 +13,26 @@ const pontas = (cx: number, cy: number, r: number, giro = 0) =>
 export const COR_DA_RESPOSTA = ["#8f9bc4", "#dd9358", "#e9b44c", "#e0563f"] as const;
 const redondo = { strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
+const ESTRELA = pontas(20, 20, 14.5);
+const RAIOS = Array.from({ length: 7 }, (_, i) => {
+  const a = (i * 2 * Math.PI) / 7 - Math.PI / 2 + Math.PI / 7, p = (r: number) => `${(20 + Math.cos(a) * r).toFixed(1)} ${(20 + Math.sin(a) * r).toFixed(1)}`;
+  return `M${p(16.5)}L${p(19.5)}`;
+}).join("");
+
 /** nivel: de 1 (arrastado) a 4 (viciante) */
 export function EstrelaDaResposta({ nivel, className = "size-6" }: { nivel: number; className?: string }) {
   const cor = COR_DA_RESPOSTA[nivel - 1];
+  const metade = useId();
   return (
     <svg aria-hidden viewBox="0 0 40 40" className={`flex-none overflow-visible ${className}`}>
-      {nivel === 1 ? <>
-        {/* deitadinha, só o contorno, com sono */}
-        <polygon points={pontas(16, 25, 12.5, -0.22)} fill={cor} fillOpacity={0.25} stroke={cor} strokeWidth={2.4} {...redondo} />
-        <path d="M29 4h8l-8 9h8" fill="none" stroke={cor} strokeWidth={2.2} {...redondo} />
-      </> : nivel === 2 ? <>
-        {/* cheia até a metade, com um vaporzinho */}
-        <clipPath id="morno-metade"><rect x="0" y="25" width="40" height="15" /></clipPath>
-        <polygon points={pontas(20, 25, 13)} fill={cor} fillOpacity={0.25} stroke={cor} strokeWidth={2.4} {...redondo} />
-        <polygon points={pontas(20, 25, 13)} fill={cor} clipPath="url(#morno-metade)" />
-        <path d="M12 9.500c-1.8-2 1.8-3.5 0-6M28 9.500c-1.8-2 1.8-3.5 0-6" fill="none" stroke={cor} strokeWidth={2.2} {...redondo} />
-      </> : nivel === 3 ? <>
-        {/* inteira e brilhando */}
-        <polygon points={pontas(18, 22, 14.5)} fill={cor} stroke={cor} strokeWidth={2} {...redondo} />
-        <path d="M34 4c.5 3 1 3.5 4 4-3 .5-3.5 1-4 4-.5-3-1-3.5-4-4 3-.5 3.5-1 4-4zM35 27c.35 2 .7 2.3 2.7 2.7-2 .35-2.350.7-2.7 2.7-.35-2-.7-2.350-2.7-2.7 2-.35 2.350-.7 2.7-2.700z" fill={cor} />
-      </> : <>
-        {/* pegando fogo */}
-        <path d="M21 1.500c1 6 11.5 10.5 11.5 22.500A12.5 13.5 0 0 1 20 38 12.5 13.5 0 0 1 7.5 24.500c0-5.5 2.5-9.5 5-12 .3 3 1.3 4.8 3 6C15.5 11.5 17 5.5 21 1.500z" fill={cor} stroke={cor} strokeWidth={1.5} {...redondo} />
-        <polygon points={pontas(20, 27, 8)} fill="#fff3d6" stroke="#fff3d6" strokeWidth={1} {...redondo} />
-      </>}
+      {nivel === 4 ? <>
+        <polygon points={pontas(20, 20, 12.5)} fill={cor} stroke={cor} strokeWidth={2.2} {...redondo} />
+        <path d={RAIOS} fill="none" stroke={cor} strokeWidth={2.2} {...redondo} />
+      </> : <polygon points={ESTRELA} fill={cor} fillOpacity={nivel === 3 ? 1 : 0.2} stroke={cor} strokeWidth={2.4} {...redondo} />}
+      {nivel === 2 ? <>
+        <clipPath id={metade}><rect y="20.5" width="40" height="20" /></clipPath>
+        <polygon points={ESTRELA} fill={cor} clipPath={`url(#${metade})`} />
+      </> : null}
     </svg>
   );
 }
