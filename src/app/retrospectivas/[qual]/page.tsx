@@ -73,7 +73,7 @@ function DoAno({ ano }: { ano: number }) {
       sequencia = Math.max(sequencia, atual);
       anterior = t;
     }
-    return { minutosFoco: sessoes.reduce((t, x) => t + (x.minutos ?? 0), 0), sessoesFoco: sessoes.length, horas, sequencia };
+    return { minutosFoco: sessoes.reduce((t, x) => t + (x.minutos ?? 0), 0), sessoesFoco: sessoes.filter((x) => x.minutos >= 1).length, horas, sequencia };
   }, [livros, ano]);
   const autoriasAnteriores = useMemo(() => livros.filter((l) => l.status === "lido" && l.lidoEm && !l.lidoSoAno && new Date(l.lidoEm).getFullYear() < ano).map((l) => l.autor), [livros, ano]);
   const lidosTodos = useMemo(() => livros.filter((l) => l.status === "lido"), [livros]);

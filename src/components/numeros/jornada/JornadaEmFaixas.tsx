@@ -478,9 +478,9 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
       <div inert={travada} className={`flex flex-1 flex-col font-sans ${css.resumo}`}>
         <header className={`flex min-h-[54px] flex-none items-center justify-between gap-2 px-5 py-2 lg:min-h-[96px] lg:px-10 ${organizada ? "largura-app mx-auto w-full" : ""}`}>
           {naAba ? <Titulo herdarCor style={{ color: "var(--j-texto)" }}>{alheia ? "jornada" : "minha jornada"}</Titulo> : <Titulo nivel="tela" herdarCor style={{ color: "var(--j-texto)" }}>jornada</Titulo>}
-          {organizada && aba === "ritmo" ? <span className="text-[15px] font-semibold text-[var(--j-sec)]">{atual}</span> : <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[15px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
+          <select aria-label="Ano da jornada" value={visivel} onChange={(e) => trocarAno(Number(e.target.value))} className="h-11 rounded-lg bg-transparent px-1 text-[15px] font-semibold text-[var(--j-acc)] lg:text-[16px]">
             {anos.map((y) => <option key={y} value={y}>{y}</option>)}
-          </select>}
+          </select>
         </header>
         {organizada ? (
           <div className="largura-app mx-auto w-full min-w-0 px-5 pb-8 lg:px-10">
@@ -517,7 +517,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
               </div>
             ) : aba === "ritmo" ? (
               <div className="mx-auto grid w-full max-w-[800px] min-w-0 items-start gap-4 lg:max-w-none">
-                <MinhaEstrela />
+                <MinhaEstrela ano={visivel} />
               </div>
             ) : <MemoriasDaJornada ano={visivel} atual={atual} total={n.total} livros={livros} meses={meses} />}
           </div>
@@ -538,7 +538,7 @@ export function JornadaEmFaixas({ de, naAba = false }: { de?: { livros: LivroSal
           </div>
         </section> : null}
         <div className="mx-5 mb-5 min-w-0 lg:mx-10 lg:mb-6"><EstanteDoAno lidos={n.lidos} total={n.total} meta={n.meta} ano={visivel} alheia={alheia} rotulo={tituloLimpo(doAno.titulo)} botao={guardar("ano")} abrir={() => abrir("ano")} />{n.total ? <div className="mt-4"><CapasDoAno livros={doMaisNovo} /></div> : null}</div>
-        {!alheia && visivel === atual ? <div className="mx-5 mb-5 lg:mx-10"><MinhaEstrela /></div> : null}
+        {!alheia && visivel === atual ? <div className="mx-5 mb-5 lg:mx-10"><MinhaEstrela ano={visivel} /></div> : null}
         {linhas.length || cumpridos.length ? <h2 className="mx-5 mb-3 font-sans text-[17px] font-semibold text-[var(--j-texto)] lg:mx-10 lg:text-[20px]">destaques</h2> : null}
         <div className="mx-5 mb-5 grid min-w-0 grid-cols-2 gap-3 lg:mx-10 lg:mb-10 lg:gap-3">
           {linhas.map((f) => {

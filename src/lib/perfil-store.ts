@@ -84,7 +84,7 @@ export type LivroSalvo = {
   lidoSoMes?: boolean;
   /** 0,5 a 5 */
   nota?: number;
-  /** sessões do modo foco: quando começou, quantos minutos e quantas páginas */
+  /** sessões do modo foco: quando começou, quantos minutos e quantas páginas. Com 0 minutos, é só a hora de um registro de leitura */
   sessoes?: { em: string; minutos: number; paginas?: number }[];
   reacao?: Reacao;
   /** quando pausou/abandonou (ISO) */
@@ -529,6 +529,9 @@ export const usePerfil = create<Perfil & Acoes>()(
             const d = new Date();
             const dia = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
             novo.diasLeitura = [...new Set([...(antigo?.diasLeitura ?? []), ...(novo.diasLeitura ?? []), dia])].sort();
+            // a hora do registro também fica (sem minutos, para não contar como foco); no foco, a sessão já traz a dela
+            const ultima = antigo?.sessoes?.at(-1)?.em;
+            if (!dados.sessoes && !(ultima && d.getTime() - Date.parse(ultima) < 30 * 60_000)) novo.sessoes = [...(antigo?.sessoes ?? []), { em: d.toISOString(), minutos: 0 }];
           }
           if(dados.paginaAtual!==undefined && dados.unidadeProgresso===undefined && novo.status==="lendo" && dados.paginaAtual!==(antigo?.paginaAtual??0)) novo.unidadeProgresso="pagina";
           avisarTermino(antigo, novo, get, opcoes);
