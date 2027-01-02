@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
 import { Cadeado } from "@/components/leituras/ConversaLeitura";
+import { EstrelaDaResposta } from "@/components/comunidade/EstrelaDaResposta";
 import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { acompanharTeclado } from "@/components/PainelContextual";
 import { guardarResposta, podePerguntar, REGISTROU, VALENDO } from "@/lib/ate-aqui";
@@ -70,7 +71,7 @@ function Cartao({ l, aoFechar }: { l: LivroSalvo; aoFechar: () => void }) {
     try {
       const feito = await publicarAtividade({
         tipo: "post",
-        livro: { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, valendo, ...(r.valor ? { ponto: { unidade: r.unidade, valor: r.valor } } : {}), ...(spoiler && texto.trim() ? { spoiler: true } : {}) },
+        livro: { id: l.id, titulo: l.titulo, autor: l.autor, capa: l.capa, valendo, ...(r.valor ? { ponto: { unidade: r.unidade, valor: r.valor, ...(pct !== null ? { pct: Math.round(pct) } : {}) } } : {}), ...(spoiler && texto.trim() ? { spoiler: true } : {}) },
         texto,
         explicito: true,
       });
@@ -100,7 +101,7 @@ function Cartao({ l, aoFechar }: { l: LivroSalvo; aoFechar: () => void }) {
             const on = valendo === i + 1;
             return (
               <button key={nome} type="button" role="radio" aria-checked={on} onClick={() => setValendo(i + 1)} className={`flex min-h-[92px] flex-col items-center justify-end gap-2 rounded-2xl text-[13px] ${on ? "font-semibold" : ""}`}>
-                <Estrela className={`transition-[opacity,scale] duration-200 motion-reduce:transition-none ${["size-6", "size-8", "size-11", "size-14"][i]} ${on ? "scale-110" : valendo ? "opacity-30" : "opacity-45"}`} />
+                <span className={`grid size-[58px] place-items-center rounded-full transition-[scale,background-color,opacity] duration-200 motion-reduce:transition-none ${on ? "scale-110 bg-[#fffaf0] shadow-[0_8px_18px_-10px_rgba(20,8,20,.6)]" : valendo ? "bg-(--bloco) opacity-60" : "bg-(--bloco)"}`}><EstrelaDaResposta nivel={i + 1} className="size-9" /></span>
                 {nome}
               </button>
             );

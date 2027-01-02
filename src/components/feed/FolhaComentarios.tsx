@@ -1,5 +1,6 @@
 "use client";
 
+import { VALENDO } from "@/lib/ate-aqui";
 import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { confirmar } from "@/components/ui/Confirmacao";
 import Link from "next/link";
@@ -116,7 +117,7 @@ export function FolhaComentarios({ a, pessoa, aoFechar, aoMudar, respostaInicial
   const alvo = respostaA ? comentarios?.find((c) => c.id === respostaA) ?? null : null;
   const minhaPessoa = eu ? pessoas.get(eu) ?? null : null;
   const livro = tituloLimpo(a.livro.titulo);
-  const frase = ehSolto(a.livro) || (a.tipo === "clube" && a.texto) ? null : a.tipo === "progresso" ? `está lendo ${livro}` : `${verbo[a.tipo]} ${livro}`;
+  const frase = ehSolto(a.livro) || (a.tipo === "clube" && a.texto) ? null : a.tipo === "progresso" ? `está lendo ${livro}` : a.livro.valendo ? `está achando ${livro} ${VALENDO[a.livro.valendo - 1]}` : `${verbo[a.tipo]} ${livro}`;
   const corpo = a.tipo === "progresso" ? null : a.texto;
 
   async function alternarCurtida(c: Comentario) {

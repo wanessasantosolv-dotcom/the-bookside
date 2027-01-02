@@ -37,7 +37,7 @@ export type LivroAtividade = Pick<
   spoiler?: boolean;
   /** "até aqui, está valendo?": de 1 (arrastado) a 4 (viciante), e em que ponto do livro */
   valendo?: number;
-  ponto?: { unidade: "pagina" | "capitulo" | "tempo"; valor: number };
+  ponto?: { unidade: "pagina" | "capitulo" | "tempo"; valor: number; /** quanto do livro já foi, para a barra */ pct?: number };
   /** a nota é de um livro que a pessoa largou: não conta como "terminou" */
   abandonou?: boolean;
 };

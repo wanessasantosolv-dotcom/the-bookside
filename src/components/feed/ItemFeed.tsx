@@ -1,5 +1,6 @@
 "use client";
 
+import { VALENDO } from "@/lib/ate-aqui";
 import { ResenhaProtegida } from "@/components/marginalia/ResenhaProtegida";
 import { EscolhaDeSpoiler, TextoComSpoiler } from "@/components/Spoiler";
 import Link from "next/link";
@@ -183,7 +184,7 @@ export function ItemFeed({ a, pessoa }: { a: Atividade; pessoa: PessoaResumo | n
   const href = a.tipo === "clube" && a.clube ? `/clubes/${a.clube.id}` : undefined;
   const livro = <LinkLivro livro={a.livro} href={href} className="font-semibold hover:text-bordo">{tituloLimpo(a.livro.titulo)}</LinkLivro>;
   const [pagina, total] = a.tipo === "progresso" ? (a.texto ?? "").split("/").map(Number) : [0, 0];
-  const frase = a.tipo === "clube" ? (a.texto ? semMarca(a.texto) : livro) : a.tipo === "progresso" && pagina ? <>está na página {pagina}{total ? ` de ${total}` : ""} de {livro}</> : <>{verbo[a.tipo]} {livro}</>;
+  const frase = a.tipo === "clube" ? (a.texto ? semMarca(a.texto) : livro) : a.tipo === "progresso" && pagina ? <>está na página {pagina}{total ? ` de ${total}` : ""} de {livro}</> : a.livro.valendo ? <>está achando {livro} {VALENDO[a.livro.valendo - 1]}</> : <>{verbo[a.tipo]} {livro}</>;
   const texto = a.tipo === "progresso" || a.tipo === "clube" ? null : a.texto;
   return (
     <Moldura

@@ -62,5 +62,5 @@ export const nomeDaTag = (tipo: Tipo) => SELOS[tipo].nome;
 export function Etiqueta({ a, nome, pequena }: { a: Atividade; nome?: string; pequena?: boolean }) {
   // publicação sem livro e sem formato é só uma conversa
   const papo = ehSolto(a.livro) && !a.livro.pedido;
-  return <EtiquetaDe tipo={papo ? "post" : tagDe(a)} nome={nome ?? (papo ? "papo" : undefined)} tamanho={pequena ? "pequena" : "normal"} />;
+  return <EtiquetaDe tipo={papo ? "post" : a.livro.valendo ? "progresso" : tagDe(a)} nome={nome ?? (papo ? "papo" : undefined)} tamanho={pequena ? "pequena" : "normal"} />;
 }

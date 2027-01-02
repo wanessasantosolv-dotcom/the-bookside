@@ -17,6 +17,7 @@ import { chaveTitulo } from "@/lib/chave-titulo";
 import { semMarca } from "@/lib/conversa";
 import { GRUPOS_DE_TAGS, normalizarFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
 import { umaAvaliacaoPorLivro } from "@/lib/avaliacoes-publicadas";
+import { juntarRegistros } from "@/lib/ate-aqui";
 import { conversaDoFeed, idsQueSigo, levaDoFeed, movimentosRecentes, pessoasPorId, useConsulta, useMeuId, type Atividade, type Comentario, type NumerosDaConversa, type PessoaResumo } from "@/lib/social";
 
 const PORCAO = 12;
@@ -34,7 +35,7 @@ function semRepetidas(lista: Atividade[]) {
   const inicioNoClube = (a: Atividade) => a.tipo === "clube" && /^começou a leitura/i.test(semMarca(a.texto ?? ""));
   const abertos = new Set(lista.filter((a) => a.tipo === "comecou").map(chaveDeInicio));
   const doClube = new Map(lista.filter(inicioNoClube).map((a) => [chaveDeInicio(a), a.clube]));
-  const unidas = lista
+  const unidas = juntarRegistros(lista)
     .filter((a) => !(inicioNoClube(a) && abertos.has(chaveDeInicio(a)) && !(a.comentarios[0]?.count)))
     .map((a) => (a.tipo === "comecou" && doClube.get(chaveDeInicio(a)) ? { ...a, clube: doClube.get(chaveDeInicio(a)) } : a));
   return unidas.filter((a) => {

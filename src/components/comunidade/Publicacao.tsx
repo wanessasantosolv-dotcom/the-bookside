@@ -8,6 +8,7 @@ import { CapaAuto } from "@/components/CapaAuto";
 import css from "@/components/comunidade/Comunidade.module.css";
 import type { RespostasAtualizadas } from "@/components/comunidade/ConversaPublicacao";
 import { usePintura } from "@/components/comunidade/cores";
+import { Achando } from "@/components/comunidade/EstrelaDaResposta";
 import { Enquete } from "@/components/comunidade/Enquete";
 import { Etiqueta } from "@/components/comunidade/Selo";
 import { FolhaComentarios } from "@/components/feed/FolhaComentarios";
@@ -16,7 +17,6 @@ import { Estrela } from "@/components/numeros/jornada/Pecas";
 import { Avatar, BotaoSeguir } from "@/components/social/Pessoas";
 import { TextoComSpoiler } from "@/components/Spoiler";
 import { lembrarLivros } from "@/lib/catalogo";
-import { VALENDO } from "@/lib/ate-aqui";
 import { tempoTexto } from "@/lib/progresso-modelo";
 import { semMarca } from "@/lib/conversa";
 import { EMOJIS } from "@/lib/reacoes";
@@ -52,24 +52,19 @@ export function tempoCurto(iso: string) {
 /** o livro da publicação numa faixa baixa, na cor da capa, com a nota ou o progresso */
 export function FaixaDoLivro({ a }: { a: Pick<Atividade, "tipo" | "livro" | "nota" | "texto"> }) {
   const pintura = usePintura(a.livro);
-  const [pagina, total] = a.tipo === "progresso" ? (a.texto ?? "").split("/").map(Number) : [0, 0];
-  const pct = total ? Math.min(100, Math.round((pagina / total) * 100)) : 0;
-  const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
-  const valendo = VALENDO[(a.livro.valendo ?? 0) - 1];
   const ponto = a.livro.ponto;
+  const [pagina, total] = a.tipo === "progresso" ? (a.texto ?? "").split("/").map(Number) : [ponto?.unidade === "pagina" ? ponto.valor : 0, 0];
+  const pct = ponto?.pct ?? (total ? Math.min(100, Math.round((pagina / total) * 100)) : null);
+  const onde = pagina ? `página ${pagina}` : ponto ? (ponto.unidade === "capitulo" ? `capítulo ${ponto.valor}` : tempoTexto(ponto.valor)) : null;
+  const nota = a.tipo === "avaliou" || a.tipo === "terminou" ? Number(a.nota) || 0 : 0;
   return (
     <Link href={`/livro/${a.livro.id}`} onClick={() => lembrarLivros([a.livro])} style={pintura} className={`${css.vivo} mt-2 flex items-center gap-3 rounded-2xl p-2 pr-3`}>
       <CapaAuto livro={a.livro} className="w-9 flex-none [&>span:last-child]:hidden" />
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 text-[13px] leading-tight font-semibold">{tituloLimpo(a.livro.titulo)}</span>
-        {valendo ? (
-          <span className="mt-1 flex items-center gap-2">
-            <Estrela className={["size-3", "size-4", "size-5", "size-6"][a.livro.valendo! - 1]} />
-            <span className="min-w-0"><span className="block font-accent text-[17px] leading-none italic">{valendo}</span>{ponto ? <span className="mt-0.5 block text-[11px]">{ponto.unidade === "pagina" ? `até a página ${ponto.valor}` : ponto.unidade === "capitulo" ? `até o capítulo ${ponto.valor}` : `até ${tempoTexto(ponto.valor)}`}</span> : null}</span>
-          </span>
-        ) : nota ? <Estrelas nota={nota} /> : pagina ? (
+        {nota ? <Estrelas nota={nota} /> : onde ? (
           <span className="mt-1 flex items-center gap-2 text-[12px] font-semibold tabular-nums">
-            {total ? <><span aria-hidden className="block h-1 flex-1 overflow-hidden rounded-full bg-current/20"><span className="block h-full rounded-full bg-current" style={{ width: `${pct}%` }} /></span>{pct}%</> : `página ${pagina}`}
+            {pct !== null ? <><span aria-hidden className="block h-1 flex-1 overflow-hidden rounded-full bg-current/20"><span className="block h-full rounded-full bg-current" style={{ width: `${pct}%` }} /></span>{pct}%</> : onde}
           </span>
         ) : a.livro.autor ? <span className="mt-1 block truncate text-[11px] opacity-75">{a.livro.autor}</span> : null}
       </span>
@@ -164,6 +159,7 @@ export function Publicacao({ a, pessoa, sigo = true, reacoes: iniciais, outrasCu
         {a.clube ? <p className="truncate text-[12px] text-cinza">no clube {a.clube.nome}</p> : null}
         {a.tipo === "trecho" && texto ? <Citacao a={a} texto={texto} lerTudo={lerTudo} verMais={verMais} pintura={pintura} medir={medir} inteira={!!inteira} />
           : <>
+            <Achando nivel={a.livro.valendo} className="mt-1" />
             {corpo ? <div className="mt-1">{solta || a.tipo === "clube" ? corpo : <ResenhaProtegida autor={a.autor} livro={a.livro} marcada={a.livro.spoiler} texto={texto}>{corpo}</ResenhaProtegida>}</div> : null}
             {a.livro.pedido === "enquete" && a.livro.opcoes ? <Enquete id={a.id} opcoes={a.livro.opcoes} /> : null}
             {solta ? null : faixa}
