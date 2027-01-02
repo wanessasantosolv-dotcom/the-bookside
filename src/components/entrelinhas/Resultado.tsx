@@ -51,7 +51,6 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
   const tratamento = usePerfil((s) => s.tratamento);
   const forma = consulta ? formaDaOutra : noPerfil?.carta === carta ? noPerfil.forma ?? tratamento : tratamento;
   const nome = nomeDaCarta(carta, forma);
-  const [confirmar, setConfirmar] = useState(false);
   const [inteira, setInteira] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [compartilhando, setCompartilhando] = useState(false);
@@ -74,12 +73,12 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
     return () => { vivo = false; };
   }, [eu, consulta, aberta, tentativa]);
 
-  function guardar() {
-    if (noPerfil && noPerfil.carta !== carta && !confirmar) return setConfirmar(true);
+  // a carta que acabou de virar já é a do perfil
+  function abriu() {
+    aoAbrir?.();
+    if (!eu || consulta) return;
     atualizar({ cartaLiteraria: { carta, em: new Date().toISOString(), forma: tratamento ?? undefined } });
     if (execucaoId) void marcarVisibilidade(execucaoId, true);
-    setConfirmar(false);
-    setAviso(null);
   }
 
   async function comecarDesafio() {
@@ -111,7 +110,7 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
           <div className={`flex w-full min-w-0 flex-col items-center rounded-[16px] py-3 ${aberta && !revelar ? "bg-[var(--fundo-carta)] sm:bg-transparent" : ""}`}>
             <Baralho carta={carta} forma={forma} revelar={revelar} aoMudar={(f) => {
               setFase(f);
-              if (f === "aberta") espera.current = setTimeout(() => aoAbrir?.(), movimentoReduzido() ? 0 : 1500);
+              if (f === "aberta") espera.current = setTimeout(abriu, movimentoReduzido() ? 0 : 1500);
             }} />
             {!aberta && fase === "pronta" ? <p className="mt-2 text-center text-[15px] text-cinza">gire a carta para o lado ou toque</p> : null}
           </div>
@@ -137,13 +136,10 @@ export function ResultadoCarta({ carta, afinidade, execucaoId, respostas, revela
             </div>
           ) : (
             <>
-              {confirmar ? <div className="mt-5 rounded-[16px] border border-linha p-4">
-                <p className="text-[15px]">Seu perfil mostra <b>{ehCarta(noPerfil?.carta) ? nomeDaCarta(noPerfil.carta, forma) : "outra carta"}</b>. Trocar por {nome}?</p>
-                <div className="mt-3 grid grid-cols-2 gap-3"><Botao onClick={guardar}>trocar</Botao><Botao variante="contorno" onClick={() => setConfirmar(false)}>manter</Botao></div>
-              </div> : <div className="mx-auto mt-4 grid max-w-[440px] grid-cols-2 gap-3">
-                {jaGuardada ? <BotaoLink href="/perfil" variante="contorno">✓ no perfil</BotaoLink> : <Botao disabled={revelar} onClick={guardar} className="!px-3"><Icone d="M6 3h12v18l-6-4-6 4z" /><span className="ml-2">guardar</span></Botao>}
-                <Botao variante="contorno" disabled={revelar} onClick={() => setCompartilhando(true)} className="!px-3"><Icone d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" /><span className="ml-2">compartilhar</span></Botao>
-              </div>}
+              <div className="mx-auto mt-4 max-w-[440px]">
+                <Botao disabled={revelar} onClick={() => setCompartilhando(true)}><Icone d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7" /><span className="ml-2">compartilhar</span></Botao>
+                {jaGuardada ? <p className="text-center text-[13px] text-cinza"><Link href="/perfil" className="inline-flex min-h-11 items-center">está no verso da sua carteirinha ›</Link></p> : null}
+              </div>
 
               <div className="mt-10"><Recomendacoes key={carta} carta={carta} extra={
                 <div className="flex h-full flex-col rounded-[16px] p-4" style={{ background: `color-mix(in srgb, ${DESENHOS[carta].g} 30%, var(--color-creme))` }}>

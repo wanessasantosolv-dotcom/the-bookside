@@ -23,6 +23,10 @@
   .lado { transition: none; }
 }
 
+/* a altura é a do lado que está à vista: o verso com a carta é mais alto e deixava um vazio na frente */
+.cartao[data-virada="false"] > .verso { position: absolute; inset: 0; min-height: 100%; }
+.cartao[data-virada="true"] > .frente { position: absolute; inset: 0; }
+
 /* Layout compacto, baseado na largura real do card. */
 .perfilContainer {
   container-type: inline-size;
@@ -188,7 +192,7 @@
   border-radius: 8px;
 }
 
-.cartaLiteraria > span:first-child {
+.cartaLiteraria > a > span:first-child {
   font-size: 9px;
   letter-spacing: .09em;
 }

@@ -2,15 +2,15 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { CARTAS, PERGUNTAS, VERSAO, afinidade, embaralhar, lideres, novaOrdem, pontuar, respondidas, type CartaId } from "@/lib/entrelinhas";
+import { CARTAS, PERGUNTAS, VERSAO, afinidade, ehCarta, embaralhar, lideres, novaOrdem, pontuar, respondidas, type CartaId } from "@/lib/entrelinhas";
 import { supabase } from "@/lib/supabase";
 import { useNuvem } from "@/lib/nuvem";
+import { usePerfil } from "@/lib/perfil-store";
 
 /*
  * O estado de uma execução de nas entrelinhas. Fica neste aparelho (para
  * retomar) e, com conta, numa tabela privada (só a própria pessoa lê:
- * supabase/atualizacao-2026-11-entrelinhas.sql). O perfil recebe só a carta,
- * e só quando a pessoa escolhe guardar.
+ * supabase/atualizacao-2026-11-entrelinhas.sql). O perfil recebe só a carta.
  */
 
 export type Fase = "perguntas" | "desempate" | "revelacao" | "concluida";
@@ -104,6 +104,20 @@ export async function marcarVisibilidade(execucaoId: string, visivel: boolean) {
   } catch {
     /* fica só no perfil */
   }
+}
+
+/** quem já fez o teste aparece com a carta no perfil: as respostas e os pontos continuam privados */
+export function iniciarCartaNoPerfil() {
+  const conferir = () => {
+    const { estado, usuario } = useNuvem.getState(), { resultado } = useEntrelinhas.getState(), perfil = usePerfil.getState();
+    // só depois que o perfil da conta chegou, para não escrever por cima do que está na nuvem
+    if (estado !== "salvo" || !usuario || contaDoTeste !== usuario.id || !resultado || ehCarta(perfil.cartaLiteraria?.carta)) return;
+    perfil.atualizar({ cartaLiteraria: { carta: resultado.carta, em: resultado.concluidaEm ?? new Date().toISOString(), forma: perfil.tratamento ?? undefined } });
+    void marcarVisibilidade(resultado.execucaoId, true);
+  };
+  const parar = [useNuvem.subscribe(conferir), useEntrelinhas.subscribe(conferir)];
+  conferir();
+  return () => parar.forEach((p) => p());
 }
 
 /** retoma do banco quando este aparelho não tem nada (ex.: outro celular) */

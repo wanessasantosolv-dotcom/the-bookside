@@ -7,8 +7,6 @@ import { CitacaoManual } from "@/components/perfil/CitacaoManual";
 import { Titulo } from "@/components/ui/Titulo";
 import { CapaLivro } from "@/components/CapaLivro";
 import { corDoLivro } from "@/lib/cores";
-import { ehCarta, nomeDaCarta } from "@/lib/entrelinhas";
-import { useEntrelinhas } from "@/lib/entrelinhas-store";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { useRouter } from "next/navigation";
@@ -329,7 +327,6 @@ function Formulario({ inicial }: { inicial: Rascunho }) {
             </summary>
             <div className="space-y-4 pb-4">
               <CamposPessoais valor={pessoa} mudar={(d) => setPessoaMudou((x) => ({ ...x, ...d }))} classeRotulo={rotulo} classeCampo={`${caixa} block`} />
-              <CartaVisivel r={r} mudar={mudar} />
             </div>
           </details>
           {erroPessoa ? <p role="alert" ref={(el) => el?.scrollIntoView({ block: "center" })} className="mt-2 text-[13px] text-erro">não conseguimos salvar seus dados pessoais. tente salvar de novo.</p> : null}
@@ -423,30 +420,6 @@ function Linha({ href, children }: { href: string; children: React.ReactNode }) 
     <Link href={href} className="flex min-h-12 items-center justify-between text-[15px] font-semibold text-ameixa">
       {children} <span aria-hidden className="text-bordo">›</span>
     </Link>
-  );
-}
-
-/** o arquétipo de nas entrelinhas: aparece (ou não) como uma linha discreta abaixo do @ */
-function CartaVisivel({ r, mudar }: { r: Rascunho; mudar: (d: Partial<Rascunho>) => void }) {
-  const resultado = useEntrelinhas((s) => s.resultado);
-  const tratamento = usePerfil((s) => s.tratamento);
-  const carta = r.cartaLiteraria?.carta ?? resultado?.carta;
-  if (!ehCarta(carta)) return null;
-  const visivel = !!r.cartaLiteraria;
-  return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-[8px] border border-linha px-4 py-3">
-      <span className="min-w-0">
-        <span className="block text-[15px] font-semibold text-ameixa">Mostrar meu arquétipo literário</span>
-        <span className="mt-1 block text-[12px] text-cinza">✧ {nomeDaCarta(carta, tratamento)}, abaixo do seu @. Respostas e pontos nunca aparecem.</span>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={visivel}
-        onChange={(e) => mudar({ cartaLiteraria: e.target.checked ? { carta, em: new Date().toISOString(), forma: tratamento ?? undefined } : null })}
-        className="mt-1 size-5 flex-none accent-[var(--color-bordo)]"
-      />
-    </label>
   );
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CapasEsperando } from "@/components/configuracoes/CapasEsperando";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -196,6 +197,7 @@ function Lista() {
       {aviso ? <p role="alert" className="mt-3 text-[13px] text-bordo">{aviso}</p> : null}
       <div className={`mt-4 grid items-start gap-8 ${naDireita.length ? "lg:grid-cols-2 lg:gap-16" : "max-w-[560px]"}`}>
         <div className="min-w-0 space-y-6 empty:hidden">
+          {filtro === "todas" ? <CapasEsperando /> : null}
           {filtro === "todas" || filtro === "juntos" ? <ConvitesDeClube /> : null}
           {convites.length ? <ul aria-label="convites" className="space-y-3">{convites.map((n) => <Convite key={n.id} n={n} leitura={lista.dados?.leituras.find((l) => l.id === n.convite)} depois={lista.recarregar} />)}</ul> : null}
           {naEsquerda.map(secao)}

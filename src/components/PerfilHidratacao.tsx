@@ -11,7 +11,7 @@ import { iniciarNuvem, useNuvem } from "@/lib/nuvem";
 import { iniciarAtividades } from "@/lib/social";
 import { usePerfil } from "@/lib/perfil-store";
 import { useTeste } from "@/lib/teste-store";
-import { selecionarContaEntrelinhas } from "@/lib/entrelinhas-store";
+import { iniciarCartaNoPerfil, selecionarContaEntrelinhas } from "@/lib/entrelinhas-store";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -55,6 +55,7 @@ export function PerfilHidratacao() {
       const pararAnos = iniciarAnosDePublicacao();
       const pararAtividades = iniciarAtividades();
       const pararClubes = iniciarSincronizacaoClubes();
+      const pararCarta = iniciarCartaNoPerfil();
       // as indicações do "descobrir" ficam prontas antes da pessoa abrir a aba
       const aquecer = setTimeout(preaquecerIndicacoes, 4000);
       parar = () => {
@@ -62,6 +63,7 @@ export function PerfilHidratacao() {
         pararAno();
         clearTimeout(aquecer);
         pararClubes();
+        pararCarta();
         pararNuvem();
         pararCapas();
         pararAnos();

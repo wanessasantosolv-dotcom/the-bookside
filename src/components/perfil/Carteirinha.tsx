@@ -180,7 +180,7 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
             <div className={`${styles.versoConteudo} ${carta ? styles.versoComCarta : ""}`}>
               <div className={styles.textosVerso}>
               <div className={styles.citacao}>
-                <span className="text-[11px] tracking-[.34em] uppercase" style={{ color: verso.acento }}>{p.tratamento === "f" ? "a leitora" : "o leitor"}</span>
+                <span className="text-[11px] tracking-[.34em] uppercase" style={{ color: verso.acento }}>{p.tratamento === "f" ? "a leitora" : p.tratamento === "m" ? "o leitor" : "quem lê"}</span>
                 <div className="mt-3">
                   {citacao ? (
                     <blockquote>
@@ -188,9 +188,9 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
                       <p className={`font-revista leading-[1.28] break-words ${citacao.texto.length > 110 ? "text-[17px]" : citacao.texto.length > 60 ? "text-[20px]" : "text-[28px]"}`}>{citacao.texto.replace(/^["“”'«]+|["“”'»]+$/g, "")}</p>
                       <footer className="mt-3 text-[12px] leading-snug" style={{ color: verso.acento }}>{[citacao.autor, citacao.livro].filter(Boolean).join(" · ")}</footer>
                     </blockquote>
-                  ) : (
+                  ) : proprio ? (
                     <p className="font-revista text-[17px] leading-[1.3]" style={{ color: verso.acento }}>guarde aqui uma frase que marcou uma leitura sua</p>
-                  )}
+                  ) : null}
                   {onCitacao ? <button type="button" onClick={onCitacao} className="min-h-9 text-[12px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>{citacao ? "trocar citação" : "escolher uma citação"}</button> : null}
                 </div>
               </div>
@@ -206,11 +206,13 @@ export function Carteirinha({ p, escuro, proprio, sub, citacao, dados, historico
               ) : null}
               </div>
               {carta ? (
-                <Link href={carta.href} aria-label={`ver carta literária: ${nomeDaCarta(carta.id, carta.forma)}`} className={styles.cartaLiteraria} style={{ borderColor: `${verso.acento}55` }}>
-                  <span className="text-[11px] tracking-[.2em] uppercase" style={{ color: verso.acento }}>carta literária</span>
-                  <ArteCarta carta={carta.id} forma={carta.forma} largura={200} decorativa className={styles.arteCarta} />
-                  <span className="text-[12px] underline underline-offset-4">{nomeDaCarta(carta.id, carta.forma)}</span>
-                </Link>
+                <div className={styles.cartaLiteraria} style={{ borderColor: `${verso.acento}55` }}>
+                  <Link href={carta.href} aria-label={`ver carta literária: ${nomeDaCarta(carta.id, carta.forma)}`} className="flex flex-col items-center gap-[5px]">
+                    <span className="text-[11px] tracking-[.2em] uppercase" style={{ color: verso.acento }}>carta literária</span>
+                    <ArteCarta carta={carta.id} forma={carta.forma} largura={200} decorativa className={styles.arteCarta} />
+                    <span className="text-[12px] underline underline-offset-4">{nomeDaCarta(carta.id, carta.forma)}</span>
+                  </Link>
+                </div>
               ) : proprio ? (
                 <Link href="/nas-entrelinhas" className="mx-auto inline-flex min-h-10 items-center text-[12px] font-semibold underline underline-offset-4" style={{ color: verso.acento }}>descobrir minha carta literária</Link>
               ) : null}

@@ -6,6 +6,8 @@ import { destacar, Titulo } from "@/components/ui/Titulo";
 import { Estrela } from "@/components/cadastro/Arte";
 import { Conta } from "@/components/Conta";
 import Link from "next/link";
+import lavado from "@/components/ui/Lavado.module.css";
+import { PainelContextual } from "@/components/PainelContextual";
 import { CitacaoManual } from "./CitacaoManual";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CapaAuto } from "@/components/CapaAuto";
@@ -264,8 +266,8 @@ function gostosDe(p: Perfil) {
 }
 
 function Afinidade({ match, favoritosDela, pessoa }: { match: Match; favoritosDela: LivroSalvo[]; pessoa: Perfil }) {
-  const meuNome = usePerfil(s => s.nome);
-  const minhaFoto = usePerfil(s => s.foto);
+  const [aberta, setAberta] = useState(false);
+  const nome = (pessoa.nome || pessoa.usuario).split(" ")[0];
   const meus = usePerfil((s) => s.favoritos);
   const meusLivros = usePerfil((s) => s.livros);
   const chave = (l: { titulo: string }) => l.titulo.toLowerCase().trim();
@@ -275,23 +277,35 @@ function Afinidade({ match, favoritosDela, pessoa }: { match: Match; favoritosDe
   const suficiente = match.emComum.length >= 3 || (match.emComum.length >= 1 && match.generos.length >= 2);
   const temAlgo = match.emComum.length || match.generos.length || match.autorias.length || favEmComum.length;
   if (!temAlgo) return null;
+  const n = match.emComum.length;
   const capas = [...match.amaram, ...match.emComum].filter((l, i, t) => t.findIndex((x) => x.id === l.id) === i);
   const linhas = [
-    match.emComum.length ? { r: match.emComum.length === 1 ? "livro lido em comum" : "livros lidos em comum", v: String(match.emComum.length) } : null,
     favEmComum.length ? { r: favEmComum.length === 1 ? "favorito em comum" : "favoritos em comum", v: favEmComum.map((l) => l.titulo).join(", ") } : null,
     match.generos.length ? { r: "gêneros", v: match.generos.slice(0, 3).join(", ") } : null,
     match.autorias.length ? { r: "autorias", v: match.autorias.slice(0, 3).join(", ") } : null,
   ].filter((x): x is { r: string; v: string } => !!x);
   return (
-    <section aria-labelledby="t-comum" className="mx-auto w-full max-w-[560px] rounded-[16px] bg-[var(--inverso-bordo,#75132c)] p-3 text-[var(--inverso-texto,#F6F0E5)] sm:p-4">
-      <div className="flex items-center justify-between gap-2"><h2 id="t-comum" className="text-xs font-semibold tracking-wider text-[var(--inverso-texto,#F4E5B5)]">CONEXÃO LITERÁRIA</h2><svg aria-hidden viewBox="0 0 40 40" className="size-5 fill-[var(--inverso-texto,#F4E5B5)]"><polygon points="20,1 24,12 35,8 30,19 39,25 26,27 28,39 20,31 12,39 14,27 1,25 10,19 5,8 16,12"/></svg></div>
-      <div className="mt-2 flex items-center justify-center gap-3 sm:gap-5">
-        {[{nome:meuNome,foto:minhaFoto},{nome:pessoa.nome || pessoa.usuario,foto:pessoa.foto}].map((leitor,i) => <div key={i} className={`flex w-16 min-w-0 flex-col items-center gap-1 ${i===1 ? "order-3" : "order-1"}`}><span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-[var(--inverso-texto,#F4E5B5)] bg-[var(--inverso-rosa-claro,#ECAABB)] text-xl font-semibold text-[var(--inverso-bordo,#75132c)]">{leitor.foto ? <span role="img" aria-label={leitor.nome || "Leitor"} className="size-full bg-cover bg-center" style={{backgroundImage:`url(${JSON.stringify(leitor.foto)})`}}/> : (leitor.nome || "L").charAt(0).toUpperCase()}</span><span className="w-full truncate text-center text-xs">{leitor.nome || "Leitor"}</span></div>)}
-        <div className="order-2 min-w-0 text-center">{suficiente ? <><p className="font-revista text-[22px] leading-none tabular-nums text-[var(--inverso-texto,#F4E5B5)]">{match.pontos}%</p><p className="mt-1 text-xs">de afinidade</p></> : <p className="font-revista text-2xl text-[var(--inverso-texto,#F4E5B5)]">✷</p>}</div>
-      </div>
-      <p className="mt-2 text-center font-revista text-[16px] italic">{suficiente && match.pontos >= 70 ? "Na mesma página." : "Histórias que nos aproximam."}</p>
-      <div className="mt-2 flex flex-wrap justify-center gap-2">{match.emComum.length > 0 && <span className="rounded-full border border-current px-3 py-1 text-xs">{match.emComum.length} {match.emComum.length === 1 ? "livro em comum" : "livros em comum"}</span>}{match.generos.length > 0 && <span className="rounded-full border border-current px-3 py-1 text-xs">{match.generos.length} {match.generos.length === 1 ? "gênero" : "gêneros"}</span>}</div>
-      <details className="mt-2 border-t border-[color-mix(in_srgb,currentColor_40%,transparent)] pt-1"><summary className="cursor-pointer py-2 text-center text-xs font-semibold text-[var(--inverso-texto,#F4E5B5)]">Ver afinidades</summary><dl className="space-y-2 text-sm">{linhas.map(x => <div key={x.r} className="flex flex-wrap gap-x-2"><dt className="text-[var(--inverso-texto,#F4E5B5)]">{x.r}</dt><dd className="min-w-0 break-words">{x.v}</dd></div>)}</dl>{capas.length > 0 && <ul className="mt-3 flex flex-wrap justify-center gap-2">{capas.slice(0,6).map(l => <li key={l.id} className="w-[44px]"><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)}><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden"/></Link></li>)}</ul>}</details>
+    <section aria-label={`o que você e ${nome} têm em comum`} className="mx-auto w-full max-w-[560px] font-sans">
+      <button type="button" aria-haspopup="dialog" onClick={() => setAberta(true)} className={`${lavado.amarelo} flex min-h-20 w-full items-center gap-3 rounded-3xl px-4 py-3 text-left transition-transform duration-150 active:scale-[.98] motion-reduce:transition-none`}>
+        <span className="min-w-0 flex-1">
+          <b className="block text-[24px] leading-none font-semibold tracking-tight tabular-nums">{suficiente ? `${match.pontos}%` : "em comum"}</b>
+          <span className="mt-1.5 block text-[13px] leading-snug">{n ? `vocês leram ${n === 1 ? "um livro igual" : `${n} livros iguais`}` : match.generos.length ? `vocês gostam de ${juntar(match.generos.slice(0, 2)).toLowerCase()}` : "vocês leem as mesmas autorias"}</span>
+        </span>
+        {capas.length ? <span aria-hidden className="flex flex-none -space-x-3">{capas.slice(0, 4).map((l) => <CapaAuto key={l.id} livro={l} className="w-10 [&>span:last-child]:hidden" />)}</span> : null}
+        <svg aria-hidden viewBox="0 0 24 24" className="size-5 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+      </button>
+      {aberta ? (
+        <PainelContextual titulo={`você e ${nome}`} aoFechar={() => setAberta(false)} fecharFora>
+          {suficiente ? <p className="mt-2 text-[15px] text-cinza">{match.pontos}% de afinidade</p> : null}
+          {capas.length ? (
+            <div className="mt-5">
+              <h3 className="!text-[15px] !font-semibold text-texto-post">{n === 1 ? "o livro que vocês leram" : `os ${n} livros que vocês leram`}</h3>
+              <ul className="mt-3 grid grid-cols-4 gap-3">{capas.map((l) => <li key={l.id}><Link href={`/livro/${l.id}`} aria-label={tituloLimpo(l.titulo)} className="block"><CapaAuto livro={l} className="w-full [&>span:last-child]:hidden" /></Link></li>)}</ul>
+            </div>
+          ) : null}
+          {linhas.length ? <dl className="mt-5 space-y-3 text-[15px] text-texto-post">{linhas.map((x) => <div key={x.r}><dt className="text-[13px] text-cinza">{x.r}</dt><dd className="[overflow-wrap:anywhere]">{x.v}</dd></div>)}</dl> : null}
+        </PainelContextual>
+      ) : null}
     </section>
   );
 }
@@ -417,7 +431,7 @@ export function PerfilEditorial({
   };
 
   const gostos = gostosDe(p);
-  // A carta pública continua opcional. No próprio perfil, o resultado privado
+  // A carta do teste vai sozinha para o perfil. Enquanto não chega, o resultado privado
   // da conta também pode ser exibido, inclusive em um aparelho novo.
   const eu = useMeuId();
   const resultadoLocal = useEntrelinhas((s) => s.resultado);
