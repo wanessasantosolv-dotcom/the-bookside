@@ -444,7 +444,6 @@ export default function LivroPage() {
   } as CSSProperties;
   const abas = ([["livro", "o livro"], ["avaliacoes", "avaliações"], ["leitura", "minha leitura"]] as const).filter(([k]) => k !== "leitura" || salvo);
   // as abas sobem para o alto: a lista começa do começo
-  const verAvaliacoes = () => { setAba("avaliacoes"); requestAnimationFrame(() => abasDoLivro.current?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const painelDe = (k: typeof aba) => ({ role: "tabpanel", id: `painel-${k}`, "aria-labelledby": `aba-${k}`, hidden: aba !== k });
   // o exemplar fica à vista, embaixo do título; vale também para um livro ainda fora da estante
   const exemplar = <ExemplarNoTopo livro={livro} fora={status === null || status === "tenho"} onMudar={(d) => {
@@ -511,7 +510,7 @@ export default function LivroPage() {
 
           <div {...painelDe("livro")} className="mt-5 space-y-8">
             <SobreAObra livro={{ ...daEdicao, ...Object.fromEntries(Object.entries(livro).filter(([, v]) => v !== undefined)) } as typeof livro} pais={pais} />
-            <OQueAcharam c={comunidade} livro={livro} aoVerTodas={verAvaliacoes} />
+            <OQueAcharam c={comunidade} livro={livro} />
             <AlemDoLivro livro={livro} naEstante={tenho} />
           </div>
 

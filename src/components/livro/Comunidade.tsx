@@ -182,19 +182,18 @@ function Curtir({ conversa, de, aoCurtir }: { conversa: ConversaDaResenha; de: s
   return <button type="button" aria-pressed={curti} aria-label={`${curti ? "descurtir" : "curtir"} a avaliação de ${de}`} onClick={() => void alternar()} className={`flex min-h-11 min-w-11 items-center gap-1.5 text-[13px] font-semibold tabular-nums ${curti ? "text-bordo" : ""}`}><Coracao cheio={curti} />{total || ""}</button>;
 }
 
-const FUNDOS_DO_SLIDE = [css.slideRosa, css.slideAmarelo, css.slideAzul];
+/** quantas avaliações aparecem embaixo do destaque antes do "ver todas" */
+const PRIMEIRAS = 3;
 
-/** na aba do livro: a média e as três resenhas mais curtidas, uma por vez; sem resenha, quem deu nota */
-export function OQueAcharam({ c, livro, aoVerTodas }: { c: Comunidade; livro: { id: string; titulo: string }; aoVerTodas: () => void }) {
-  const [atual, setAtual] = useState(0);
+/** na aba do livro: a média, a resenha mais curtida em destaque e as outras em lista */
+export function OQueAcharam({ c, livro }: { c: Comunidade; livro: { id: string; titulo: string } }) {
+  const [limite, setLimite] = useState(PRIMEIRAS);
   const notas = notasDoApp(c);
-  const todas = avaliacoesDoLivro(c, livro);
-  const slides = todas.filter((a) => a.texto).sort(porCurtidas).slice(0, 3);
-  const soNotas = slides.length ? [] : [...todas].sort(porCurtidas).slice(0, 3);
-  const naTela = slides.length || soNotas.length;
+  const todas = avaliacoesDoLivro(c, livro).sort(porCurtidas);
   if (!todas.length) return null;
+  const destaque = todas[0].texto ? todas[0] : null;
+  const outras = destaque ? todas.slice(1) : todas;
   const media = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
-  const varios = slides.length > 1;
   return (
     <section aria-label="o que acharam">
       <Titulo>o que acharam</Titulo>
@@ -205,40 +204,31 @@ export function OQueAcharam({ c, livro, aoVerTodas }: { c: Comunidade; livro: { 
           <span className="text-[13px] text-cinza">{notas.length} {notas.length === 1 ? "avaliação" : "avaliações"}</span>
         </p>
       ) : null}
-      {slides.length ? (
-        <ul
-          aria-label="as mais curtidas"
-          onScroll={(e) => { const el = e.currentTarget; const passo = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 1; setAtual(Math.min(slides.length - 1, el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? slides.length - 1 : Math.round(el.scrollLeft / (passo + 12)))); }}
-          className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:scroll-px-0 lg:px-0 [&::-webkit-scrollbar]:hidden"
-        >
-          {slides.map((a, i) => (
-            <li key={a.pessoa.id} className={`${FUNDOS_DO_SLIDE[i]} flex min-h-[230px] flex-none snap-start flex-col rounded-[26px] p-[18px] ${varios ? "w-[82%] max-w-[330px]" : "w-full"}`}>
-              {a.nota ? <span role="img" aria-label={`${nota1(a.nota)} de 5`} className="text-[17px] leading-none tracking-[1.500px]">{estrelas(a.nota)}</span> : null}
-              <div className="mt-3 flex-1">
-                <ResenhaProtegida autor={a.pessoa.id} livro={{ id: a.livroId, titulo: livro.titulo }} marcada={a.spoiler} texto={a.texto}>
-                  <TextoDoSlide texto={a.texto} />
-                </ResenhaProtegida>
-              </div>
-              <div className="mt-3 -mb-1 flex items-center gap-2">
-                <Pessoa a={a} />
-                {a.conversa ? <Curtir conversa={a.conversa} de={nomeDe(a.pessoa)} aoCurtir={c.curtirResenha} /> : null}
-              </div>
-            </li>
-          ))}
+      {destaque ? (
+        <article aria-label={todas.length > 1 ? "avaliação em destaque" : undefined} className={`${css.slideRosa} mt-4 rounded-[26px] p-[18px] lg:p-6`}>
+          {destaque.nota ? <span role="img" aria-label={`${nota1(destaque.nota)} de 5`} className="text-[17px] leading-none tracking-[1.500px]">{estrelas(destaque.nota)}</span> : null}
+          <div className="mt-3">
+            <ResenhaProtegida autor={destaque.pessoa.id} livro={{ id: destaque.livroId, titulo: livro.titulo }} marcada={destaque.spoiler} texto={destaque.texto}>
+              <TextoDoSlide texto={destaque.texto} />
+            </ResenhaProtegida>
+          </div>
+          <div className="mt-4 -mb-1 flex items-center gap-2">
+            <Pessoa a={destaque} />
+            {destaque.conversa ? <Curtir conversa={destaque.conversa} de={nomeDe(destaque.pessoa)} aoCurtir={c.curtirResenha} /> : null}
+          </div>
+        </article>
+      ) : null}
+      {outras.length ? (
+        <ul className="mt-2 divide-y divide-linha">
+          {outras.slice(0, limite).map((a) => <LinhaDaAvaliacao key={a.pessoa.id} a={a} titulo={livro.titulo} aoCurtir={c.curtirResenha} />)}
         </ul>
       ) : null}
-      {varios ? <p aria-hidden className="mt-3 flex justify-center gap-1.5">{slides.map((a, i) => <i key={a.pessoa.id} className={`h-1.5 rounded-full transition-[width] ${i === atual ? "w-5 bg-bordo" : "w-1.5 bg-linha"}`} />)}</p> : null}
-      {soNotas.length ? (
-        <ul className="mt-4 divide-y divide-linha rounded-3xl bg-creme-quente px-4">
-          {soNotas.map((a) => (
-            <li key={a.pessoa.id} className="flex items-center gap-3 py-2">
-              <Pessoa a={a} />
-              {a.nota ? <span role="img" aria-label={`${nota1(a.nota)} de 5`} className="flex-none text-[15px] tracking-[1px] text-ouro">{estrelas(a.nota)}</span> : null}
-            </li>
-          ))}
-        </ul>
+      {outras.length > limite ? (
+        <button type="button" onClick={() => setLimite((n) => n + LEVA)} className="flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-bordo">
+          {limite === PRIMEIRAS ? `ver todas as ${numero(todas.length)}` : "ver mais avaliações"}
+          <svg aria-hidden className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
       ) : null}
-      {todas.length > naTela ? <button type="button" onClick={aoVerTodas} className="mt-4 min-h-12 w-full rounded-full bg-papel text-[14px] font-semibold text-ameixa">ver todas as {numero(todas.length)}</button> : null}
     </section>
   );
 }

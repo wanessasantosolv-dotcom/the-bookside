@@ -8,9 +8,8 @@
 .realce { color: var(--realce); }
 .fundoRealce { background: var(--realce); }
 .slideRosa { background: linear-gradient(200deg, #f3d9de, #efd3b8); color: #38101a; }
-.slideAmarelo { background: linear-gradient(200deg, #e3e8cd, #f7e8ae); color: #38101a; }
-.slideAzul { background: linear-gradient(200deg, #d8e3f0, #e9dcee); color: #38101a; }
+
 .trechos { background: #f9dcd6; color: #4a0d1c; }
 .anotacao { background: #f7e7b9; color: #4a0d1c; }
 .resenha { background: #dbe6f1; color: #4a0d1c; }
-:global(html[data-modo="escuro"]) :is(.slideRosa, .slideAmarelo, .slideAzul, .trechos, .anotacao, .resenha) { background: var(--color-creme-quente); color: var(--color-ameixa); --estrela: var(--color-ouro); }
+:global(html[data-modo="escuro"]) :is(.slideRosa, .trechos, .anotacao, .resenha) { background: var(--color-creme-quente); color: var(--color-ameixa); --estrela: var(--color-ouro); }
