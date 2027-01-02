@@ -46,7 +46,7 @@ export function PerguntaQuemVe() {
           só para mim
         </button>
       </div>
-      <p className="mt-4 text-center text-[13px] text-cinza">dá para mudar quando quiser, na página do livro.</p>
+      <p className="mt-4 text-center text-[13px] text-cinza">dá para mudar quando quiser, em editar livro.</p>
     </Janela>
   );
 }

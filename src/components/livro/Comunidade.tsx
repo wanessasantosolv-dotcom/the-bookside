@@ -6,17 +6,18 @@ import { useCortado } from "@/components/ui/useCortado";
 import { Titulo } from "@/components/ui/Titulo";
 import css from "./Livro.module.css";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Avatar } from "@/components/social/Pessoas";
 import {
   linksDeResenhas,
   notasDosLeitores,
-  opinioesNoApp,
+  opinioesDasEdicoes,
   type NotaMedia,
   type OpiniaoNoApp,
 } from "@/lib/opinioes";
 import { usePerfil, type LivroSalvo } from "@/lib/perfil-store";
-import { amigasComLivro, conversasDasResenhas, curtir, nomeDe, useMeuId, type ConversaDaResenha, type PessoaResumo } from "@/lib/social";
+import { edicoesDaObra, type Edicao } from "@/lib/edicoes-da-obra";
+import { amigasComLivro, conversasDasResenhas, curtir, edicoesNoApp, nomeDe, useMeuId, type ConversaDaResenha, type PessoaResumo } from "@/lib/social";
 
 export type Amiga = { pessoa: PessoaResumo; livro: LivroSalvo };
 
@@ -38,7 +39,13 @@ export type Comunidade = {
 /** carrega uma vez tudo o que a página do livro mostra sobre outras pessoas */
 export function useComunidade(livro: { id: string; titulo: string; autor: string }): Comunidade {
   const eu = useMeuId();
-  const meuLivro = usePerfil((s) => s.livros.find((x) => x.id === livro.id));
+  const meusLivros = usePerfil((s) => s.livros);
+  // a minha avaliação também vale se eu li em outra edição
+  const meuLivro = useMemo(() => {
+    const meus = edicoesDaObra<{ id: string; titulo: string; autor?: string }>(livro, meusLivros) as Partial<LivroSalvo>[];
+    const daqui = meusLivros.find((x) => x.id === livro.id);
+    return (daqui?.nota || daqui?.resenha?.trim() ? daqui : (meus.find((x) => x.nota || x.resenha?.trim()) as LivroSalvo | undefined)) ?? daqui;
+  }, [livro, meusLivros]);
   const meuNome = usePerfil((s) => s.nome);
   const meuUsuario = usePerfil((s) => s.usuario);
   const minhaFoto = usePerfil((s) => s.foto);
@@ -56,16 +63,21 @@ export function useComunidade(livro: { id: string; titulo: string; autor: string
       setAmigas([]);
       setOpinioes([]);
     } else {
-      amigasComLivro({ id: livro.id, titulo: livro.titulo })
-        .then((a) => vivo && setAmigas(a))
-        .catch(() => vivo && setAmigas([]));
-      opinioesNoApp(livro.id, livro.titulo)
-        .then((o) => vivo && setOpinioes(o))
-        .catch(() => vivo && setOpinioes([]));
-      // sem as curtidas, a lista abre do mesmo jeito
-      conversasDasResenhas({ id: livro.id, titulo: livro.titulo })
-        .then((m) => vivo && setConversas(m))
-        .catch(() => undefined);
+      const este = { id: livro.id, titulo: livro.titulo, autor: livro.autor };
+      const reunir = (edicoes: Edicao[]) => {
+        amigasComLivro(este, edicoes)
+          .then((a) => vivo && setAmigas(a))
+          .catch(() => vivo && setAmigas((x) => x ?? []));
+        opinioesDasEdicoes(edicoes)
+          .then((o) => vivo && setOpinioes(o))
+          .catch(() => vivo && setOpinioes((x) => x ?? []));
+        // sem as curtidas, a lista abre do mesmo jeito
+        conversasDasResenhas(edicoes)
+          .then((m) => vivo && setConversas(m))
+          .catch(() => undefined);
+      };
+      // as edições são descobertas antes, guardadas por um dia; se demorar ou falhar, vale só esta
+      edicoesNoApp(este).catch(() => [este]).then((edicoes) => { if (vivo) reunir(edicoes); });
     }
     notasDosLeitores(livro.titulo, livro.autor)
       .then((n) => vivo && setExternas(n))

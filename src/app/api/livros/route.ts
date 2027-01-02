@@ -14,6 +14,15 @@ const CAMPOS =
 export async function GET(req: NextRequest) {
   if (!chavesDoGoogle().length) return NextResponse.json({ semChave: true });
 
+  // um livro só, pelo código: a página aberta por um link compartilhado
+  const id = req.nextUrl.searchParams.get("id");
+  if (id) {
+    if (!/^[\w-]{6,20}$/.test(id)) return NextResponse.json({ items: [] });
+    const r = await fetchGoogleBooks(new URL(`https://www.googleapis.com/books/v1/volumes/${id}`), { next: { revalidate: 86400 } });
+    if (!r?.ok) return NextResponse.json({ items: [] }, { status: r?.status === 404 ? 200 : 502 });
+    return NextResponse.json({ items: [await r.json()] }, { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } });
+  }
+
   const q = req.nextUrl.searchParams.get("q")?.trim().slice(0, 300);
   if (!q) return NextResponse.json({ items: [] });
   const max = Math.min(

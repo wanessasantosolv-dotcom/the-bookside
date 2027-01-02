@@ -118,7 +118,7 @@ function Cartao({ l, cor: reserva, junto, compacto = false }: { l: LivroSalvo; c
             </span>
           ) : null}
           <div className={c("-mb-2 mt-2 flex min-h-11 flex-wrap lg:mt-3 items-center gap-x-1 text-[12px] font-semibold max-lg:gap-y-0")}>
-            <p className={c("shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1")} title={rotulo}>{rotulo === "ainda não iniciado" ? rotulo : p !== null ? <span className="text-[15px]" style={{ color: realce }}>{p}%</span> : rotulo.startsWith("sem ") ? null : rotulo}</p>
+            <p className={c("shrink-0 whitespace-nowrap font-normal tabular-nums lg:flex-1")} title={rotulo}>{rotulo === "ainda não iniciado" ? rotulo : p !== null ? <span className="text-[15px]" style={{ color: realce }}>{p}%</span> : !l.paginas && l.paginaAtual ? <button type="button" onClick={registrar} className="min-h-11 text-[13px] underline decoration-current/40 underline-offset-4">pág. {l.paginaAtual} de quantas?</button> : rotulo.startsWith("sem ") ? null : rotulo}</p>
             <div className={c("ml-auto flex max-w-full flex-wrap items-center justify-end gap-2 whitespace-nowrap lg:gap-3")}>
               {compacto ? null : <Link
                 href={`/story?tipo=lendo&livro=${encodeURIComponent(l.id)}`}

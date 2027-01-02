@@ -192,6 +192,15 @@ function doGoogle(v: VolumeGB, i: number): LivroBusca | null {
   };
 }
 
+/** um livro do catálogo pelo código (link compartilhado de um livro que a pessoa ainda não tem) */
+export async function livroPeloCodigo(id: string, signal?: AbortSignal): Promise<LivroBusca | null> {
+  if (!id.startsWith("gb-")) return null;
+  const r = await fetch(`/api/livros?id=${encodeURIComponent(id.slice(3))}`, { signal });
+  if (!r.ok) return null;
+  const { items } = (await r.json()) as { items?: VolumeGB[] };
+  return items?.[0] ? doGoogle(items[0], 0) : null;
+}
+
 /** Busca só no Google Books (com idioma opcional, ex. "pt" para edições brasileiras). */
 export async function livrosDoGoogle(
   q: string,

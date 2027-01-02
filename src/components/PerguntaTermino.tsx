@@ -24,6 +24,8 @@ export type Termino = {
   iniciadoEm?: string;
   /** é uma nova leitura de um livro já lido: a anterior vai para o histórico */
   releituras?: LivroSalvo["releituras"];
+  /** só vem quando a pessoa mexe em quem vê */
+  oculto?: boolean;
 };
 
 /** o que vai para o livro da estante a partir da resposta (nada é inventado) */
@@ -32,6 +34,7 @@ export function dadosDoTermino(t: Termino): Partial<LivroSalvo> {
     lidoEm: t.lidoEm,
     lidoSoAno: t.lidoSoAno || undefined,
     lidoSoMes: t.lidoSoMes || undefined,
+    ...(t.oculto === undefined ? {} : { oculto: t.oculto }),
     ...(t.nota ? { nota: t.nota } : {}),
     ...(t.formato ? { formato: t.formato } : {}),
     ...(t.iniciadoEm ? { iniciadoEm: t.iniciadoEm } : {}),
@@ -84,6 +87,7 @@ export function PerguntaTermino({
   const [formato, setFormato] = useState<FormatoLivro | undefined>(formatoInicial ?? anterior?.formato);
   const [inicio, setInicio] = useState(diaDaData(anterior?.status === "lendo" ? anterior.iniciadoEm : undefined) ?? "");
   const [releitura, setReleitura] = useState(false);
+  const [oculto, setOculto] = useState(!!anterior?.oculto);
   const [painel, setPainel] = useState<"data" | "formato" | null>(null);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -136,6 +140,7 @@ export function PerguntaTermino({
       lidoSoMes: precisao === "mes",
       nota: notaDada || undefined,
       formato,
+      oculto: oculto === !!anterior?.oculto ? undefined : oculto,
       iniciadoEm: inicio ? dataDoDia(inicio) : undefined,
       // releitura: a leitura anterior vai para o histórico, sem apagar nota nem datas
       releituras:
@@ -169,6 +174,7 @@ export function PerguntaTermino({
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <button type="button" aria-expanded={painel === "data"} onClick={() => abrir("data")} className={`${css.veu} flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold`}><Icone d="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4" />{nomeDaData}<Seta /></button>
           <button type="button" aria-expanded={painel === "formato"} onClick={() => abrir("formato")} className={`${css.veu} flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold`}>{f ? <Icone d={f.icone} /> : null}{f?.nome ?? "como leu?"}<Seta /></button>
+          <button type="button" aria-pressed={oculto} onClick={() => { clearTimeout(espera.current); setOculto(!oculto); }} className={`${css.veu} flex min-h-11 items-center gap-2 rounded-full px-4 text-[13px] font-semibold`}><Icone d={oculto ? "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" : "M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"} />{oculto ? "só eu vejo" : "todos veem"}</button>
           {jaLido ? pilula(releitura, "é uma releitura", () => {
             const nova = !releitura;
             setReleitura(nova);

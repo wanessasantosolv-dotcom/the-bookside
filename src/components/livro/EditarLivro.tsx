@@ -9,6 +9,7 @@ import { generosParaClassificar, useClassificacoes } from "@/lib/generos";
 import { paginasCorrigidas } from "@/lib/jornada-leitura";
 import { generoDoLivro } from "@/lib/numeros";
 import type { LivroSalvo } from "@/lib/perfil-store";
+import { LivroOculto } from "./LivroOculto";
 import { familias } from "@/lib/taxonomia";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 import css from "./Livro.module.css";
@@ -29,6 +30,7 @@ export function EditarLivro({ livro, pintura, aoSalvar, aoFechar }: { livro: Liv
   const [autor, setAutor] = useState(livro.autor ?? "");
   const [paginas, setPaginas] = useState(String(livro.paginas ?? ""));
   const [capa, setCapa] = useState(livro.capa);
+  const [oculto, setOculto] = useState(!!livro.oculto);
   /** null = ninguém mexeu: continua o que já aparecia */
   const [mexidos, setMexidos] = useState<string[] | null>(null);
   const [juntando, setJuntando] = useState(false);
@@ -69,6 +71,7 @@ export function EditarLivro({ livro, pintura, aoSalvar, aoFechar }: { livro: Liv
       autor: autor.trim(),
       ...(mexidos ? { classificacao: genero ? { genero, secundarios, tags } : tags.length ? { genero: "", tags } : undefined } : {}),
       ...(capa !== livro.capa ? { capa, capaEscolhida: true } : {}),
+      ...(oculto !== !!livro.oculto ? { oculto } : {}),
       ...(paginas ? paginasCorrigidas(livro, n) : {}),
     });
   }
@@ -118,7 +121,8 @@ export function EditarLivro({ livro, pintura, aoSalvar, aoFechar }: { livro: Liv
         ) : null}
         {livro.classificacao?.genero ? <button type="button" onClick={() => setMexidos([])} className={`mt-2 min-h-11 text-[13px] font-semibold text-cinza ${mexidos?.length === 0 ? "hidden" : ""}`}>voltar aos gêneros do catálogo</button> : null}
         {mexidos?.length === 0 ? <p className="mt-3 text-[13px] text-cinza">ao salvar, voltam os gêneros do catálogo.</p> : null}
-        <p className="mt-6 text-center text-[13px] text-cinza">muda só na sua estante. ninguém mais vê diferença.</p>
+        <div className="mt-6 rounded-[18px] bg-papel"><LivroOculto oculto={oculto} onMudar={setOculto} /></div>
+        <p className="mt-6 text-center text-[13px] text-cinza">título, capa, páginas e gêneros mudam só na sua estante.</p>
       </div>
     </dialog>
   );

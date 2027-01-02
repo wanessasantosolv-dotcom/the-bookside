@@ -31,8 +31,7 @@ import { AcoesDoLivro } from "@/components/livro/AcoesDoLivro";
 import { DadosDaLeitura } from "@/components/livro/DadosDaLeitura";
 import { PainelDaLeitura } from "@/components/livro/PainelDaLeitura";
 import css from "@/components/livro/Livro.module.css";
-import { MeuExemplar } from "@/components/livro/MeuExemplar";
-import { LivroOculto } from "@/components/livro/LivroOculto";
+import { ExemplarNoTopo } from "@/components/livro/MeuExemplar";
 import { DesafiosDoLivro } from "@/components/desafios/DesafiosDoLivro";
 import { Margens } from "@/components/livro/Margens";
 import {
@@ -46,7 +45,9 @@ import {
   ClubesDoLivro,
   useClubesDoLivro,
 } from "@/components/livro/ClubesEAlem";
-import { chaveTitulo, livroLembrado, useCapaDoLivro } from "@/lib/catalogo";
+import { chaveTitulo, livroLembrado, livroPeloCodigo, useCapaDoLivro, type LivroBusca } from "@/lib/catalogo";
+import { edicoesDaObra } from "@/lib/edicoes-da-obra";
+import { useDadosDaEdicao } from "@/lib/dados-da-edicao";
 import { useSinopseEmPortugues } from "@/lib/sinopse";
 import { corDoLivro } from "@/lib/cores";
 import { coresVivas, useCores } from "@/lib/corDaCapa";
@@ -139,7 +140,7 @@ function usePaisDoAutor(autor: string) {
 
 /** "Sobre a obra": a sinopse sobre o papel, com "continuar lendo" e o resto numa expansão */
 function SobreAObra({ livro, pais }: { pais: Pais | null;
-livro: LivroSalvo & { sinopse?: string; buscandoSinopse?: boolean; ano?: number; isbn?: string; idioma?: string };
+livro: LivroSalvo & { sinopse?: string; buscandoSinopse?: boolean; ano?: number; isbn?: string; idioma?: string; editora?: string };
 }) {
   const [aberta, setAberta] = useState(false);
   const [mais, setMais] = useState(false);
@@ -154,18 +155,30 @@ livro: LivroSalvo & { sinopse?: string; buscandoSinopse?: boolean; ano?: number;
   const ficha = [
     livro.paginas ? ["páginas", String(livro.paginas)] : null,
     livro.ano ? ["publicação", String(livro.ano)] : null,
+    livro.editora ? ["editora", livro.editora] : null,
     livro.idioma ? ["idioma", idiomas[livro.idioma] ?? livro.idioma] : null,
-    pais ? ["de onde vem", `${pais.nome} ${bandeira(pais.codigo)}`] : null,
+    pais ? ["quem escreveu é de", `${pais.nome} ${bandeira(pais.codigo)}`] : null,
+    livro.isbn ? ["ISBN", livro.isbn] : null,
   ].filter((x): x is string[] => !!x);
   return (
     <div>
+      {ficha.length ? (
+        <dl className="mb-7 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+          {ficha.map(([r, v]) => (
+            <div key={r} className="min-w-0 rounded-[20px] bg-papel px-4 py-3 [[data-modo=escuro]_&]:bg-white/10">
+              <dt className="text-[12px] text-cinza">{r}</dt>
+              <dd className="mt-0.5 text-[15px] leading-snug font-semibold text-texto-post [overflow-wrap:anywhere]">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       <Titulo>
         sinopse
       </Titulo>
       {livro.sinopse ? (
         <>
           <p
-            className={`mt-3 max-w-[62ch] text-[15px] leading-[1.7] text-tinta-suave ${aberta ? "" : "line-clamp-5"}`}
+            className={`mt-3 text-[15px] leading-[1.7] whitespace-pre-line text-texto-post lg:text-[16px] ${aberta ? "" : "line-clamp-6 lg:line-clamp-none"}`}
           >
             {livro.sinopse}
           </p>
@@ -174,7 +187,7 @@ livro: LivroSalvo & { sinopse?: string; buscandoSinopse?: boolean; ano?: number;
               type="button"
               aria-expanded={aberta}
               onClick={() => setAberta((v) => !v)}
-              className="mt-2 text-[13px] font-semibold text-bordo hover:underline"
+              className="min-h-11 text-[13px] font-semibold text-bordo hover:underline lg:hidden"
             >
               {aberta ? "mostrar menos ⌃" : "continuar lendo ⌄"}
             </button>
@@ -183,17 +196,6 @@ livro: LivroSalvo & { sinopse?: string; buscandoSinopse?: boolean; ano?: number;
       ) : (
         livro.buscandoSinopse ? <Carregamento texto="buscando sinopse em português…"/> : <p className="mt-3 text-sm text-cinza">Ainda não encontramos uma sinopse em português.</p>
       )}
-      {/* só as páginas não valem um quadro: já estão embaixo do título */}
-      {ficha.length > 1 ? (
-        <dl className="mt-4 flex justify-around gap-2 rounded-2xl bg-papel/70 px-2 py-3 text-center">
-          {ficha.map(([r, v]) => (
-            <div key={r} className="min-w-0">
-              <dt className="text-[12px] text-cinza">{r}</dt>
-              <dd className="mt-1 text-[15px] font-semibold text-ameixa">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
       <ClassificacaoDoLivro key={livro.id} livro={livro} editavel={false} />
       <div className="mt-4">
         <button
@@ -206,12 +208,11 @@ livro: LivroSalvo & { sinopse?: string; buscandoSinopse?: boolean; ano?: number;
         </button>
         {mais ? (
           <div className="mt-3 space-y-4 border-t border-linha pt-3 lg:border-fio">
-            {livro.isbn ? <p className="text-[13px] text-cinza">ISBN {livro.isbn}</p> : null}
             {critica === undefined ? (
               <Carregamento texto="buscando a crítica…"/>
             ) : critica ? (
               <div>
-                                <p className="mt-1 text-[15px] leading-[1.6] text-tinta-suave">{critica.texto}</p>
+                <p className="mt-1 text-[15px] leading-[1.6] text-tinta-suave">{critica.texto}</p>
                 <a href={critica.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[12px] font-semibold text-bordo underline underline-offset-2">
                   na Wikipédia{critica.idioma === "en" ? " (em inglês)" : ""} ↗
                 </a>
@@ -257,7 +258,18 @@ export default function LivroPage() {
 
   // livro que está só numa lista (fora da estante) também tem a sua página
   const daLista = proprias?.flatMap((e) => e.livros ?? []).find((l) => l.id === id);
-  const encontrado = hidratado ? infoDoLivro(id, livros, livroLembrado(id) ?? (daLista as ReturnType<typeof livroLembrado>)) : null;
+  // link compartilhado: a estante pode ainda estar chegando da conta, ou o livro só existir no catálogo
+  const [peloLink, setPeloLink] = useState<LivroBusca | null>(null);
+  const [desistiu, setDesistiu] = useState(false);
+  const encontrado = hidratado ? infoDoLivro(id, livros, livroLembrado(id) ?? peloLink ?? (daLista as ReturnType<typeof livroLembrado>)) : null;
+  const falta = hidratado && !encontrado;
+  useEffect(() => {
+    if (!falta) return;
+    const controle = new AbortController();
+    const fim = setTimeout(() => setDesistiu(true), 8000);
+    livroPeloCodigo(id, controle.signal).then((l) => { if (l && !controle.signal.aborted) setPeloLink(l); }).catch(() => undefined);
+    return () => { controle.abort(); clearTimeout(fim); };
+  }, [falta, id]);
   const sinopsePt = useSinopseEmPortugues(encontrado);
   const [capaQuebrada, setCapaQuebrada] = useState<string>();
   const capaEncontrada = useCapaDoLivro(encontrado ?? {id, titulo: "", autor: ""}, capaQuebrada);
@@ -268,6 +280,8 @@ export default function LivroPage() {
   const comunidade = useComunidade(ref);
   const clubes = useClubesDoLivro(ref.id, ref.titulo);
   const pais = usePaisDoAutor(ref.autor);
+  const guardado = encontrado as { paginas?: number; ano?: number; editora?: string; idioma?: string; isbn?: string } | null;
+  const daEdicao = useDadosDaEdicao(encontrado, !!(guardado?.paginas && guardado.ano && guardado.editora && guardado.idioma && guardado.isbn));
   const tenho = useMemo(() => new Set(livros.map((l) => chaveTitulo(l.titulo))), [livros]);
 
   useEffect(() => {
@@ -277,7 +291,7 @@ export default function LivroPage() {
     }
   }, [encontrado, id, router]);
 
-  if (!hidratado || saindo || (encontrado && encontrado.id !== id)) return <AppShell aba="estantes"><Carregamento painel texto="abrindo o livro…" forma="livro"/></AppShell>;
+  if (!hidratado || saindo || (!encontrado && !desistiu) || (encontrado && encontrado.id !== id)) return <AppShell aba="estantes"><Carregamento painel texto="abrindo o livro…" forma="livro"/></AppShell>;
   if (!encontrado) notFound();
   // o que veio da busca pode trazer idioma e ISBN da edição
   const daBusca = encontrado as typeof encontrado & { idioma?: string; isbn?: string };
@@ -323,6 +337,8 @@ export default function LivroPage() {
             ? { href: "/estantes/meus-livros", r: "meus livros" }
             : { href: "/estantes", r: "estantes" };
 
+  // o mesmo livro já está na estante em outra edição: a página avisa, para não guardar duas vezes
+  const outraEdicao = salvo ? undefined : edicoesDaObra<{ id: string; titulo: string; autor?: string }>(ref, livros).find((x) => x.id !== ref.id);
   // a nota da comunidade (the bookside) para a linha de cima
   const notas = notasDoApp(comunidade);
   const mediaApp = notas.length ? notas.reduce((t, n) => t + n, 0) / notas.length : null;
@@ -428,22 +444,13 @@ export default function LivroPage() {
   // as abas sobem para o alto: a lista começa do começo
   const verAvaliacoes = () => { setAba("avaliacoes"); requestAnimationFrame(() => abasDoLivro.current?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const painelDe = (k: typeof aba) => ({ role: "tabpanel", id: `painel-${k}`, "aria-labelledby": `aba-${k}`, hidden: aba !== k });
-  // o exemplar e "só eu vejo" valem também para um livro ainda fora da estante
-  const daPessoa = (
-    <div className="divide-y divide-linha overflow-hidden rounded-3xl bg-creme-quente">
-            <MeuExemplar
-              livro={livro}
-              fora={status === null || status === "tenho"}
-              onMudar={(d) => {
-                // fora das listas, ter o exemplar guarda o livro só em "meus livros"; deixar de ter tira da biblioteca
-                if (status === null) return editarLivro(base, { ...d, status: "tenho", paginas: livro.paginas });
-                if (status === "tenho" && d.possuido === false) return void tirarDaEstante();
-                editarLivro(base, d);
-              }}
-            />
-            <LivroOculto oculto={!!livro.oculto} onMudar={(oculto) => editarLivro(base, { oculto, ...(salvo ? {} : { status: "quero" as const }) })} />
-    </div>
-  );
+  // o exemplar fica à vista, embaixo do título; vale também para um livro ainda fora da estante
+  const exemplar = <ExemplarNoTopo livro={livro} fora={status === null || status === "tenho"} onMudar={(d) => {
+    // fora das listas, ter o exemplar guarda o livro só em "meus livros"; deixar de ter tira da biblioteca
+    if (status === null) return editarLivro(base, { ...d, status: "tenho", paginas: livro.paginas });
+    if (status === "tenho" && d.possuido === false) return void tirarDaEstante();
+    editarLivro(base, d);
+  }} />;
 
   return (
     <AppShell aba="estantes">
@@ -483,7 +490,8 @@ export default function LivroPage() {
               {livro.paginas || mediaApp !== null ? (
                 <p className="mt-1 text-[13px]">{[livro.paginas ? `${livro.paginas} páginas` : null, mediaApp !== null ? `${nota1(mediaApp)} ★` : null].filter(Boolean).join(" · ")}</p>
               ) : null}
-              <div className="mt-3">{acoes("linha")}</div>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 lg:justify-start">{acoes("linha")}{outraEdicao ? null : exemplar}</div>
+              {outraEdicao ? <Link href={`/livro/${encodeURIComponent(outraEdicao.id)}`} className="mt-1 inline-flex min-h-11 items-center text-[14px] font-semibold underline decoration-current/40 underline-offset-4">você já tem outra edição deste livro</Link> : null}
             </div>
           </div>
         </div>
@@ -500,10 +508,9 @@ export default function LivroPage() {
           </div>
 
           <div {...painelDe("livro")} className="mt-5 space-y-8">
-            <SobreAObra livro={livro} pais={pais} />
+            <SobreAObra livro={{ ...daEdicao, ...Object.fromEntries(Object.entries(livro).filter(([, v]) => v !== undefined)) } as typeof livro} pais={pais} />
             <OQueAcharam c={comunidade} livro={livro} aoVerTodas={verAvaliacoes} />
             <AlemDoLivro livro={livro} naEstante={tenho} />
-            {salvo ? null : daPessoa}
           </div>
 
           <div {...painelDe("avaliacoes")} className="mt-5 space-y-8">
@@ -532,7 +539,6 @@ export default function LivroPage() {
                 });
               }}
                 /> : null}
-                {daPessoa}
               </div>
               <Margens
                 key={livro.id}

@@ -11,6 +11,7 @@ import { clubesComLivro, type ClubeDoLivro } from "@/lib/clubes";
 import { corDoLivro } from "@/lib/cores";
 import { useMeuId } from "@/lib/social";
 import { emPortugues } from "@/lib/indicacoes";
+import { nomeDePessoa } from "@/components/numeros/jornada/Pecas";
 import { tituloLimpo } from "@/lib/titulo-limpo";
 
 const nota1 = (n: number) =>
@@ -132,12 +133,12 @@ function Estante({
   return (
     <div className="min-w-0">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h3 className="font-display text-[17px] font-semibold text-ameixa lg:font-revista lg:text-[22px] lg:font-normal">
+        <h3 className="!text-[17px] !font-semibold tracking-tight text-texto-post">
           {titulo}
         </h3>
         <span className="flex items-center gap-2">
           {acao ? (
-            <Link href={acao.href} className="text-[12px] font-semibold text-cinza hover:text-bordo">
+            <Link href={acao.href} className="flex-none whitespace-nowrap text-[12px] font-semibold text-cinza hover:text-bordo">
               {acao.rotulo}
             </Link>
           ) : null}
@@ -158,7 +159,7 @@ function Estante({
           ))}
         </ul>
       ) : (
-        <ul ref={faixa} className="-mx-6 flex snap-x gap-4 overflow-x-auto scroll-smooth px-6 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
+        <ul ref={faixa} className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto scroll-smooth px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:scroll-px-0 lg:px-0">
           {livros.map((l) => (
             <li key={l.id} className="w-[112px] flex-none snap-start lg:w-[124px]">
               <Link href={`/livro/${l.id}`} className="group block">
@@ -168,10 +169,10 @@ function Estante({
                   cor={l.cor ?? corDoLivro(l.id)}
                   className="w-full !rounded-[4px] shadow-[0_12px_20px_-14px_rgba(43,20,32,.5)] transition-transform group-hover:-translate-y-1 [&>span:last-child]:text-[11px]"
                 />
-                <p className="mt-2 line-clamp-2 font-display text-[15px] leading-tight font-semibold text-ameixa lg:font-revista lg:font-normal">
+                <p className="mt-2 line-clamp-2 text-[14px] leading-tight font-semibold text-texto-post">
                   {tituloLimpo(l.titulo)}
                 </p>
-                <p className="mt-1 line-clamp-2 text-[12px] text-cinza">{l.autor}</p>
+                <p className="mt-1 line-clamp-2 text-[12px] text-cinza">{nomeDePessoa(l.autor)}</p>
               </Link>
             </li>
           ))}
@@ -245,17 +246,17 @@ export function AlemDoLivro({
       <Titulo>
         para além deste livro
       </Titulo>
-      <div className="mt-5 grid gap-8 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-fio">
-        <div className="lg:pr-8">
+      <div className="mt-5 grid gap-9">
+        <div className="min-w-0 empty:hidden">
           <Estante
-            titulo="Do mesmo autor"
+            titulo={`mais de ${nomeDePessoa(livro.autor)}`}
             livros={doAutor}
-            acao={autorConhecido ? { href: linkDaAutoria(livro.autor), rotulo: "página do autor" } : undefined}
+            acao={autorConhecido ? { href: linkDaAutoria(livro.autor), rotulo: "ver tudo" } : undefined}
           />
         </div>
-        <div className="lg:pl-8">
+        <div className="min-w-0 empty:hidden">
           <Estante
-            titulo="Se esta história te encontrou…"
+            titulo="se esta história te encontrou…"
             livros={parecidos}
           />
           {parecidos?.length ? (

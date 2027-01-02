@@ -8,6 +8,7 @@
  * - opiniões de quem usa o The Bookside (notas e resenhas das estantes).
  * Resenhas de outros sites não são copiadas: são textos das pessoas e os sites não liberam.
  */
+import { chaveTitulo } from "@/lib/chave-titulo";
 import {
   livrosDoGoogle,
   traducoesDoTitulo,
@@ -221,6 +222,15 @@ export type OpiniaoNoApp = {
   spoiler?: boolean;
   livro_id?: string;
 };
+
+/** o mesmo, somando as edições do livro; cada pessoa aparece uma vez, com a avaliação mais completa */
+export async function opinioesDasEdicoes(edicoes: { id: string; titulo: string }[]): Promise<OpiniaoNoApp[]> {
+  const levas = await Promise.all(edicoes.filter((e, i) => edicoes.findIndex((x) => chaveTitulo(x.titulo) === chaveTitulo(e.titulo)) === i).map((e) => opinioesNoApp(e.id, e.titulo)));
+  const peso = (o: OpiniaoNoApp) => (o.resenha ? 2 : 0) + (o.nota ? 1 : 0);
+  const porPessoa = new Map<string, OpiniaoNoApp>();
+  for (const o of levas.flat()) { const ja = porPessoa.get(o.id); if (!ja || peso(o) > peso(ja)) porPessoa.set(o.id, o); }
+  return [...porPessoa.values()];
+}
 
 /** Notas e resenhas de quem usa o The Bookside e tem este livro na estante (mesmo id ou mesmo título). */
 export async function opinioesNoApp(

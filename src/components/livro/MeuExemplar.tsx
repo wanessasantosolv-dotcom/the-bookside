@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import { Janela } from "@/components/estantes/AcoesDoLivro";
+import { avisar } from "@/lib/aviso";
+import css from "./Livro.module.css";
 import type { LivroSalvo } from "@/lib/perfil-store";
 
 const hoje = () => {
@@ -89,5 +93,25 @@ export function MeuExemplar({
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** embaixo do título: um toque diz que o livro está em casa; outro abre o empréstimo */
+export function ExemplarNoTopo({ livro, fora, onMudar }: { livro: LivroSalvo; fora: boolean; onMudar: (d: Partial<LivroSalvo>) => void }) {
+  const [aberto, setAberto] = useState(false);
+  const emp = livro.emprestado;
+  const tenho = !!livro.possuido || !!emp;
+  return (
+    <>
+      <button type="button" aria-haspopup={tenho ? "dialog" : undefined} onClick={() => { if (tenho) return setAberto(true); onMudar({ possuido: true }); avisar("guardado em meus livros"); }}
+        className={`flex min-h-11 max-w-full items-center gap-2 rounded-full px-4 text-[15px] font-semibold ${tenho ? css.cheio : css.pilula}`}>
+        <svg aria-hidden viewBox="0 0 24 24" className="size-[19px] flex-none" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={tenho && !emp ? "M5 12.500l4.500 4.500L19 7" : "M4 11 12 4.500 20 11v8.500h-5.500V14h-5v5.500H4z"} /></svg>
+        <span className="truncate">{emp ? `com ${emp.para}` : tenho ? "tenho em casa" : "tem em casa?"}</span>
+      </button>
+      {aberto ? createPortal(<Janela titulo={emp ? "está emprestado" : "este livro é seu"} onFechar={() => setAberto(false)}>
+        <div className="-mx-4"><MeuExemplar livro={livro} fora={fora} onMudar={(d) => { onMudar(d); if (d.possuido === false) setAberto(false); }} /></div>
+        <button type="button" autoFocus onClick={() => setAberto(false)} className="mt-3 min-h-12 w-full rounded-full bg-papel text-[15px] font-semibold text-ameixa">pronto</button>
+      </Janela>, document.body) : null}
+    </>
   );
 }

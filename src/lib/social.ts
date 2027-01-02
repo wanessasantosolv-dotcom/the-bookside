@@ -5,6 +5,7 @@ import { anonimizar } from "@/lib/ocultos";
 import { tituloLimpo } from "./titulo-limpo";
 import { atendeFiltro, tipoDoFiltro, type FiltroComunidade } from "@/lib/filtros-comunidade";
 
+import { edicoesDaObra, type Edicao } from "@/lib/edicoes-da-obra";
 import { chaveDeTitulo, guardado, livrosDe, resumoDe } from "@/lib/estantes-publicas";
 import { useCallback, useEffect, useState } from "react";
 import { nuvemPronta, useNuvem } from "@/lib/nuvem";
@@ -674,11 +675,22 @@ export async function estantesDasAmigas(): Promise<{ pessoa: PessoaResumo; livro
   return guardado(`leram|${meuId()}|${resumoDe(sigo)}`, 6 * 3_600_000, () => livrosDeQuemSigo({ campos: ["id", "titulo", "autor", "capa", "status", "nota", "lidoEm"], status: ["lido"] }));
 }
 
+/** as edições deste livro que estão em alguma estante do app; sem a função no banco, só a própria */
+export async function edicoesNoApp(livro: Edicao): Promise<Edicao[]> {
+  if (!livro.autor || /^autoria/i.test(livro.autor)) return [livro];
+  const daAutoria = await guardado(`autoria|${chaveDeTitulo(livro.autor)}`, 24 * 3_600_000, async () => {
+    const { data, error } = await db().rpc("livros_da_autoria", { p_autor: livro.autor });
+    if (error) throw error;
+    return (data ?? []) as Edicao[];
+  }).catch(() => []);
+  return edicoesDaObra(livro, daAutoria).slice(0, 8);
+}
+
 /** quem você segue e tem este livro na estante, em qualquer edição (o mesmo critério das notas: mesmo id ou mesmo título) */
-export async function amigasComLivro(livro: { id: string; titulo: string }): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
+export async function amigasComLivro(livro: { id: string; titulo: string }, edicoes: { id: string; titulo: string }[] = [livro]): Promise<{ pessoa: PessoaResumo; livro: LivroSalvo }[]> {
   // com mais de uma edição na estante, vale a que foi lida e avaliada
   const peso = (l: LivroSalvo) => (l.nota ? 4 : 0) + (l.status === "lido" ? 2 : 0) + (l.id === livro.id ? 1 : 0);
-  return (await livrosDeQuemSigo({ livros: [livro] })).flatMap(({ pessoa, livros }) => (livros.length ? [{ pessoa, livro: [...livros].sort((a, b) => peso(b) - peso(a))[0] }] : []));
+  return (await livrosDeQuemSigo({ livros: edicoes })).flatMap(({ pessoa, livros }) => (livros.length ? [{ pessoa, livro: [...livros].sort((a, b) => peso(b) - peso(a))[0] }] : []));
 }
 
 export async function curtir(atividadeId: string, sim: boolean) {
@@ -789,11 +801,11 @@ export async function conversaDoFeed(ids: string[]): Promise<{ numeros: Record<s
 
 export type ConversaDaResenha = NumerosDaConversa & { id: string; quando: string };
 /** a publicação de cada avaliação deste livro, por pessoa, com as curtidas e os comentários dela */
-export async function conversasDasResenhas(livro: { id: string; titulo: string }): Promise<Map<string, ConversaDaResenha>> {
-  const buscar = (campo: string, valor: string) =>
-    db().from("atividades").select("id,autor,criado_em").eq("tipo", "avaliou").is("clube_id", null).eq(campo, valor).order("criado_em", { ascending: false }).limit(120);
+export async function conversasDasResenhas(edicoes: { id: string; titulo: string }[]): Promise<Map<string, ConversaDaResenha>> {
+  const buscar = (campo: string, valores: string[]) =>
+    db().from("atividades").select("id,autor,criado_em").eq("tipo", "avaliou").is("clube_id", null).in(campo, [...new Set(valores)]).order("criado_em", { ascending: false }).limit(120);
   // a mesma obra pode ter outro código na estante de outra pessoa: vale também o título
-  const [porId, porTitulo] = await Promise.all([buscar("livro->>id", livro.id), buscar("livro->>titulo", livro.titulo)]);
+  const [porId, porTitulo] = await Promise.all([buscar("livro->>id", edicoes.map((e) => e.id)), buscar("livro->>titulo", edicoes.map((e) => e.titulo))]);
   if (porId.error) throw porId.error;
   const linhas = new Map([...(porId.data ?? []), ...(porTitulo.data ?? [])].map((a) => [a.id as string, a]));
   const ids = [...linhas.keys()];
